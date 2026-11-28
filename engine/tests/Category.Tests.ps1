@@ -941,6 +941,130 @@ Describe 'General rules told in words' {
         }
     }
 
+    Context 'One thing told forgotten alone, and what followed from it' {
+
+        It 'forgets it, and says what it had concluded from it and no longer holds' {
+            Tell 'Rex est un chien. Tous les chiens aboient.'
+            $null = Ask 'Rex aboie-t-il ?'
+            Ask 'Oublie que Rex est un chien.' | Should -Be (@(
+                    "J'ai oublié ce que vous m'aviez dit :"
+                    '- Rex est un chien.'
+                    "Ce que j'en avais conclu ne tient plus :"
+                    '- Rex aboie.'
+                ) -join "`n")
+            (Ask 'Rex aboie-t-il ?') -join ' ' | Should -BeLike 'Je ne peux pas le conclure*'
+        }
+
+        It 'forgets it in English' {
+            Tell 'Rex is a dog. All dogs bark.'
+            $null = Ask 'Does Rex bark?'
+            (Ask 'Forget that Rex is a dog.') -join ' ' | Should -BeLike "I have forgotten what you told me:*- Rex is a dog.*What I had concluded from it no longer holds:*"
+            (Ask 'Does Rex bark?') -join ' ' | Should -Not -BeLike 'Yes*'
+        }
+
+        It 'forgets that alone: what else was told still holds' {
+            Tell 'Rex est un chien. Max est un chien. Tous les chiens aboient.'
+            $null = Ask 'Rex aboie-t-il ?'
+            (Ask 'Oubliez que Rex est un chien.') -join ' ' | Should -BeLike '*- Rex est un chien.*'
+            (Ask 'Max aboie-t-il ?') -join ' ' | Should -BeLike 'Oui*'
+            (Ask 'Max est-il un chien ?') -join ' ' | Should -BeLike 'Oui*'
+        }
+
+        It 'forgets a general rule too' {
+            Tell 'Rex est un chien. Tous les chiens aboient.'
+            (Ask 'Oublie que tous les chiens aboient.') -join ' ' | Should -BeLike '*- Tous les chiens aboient.*'
+            (Ask 'Rex aboie-t-il ?') -join ' ' | Should -Not -BeLike 'Oui*'
+            (Ask 'Rex est-il un chien ?') -join ' ' | Should -BeLike 'Oui*'
+        }
+
+        It 'keeps what still follows from something else, and says nothing has fallen' {
+            Tell 'Rex est un chien. Rex est un berger. Tous les chiens aboient. Tous les bergers aboient.'
+            $null = Ask 'Rex aboie-t-il ?'
+            (Ask 'Oublie que Rex est un chien.') -join ' ' | Should -Not -BeLike '*ne tient plus*'
+            (Ask 'Rex aboie-t-il ?') -join ' ' | Should -BeLike 'Oui*berger*'
+        }
+
+        It 'says when it finds nothing to forget, and forgets nothing' {
+            Tell 'Rex est un chien.'
+            Ask 'Oublie que Max est un chat.' | Should -Be "Je ne trouve pas cela dans ce que vous m'avez dit : je n'oublie rien."
+            (Ask 'Rex est-il un chien ?') -join ' ' | Should -BeLike 'Oui*'
+        }
+
+        It 'never takes what someone else forgets for an order' {
+            Tell 'Rex est un chien.'
+            (Ask 'Alice oublie que Rex est un chien.') -join ' ' | Should -Not -BeLike "J'ai oublié*"
+            (Ask 'Rex est-il un chien ?') -join ' ' | Should -BeLike 'Oui*'
+        }
+
+        It 'takes it out of the journal, which is chained again and read whole in the next conversation' {
+            Tell 'Rex est un chien.', 'Max est un chien.', 'Tous les chiens aboient.'
+            & (Get-Module Lambek) { $script:Told = $null }
+            $null = Ask 'Oublie que Max est un chien.'
+            & (Get-Module Lambek) { $script:Told = $null; $script:ToldJournal = $null }
+            $journal = & (Get-Module Lambek) { Get-LambekToldJournal }
+            @($journal | ForEach-Object { "$($_.Text)" }) | Should -Be @('Rex est un chien', 'Tous les chiens aboient')
+            & (Get-Module Lambek) { $script:ToldDoubt } | Should -Be 0
+            (Ask 'Max aboie-t-il ?') -join ' ' | Should -Not -BeLike 'Oui*'
+            (Ask 'Rex aboie-t-il ?') -join ' ' | Should -BeLike 'Oui*'
+        }
+
+        It 'never chains again a line changed by hand' {
+            Tell 'Rex est un chien.', 'Max est un chien.', 'Tom est un chien.'
+            $path = & (Get-Module Lambek) { $script:ToldPath }
+            $lines = @(Get-Content -LiteralPath $path -Encoding utf8)
+            $lines[1] = $lines[1].Replace('Max est un chien', 'Max est un chat')
+            Set-Content -LiteralPath $path -Value $lines -Encoding utf8
+            & (Get-Module Lambek) { $script:Told = $null; $script:ToldJournal = $null }
+            $null = Ask 'Oublie que Rex est un chien.'
+            & (Get-Module Lambek) { $script:ToldJournal = $null }
+            $journal = & (Get-Module Lambek) { Get-LambekToldJournal }
+            $journal.Count | Should -Be 0
+            & (Get-Module Lambek) { $script:ToldDoubt } | Should -Be 2
+        }
+
+        It 'lets what it had replaced go with it, so that nothing taken back counts again' {
+            Tell 'Max est un chat.', 'Non, en fait Max est un chien.'
+            $null = Ask 'Oublie que Max est un chien.'
+            (Ask 'Max est-il un chat ?') -join ' ' | Should -Not -BeLike 'Oui*'
+            (Ask 'Max est-il un chien ?') -join ' ' | Should -Not -BeLike 'Oui*'
+        }
+
+        It 'never forgets without saying it, with words said around the request: <Forget>' -ForEach @(
+            @{ Forget = 'Please forget that Rex is a dog.'; Said = 'I have forgotten what you told me:*- Rex is a dog.*'; Asked = 'Does Rex bark?'; Yes = 'Yes*' }
+            @{ Forget = 'Euh, oublie que Rex est un chien, stp.'; Said = "J'ai oublié ce que vous m'aviez dit :*- Rex est un chien.*"; Asked = 'Rex aboie-t-il ?'; Yes = 'Oui*' }
+        ) {
+            Tell $(if ($Forget -like 'Please*') { 'Rex is a dog. All dogs bark.' } else { 'Rex est un chien. Tous les chiens aboient.' })
+            (Ask $Forget) -join ' ' | Should -BeLike $Said
+            (Ask $Asked) -join ' ' | Should -Not -BeLike $Yes
+        }
+
+        It 'says it finds nothing to forget, with words said around the request' {
+            Tell 'Rex est un chien.'
+            Ask 'Euh, oublie que Max est un chat, stp.' | Should -Be "Je ne trouve pas cela dans ce que vous m'avez dit : je n'oublie rien."
+        }
+
+        It 'forgets in a language Lambek learned: <Forget>' -ForEach @(
+            @{ Told = 'Rex ist ein Hund. Alle Hunde bellen.'; Asked = 'Bellt Rex?'; Forget = 'Vergiss, dass Rex ein Hund ist.'; Said = '*- Rex ist ein Hund.'; Yes = 'Ja*' }
+            @{ Told = 'Rex es un perro. Todos los perros ladran.'; Asked = '¿Ladra Rex?'; Forget = 'Olvida que Rex es un perro.'; Said = '*- Rex es un perro.'; Yes = 'Sí*' }
+            @{ Told = 'Rex è un cane. Tutti i cani abbaiano.'; Asked = 'Rex abbaia?'; Forget = 'Dimentica che Rex è un cane.'; Said = '*- Rex è un cane.'; Yes = 'Sì*' }
+            @{ Told = 'Rex é um cão. Todos os cães ladram.'; Asked = 'Rex ladra?'; Forget = 'Esquece que Rex é um cão.'; Said = '*- Rex é um cão.'; Yes = 'Sim*' }
+            @{ Told = 'Rex is een hond. Alle honden blaffen.'; Asked = 'Blaft Rex?'; Forget = 'Vergeet dat Rex een hond is.'; Said = '*- Rex is een hond.'; Yes = 'Ja*' }
+        ) {
+            Tell $Told
+            (Ask $Asked) -join ' ' | Should -BeLike $Yes
+            (Ask $Forget) -join ' ' | Should -BeLike $Said
+            (Ask $Asked) -join ' ' | Should -Not -BeLike $Yes
+        }
+
+        It 'reads a form of the verb as the dictionary of the language does' {
+            & (Get-Module Lambek) {
+                $words = Get-LambekCategoryEmbeddingWord -Language 'de'
+                $words.Forgetting.Contains('vergessen') | Should -BeTrue
+                @((Get-LambekDictionary -Language 'de').Lemmas('vergiss', 'de') | Where-Object { "$($_.Lemma)" -eq 'vergessen' }).Count | Should -BeGreaterThan 0
+            }
+        }
+    }
+
     Context 'A rule reaches what the dictionary says is a kind of what the rule is about' {
 
         It 'follows a rule about cats for a siamese, and says the dictionary said so' {

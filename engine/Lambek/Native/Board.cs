@@ -100,6 +100,16 @@ public sealed class LambekBoard
         foreach (LambekBoardEntry e in entries) { byPayload[e.Payload] = e; }
     }
 
+    // "Forget that Rex is a dog": that thing alone goes
+    public bool Take(object payload)
+    {
+        LambekBoardEntry found;
+        if (payload == null || !byPayload.TryGetValue(payload, out found)) { return false; }
+        entries.Remove(found);
+        byPayload.Remove(payload);
+        return true;
+    }
+
     // "Forget what I told you": everything goes
     public void Clear()
     {

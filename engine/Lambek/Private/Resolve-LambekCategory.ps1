@@ -2153,6 +2153,52 @@ function ConvertTo-LambekNegatedObject {
     return $found.Groups['space'].Value + $logic.Negated + ' ' + $rest
 }
 
+function Add-LambekCategoryAssumed {
+    param([System.Collections.Generic.List[object]] $Premises, [object[]] $Items, [string] $Language)
+
+    # What the premises assume, added to them, with the sentences of the message (Items) read too:
+    $all = @($Premises | ForEach-Object { $_.Item }) + @($Items)
+    # what the words say by themselves: "le cerisier" is a cerisier, "this shape" a shape. Never told, so never cited
+    # as told: a proof keeps it apart, as what the answer assumes
+    foreach ($implied in @(Get-LambekCategoryImplied -Items $all -Language $Language)) {
+        $Premises.Add([pscustomobject]@{ Fact = $null; Item = $implied })
+    }
+    # what the dictionary says one word is a kind of, so a rule about chats reaches a siamois. Never told either, and
+    # said with the dictionary named, so it can be seen and gainsaid
+    $all = @($Premises | ForEach-Object { $_.Item }) + @($Items)
+    foreach ($circle in @(Get-LambekCategoryCircle -Items $all -Language $Language)) {
+        $Premises.Add([pscustomobject]@{ Fact = $null; Item = $circle })
+    }
+    # and what the dictionaries say is the contrary of a word ("petit" of "grand"): nothing is both. Never told either,
+    # said with the dictionaries named
+    $all = @($Premises | ForEach-Object { $_.Item }) + @($Items)
+    foreach ($contrary in @(Get-LambekCategoryContrary -Items $all -Language $Language)) {
+        $Premises.Add([pscustomobject]@{ Fact = $null; Item = $contrary })
+    }
+}
+
+function Get-LambekCategoryStatementSet {
+    param([System.Collections.Generic.List[object]] $Premises)
+
+    # The premises as statements for the reasoner, with the atoms they name
+    $atoms = @{}
+    $statements = [LambekCategoryStatement[]] @($Premises | ForEach-Object { ConvertTo-LambekCategoryStatement -Item $_.Item -Atoms $atoms })
+    # (what the dictionaries said: a kind a word is, or the contrary of a word)
+    $fromBook = { param($item) ($item.PSObject.Properties['Circle'] -and $item.Circle) -or ($item.PSObject.Properties['Contrary'] -and $item.Contrary) }
+    # What was told comes before what the dictionary says: a kind it gives that makes the sentences told contradict each
+    # other is left out of the premises ("Nemo est un dauphin", "Nemo n'est pas un poisson": a dauphin is a poisson in
+    # one sense only). Not two contraries: "petit" and "grand" told of Rex cannot both be true, whatever sense each has,
+    # and it is said
+    while (-not [LambekCategories]::Satisfiable($statements)) {
+        $book = @([LambekCategories]::Smallest($statements, $null) | Where-Object { -not $Premises[$_].Fact -and (& $fromBook $Premises[$_].Item) -and -not ($Premises[$_].Item.PSObject.Properties['Contrary'] -and $Premises[$_].Item.Contrary) } | Sort-Object -Descending)
+        if ($book.Count -eq 0) { break }
+        foreach ($i in $book) { $Premises.RemoveAt($i) }
+        $atoms = @{}
+        $statements = [LambekCategoryStatement[]] @($Premises | ForEach-Object { ConvertTo-LambekCategoryStatement -Item $_.Item -Atoms $atoms })
+    }
+    return [pscustomobject]@{ Atoms = $atoms; Statements = $statements }
+}
+
 function Resolve-LambekCategoryMessage {
     param(
         [object[]] $Sentences,
@@ -2314,21 +2360,7 @@ function Resolve-LambekCategoryMessage {
         if ($entry.Item.Kind -notin 'believe', 'notbelieve') { $premises.Add([pscustomobject]@{ Fact = $facts[$k]; Item = $entry.Item }) }
         $k++
     }
-    # What the words say by themselves: "le cerisier" is a cerisier, "this shape" a shape. Never told, so never cited
-    # as told: a proof keeps it apart, as what the answer assumes
-    foreach ($implied in @(Get-LambekCategoryImplied -Items (@($premises | ForEach-Object { $_.Item }) + @($items | ForEach-Object { $_.Item })) -Language $Language)) {
-        $premises.Add([pscustomobject]@{ Fact = $null; Item = $implied })
-    }
-    # What the dictionary says one word is a kind of, so a rule about chats reaches a siamois. Never told either, and
-    # said with the dictionary named, so it can be seen and gainsaid
-    foreach ($circle in @(Get-LambekCategoryCircle -Items (@($premises | ForEach-Object { $_.Item }) + @($items | ForEach-Object { $_.Item })) -Language $Language)) {
-        $premises.Add([pscustomobject]@{ Fact = $null; Item = $circle })
-    }
-    # And what the dictionaries say is the contrary of a word ("petit" of "grand"): nothing is both. Never told either,
-    # said with the dictionaries named
-    foreach ($contrary in @(Get-LambekCategoryContrary -Items (@($premises | ForEach-Object { $_.Item }) + @($items | ForEach-Object { $_.Item })) -Language $Language)) {
-        $premises.Add([pscustomobject]@{ Fact = $null; Item = $contrary })
-    }
+    Add-LambekCategoryAssumed -Premises $premises -Items @($items | ForEach-Object { $_.Item }) -Language $Language
     # What a correction takes back ("non, en fait Tom est un chien") no longer counts, nor anything that follows from it:
     # the answers are worked out again from what is still told. The journal keeps both, and it is said what was replaced
     $takenBack = [System.Collections.Generic.List[string]]::new()
@@ -2344,20 +2376,9 @@ function Resolve-LambekCategoryMessage {
             foreach ($taken in @($gone | Sort-Object Index -Descending)) { $premises.RemoveAt($taken.Index) }
         }
     }
-    $atoms = @{}
-    $statements = [LambekCategoryStatement[]] @($premises | ForEach-Object { ConvertTo-LambekCategoryStatement -Item $_.Item -Atoms $atoms })
-    # (what the dictionaries said: a kind a word is, or the contrary of a word)
-    $fromBook = { param($item) ($item.PSObject.Properties['Circle'] -and $item.Circle) -or ($item.PSObject.Properties['Contrary'] -and $item.Contrary) }
-    # What was told comes before what the dictionary says: a kind it gives that makes the sentences told contradict each
-    # other is left out ("Nemo est un dauphin", "Nemo n'est pas un poisson": a dauphin is a poisson in one sense only).
-    # Not two contraries: "petit" and "grand" told of Rex cannot both be true, whatever sense each has, and it is said
-    while (-not [LambekCategories]::Satisfiable($statements)) {
-        $book = @([LambekCategories]::Smallest($statements, $null) | Where-Object { -not $premises[$_].Fact -and (& $fromBook $premises[$_].Item) -and -not ($premises[$_].Item.PSObject.Properties['Contrary'] -and $premises[$_].Item.Contrary) } | Sort-Object -Descending)
-        if ($book.Count -eq 0) { break }
-        foreach ($i in $book) { $premises.RemoveAt($i) }
-        $atoms = @{}
-        $statements = [LambekCategoryStatement[]] @($premises | ForEach-Object { ConvertTo-LambekCategoryStatement -Item $_.Item -Atoms $atoms })
-    }
+    $set = Get-LambekCategoryStatementSet -Premises $premises
+    $atoms = $set.Atoms
+    $statements = $set.Statements
     $listed = { param([int[]] $indices) @(foreach ($i in $indices) { if ($premises[$i].Fact) { "- $(Format-LambekFact -Fact $premises[$i].Fact -Language $Language -Register 'vous' -Bare)" } }) }
     # What the dictionary says is no thing told: it is said after them, on its own, so nothing is put in the user's mouth
     $saidOf = { param($item) $item.PSObject.Properties['Circle'] -and $item.Circle }

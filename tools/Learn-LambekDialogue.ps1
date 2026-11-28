@@ -13,6 +13,7 @@
       met the most often where English says "and" and "but"; and the words that compare, met where it says "more",
       "less" and "than"; and the words that tell what someone believes or knows ("glauben", "wissen", "dass"), met
       where it says "believe", "think", "know" and "that", and the word of a condition ("wenn"), where it says "if";
+      and the verb that asks to forget ("vergessen"), from the dictionaries: the one sharing the most senses with "forget";
       and the words of time ("vor", "nach", "gestern"), where it says "before", "after", "yesterday", "today", "tomorrow";
       and the two words that say not of both ("weder ... noch"), where it says "neither ... nor"; and the two that say
       as much ("so ... wie"), where it says "as ... as".
@@ -161,8 +162,34 @@ $lemmas = {
             if ($form) { $model.LemmaFor($form, 'VERB') }
         })
 }
+# (and the verb that asks to forget, from the dictionaries, whose senses are shared by the languages: the verb of the
+# language that shares the most senses with English "forget", one word, and of those the one said the most often in
+# the sentences of the language; its forms are read with the dictionary when it is said, "vergiss")
+$book = & $module { param($l) Get-LambekDictionary -Language $l } $Language
+$english = & $module { Get-LambekDictionary -Language 'en' }
+$forgetting = @()
+if ($book -is [LambekDictionary] -and $english -is [LambekDictionary]) {
+    $shared = @{}
+    foreach ($sense in @($english.Senses('forget', 'en', 'v'))) {
+        foreach ($member in @($book.Members($sense, $Language) | Select-Object -Unique)) {
+            if ($member -match '[_\s-]') { continue }
+            $shared[$member] = 1 + $(if ($shared.ContainsKey($member)) { $shared[$member] } else { 0 })
+        }
+    }
+    if ($shared.Count -gt 0) {
+        $most = ($shared.Values | Measure-Object -Maximum).Maximum
+        $best = @($shared.Keys | Where-Object { $shared[$_] -eq $most })
+        $said = @{}
+        foreach ($one in $best) { $said[$one] = 0 }
+        foreach ($line in $otherSide) {
+            foreach ($word in ($line.ToLowerInvariant() -split '[^\p{L}]+')) { if ($word -and $said.ContainsKey($word)) { $said[$word]++ } }
+        }
+        $forgetting = @($best | Sort-Object { -$said[$_] }, { $_ } | Select-Object -First 1)
+    }
+}
 $general['Attitudes'] = [ordered]@{
     Believing = & $plain (& $lemmas 'believe', 'believes', 'think', 'thinks')
+    Forgetting = & $plain $forgetting
     Knowing = & $plain (& $lemmas 'know', 'knows')
     That = & $plain @([LambekDialogueWords]::Aligned($englishSide, $otherSide, 'that', $clauses, 20, 12) | Where-Object { $_ })
 }

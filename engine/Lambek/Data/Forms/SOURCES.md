@@ -226,6 +226,11 @@ with (`tools/Learn-LambekDialogue.ps1`, Native/DialogueWords.cs), nothing in it 
   one it says most often. Short answers, with what they rest on after them: a sentence not in the translated
   sentences is not said.
 - How it says that one is of a kind: the form of the copula found after a name where English says "<name> is a ...".
+- The verb that asks to forget a thing told ("vergessen", "olvidar", "dimenticare", "esquecer", "vergeten"): from the
+  dictionaries of the languages (`Data/Dictionaries`, whose senses are shared through the Collaborative Interlingual
+  Index), the one-word verb that shares the most senses with English "forget"; of several, the one said the most often
+  in the sentences of the language in Tatoeba. Its forms are read with the forms model or the dictionary of the
+  language ("vergiss": vergessen).
 
 From the same pairs of Tatoeba (release v2023-04-12 of OPUS, CC BY 2.0 FR) and the same treebanks as the forms models
 and the words of logic above. What the dialogue of French or English says that these cannot say yet (the times, the

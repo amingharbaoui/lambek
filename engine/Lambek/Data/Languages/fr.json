@@ -1209,6 +1209,8 @@
       "Clash": "Attention : avec ce que vous m'avez dit, ces phrases ne peuvent pas être vraies ensemble :",
       "Replaced": "Je remplace ce que vous m'aviez dit :",
       "Fallen": "Ce que j'en avais conclu ne tient plus :",
+      "Forgot": "J'ai oublié ce que vous m'aviez dit :",
+      "ForgotNone": "Je ne trouve pas cela dans ce que vous m'avez dit : je n'oublie rien.",
       "Contrary": "D'après les dictionnaires ({2}), « {0} » est le contraire de « {1} ».",
       "Circle": "D'après le dictionnaire ({2}), « {0} » est une sorte de « {1} ».",
       "YesWords": [
@@ -2004,7 +2006,7 @@
       "Neither": ["ni"],
       "Nor": ["ni"],
       "Counting": { "AtLeast": ["au moins"], "AtMost": ["au plus"], "Exactly": ["exactement"] },
-      "Attitudes": { "Believing": ["croire", "penser"], "Knowing": ["savoir"], "That": ["que"] },
+      "Attitudes": { "Believing": ["croire", "penser"], "Forgetting": ["oublier"], "Knowing": ["savoir"], "That": ["que"] },
       "Time": { "Before": ["avant"], "After": ["apres"] },
       "Comparing": {
         "More": ["plus"],

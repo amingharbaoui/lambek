@@ -26,6 +26,19 @@ Describe 'The blackboard' {
             [LambekBoard]::Statuses -join ' ' | Should -Be 'told read deduced assumed imagined'
         }
 
+        It 'takes off one thing alone when it is forgotten' {
+            $board = [LambekBoard]::new()
+            $one = [pscustomobject]@{ Name = 'one' }
+            $other = [pscustomobject]@{ Name = 'other' }
+            $null = $board.Put($one, 'told', 'user', '', 'a()', $false, $null, 'a', [int[]] @())
+            $null = $board.Put($other, 'told', 'user', '', 'b()', $false, $null, 'b', [int[]] @())
+            $board.Take($one) | Should -BeTrue
+            $board.Take($one) | Should -BeFalse
+            $board.Count | Should -Be 1
+            $board.Entry($one) | Should -BeNullOrEmpty
+            $board.Entry($other).Form | Should -Be 'b'
+        }
+
         It 'lets a deduced thing rest only on things already on the board' {
             $board = [LambekBoard]::new()
             $first = $board.Put([pscustomobject]@{}, 'told', 'user', '', 'in("lyon", "france")', $false, $null, 'a', [int[]] @())

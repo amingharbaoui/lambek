@@ -506,7 +506,7 @@
       "Neither": ["noch"],
       "Nor": ["noch"],
       "Counting": { "AtLeast": ["minstens"], "AtMost": [], "Exactly": ["precies"] },
-      "Attitudes": { "Believing": ["denken", "geloven"], "Knowing": ["weten"], "That": ["dat"] },
+      "Attitudes": { "Believing": ["denken", "geloven"], "Forgetting": ["vergeten"], "Knowing": ["weten"], "That": ["dat"] },
       "Time": { "Before": ["voor", "voordat"], "After": ["na"] },
       "Comparing": {
         "More": ["meer"],

@@ -118,6 +118,8 @@ $script:ToldDoubt = 0
 # What the last answer of each conversation rested on, for "pourquoi ?"
 $script:LastProofs = $null
 $script:Derivations = $null
+# Whether the last request read forgot a thing told (Resolve-LambekForget), for the request read without the words around it
+$script:ForgotNow = $false
 # What Lambek knows of the world (Data/Knowledge, read from Wikidata), loaded on first use, and the genders of the
 # names it says
 $script:FactBase = $null

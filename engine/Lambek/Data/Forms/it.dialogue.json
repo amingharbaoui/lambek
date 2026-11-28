@@ -712,7 +712,7 @@
       "Neither": ["ne"],
       "Nor": ["ne"],
       "Counting": { "AtLeast": ["almeno"], "AtMost": ["al massimo"], "Exactly": ["esattamente"] },
-      "Attitudes": { "Believing": ["credere", "pensare"], "Knowing": ["sapere"], "That": ["che"] },
+      "Attitudes": { "Believing": ["credere", "pensare"], "Forgetting": ["dimenticare"], "Knowing": ["sapere"], "That": ["che"] },
       "Time": { "Before": ["prima"], "After": ["dopo"] },
       "Comparing": {
         "More": ["piu"],

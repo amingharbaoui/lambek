@@ -44,7 +44,11 @@ function New-LambekPlan {
                 if ($spoken -cne $Text) {
                     $plan = New-LambekPlan -Text $Text -Dependency $Dependency -Referent $Referent -NoRecall:$NoRecall -Bare
                     if ($plan.Status -ne 'Ready') {
+                        # (a thing told forgotten by the request without those words is said: "please forget that Rex
+                        # is a dog" has forgotten it, and that is never left unsaid)
+                        $script:ForgotNow = $false
                         $barePlan = New-LambekPlan -Text $spoken -Dependency $Dependency -Referent $Referent -NoRecall:$NoRecall -Bare
+                        if ($script:ForgotNow) { return $barePlan }
                         if ($barePlan.Status -eq 'Ready' -and @($barePlan.Steps | Where-Object { $_.Action }).Count -gt 0) { return $barePlan }
                     }
                     return $plan
@@ -67,6 +71,9 @@ function New-LambekPlan {
 
             # "que veut dire purge ?", "combien font 3/7 + 2/5": the dictionaries or the calculation answer, nothing is planned
             if (-not $NoRecall) {
+                # "oublie que Rex est un chien": that thing told alone is forgotten, with what was concluded from it
+                $forgot = Resolve-LambekForget -Text $Text
+                if ($forgot) { return ConvertTo-LambekReplyPlan -Text $Text -Language $forgot.Language -Reply $forgot.Reply -Spoken }
                 # "combien de chats avons-nous ?", "pourquoi ?" (after an answer from what was told): answered from what was told.
                 # Anything else said, a "pourquoi ?" after it is no longer about that answer
                 $told = Resolve-LambekToldQuestion -Text $Text
