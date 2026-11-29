@@ -67,8 +67,8 @@ function Find-LambekForgotten {
 
     # What was told that the sentence to forget says, the same whatever words said it: one compared with another
     # ("Max est plus grand que Tom"), its verb said last too ("dass Max groesser als Tom ist"); what someone believes
-    # ("Alice croit que Rex est un chien"); a thing one is or does, or a rule ("Rex est un chien", "tous les chiens
-    # aboient"). Nothing when the sentence reads as none of them; nothing found (Gone empty) when it reads as one that
+    # ("Alice croit que Rex est un chien"); how many of a kind ("au moins trois chats sont noirs"); a thing one is or
+    # does, or a rule ("Rex est un chien", "tous les chiens aboient"). Nothing when the sentence reads as none of them; nothing found (Gone empty) when it reads as one that
     # was not told
     $sentence = ($Clause.Trim() -replace '[.!?;]+$', '').Trim()
     if (-not $sentence) { return $null }
@@ -91,6 +91,14 @@ function Find-LambekForgotten {
         $gone = @(Get-LambekComparisonKnown -Language $Language | Where-Object { (Get-LambekComparisonForm -Item $_.Item) -cin $forms } | ForEach-Object { $_.Fact })
         if ($gone.Count -gt 0) { return [pscustomobject]@{ Gone = $gone; Said = $try } }
         break
+    }
+    # (how many of a kind: "au moins trois chats sont noirs")
+    $counting = Read-LambekCategoryTagged -Sentence $sentence -Language $Language -Counting
+    if ($counting -and $counting.PSObject.Properties['Count'] -and $counting.Kind -in 'some', 'count') {
+        $read = $true
+        $form = ConvertTo-LambekCountForm -Item $counting
+        $gone = @(Get-LambekCountKnown -Language $Language | Where-Object { (ConvertTo-LambekCountForm -Item $_.Item) -ceq $form } | ForEach-Object { $_.Fact })
+        if ($gone.Count -gt 0) { return [pscustomobject]@{ Gone = $gone; Said = $sentence } }
     }
     $known = @(Get-LambekCategoryKnown -Language $Language)
     $match = {
@@ -170,12 +178,17 @@ function Remove-LambekCategoryTold {
     # nothing was found to forget)
     $script:ForgotNow = $true
     Set-LambekLastProof
-    $premises = [System.Collections.Generic.List[object]]::new()
-    foreach ($entry in @(Get-LambekCategoryKnown -Language $Language)) { if ($entry.Item.Kind -notin 'believe', 'notbelieve') { $premises.Add($entry) } }
-    Add-LambekCategoryAssumed -Premises $premises -Items @() -Language $Language
-    $set = Get-LambekCategoryStatementSet -Premises $premises
-    $keys = [string[]] @($premises | ForEach-Object { Get-LambekCategorySignature -Item $_.Item })
-    $fallen = @(Get-LambekDerivationFallen -Gone $gone -Statements $set.Statements -Atoms $set.Atoms -Keys $keys)
-    Add-LambekFallenLine -Lines $lines -Fallen $fallen -Data $data
+    # (what is forgotten is said whatever happens after: what fell with it is worked out next, and what cannot be is
+    # not said)
+    try {
+        $premises = [System.Collections.Generic.List[object]]::new()
+        foreach ($entry in @(Get-LambekCategoryKnown -Language $Language)) { if ($entry.Item.Kind -notin 'believe', 'notbelieve') { $premises.Add($entry) } }
+        Add-LambekCategoryAssumed -Premises $premises -Items @() -Language $Language
+        $set = Get-LambekCategoryStatementSet -Premises $premises
+        $keys = [string[]] @($premises | ForEach-Object { Get-LambekCategorySignature -Item $_.Item })
+        $fallen = @(Get-LambekDerivationFallen -Gone $gone -Statements $set.Statements -Atoms $set.Atoms -Keys $keys)
+        Add-LambekFallenLine -Lines $lines -Fallen $fallen -Data $data
+    }
+    catch { Write-Verbose "What fell with what was forgotten could not be worked out: $($_.Exception.Message)" }
     return [pscustomobject]@{ Language = $Language; Reply = ($lines -join "`n"); Facts = @() }
 }

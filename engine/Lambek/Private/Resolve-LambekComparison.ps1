@@ -25,7 +25,8 @@ function Resolve-LambekComparison {
             $words = $sentence.Text
             $marked = (("$($sentence.Original)" -replace '[.!?;]+\s*$', '') -replace "^[\p{Po}-['\u2019]]+", '').Trim()
             if ($marked -match ',' -and (($marked -replace ',', ' ') -replace '\s+', ' ').Trim() -ceq $words) { $words = $marked }
-            $pairs = @(Read-LambekComparison -Sentence $words -Language $language -Question:$sentence.Question | Where-Object { $_ })
+            $correction = [bool] ($sentence.PSObject.Properties['Correcting'] -and $sentence.Correcting)
+            $pairs = @(Read-LambekComparison -Sentence $words -Language $language -Question:$sentence.Question -Told:$correction | Where-Object { $_ })
             if ($pairs.Count -eq 0) { break }
             foreach ($pair in $pairs) { $items.Add([pscustomobject]@{ Sentence = $sentence; Item = $pair }) }
             $read++
@@ -123,7 +124,8 @@ function Get-LambekComparisonWord {
     param([string] $Language)
 
     # The words of a language that say more, less and than (Dialogue.General.Comparing), and the two that say as much
-    # ("aussi ... que", "as ... as": As and Like); nothing when it has none
+    # ("aussi ... que", "as ... as": As and Like), and the adjectives said in their comparative by themselves, which
+    # the treebanks do not mark so ("maior", "meilleur": Comparatives); nothing when it has none
     $dialogue = (Get-LambekLexicon -Language $Language).Dialogue
     $general = $(if ($dialogue -and $dialogue['General']) { $dialogue['General'] } else { $null })
     if (-not $general -or -not $general.Contains('Comparing')) { return $null }
@@ -131,11 +133,20 @@ function Get-LambekComparisonWord {
     if (-not $words -or -not $words['Than'] -or @($words['Than']).Count -eq 0) { return $null }
     $plain = { param($list) @(@($list) | Where-Object { $_ } | ForEach-Object { ConvertTo-LambekNormalizedText -Text "$_" }) }
     $get = { param($key) $(if ($words.Contains($key)) { & $plain $words[$key] } else { @() }) }
-    return [pscustomobject]@{ More = (& $plain $words['More']); Less = (& $plain $words['Less']); Than = (& $plain $words['Than']); As = @(& $get 'As'); Like = @(& $get 'Like') }
+    return [pscustomobject]@{ More = (& $plain $words['More']); Less = (& $plain $words['Less']); Than = (& $plain $words['Than']); As = @(& $get 'As'); Like = @(& $get 'Like'); Comparatives = @(& $get 'Comparatives') }
 }
 
 function Read-LambekComparison {
-    param([string] $Sentence, [string] $Language, [switch] $Question)
+    param(
+        [string] $Sentence,
+        [string] $Language,
+        [switch] $Question,
+        # (read again without the words that say not, for one told not more: Read-LambekComparisonDenied)
+        [switch] $Denied,
+        # (told, even with its verb first: what a correction says after the words that take back, "nein, eigentlich
+        # ist Max ...", or a thing told kept)
+        [switch] $Told
+    )
 
     # "Rex est plus grand que Max", "Rex is taller than Max", "ist Rex groesser als Max?": who is more, who is less, and
     # of what (the lemma of the adjective). Asked with the verb first ("is Rex taller than Max") or after it
@@ -183,9 +194,15 @@ function Read-LambekComparison {
     $readings = @($model.Read([string[]] $tokens.ToArray()))
     if ($readings.Count -ne $tokens.Count) { return $null }
     $plain = @($tokens | ForEach-Object { ConvertTo-LambekNormalizedText -Text $_ })
-    # (nothing said not: "Rex n'est pas plus grand que Max" says less than it seems)
+    # (one told not more, "Max n'est pas plus grand que Tom", is read without the words that say not, and turned: the
+    # other is at least as much; asked so, it says less than it seems, and nothing is read)
     $not = @(Get-LambekNotWord -Language $Language)
-    if (@($readings | Where-Object { "|$($_.Feats)|" -match '\|(Polarity|PronType)=Neg\|' -or (ConvertTo-LambekNormalizedText -Text "$($_.Form)") -in $not }).Count -gt 0) { return $null }
+    # (the words read as the forms model cuts them too: "isn't" is "is" and "n't")
+    $negative = { param($found) @($found | Where-Object { "|$($_.Feats)|" -match '\|(Polarity|PronType)=Neg\|' -or (ConvertTo-LambekNormalizedText -Text "$($_.Form)") -in $not }).Count -gt 0 }
+    if ((& $negative $readings) -or (& $negative @($model.ReadText($text)))) {
+        if ($Question -or $Denied) { return $null }
+        return Read-LambekComparisonDenied -Sentence $text -Language $Language -Told:$Told
+    }
     # (as much as another: "aussi grand que", "as tall as", "so gross wie": the word of as much, one adjective, the word
     # that comes after it; at least as much, so one may be more)
     $like = @(for ($i = 3; $i -lt $plain.Count - 1; $i++) { if ($plain[$i] -in $words.Like -and $plain[$i - 2] -in $words.As) { $i } })
@@ -216,6 +233,7 @@ function Read-LambekComparison {
     elseif ($plain[$adjective - 1] -in $words.More) { $more = $true; $start = $adjective - 1 }
     elseif ($plain[$adjective - 1] -in $words.Less) { $more = $false; $start = $adjective - 1 }
     elseif ("|$feats|" -match '\|Degree=Cmp\|') { $more = $true }
+    elseif ($plain[$adjective] -in $words.Comparatives) { $more = $true }
     if ($null -eq $more) { return $null }
     $lemma = ConvertTo-LambekNormalizedText -Text "$(if ($lemma) { $lemma } else { $tokens[$adjective] })"
     if (-not $lemma) { return $null }
@@ -223,7 +241,7 @@ function Read-LambekComparison {
     $isCopula = { param($i) $i -ge 0 -and "$($readings[$i].Lemma)".ToLowerInvariant() -in $logic.Copulas }
     $asking = $Question
     $copula = $null
-    if (& $isCopula 0) { $copula = 0; $asking = $true; $who = @($tokens[1..($start - 1)]) }
+    if (& $isCopula 0) { $copula = 0; $asking = -not $Told; $who = @($tokens[1..($start - 1)]) }
     else {
         $copula = $start - 1
         if (-not (& $isCopula $copula)) { return $null }
@@ -264,7 +282,7 @@ function Read-LambekComparison {
     if ($ones.Count -eq 0 -or $twos.Count -eq 0) { return $null }
     $keys = @(@($ones) + @($twos) | ForEach-Object { "$($_.Key)" })
     if (@($keys | Select-Object -Unique).Count -ne $keys.Count) { return $null }
-    $verb = $(if ($copula -eq 0) { $tokens[$copula].ToLowerInvariant() } else { $tokens[$copula] })
+    $verb = $(if ($copula -eq 0 -and $asking) { $tokens[$copula].ToLowerInvariant() } else { $tokens[$copula] })
     $written = { param([int] $from, [int] $to) @(for ($i = $from; $i -le $to; $i++) { "$($tokens[$i])$(if ($commas.Contains($i) -and $i -lt $to) { ',' })" }) }
     $who = & $written $first ($first + $who.Count - 1)
     $other = & $written ($t + 1) ($tokens.Count - 1)
@@ -283,6 +301,56 @@ function Read-LambekComparison {
                 # (as much as: at least as much, "atleast")
                 Equal   = $equal
             }
+        }
+    }
+}
+
+function Read-LambekComparisonDenied {
+    param([string] $Sentence, [string] $Language, [switch] $Told)
+
+    # One told not more than another, read as what is so: "Max n'est pas plus grand que Tom" is "Tom est au moins aussi
+    # grand que Max"; "Max n'est pas aussi grand que Tom", "Tom est plus grand que Max". Read with the words of the
+    # sentence that say not taken out (each word the forms model reads with Polarity=Neg, or the word learned for "not";
+    # "n'", "pas"), as one compared with another; then the two turned, and as much turned into more and more into as
+    # much. Said back as it was said (Said). Nothing for a time ("pas avant"), or when it does not read
+    $model = Get-LambekFormModel -Language $Language
+    if (-not $model) { return $null }
+    $not = @(Get-LambekNotWord -Language $Language)
+    $readings = @($model.ReadText($Sentence))
+    $kept = [System.Collections.Generic.List[string]]::new()
+    $saidNot = [System.Collections.Generic.List[string]]::new()
+    $denied = 0
+    $glued = $false
+    foreach ($reading in $readings) {
+        $form = "$($reading.Form)"
+        if ("|$($reading.Feats)|" -match '\|(Polarity|PronType)=Neg\|' -or (ConvertTo-LambekNormalizedText -Text $form) -in $not) { $denied++; $saidNot.Add($form); continue }
+        # (a word cut off before the next one, "qu'", is written joined to it)
+        if ($glued -and $kept.Count -gt 0) { $kept[$kept.Count - 1] += $form }
+        else { $kept.Add($form) }
+        $glued = $form -match "['\u2019]$"
+    }
+    if ($denied -lt 1 -or $denied -gt 2) { return $null }
+    $said = ($Sentence.Trim() -replace '\p{P}+$', '').Trim()
+    $items = @(Read-LambekComparison -Sentence ($kept -join ' ') -Language $Language -Denied -Told:$Told | Where-Object { $_ })
+    if ($items.Count -eq 0 -or @($items | Where-Object { $_.Kind -ne 'compare' -or "$($_.Of)".StartsWith('time:') }).Count -gt 0) { return $null }
+    # (told with its verb first, after the words that take back, "ist Max nicht groesser als Tom": said as a sentence
+    # alone says it, the words that say not after the verb, "Max ist nicht groesser als Tom")
+    $first = @($kept)[0]
+    $alone = @("$($items[0].Said)" -split '\s+')
+    $verbAt = [Array]::IndexOf($alone, $first)
+    if ($Told -and $verbAt -gt 0 -and $saidNot.Count -eq 1) { $said = (@($alone[0..$verbAt]) + @($saidNot) + @($alone | Select-Object -Skip ($verbAt + 1))) -join ' ' }
+    foreach ($item in $items) {
+        $equal = [bool] ($item.PSObject.Properties['Equal'] -and $item.Equal)
+        [pscustomobject]@{
+            Kind    = 'compare'
+            Of      = $item.Of
+            Greater = $item.Smaller
+            Smaller = $item.Greater
+            Said    = $said
+            Back    = $said
+            Several = $item.Several
+            Equal   = -not $equal
+            Denied  = $true
         }
     }
 }
@@ -315,7 +383,7 @@ function Get-LambekComparisonKnown {
             [pscustomobject]@{ Fact = $fact; Item = [pscustomobject]@{ Kind = 'dated'; Of = $dated.Groups['of'].Value; Who = [pscustomobject]@{ Key = $dated.Groups['who'].Value }; Day = $dated.Groups['day'].Value; Said = "$($fact.Text)"; Several = $false } }
             continue
         }
-        foreach ($read in @(Read-LambekComparison -Sentence (("$($fact.Text)".Trim()) -replace '[.!;]+\s*$', '') -Language $Language | Where-Object { $_ })) {
+        foreach ($read in @(Read-LambekComparison -Sentence (("$($fact.Text)".Trim()) -replace '[.!;]+\s*$', '') -Language $Language -Told | Where-Object { $_ })) {
             # (a sentence of several kept once for each two: each read back as the two it was kept for)
             if ($read.Kind -ne 'compare') { continue }
             if ($fact.PSObject.Properties['Core'] -and "$($fact.Core)".StartsWith('compare(') -and "$($fact.Core)" -ne "$(Get-LambekComparisonForm -Item $read)|") { continue }
@@ -454,24 +522,27 @@ function ConvertTo-LambekComparisonFact {
 
     # A sentence of the message, kept as a thing told, said back as it was said
     $form = Get-LambekComparisonForm -Item $Item
+    # (a correction is kept without the words that take back, "non, en fait": what it says, as it said it)
+    $text = $Sentence.Original
+    if ($Sentence.PSObject.Properties['Correcting'] -and $Sentence.Correcting -and $Item.Said) { $text = $Item.Said }
     return [pscustomobject]@{
         Action     = 'verb:comparison'
         Parameters = [ordered]@{}
-        What       = $Sentence.Original
+        What       = $text
         Agent      = 'other'
         Name       = ''
         Wish       = $false
         Time       = $null
         Day        = $null
         Told       = $null
-        Text       = $Sentence.Original
+        Text       = $text
         Said       = $null
         Language   = $Language
         Hash       = $null
         Negated    = $false
         Core       = "$form|"
         Form       = $form
-        Joined     = $Sentence.Original
+        Joined     = $text
     }
 }
 
@@ -511,6 +582,32 @@ function Resolve-LambekComparisonMessage {
         # (a sentence of several said back once)
         $once = @(Select-LambekComparisonOnce -Items $facts -Key { param($f) "$($f.Joined)" })
         $lines.Add(($say[$shape] -f (@($once | ForEach-Object { Format-LambekFact -Fact $_ -Language $Language -Register 'vous' }) -join ' ')))
+        # A correction ("non, en fait Max n'est pas plus grand que Tom") takes back what was told before of the same two,
+        # of the same thing or of its contrary ("plus petit"): it is replaced, the journal keeps both, and it is said;
+        # then what had been concluded from it and no longer follows
+        $gone = [System.Collections.Generic.List[object]]::new()
+        $pairs = (Get-LambekAntonym -Language $Language).Pairs
+        foreach ($entry in @($now | Where-Object { $_.Item.Kind -eq 'compare' -and $_.Fact -and -not "$($_.Item.Of)".StartsWith('time:') })) {
+            $correcting = $Items | Where-Object { [object]::ReferenceEquals($_.Item, $entry.Item) } | Select-Object -First 1
+            if (-not ($correcting -and $correcting.Sentence.PSObject.Properties['Correcting'] -and $correcting.Sentence.Correcting)) { continue }
+            $contrary = $null
+            $of = @($entry.Item.Of) + @(if ($pairs.TryGetValue("$($entry.Item.Of)", [ref] $contrary)) { $contrary })
+            $two = @("$($entry.Item.Greater.Key)", "$($entry.Item.Smaller.Key)") | Sort-Object
+            foreach ($old in @($known | Where-Object { $_.Item.Kind -eq 'compare' -and "$($_.Item.Of)" -in $of })) {
+                $both = @("$($old.Item.Greater.Key)", "$($old.Item.Smaller.Key)") | Sort-Object
+                if (($both -join '|') -ne ($two -join '|')) { continue }
+                if (@($gone | Where-Object { [object]::ReferenceEquals($_, $old.Fact) }).Count -gt 0) { continue }
+                $gone.Add($old.Fact)
+                Set-LambekToldReplaced -Fact $old.Fact -By $entry.Fact
+            }
+        }
+        if ($gone.Count -gt 0) {
+            if ($data['Replaced']) { $lines.Add($data['Replaced']) }
+            foreach ($fact in @(Select-LambekComparisonOnce -Items $gone.ToArray() -Key { param($f) "$($f.Joined)|$($f.Text)" })) { $lines.Add("- $(Format-LambekFact -Fact $fact -Language $Language -Register 'vous' -Bare)") }
+            $all = @(@($known | Where-Object { $fact = $_.Fact; @($gone | Where-Object { [object]::ReferenceEquals($_, $fact) }).Count -eq 0 }) + @($now))
+            $fallen = @(Get-LambekDerivationFallen -Gone $gone.ToArray() -Statements $null -Atoms @{} -Keys @() -Extra $now)
+            Add-LambekFallenLine -Lines $lines -Fallen $fallen -Data $data
+        }
         # (one done before another and after it is no clash: one may do it more than once)
         foreach ($entry in @($now | Where-Object { $_.Item.Kind -eq 'compare' -and -not "$($_.Item.Of)".StartsWith('time:') })) {
             $back = Find-LambekComparisonPath -Known $all -Of $entry.Item.Of -From "$($entry.Item.Smaller.Key)" -To "$($entry.Item.Greater.Key)" -Strict:(& $equal $entry.Item) -Language $Language

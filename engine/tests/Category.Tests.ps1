@@ -1724,6 +1724,87 @@ Describe 'General rules told in words' {
         }
     }
 
+    Context 'One told not more than another, and a comparison corrected' {
+
+        It 'reads one told not more as the other being at least as much' {
+            Tell "Max n'est pas plus grand que Tom."
+            Ask 'Max est-il plus grand que Tom ?' | Should -Be (@('Non.', "Parce que vous m'avez dit :", "- Max n'est pas plus grand que Tom.") -join "`n")
+            (Ask 'Tom est-il plus grand que Max ?') -join ' ' | Should -BeLike 'Je ne peux pas le conclure*'
+        }
+
+        It 'reads one told not as much as the other being more' {
+            Tell "Max n'est pas aussi grand que Tom."
+            (Ask 'Tom est-il plus grand que Max ?') -join ' ' | Should -BeLike 'Oui : Tom est plus grand que Max.*'
+        }
+
+        It 'says at once that one told more and not more cannot both be true, and answers neither' {
+            Tell "Max est plus grand que Tom. Max n'est pas plus grand que Tom."
+            (Ask 'Max est-il plus grand que Tom ?') -join ' ' | Should -BeLike 'Ce que vous m*se contredit*'
+        }
+
+        It 'takes back with a correction what was told of the same two, and says what no longer holds' {
+            Tell 'Rex est plus grand que Max. Max est plus grand que Tom.'
+            $null = Ask 'Rex est-il plus grand que Tom ?'
+            Ask "Non, en fait Max n'est pas plus grand que Tom." | Should -Be (@(
+                    "C'est noté. Max n'est pas plus grand que Tom. Je m'en souviendrai."
+                    "Je remplace ce que vous m'aviez dit :"
+                    '- Max est plus grand que Tom.'
+                    "Ce que j'en avais conclu ne tient plus :"
+                    '- Rex est plus grand que Tom.'
+                ) -join "`n")
+            (Ask 'Rex est-il plus grand que Tom ?') -join ' ' | Should -BeLike 'Je ne peux pas le conclure*'
+            (Ask 'Rex est-il plus grand que Max ?') -join ' ' | Should -BeLike 'Oui*'
+        }
+
+        It 'takes back what was told of the same two with the contrary word, never answering yes again' {
+            Tell 'Rex est plus grand que Max.'
+            (Ask 'Non, en fait Rex est plus petit que Max.') -join ' ' | Should -BeLike "*Je remplace ce que vous m'aviez dit :*- Rex est plus grand que Max.*"
+            (Ask 'Rex est-il plus grand que Max ?') -join ' ' | Should -BeLike 'Non : Max est plus grand que Rex.*'
+        }
+
+        It 'keeps what still follows from what the correction says' {
+            Tell 'Rex est plus grand que Max. Max est plus grand que Tom.'
+            $null = Ask 'Rex est-il plus grand que Tom ?'
+            (Ask 'Non, en fait Max est aussi grand que Tom.') -join ' ' | Should -Not -BeLike '*ne tient plus*'
+            (Ask 'Rex est-il plus grand que Tom ?') -join ' ' | Should -BeLike 'Oui*'
+        }
+
+        It 'corrects a comparison in a language Lambek learned: <Correct>' -ForEach @(
+            @{ Told = 'Rex ist größer als Max. Max ist größer als Tom.'; Asked = 'Ist Rex größer als Tom?'; Correct = 'Nein, Max ist nicht größer als Tom.'; Said = '*- Max ist größer als Tom*Ich weiß nicht.*- Rex ist größer als Tom.'; Yes = 'Ja*' }
+            @{ Told = 'Rex es más grande que Max. Max es más grande que Tom.'; Asked = '¿Es Rex más grande que Tom?'; Correct = 'No, en realidad Max no es más grande que Tom.'; Said = '*- Max es más grande que Tom*No sé.*- Rex es más grande que Tom.'; Yes = 'Sí*' }
+        ) {
+            Tell $Told
+            (Ask $Asked) -join ' ' | Should -BeLike $Yes
+            (Ask $Correct) -join ' ' | Should -BeLike $Said
+            (Ask $Asked) -join ' ' | Should -Not -BeLike $Yes
+        }
+
+        It 'reads an adjective said in its comparative by itself, as the language learned it: <Told>' -ForEach @(
+            @{ Language = 'pt'; Told = 'Rex é maior que Max. Max é maior que Tom.'; Asked = 'Rex é maior que Tom?'; Yes = 'Sim*' }
+            @{ Language = 'fr'; Told = 'Rex est meilleur que Max. Max est meilleur que Tom.'; Asked = 'Rex est-il meilleur que Tom ?'; Yes = 'Oui : Rex est meilleur que Tom.*' }
+        ) {
+            Tell $Told
+            (Ask $Asked) -join ' ' | Should -BeLike $Yes
+        }
+
+        It 'never reads a word of a language it reads as a slip of a word of another, whichever it read the message in first' {
+            Tell 'Rex es mejor que Max. Max es mejor que Tom.'
+            (Ask '¿Es Rex mejor que Tom?') -join ' ' | Should -BeLike 'Sí. Rex es mejor que Tom.*'
+        }
+
+        It 'forgets how many of a kind, and says what was concluded from it' {
+            Tell 'Au moins trois chats sont noirs.'
+            $null = Ask 'Au moins deux chats sont-ils noirs ?'
+            Ask "Oublie qu'au moins trois chats sont noirs." | Should -Be (@(
+                    "J'ai oublié ce que vous m'aviez dit :"
+                    '- « Au moins trois chats sont noirs »'
+                    "Ce que j'en avais conclu ne tient plus :"
+                    '- Au moins deux chats sont noirs.'
+                ) -join "`n")
+            (Ask 'Au moins deux chats sont-ils noirs ?') -join ' ' | Should -BeLike 'Je ne peux pas le conclure*'
+        }
+    }
+
     Context 'One said to be more than another' {
 
         It 'follows more from one to the next, and says what it rests on' {

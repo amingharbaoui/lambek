@@ -2014,7 +2014,8 @@
         "Less": ["moins"],
         "Than": ["que", "qu"],
         "As": ["aussi"],
-        "Like": ["que", "qu"]
+        "Like": ["que", "qu"],
+        "Comparatives": ["meilleur", "meilleure", "meilleures", "meilleurs", "moindre", "moindres", "pire", "pires"]
       },
       "Causes": [
         "parce que",

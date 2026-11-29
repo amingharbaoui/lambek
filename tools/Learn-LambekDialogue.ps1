@@ -100,6 +100,44 @@ if ($lists['Speaker'].Count -eq 0) {
 }
 $copulas = @($logic.Copulas)
 $auxiliaries = @(foreach ($form in $lists['Auxiliaries']) { $model.LemmaFor($form, @($model.Tags[$form])[0]) }) | Sort-Object -Unique
+function Get-LambekLearnedComparative {
+    param([string[]] $English, [string[]] $Other, [object] $Model, [object] $EnglishModel, [string[]] $Than, [string[]] $More)
+
+    # The adjectives said in their comparative by themselves (Comparing.Comparatives), as above
+    $tagsOf = {
+        param($found, [string] $word)
+        $tags = $null
+        if ($found -and $found.Tags.TryGetValue($word, [ref] $tags)) { return @($tags) }
+        return @()
+    }
+    $thanSet = @($Than | ForEach-Object { "$_".ToLowerInvariant() })
+    $moreSet = @($More | ForEach-Object { "$_".ToLowerInvariant() })
+    $counts = @{}
+    for ($i = 0; $i -lt [Math]::Min($English.Count, $Other.Count); $i++) {
+        $said = @($English[$i].ToLowerInvariant() -split "[^\p{L}']+" | Where-Object { $_ })
+        $at = [Array]::IndexOf($said, 'than')
+        if ($at -lt 1) { continue }
+        if (@(& $tagsOf $EnglishModel $said[$at - 1] | Where-Object { "$_" -match '^ADJ\|.*Degree=Cmp' }).Count -eq 0) { continue }
+        $words = @($Other[$i].ToLowerInvariant() -split "[^\p{L}]+" | Where-Object { $_ })
+        for ($j = 1; $j -lt $words.Count; $j++) {
+            if ($words[$j] -notin $thanSet -and (ConvertTo-LambekLearnedPlain $words[$j]) -notin $thanSet) { continue }
+            $before = $words[$j - 1]
+            if ($before -in $moreSet -or (ConvertTo-LambekLearnedPlain $before) -in $moreSet) { continue }
+            if ($j -ge 2 -and ($words[$j - 2] -in $moreSet -or (ConvertTo-LambekLearnedPlain $words[$j - 2]) -in $moreSet)) { continue }
+            if (@(& $tagsOf $Model $before | Where-Object { "$_".StartsWith('ADJ|') }).Count -eq 0) { continue }
+            $counts[$before] = 1 + $(if ($counts.ContainsKey($before)) { $counts[$before] } else { 0 })
+        }
+    }
+    return @($counts.Keys | Where-Object { $counts[$_] -ge 5 } | Sort-Object)
+}
+
+function ConvertTo-LambekLearnedPlain {
+    param([string] $Word)
+    # (a word without its accents, as the words learned are kept)
+    $decomposed = $Word.Normalize([Text.NormalizationForm]::FormD)
+    return (-join @($decomposed.ToCharArray() | Where-Object { [Globalization.CharUnicodeInfo]::GetUnicodeCategory($_) -ne [Globalization.UnicodeCategory]::NonSpacingMark })).ToLowerInvariant()
+}
+
 $plain = { param($words) @($words | ForEach-Object { & $module { param($t) ConvertTo-LambekNormalizedText -Text $t } $_ } | Where-Object { $_ } | Sort-Object -Unique) }
 
 $categories = $dialogue['Categories']
@@ -221,6 +259,11 @@ $general['Comparing'] = [ordered]@{
     As = & $plain @(if ($equal) { $equal[0] })
     Like = & $plain @(if ($equal) { $equal[1] })
 }
+# (and the adjectives said in their comparative by themselves, "maior", "migliore", which its treebanks do not mark
+# Degree=Cmp: the words they tag as adjectives met just before the word for "than", with no word for "more" or "less"
+# before them, where English says one of its comparatives just before "than" ("bigger than"); each met five times)
+$general['Comparing']['Comparatives'] = & $plain (Get-LambekLearnedComparative -English $englishSide -Other $otherSide -Model $model `
+        -EnglishModel (& $module { Get-LambekFormModel -Language 'en' }) -Than @($general['Comparing']['Than']) -More (@($general['Comparing']['More']) + @($general['Comparing']['Less'])))
 $general['NounLinks'] = & $plain $ofForms
 foreach ($name in 'Speakers', 'Addressee', 'Articles', 'Determiners') { if ($dialogue.Contains($name)) { $dialogue[$name] = $general[$(if ($name -eq 'Articles') { 'Determiners' } else { $name })] } }
 $dialogue['Articles'] = & $plain $lists['Definite']

@@ -226,6 +226,9 @@ with (`tools/Learn-LambekDialogue.ps1`, Native/DialogueWords.cs), nothing in it 
   one it says most often. Short answers, with what they rest on after them: a sentence not in the translated
   sentences is not said.
 - How it says that one is of a kind: the form of the copula found after a name where English says "<name> is a ...".
+- The adjectives said in their comparative by themselves ("maior", "migliore": Comparing.Comparatives): the words
+  its treebanks tag as adjectives met just before the word for "than", with no word for "more" or "less" before them,
+  in the sentences of Tatoeba where English says one of its comparatives just before "than", each met five times.
 - The verb that asks to forget a thing told ("vergessen", "olvidar", "dimenticare", "esquecer", "vergeten"): from the
   dictionaries of the languages (`Data/Dictionaries`, whose senses are shared through the Collaborative Interlingual
   Index), the one-word verb that shares the most senses with English "forget"; of several, the one said the most often

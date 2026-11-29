@@ -514,7 +514,8 @@
         "Less": ["minder"],
         "Than": ["dan"],
         "As": ["zo"],
-        "Like": ["als"]
+        "Like": ["als"],
+        "Comparatives": ["beter", "erger", "goedkoper", "groter", "jonger", "kleiner", "langer", "makkelijker", "ouder", "sneller", "sterker"]
       },
       "Causes": [],
       "Impersonal": [],

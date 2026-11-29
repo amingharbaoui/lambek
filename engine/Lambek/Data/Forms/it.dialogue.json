@@ -720,7 +720,8 @@
         "Less": ["meno"],
         "Than": ["di"],
         "As": ["tanto"],
-        "Like": ["quanto"]
+        "Like": ["quanto"],
+        "Comparatives": ["felice", "maggiore", "migliore", "migliori", "prima"]
       },
       "Causes": [],
       "Impersonal": [],

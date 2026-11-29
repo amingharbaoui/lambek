@@ -693,7 +693,8 @@
         "Less": ["menos"],
         "Than": ["que"],
         "As": ["tan"],
-        "Like": ["como"]
+        "Like": ["como"],
+        "Comparatives": ["mayor", "mayores", "mejor", "mejores", "menor", "peor"]
       },
       "Causes": [],
       "Impersonal": [],

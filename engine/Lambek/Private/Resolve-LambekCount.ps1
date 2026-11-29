@@ -128,7 +128,12 @@ function Test-LambekCountWithin {
 }
 
 function Resolve-LambekCountQuestion {
-    param([pscustomobject] $Ask, [string] $Language)
+    param(
+        [pscustomobject] $Ask,
+        [string] $Language,
+        # Only what the answer is, in the four values, and nothing said or kept: for a conclusion worked out again
+        [switch] $Check
+    )
 
     $data = (Get-LambekCategoryVocabulary -Language $Language).Data
     $say = (Get-LambekLexicon -Language $Language).Dialogue.Say
@@ -184,6 +189,7 @@ function Resolve-LambekCountQuestion {
         if ($beyond) { $no += $beyond }
     }
     $asked = @(@($least, $most) | Where-Object { $null -ne $_ }).Count
+    if ($Check) { return Get-LambekVerdict -For ($no.Count -eq 0 -and $yes.Count -eq $asked) -Against ($no.Count -gt 0) }
     $lines = [System.Collections.Generic.List[string]]::new()
     $list = {
         param($found)
@@ -216,6 +222,12 @@ function Resolve-LambekCountQuestion {
         $steps = & $list $yes
         $concluded = @(if ($null -ne $least) { ConvertTo-LambekCountForm -Item $ask -Way 'least' }; if ($null -ne $most) { ConvertTo-LambekCountForm -Item $ask -Way 'most' })
         Set-LambekLastProof -Facts @($steps | Where-Object { $_ } | Select-Object -Unique) -Conclusion $concluded -Forms @(& $forms $yes)
+        # (what is concluded, and what it rests on, kept so that what falls with a thing taken back can be said: the
+        # sentence asked, said as told, "au moins deux chats sont noirs")
+        $statement = ConvertTo-LambekOtherSide -Text $ask.Statement -Language $Language -Register 'vous'
+        if (-not $statement) { $statement = $ask.Statement }
+        Add-LambekDerivation -Item $ask -Key ($concluded -join ' ') -Verdict 'true' -Sentence "$statement".Trim().TrimEnd('.') `
+            -Facts @($steps | Where-Object { $_ } | Select-Object -Unique) -Check @{ Kind = 'count'; Ask = [pscustomobject]@{ Item = $ask }; Language = $Language }
     }
     else {
         Set-LambekLastProof

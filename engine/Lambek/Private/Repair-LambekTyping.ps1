@@ -83,6 +83,14 @@ function Repair-LambekTyping {
                 # (nor a word the language was learned to talk with: "noch" of "noch ... noch")
                 if ((Get-LambekDialogueWord -Language $other).Contains($plain)) { return $word }
             }
+            # (nor a word of the dictionary or the forms model of any other language Lambek reads, whichever the message
+            # was read in first: "mejor" is no slip of "major")
+            foreach ($other in @(Get-LambekAvailableLanguage | Where-Object { $_ -notin $others })) {
+                $words = Get-LambekDictionary -Language $other
+                if ($words -and @($words.Lemmas($lower, $other)).Count -gt 0) { return $word }
+                $forms = Get-LambekFormModel -Language $other
+                if ($forms -and $forms.Lexicon -and $forms.Lexicon.Forms.ContainsKey($lower)) { return $word }
+            }
             if ($capital) { return (Repair-LambekCapital -Word $word -Index $match.Index -Text $Text -Language $Language -Lexicon $lexicon -Changes $changes -Shift $shift) }
             $near = @($dictionary.Near($lower, $Language, 1))
             # (one form of the dictionary, and no word Lambek is spoken with or the language says often one slip away

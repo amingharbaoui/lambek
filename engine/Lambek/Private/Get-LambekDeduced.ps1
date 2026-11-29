@@ -173,18 +173,25 @@ function Add-LambekDerivation {
 }
 
 function Get-LambekDerivationVerdict {
-    param([object] $Derivation)
+    param(
+        [object] $Derivation,
+        # (what is told now and not kept yet, as entries {Fact; Item}: a correction, read with what is still told)
+        [object[]] $Extra
+    )
 
     # What a conclusion of a comparison or of a belief is now, worked out again by the part that answered it from what
     # is still told: true, false, both or none (Get-LambekVerdict)
     $check = $Derivation.Check
     if ($check.Kind -eq 'compare') {
         $ask = $check.Ask
-        $all = @(Get-LambekComparisonKnown -Language $check.Language)
+        $all = @(@(Get-LambekComparisonKnown -Language $check.Language) + @($Extra | Where-Object { $_ -and $_.Item.Kind -in 'compare', 'dated' }))
         $equal = [bool] ($ask.PSObject.Properties['Equal'] -and $ask.Equal)
         $yes = Find-LambekComparisonPath -Known $all -Of $ask.Of -From "$($ask.Greater.Key)" -To "$($ask.Smaller.Key)" -Strict:(-not $equal) -Language $check.Language
         $no = $(if ("$($ask.Of)".StartsWith('time:')) { $null } else { Find-LambekComparisonPath -Known $all -Of $ask.Of -From "$($ask.Smaller.Key)" -To "$($ask.Greater.Key)" -Strict:$equal -Language $check.Language })
         return Get-LambekVerdict -For ([bool] $yes) -Against ([bool] $no)
+    }
+    if ($check.Kind -eq 'count') {
+        return Resolve-LambekCountQuestion -Ask $check.Ask -Language $check.Language -Check
     }
     if ($check.Kind -eq 'belief') {
         return Resolve-LambekCategoryBelief -Items @($check.Entry) -Known @(Get-LambekCategoryKnown -Language $check.Language) -Language $check.Language -Check
@@ -193,7 +200,14 @@ function Get-LambekDerivationVerdict {
 }
 
 function Get-LambekDerivationFallen {
-    param([object[]] $Gone, [object] $Statements, [hashtable] $Atoms, [string[]] $Keys)
+    param(
+        [object[]] $Gone,
+        [object] $Statements,
+        [hashtable] $Atoms,
+        [string[]] $Keys,
+        # (what is told now and not kept yet, for a conclusion worked out again by its own part: Get-LambekDerivationVerdict)
+        [object[]] $Extra
+    )
 
     # The conclusions of this conversation that rested on a thing taken back and no longer follow from what is still told
     # (each worked out again: one that still holds by something else stays). They are forgotten as concluded; each says
@@ -218,14 +232,16 @@ function Get-LambekDerivationFallen {
         $opposite = $false
         if ($derivation.PSObject.Properties['Check'] -and $derivation.Check) {
             # (a comparison or a belief: worked out again by its own part; what now says both still says it)
-            $now = Get-LambekDerivationVerdict -Derivation $derivation
+            $now = Get-LambekDerivationVerdict -Derivation $derivation -Extra $Extra
             $still = $now -in $derivation.Verdict, 'both'
             $opposite = $now -in 'true', 'false' -and $now -ne $derivation.Verdict
         }
         else {
             $individual = $(if ($derivation.Item.Individual) { "$($derivation.Item.Individual.Key)" } else { '' })
             $still = $null
-            if ([LambekCategories]::Satisfiable($Statements)) {
+            # (none given: what is taken back is no thing one is, which a conclusion of the categories rested on)
+            if ($null -eq $Statements) { $still = $true }
+            elseif ([LambekCategories]::Satisfiable($Statements)) {
                 $still = [LambekCategories]::Shortest($Statements, (Get-LambekCategoryOpposite -Item $derivation.Item -Atoms $Atoms -Individual $individual -No:($derivation.Verdict -eq 'false')), $Keys, [LambekCategories]::DefaultBudget)
                 if (-not $still) { $opposite = [bool] [LambekCategories]::Shortest($Statements, (Get-LambekCategoryOpposite -Item $derivation.Item -Atoms $Atoms -Individual $individual -No:($derivation.Verdict -ne 'false')), $Keys, [LambekCategories]::DefaultBudget) }
             }

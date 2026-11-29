@@ -744,7 +744,8 @@
         "Less": ["weniger"],
         "Than": ["als"],
         "As": ["so"],
-        "Like": ["wie"]
+        "Like": ["wie"],
+        "Comparatives": ["alter", "besser", "besseres", "billiger", "einfacher", "englisch", "franzosisch", "fruher", "grosser", "hoher", "kleiner", "langer", "leichter", "neuer", "schlimmer", "schneller", "schoner", "spater", "starker", "weiter"]
       },
       "Causes": [],
       "Impersonal": [],

@@ -646,7 +646,8 @@
         "Less": ["menos"],
         "Than": ["que"],
         "As": ["tao"],
-        "Like": ["quanto"]
+        "Like": ["quanto"],
+        "Comparatives": ["maior", "maiores", "melhor", "melhores", "menor", "pior"]
       },
       "Causes": [],
       "Impersonal": [],
