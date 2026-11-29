@@ -21,7 +21,8 @@
       of logic (<language>.logic).
     - What it answers, from the sentences translated from English (Tatoeba): "Yes." is "Ja.", "No." is "Nein.",
       "I don't know." is "Ich weiss nicht.", "I understand." is "Ich verstehe.", "Why?" is "Warum?", "That can't be
-      true." is "Das kann nicht wahr sein." (said before sentences told that cannot all be true). Short answers, the
+      true." is "Das kann nicht wahr sein." (said before sentences told that cannot all be true), and "I forgot it." is
+      "Ich habe es vergessen." (said before a thing told that it forgets). Short answers, the
       proof after them: a sentence that is not said in the translated sentences is not said.
     - The words that take back what was told ("Nein", "Ich habe mich geirrt", "Eigentlich"), from the same sentences:
       the language's "No.", its "I was wrong.", and how it starts where English starts with "Actually,".
@@ -242,6 +243,9 @@ if ($no) { $categories['NoShort'] = $no; $categories['No'] = $no }
 if ($unknown) { $categories['Unknown'] = $unknown; $categories['WhoUnknown'] = $unknown; $dialogue['Say']['NotKnown'] = $unknown }
 if ($understood) { $dialogue['Say']['Noted'] = "$understood {0}"; $dialogue['Say']['NotedHere'] = "$understood {0}" }
 if ($cannot) { $categories['Clash'] = $cannot; $categories['Contradiction'] = $cannot }
+# (what it says when it forgets a thing told, before it: the sentence the language says for "I forgot it.")
+$forgot = & $phrase 'I forgot it.'
+if ($forgot) { $categories['Forgot'] = $forgot }
 # (what was told is said back in the user's own words, as they were written: no marks of quotation, which differ
 # from one language to another)
 $dialogue['Say']['Quote'] = '{0}'

@@ -1211,6 +1211,7 @@
       "Fallen": "Ce que j'en avais conclu ne tient plus :",
       "Forgot": "J'ai oublié ce que vous m'aviez dit :",
       "ForgotNone": "Je ne trouve pas cela dans ce que vous m'avez dit : je n'oublie rien.",
+      "ForgotCannot": "Je ne sais pas encore oublier cette sorte de phrase : je n'oublie rien.",
       "Contrary": "D'après les dictionnaires ({2}), « {0} » est le contraire de « {1} ».",
       "Circle": "D'après le dictionnaire ({2}), « {0} » est une sorte de « {1} ».",
       "YesWords": [

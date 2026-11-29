@@ -146,7 +146,17 @@ function Get-LambekVerdict {
 }
 
 function Add-LambekDerivation {
-    param([object] $Item, [string] $Verdict, [string] $Sentence, [object[]] $Facts)
+    param(
+        [object] $Item,
+        [string] $Verdict,
+        [string] $Sentence,
+        [object[]] $Facts,
+        # What the conclusion is, the same however it was asked (else the shape of the item, for the categories)
+        [string] $Key,
+        # How it is worked out again when what it rested on is taken back, by the part that answered it: a comparison
+        # (@{ Kind = 'compare'; Ask; Language }) or a belief (@{ Kind = 'belief'; Entry; Language }); else the categories
+        [hashtable] $Check
+    )
 
     # What was concluded in this conversation, and the things told it rested on: the graph of what holds by what, so that
     # when one of them is taken back, it can be said which conclusions fell with it ("Rex aboie" rested on "Rex est un
@@ -157,16 +167,37 @@ function Add-LambekDerivation {
     if (-not $script:Derivations.ContainsKey($here)) { $script:Derivations[$here] = [System.Collections.Generic.List[object]]::new() }
     $list = $script:Derivations[$here]
     # (asked again: the last answer stands for it)
-    $key = Get-LambekCategorySignature -Item $Item
+    $key = $(if ($Key) { $Key } else { Get-LambekCategorySignature -Item $Item })
     for ($i = $list.Count - 1; $i -ge 0; $i--) { if ($list[$i].Key -eq $key) { $list.RemoveAt($i) } }
-    $list.Add([pscustomobject]@{ Key = $key; Item = $Item; Verdict = $Verdict; Sentence = $Sentence; Facts = @($Facts) })
+    $list.Add([pscustomobject]@{ Key = $key; Item = $Item; Verdict = $Verdict; Sentence = $Sentence; Facts = @($Facts); Check = $Check; Opposite = $false })
+}
+
+function Get-LambekDerivationVerdict {
+    param([object] $Derivation)
+
+    # What a conclusion of a comparison or of a belief is now, worked out again by the part that answered it from what
+    # is still told: true, false, both or none (Get-LambekVerdict)
+    $check = $Derivation.Check
+    if ($check.Kind -eq 'compare') {
+        $ask = $check.Ask
+        $all = @(Get-LambekComparisonKnown -Language $check.Language)
+        $equal = [bool] ($ask.PSObject.Properties['Equal'] -and $ask.Equal)
+        $yes = Find-LambekComparisonPath -Known $all -Of $ask.Of -From "$($ask.Greater.Key)" -To "$($ask.Smaller.Key)" -Strict:(-not $equal) -Language $check.Language
+        $no = $(if ("$($ask.Of)".StartsWith('time:')) { $null } else { Find-LambekComparisonPath -Known $all -Of $ask.Of -From "$($ask.Smaller.Key)" -To "$($ask.Greater.Key)" -Strict:$equal -Language $check.Language })
+        return Get-LambekVerdict -For ([bool] $yes) -Against ([bool] $no)
+    }
+    if ($check.Kind -eq 'belief') {
+        return Resolve-LambekCategoryBelief -Items @($check.Entry) -Known @(Get-LambekCategoryKnown -Language $check.Language) -Language $check.Language -Check
+    }
+    return 'none'
 }
 
 function Get-LambekDerivationFallen {
     param([object[]] $Gone, [object] $Statements, [hashtable] $Atoms, [string[]] $Keys)
 
     # The conclusions of this conversation that rested on a thing taken back and no longer follow from what is still told
-    # (each worked out again: one that still holds by something else stays). They are forgotten as concluded
+    # (each worked out again: one that still holds by something else stays). They are forgotten as concluded; each says
+    # whether what is told now says the contrary of it (Opposite)
     if ($null -eq $script:Derivations -or @($Gone).Count -eq 0) { return @() }
     $here = Get-LambekTold
     if (-not $script:Derivations.ContainsKey($here)) { return @() }
@@ -184,14 +215,51 @@ function Get-LambekDerivationFallen {
         $derivation = $list[$i]
         $rested = @($derivation.Facts | Where-Object { $fact = $_; @($Gone | Where-Object { & $same $fact $_ }).Count -gt 0 })
         if ($rested.Count -eq 0) { continue }
-        $individual = $(if ($derivation.Item.Individual) { "$($derivation.Item.Individual.Key)" } else { '' })
-        $still = $null
-        if ([LambekCategories]::Satisfiable($Statements)) {
-            $still = [LambekCategories]::Shortest($Statements, (Get-LambekCategoryOpposite -Item $derivation.Item -Atoms $Atoms -Individual $individual -No:($derivation.Verdict -eq 'false')), $Keys, [LambekCategories]::DefaultBudget)
+        $opposite = $false
+        if ($derivation.PSObject.Properties['Check'] -and $derivation.Check) {
+            # (a comparison or a belief: worked out again by its own part; what now says both still says it)
+            $now = Get-LambekDerivationVerdict -Derivation $derivation
+            $still = $now -in $derivation.Verdict, 'both'
+            $opposite = $now -in 'true', 'false' -and $now -ne $derivation.Verdict
         }
-        if (-not $still) { $fallen.Insert(0, $derivation); $list.RemoveAt($i) }
+        else {
+            $individual = $(if ($derivation.Item.Individual) { "$($derivation.Item.Individual.Key)" } else { '' })
+            $still = $null
+            if ([LambekCategories]::Satisfiable($Statements)) {
+                $still = [LambekCategories]::Shortest($Statements, (Get-LambekCategoryOpposite -Item $derivation.Item -Atoms $Atoms -Individual $individual -No:($derivation.Verdict -eq 'false')), $Keys, [LambekCategories]::DefaultBudget)
+                if (-not $still) { $opposite = [bool] [LambekCategories]::Shortest($Statements, (Get-LambekCategoryOpposite -Item $derivation.Item -Atoms $Atoms -Individual $individual -No:($derivation.Verdict -ne 'false')), $Keys, [LambekCategories]::DefaultBudget) }
+            }
+        }
+        if (-not $still) {
+            $derivation.Opposite = $opposite
+            # (one said as the very thing taken back, "Max est plus grand que Tom" for "Tom n'est pas plus grand que
+            # Max": no longer held, and not said again)
+            $plain = ConvertTo-LambekNormalizedText -Text "$($derivation.Sentence)"
+            $derivation | Add-Member -NotePropertyName Same -NotePropertyValue (@($Gone | Where-Object { $_.PSObject.Properties['Text'] -and (ConvertTo-LambekNormalizedText -Text "$($_.Text)") -eq $plain }).Count -gt 0) -Force
+            $fallen.Insert(0, $derivation)
+            $list.RemoveAt($i)
+        }
     }
     return @($fallen)
+}
+
+function Add-LambekFallenLine {
+    param([System.Collections.Generic.List[string]] $Lines, [object[]] $Fallen, [System.Collections.IDictionary] $Data)
+
+    # What had been concluded and no longer holds, said after what was taken back: "Ce que j'en avais conclu ne tient
+    # plus : - Rex aboie." A language that learned no sentence for it says it does not know them now ("No se."), only
+    # of those that what is told now does not say the contrary of
+    $header = $Data['Fallen']
+    $said = @($Fallen | Where-Object { -not ($_.PSObject.Properties['Same'] -and $_.Same) })
+    if (-not $header) {
+        $unknown = "$($Data['Unknown'])"
+        if (-not $unknown -or $unknown -match '\{0\}') { return }
+        $header = $unknown
+        $said = @($said | Where-Object { -not $_.Opposite })
+    }
+    if ($said.Count -eq 0) { return }
+    $Lines.Add($header)
+    foreach ($one in $said) { $Lines.Add("- $($one.Sentence.Substring(0, 1).ToUpperInvariant())$($one.Sentence.Substring(1)).") }
 }
 
 function Get-LambekLastProof {

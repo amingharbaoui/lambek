@@ -1,5 +1,11 @@
 function Resolve-LambekCategoryBelief {
-    param([object[]] $Items, [object[]] $Known, [string] $Language)
+    param(
+        [object[]] $Items,
+        [object[]] $Known,
+        [string] $Language,
+        # Only what the answer is, in the four values, and nothing said or kept: for a conclusion worked out again
+        [switch] $Check
+    )
 
     # "Alice croit-elle que Tom est noir ?": answered from what Alice was told to believe, and to know, alone; never
     # from what is so, nor from what anyone else believes ("Alice croit que tous les chats sont noirs", "Alice croit que
@@ -53,6 +59,7 @@ function Resolve-LambekCategoryBelief {
     $askedSign = "$(& $inner $said)"
     $denied = @($told | Where-Object { $_.Fact -and $_.Item.Kind -eq 'notbelieve' -and (& $held $_.Item) -and (& $inner $_.Item.Content) -eq $askedSign })
     $verdict = Get-LambekVerdict -For ($answer -eq 'yes') -Against ($answer -eq 'no' -or $denied.Count -gt 0)
+    if ($Check) { return $verdict }
 
     $lines = [System.Collections.Generic.List[string]]::new()
     if ($verdict -eq 'both' -and $denied.Count -gt 0) {
@@ -94,5 +101,11 @@ function Resolve-LambekCategoryBelief {
     if ($answer -eq 'no') { $concluded.Kind = $opposite[$said.Kind] }
     Set-LambekLastProof -Facts @($used | ForEach-Object { $_.Fact }) -Conclusion @(& $believed $concluded) `
         -Forms @($used | ForEach-Object { & $believed (& $content $_.Item) }) -Least $found -Verdict $verdict
+    # (what is concluded, and the beliefs it rests on, kept so that what falls with a thing taken back can be said; only
+    # yes, said as a sentence of the one who believes it)
+    if ($answer -eq 'yes' -and $sentence) {
+        Add-LambekDerivation -Item $ask -Key "belief:$holder|$askedSign" -Verdict 'true' -Sentence $sentence -Facts @($used | ForEach-Object { $_.Fact }) `
+            -Check @{ Kind = 'belief'; Entry = $asked[0]; Language = $Language }
+    }
     return [pscustomobject]@{ Language = $Language; Reply = ($lines -join "`n"); Facts = $facts }
 }

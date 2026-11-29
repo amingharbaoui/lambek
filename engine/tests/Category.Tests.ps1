@@ -1044,16 +1044,78 @@ Describe 'General rules told in words' {
         }
 
         It 'forgets in a language Lambek learned: <Forget>' -ForEach @(
-            @{ Told = 'Rex ist ein Hund. Alle Hunde bellen.'; Asked = 'Bellt Rex?'; Forget = 'Vergiss, dass Rex ein Hund ist.'; Said = '*- Rex ist ein Hund.'; Yes = 'Ja*' }
-            @{ Told = 'Rex es un perro. Todos los perros ladran.'; Asked = '¿Ladra Rex?'; Forget = 'Olvida que Rex es un perro.'; Said = '*- Rex es un perro.'; Yes = 'Sí*' }
-            @{ Told = 'Rex è un cane. Tutti i cani abbaiano.'; Asked = 'Rex abbaia?'; Forget = 'Dimentica che Rex è un cane.'; Said = '*- Rex è un cane.'; Yes = 'Sì*' }
-            @{ Told = 'Rex é um cão. Todos os cães ladram.'; Asked = 'Rex ladra?'; Forget = 'Esquece que Rex é um cão.'; Said = '*- Rex é um cão.'; Yes = 'Sim*' }
-            @{ Told = 'Rex is een hond. Alle honden blaffen.'; Asked = 'Blaft Rex?'; Forget = 'Vergeet dat Rex een hond is.'; Said = '*- Rex is een hond.'; Yes = 'Ja*' }
+            @{ Told = 'Rex ist ein Hund. Alle Hunde bellen.'; Asked = 'Bellt Rex?'; Forget = 'Vergiss, dass Rex ein Hund ist.'; Said = 'Ich habe es vergessen.*- Rex ist ein Hund.*Ich weiß nicht.*- Rex bellt.'; Yes = 'Ja*' }
+            @{ Told = 'Rex es un perro. Todos los perros ladran.'; Asked = '¿Ladra Rex?'; Forget = 'Olvida que Rex es un perro.'; Said = 'Lo olvidé.*- Rex es un perro.*No sé.*- Rex ladra.'; Yes = 'Sí*' }
+            @{ Told = 'Rex è un cane. Tutti i cani abbaiano.'; Asked = 'Rex abbaia?'; Forget = 'Dimentica che Rex è un cane.'; Said = "L'ho dimenticato.*- Rex è un cane.*Non lo so.*- Rex abbaia."; Yes = 'Sì*' }
+            @{ Told = 'Rex é um cão. Todos os cães ladram.'; Asked = 'Rex ladra?'; Forget = 'Esquece que Rex é um cão.'; Said = 'Eu esqueci.*- Rex é um cão.*Não sei.*- Rex ladra.'; Yes = 'Sim*' }
+            @{ Told = 'Rex is een hond. Alle honden blaffen.'; Asked = 'Blaft Rex?'; Forget = 'Vergeet dat Rex een hond is.'; Said = 'Ik ben het vergeten.*- Rex is een hond.*Ik weet het niet.*- Rex blaft.'; Yes = 'Ja*' }
         ) {
             Tell $Told
             (Ask $Asked) -join ' ' | Should -BeLike $Yes
             (Ask $Forget) -join ' ' | Should -BeLike $Said
             (Ask $Asked) -join ' ' | Should -Not -BeLike $Yes
+        }
+
+        It 'forgets one compared with another, and what was concluded from it' {
+            Tell 'Rex est plus grand que Max. Max est plus grand que Tom.'
+            $null = Ask 'Rex est-il plus grand que Tom ?'
+            Ask 'Oublie que Max est plus grand que Tom.' | Should -Be (@(
+                    "J'ai oublié ce que vous m'aviez dit :"
+                    '- Max est plus grand que Tom.'
+                    "Ce que j'en avais conclu ne tient plus :"
+                    '- Rex est plus grand que Tom.'
+                ) -join "`n")
+            (Ask 'Rex est-il plus grand que Tom ?') -join ' ' | Should -BeLike 'Je ne peux pas le conclure*'
+            (Ask 'Rex est-il plus grand que Max ?') -join ' ' | Should -BeLike 'Oui*'
+        }
+
+        It 'never says again as fallen the very thing forgotten' {
+            Tell 'Max est plus grand que Tom.'
+            (Ask 'Tom est-il plus grand que Max ?') -join ' ' | Should -BeLike 'Non*'
+            Ask 'Oublie que Max est plus grand que Tom.' | Should -Be (@("J'ai oublié ce que vous m'aviez dit :", '- Max est plus grand que Tom.') -join "`n")
+        }
+
+        It 'forgets what someone believes, and what was concluded she believes' {
+            Tell 'Alice croit que Rex est un chien. Alice croit que tous les chiens aboient.'
+            $null = Ask 'Alice croit-elle que Rex aboie ?'
+            Ask "Oublie qu'Alice croit que Rex est un chien." | Should -Be (@(
+                    "J'ai oublié ce que vous m'aviez dit :"
+                    '- « Alice croit que Rex est un chien »'
+                    "Ce que j'en avais conclu ne tient plus :"
+                    '- Alice croit que Rex aboie.'
+                ) -join "`n")
+            (Ask 'Alice croit-elle que Rex aboie ?') -join ' ' | Should -BeLike 'Je ne peux pas le conclure*'
+        }
+
+        It 'forgets one compared with another in English' {
+            Tell 'Rex is taller than Max. Max is taller than Tom.'
+            $null = Ask 'Is Rex taller than Tom?'
+            (Ask 'Forget that Max is taller than Tom.') -join ' ' | Should -BeLike 'I have forgotten what you told me:*- Max is taller than Tom.*no longer holds:*- Rex is taller than Tom.'
+        }
+
+        It 'forgets in a language Lambek learned, one compared with another and what someone believes: <Forget>' -ForEach @(
+            @{ Told = 'Rex ist größer als Max. Max ist größer als Tom.'; Asked = 'Ist Rex größer als Tom?'; Forget = 'Vergiss, dass Max größer als Tom ist.'; Said = 'Ich habe es vergessen.*- Max ist größer als Tom*Ich weiß nicht.*- Rex ist größer als Tom.' }
+            @{ Told = 'Alice cree que Rex es un perro. Alice cree que todos los perros ladran.'; Asked = '¿Cree Alice que Rex ladra?'; Forget = 'Olvida que Alice cree que Rex es un perro.'; Said = 'Lo olvidé.*- Alice cree que Rex es un perro.*No sé.*- Alice cree que Rex ladra.' }
+        ) {
+            Tell $Told
+            $null = Ask $Asked
+            (Ask $Forget) -join ' ' | Should -BeLike $Said
+        }
+
+        It 'says in a language Lambek learned what it no longer knows after a correction' {
+            Tell 'Rex es un perro. Todos los perros ladran.'
+            $null = Ask '¿Ladra Rex?'
+            (Ask 'No, en realidad Rex es un gato.') -join ' ' | Should -BeLike '*- Rex es un perro.*No sé.*- Rex ladra.'
+        }
+
+        It 'says it cannot forget yet a sentence told in a way it does not forget, and forgets nothing' {
+            Tell 'Rex est un chien si Max est un chat.'
+            Ask 'Oublie que Rex est un chien.' | Should -Be "Je ne sais pas encore oublier cette sorte de phrase : je n'oublie rien."
+        }
+
+        It 'forgets one of a sentence told of several, said alone' {
+            Tell 'Rex et Max sont des chiens.'
+            Ask 'Oublie que Rex est un chien.' | Should -Be (@("J'ai oublié ce que vous m'aviez dit :", '- Rex est un chien.') -join "`n")
         }
 
         It 'reads a form of the verb as the dictionary of the language does' {

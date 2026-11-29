@@ -2456,15 +2456,11 @@ function Resolve-LambekCategoryMessage {
                 foreach ($line in & $read $smallest) { $lines.Add($line) }
             }
         }
-        # What had been concluded from what was taken back and no longer follows: said, and no longer held (a language
-        # that has learned no words for it says nothing of it yet)
-        if ($goneFacts.Count -gt 0 -and $data['Fallen']) {
+        # What had been concluded from what was taken back and no longer follows: said, and no longer held
+        if ($goneFacts.Count -gt 0) {
             $keys = [string[]] @($premises | ForEach-Object { Get-LambekCategorySignature -Item $_.Item })
             $fallen = @(Get-LambekDerivationFallen -Gone $goneFacts.ToArray() -Statements $statements -Atoms $atoms -Keys $keys)
-            if ($fallen.Count -gt 0) {
-                $lines.Add($data['Fallen'])
-                foreach ($one in $fallen) { $lines.Add("- $($one.Sentence.Substring(0, 1).ToUpperInvariant())$($one.Sentence.Substring(1)).") }
-            }
+            Add-LambekFallenLine -Lines $lines -Fallen $fallen -Data $data
         }
         Set-LambekLastProof
         return [pscustomobject]@{ Language = $Language; Reply = ($lines -join "`n"); Facts = $facts }

@@ -604,11 +604,19 @@ function Resolve-LambekComparisonMessage {
         & $proof (@(@($yes) + @($no))) ([string[]] @((Get-LambekComparisonForm -Item $ask), (Get-LambekComparisonForm -Item $ask -Not))) 'both'
         return [pscustomobject]@{ Language = $Language; Reply = ($lines -join "`n"); Facts = $facts }
     }
+    # (what is concluded, and what it rests on, kept so that what falls with a thing taken back can be said)
+    $derive = {
+        param($path, [string] $concluded, [string] $verdict)
+        if ($ask.Kind -ne 'askcompare' -or -not $concluded) { return }
+        Add-LambekDerivation -Item $ask -Key (Get-LambekComparisonForm -Item $ask) -Verdict $verdict -Sentence $concluded `
+            -Facts @(& $once $path | ForEach-Object { $_.Fact } | Where-Object { $_ }) -Check @{ Kind = 'compare'; Ask = $ask; Language = $Language }
+    }
     if ($verdict -eq 'true') {
         $lines.Add(($data['Yes'] -f (& $sentence $said)))
         if ($data['Because']) { $lines.Add($data['Because']) }
         & $listed $yes
         & $proof $yes (Get-LambekComparisonForm -Item $ask) 'true'
+        & $derive $yes $said 'true'
         return [pscustomobject]@{ Language = $Language; Reply = ($lines -join "`n"); Facts = $facts }
     }
     if ($verdict -eq 'false') {
@@ -618,6 +626,7 @@ function Resolve-LambekComparisonMessage {
             $back = ConvertTo-LambekOtherSide -Text $ask.Back -Language $Language -Register 'vous'
             if (-not $back) { $back = $ask.Back }
             $lines.Add(($data['No'] -f (& $sentence $back.Trim().TrimEnd('.'))))
+            & $derive $no $back.Trim().TrimEnd('.') 'false'
         }
         else { $lines.Add($data['NoShort']) }
         if ($data['Because']) { $lines.Add($data['Because']) }

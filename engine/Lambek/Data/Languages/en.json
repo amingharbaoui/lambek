@@ -1056,6 +1056,7 @@
       "Fallen": "What I had concluded from it no longer holds:",
       "Forgot": "I have forgotten what you told me:",
       "ForgotNone": "I cannot find that in what you told me: I forget nothing.",
+      "ForgotCannot": "I cannot forget that kind of sentence yet: I forget nothing.",
       "Contrary": "From the dictionaries ({2}), \"{0}\" is the opposite of \"{1}\".",
       "Circle": "From the dictionary ({2}), \"{0}\" is a kind of \"{1}\".",
       "YesWords": [
