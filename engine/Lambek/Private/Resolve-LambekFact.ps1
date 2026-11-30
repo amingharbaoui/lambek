@@ -186,7 +186,7 @@ function Resolve-LambekFact {
         }
         if (-not $asked -and -not $asking) { return $null }
     }
-    $read = Resolve-LambekFactReading -Plain $plain -Asked $asked -Languages $languages
+    $read = Resolve-LambekFactReading -Plain $plain -Asked $asked -Languages $languages -Text $Text
     if ($read) { return $read }
     return Resolve-LambekFactQuery -Plain $plain -Asked $asked -Languages $languages
 }
@@ -196,7 +196,7 @@ function Resolve-LambekFactReading {
     # one thing, and small words. A word left over ("the largest", "and Italy", "in 1500") and nothing is said: what is
     # asked is then more than one fact. Pin: the name of a thing already known (found by a question around this one:
     # "ou est ne [l'auteur de Germinal]"), which names that thing only
-    param([string] $Plain, [bool] $Asked, [string[]] $Languages, [string] $PinName, [object] $Pin)
+    param([string] $Plain, [bool] $Asked, [string[]] $Languages, [string] $PinName, [object] $Pin, [string] $Text)
 
     $base = Get-LambekFactBase
     $plain = $Plain
@@ -317,6 +317,18 @@ function Resolve-LambekFactReading {
             if (-not $reply) { $reply = $said }
         }
         if (-not $reply) { return $null }
+        # (a first name said alone that names many: which one is asked, and nothing is read)
+        # (the name as it was written: "Napoleon" with its accent)
+        $writtenName = "$($reply.Candidate.Mention.Name)"
+        foreach ($token in @("$Text" -split '[^\p{L}\p{N}]+' | Where-Object { $_ })) { if ([LambekFacts]::Plain($token) -ceq $writtenName) { $writtenName = $token; break } }
+        $writtenName = "$($writtenName.Substring(0, 1).ToUpperInvariant())$($writtenName.Substring(1))"
+        if ($reply.PSObject.Properties['Which'] -and $reply.Which) {
+            if (@((Get-LambekTold).ToArray() | Where-Object { " $([LambekFacts]::Plain("$($_.Text)")) ".Contains(" $($reply.Candidate.Mention.Name) ") }).Count -gt 0) {
+                if (-not $facts['NotTold']) { return $null }
+                return [pscustomobject]@{ Language = $language; Reply = ($facts['NotTold'] -f $writtenName); Fact = $null }
+            }
+            return [pscustomobject]@{ Language = $language; Reply = ($facts['Which'] -f $writtenName); Fact = $null }
+        }
 
         # What the user told comes first. Told about the same fact in this conversation, it is said, then what Wikidata
         # says; told something else about the same name ("Minou est un chat"), the conversation answers, not Wikidata
@@ -328,7 +340,11 @@ function Resolve-LambekFactReading {
                 $plainTold = " $([LambekFacts]::Plain("$($_.Text)")) "
                 @($cues | Where-Object { $plainTold.Contains(" $_ ") }).Count -gt 0
             })
-        if ($toldName.Count -gt 0 -and $toldSame.Count -eq 0) { return $null }
+        if ($toldName.Count -gt 0 -and $toldSame.Count -eq 0) {
+            # (said so, and nothing guessed: "Tom est un chat", then "quand Tom est-il ne ?")
+            if (-not $facts['NotTold']) { return $null }
+            return [pscustomobject]@{ Language = $language; Reply = ($facts['NotTold'] -f $writtenName); Fact = $null }
+        }
         $lines = [System.Collections.Generic.List[string]]::new()
         foreach ($fact in $toldSame) { $lines.Add(($facts['Told'] -f "$($fact.Text)".Trim().TrimEnd('.'))) }
         $lines.Add($reply.Reply)
@@ -372,7 +388,15 @@ function Get-LambekFactReply {
     # The thing: the best known of those the name names, when it is far better known than the next one; a person
     # named by the last word of their name only when that is clear beyond doubt
     $things = @($Candidate.Things)
+    # A first name said alone ("Tom") names one person only when that one is far better known than all others given
+    # it ("Napoleon"); else it is asked which one is meant, never guessed
+    $given = [bool] ($mention.PSObject.Properties['Given'] -and $mention.Given)
     $ratio = $(if ($mention.Surname) { 3 } else { 2 })
+    if ($given -and ($property -eq 'Description' -or $things[0].Links -lt 50 -or ($things.Count -gt 1 -and $things[0].Links -lt $ratio * $things[1].Links))) {
+        if (-not $Facts['Which']) { return $null }
+        $name = "$($mention.Name)"
+        return [pscustomobject]@{ Reply = ($Facts['Which'] -f $name); Which = $true; Candidate = $Candidate }
+    }
     if ($mention.Surname -and ($property -eq 'Description' -or $things[0].Links -lt 50)) { return $null }
     if ($things.Count -gt 1 -and $things[0].Links -lt $ratio * $things[1].Links) { return $null }
     $thing = $things[0]

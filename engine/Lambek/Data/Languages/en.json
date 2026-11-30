@@ -2418,6 +2418,8 @@
   "Facts": {
     "Source": "Wikidata",
     "Told": "You told me: \"{0}\".",
+    "NotTold": "You told me about {0}, but not that: I don't know.",
+    "Which": "I know several people called {0}: which one do you mean? Tell me their full name.",
     "According": ", according to Wikidata",
     "Openers": [
       "hi",

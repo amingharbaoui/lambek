@@ -174,6 +174,16 @@ function New-LambekPlan {
 
                     Send-LambekProgress -Stage 'Match' -Step ($i + 1) -Percent (100 * (2 + 3 * $i) / $units)
                     $card = $request | Resolve-LambekIntent -Referent $Referent
+                    # An action is chosen only for an order: a message of one sentence the router reads as something
+                    # told, naming no file, never becomes one ("Tom es muy particular con respecto a la ropa que
+                    # lleva": "lleva" is no order to move files)
+                    if ($route -and $route.Act -eq 'Tell' -and -not $route.Files -and $clauses.Count -eq 1 -and
+                        $card.PSObject.Properties['Action'] -and $card.Action -and $card.Act -eq 'Order') {
+                        Add-LambekTrace -Trace $trace -Clock $clock -Stage 'Read' -Detail "no action: read as $($route.Act) ($($card.Action) left)" -Step ($i + 1)
+                        $card.Action = $null
+                        $card.Status = 'Unknown'
+                        $card.Act = 'Report'
+                    }
                     $grammar = 'does not reduce to s'
                     if ($card.IsSentence) { $grammar = 'reduces to s' }
                     Add-LambekTrace -Trace $trace -Clock $clock -Stage 'Type' -Detail "$($card.Types) $grammar" -Step ($i + 1)

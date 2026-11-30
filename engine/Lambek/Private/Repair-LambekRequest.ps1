@@ -29,8 +29,18 @@ function Repair-LambekRequest {
     # The grammar is the judge: a correction is kept only when the sentence explains more with it,
     # the cheapest typing slip first. Paths, names and numbers never change.
     $done = [System.Collections.Generic.HashSet[string]]::new()
+    # (a word of the language is no slip unless the message names a folder, a file or an extension, or the router reads
+    # it as an order: "Rex is slow" is told, and never becomes "Rex is show", an order to list files; "a mae dele" never
+    # "a mae del", an order to delete; "delet the fils in C:\Temp" still means files)
+    $named = @($current.Request.Entities | Where-Object { $_.Type -in 'path', 'filename', 'extension' }).Count -gt 0
+    $route = $null
+    $routed = $false
     foreach ($token in @(Get-LambekUnplacedToken -Reading $current)) {
         if (-not $done.Add($token)) { continue }
+        if (-not $named -and $current.Request.Language -and $current.Request.Language -ne 'auto' -and (Test-LambekKnownWord -Word $token.ToLowerInvariant() -Languages @($current.Request.Language))) {
+            if (-not $routed) { $route = Get-LambekRoute -Text $Original -Language $current.Request.Language; $routed = $true }
+            if (-not ($route -and $route.Act -eq 'Order')) { continue }
+        }
 
         $best = $current
         $bestCost = 0.0
@@ -207,7 +217,10 @@ function Repair-LambekFromDictionary {
             # A synonym, or a form of a known word, is that word. A meaning next to it is only proposed:
             # the user says yes before anything is read that way, when the senses are frequent enough to ask
             # and only when the word can only lead to reading: a synonym of a change is asked first ("withdraw" is not always "remove")
-            if (($candidate.Relation -eq 'form' -or ($named -and $candidate.Relation -eq 'synonym')) -and (Get-LambekVerbRisk -Word $candidate.Word -Lexicon $lexicon) -eq 'low') {
+            # (a synonym only by the most frequent sense of the word: "appeler" means "enumerer" in its seventh sense of
+            # thirty-six, and "appelle rapport.txt bilan.txt" is no order to list files)
+            $main = $candidate.Relation -eq 'form' -or @($dictionary.Senses($candidate.From, $language, 'v'))[0] -eq $candidate.Synset
+            if ($main -and ($candidate.Relation -eq 'form' -or ($named -and $candidate.Relation -eq 'synonym')) -and (Get-LambekVerbRisk -Word $candidate.Word -Lexicon $lexicon) -eq 'low') {
                 $Corrections.Add($found)
                 $Current = $reading
             }

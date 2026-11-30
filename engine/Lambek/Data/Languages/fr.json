@@ -2916,6 +2916,8 @@
   "Facts": {
     "Source": "Wikidata",
     "Told": "Vous m'avez dit : « {0} ».",
+    "NotTold": "Vous m'avez parlé de {0}, mais pas de cela : je ne sais pas.",
+    "Which": "Je connais plusieurs personnes appelées {0} : de laquelle parlez-vous ? Dites-moi son nom en entier.",
     "According": ", d'après Wikidata",
     "Openers": [
       "salut",

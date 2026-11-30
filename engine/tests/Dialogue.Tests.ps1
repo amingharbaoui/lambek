@@ -70,6 +70,49 @@ Describe 'Dialogue act' {
         $card.Action | Should -BeNullOrEmpty
     }
 
+    It 'never takes a word of the language for a slip of the word of an action, nor a sentence told for an order: <Text>' -ForEach @(
+        @{ Text = 'Rex is slow.' }
+        @{ Text = 'The car is slow.' }
+        @{ Text = 'Tom é mais alto que a mãe dele.' }
+        @{ Text = 'Tom es muy particular con respecto a la ropa que lleva.' }
+        @{ Text = 'Tom made it on time.' }
+        @{ Text = 'It was Tom who showed me how to do this.' }
+        @{ Text = 'Le château a été détruit pendant la révolution française.' }
+        @{ Text = 'La Sorcière Noire enlève Fantaghiro et compte bien l''exécuter.' }
+        @{ Text = 'Pendant ce temps la police recherche un tueur.' }
+        @{ Text = 'Voici la liste des pistes de l''album.' }
+        @{ Text = 'Ich dachte nicht, dass du es schaffen würdest.' }
+    ) {
+        $plan = New-LambekPlan $Text
+        # (what it was told goes, so the tests after read with nothing told)
+        & (Get-Module Lambek) { Clear-LambekTold; $script:Told = $null }
+        @($plan.Steps | Where-Object { $_.Action }).Count | Should -Be 0
+    }
+
+    It 'still reads an order said with a name to call: <Text>' -ForEach @(
+        @{ Text = 'Lambek, supprime les logs'; Action = 'files.delete' }
+        @{ Text = 'efface les vieux logs'; Action = 'files.delete' }
+        @{ Text = 'list the files'; Action = 'files.list' }
+        @{ Text = 'the .log files in C:\Temp must be deleted'; Action = 'files.delete' }
+        @{ Text = 'I would like the .tmp files in C:\Temp deleted'; Action = 'files.delete' }
+        @{ Text = 'the .log files in C:\Temp need to be moved to D:\Archive'; Action = 'files.move' }
+        @{ Text = 'ecris un script'; Action = 'code.generate' }
+    ) {
+        $plan = New-LambekPlan $Text
+        & (Get-Module Lambek) { Clear-LambekTold; $script:Told = $null }
+        @($plan.Steps | ForEach-Object { $_.Action }) | Should -Contain $Action
+    }
+
+    It 'never reads a question as told, nor a word by a rare sense of it: <Text>' -ForEach @(
+        @{ Text = 'combien de livres a écrit Victor Hugo ?' }
+        @{ Text = 'appelle rapport.txt "bilan.txt" à la place' }
+    ) {
+        $plan = New-LambekPlan $Text
+        & (Get-Module Lambek) { Clear-LambekTold; $script:Told = $null }
+        @($plan.Steps | Where-Object { $_.Action }).Count | Should -Be 0
+        @($plan.Steps | Where-Object { $_.Act -eq 'Report' }).Count | Should -Be 0
+    }
+
     It 'says how it read the sentence, and proposes no request in its place' {
         $plan = New-LambekPlan 'she deleted her account last week'
         $plan.Steps[0].Act | Should -Be 'Report'

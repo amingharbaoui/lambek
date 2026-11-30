@@ -67,7 +67,58 @@ function Get-LambekDialogueAct {
         # "the delete key is broken", "la liste des courses": an article right before it makes the verb a noun
         if ($entities.Count -eq 0 -and $verb -gt 0) {
             $before = $tokens[$verb - 1]
-            if ($before -in @($dialogue['Determiners']) -or ($verb -eq 1 -and $before -in @($dialogue['Articles']))) { return & $act 'Other' 'noun' }
+            # (an article anywhere right before it too, after a word that is no verb of an action: "voici la liste")
+            if ($before -in @($dialogue['Determiners']) -or ($verb -eq 1 -and $before -in @($dialogue['Articles'])) -or
+                ($verb -ge 2 -and $before -in @($dialogue['Articles']) -and ($verb - 2) -notin $verbs)) { return & $act 'Other' 'noun' }
+        }
+    }
+
+    # "Le chateau a ete detruit", "Tom made it on time", "la police recherche un tueur": the verb of the action is said
+    # as the forms model of the language reads it in the sentence, in the past, as a participle or in the future, or
+    # in the third person right after a noun or a name, its subject: something told, never an order. (A verb in the
+    # present alone is not enough: "efface les vieux logs" reads as one too, and is an order)
+    # (a question is never told: "combien de livres a ecrit Victor Hugo ?"; nor an order set in another frame, which
+    # is said as such later: "Paul veut afficher...", "hier, Paul a voulu...")
+    $model = Get-LambekFormModel -Language $Request.Language
+    if ($model -and $verbs.Count -gt 0 -and "$($Request.Original)".Trim() -and "$($Request.Original)".Trim() -notmatch '\?$' -and
+        -not (Get-LambekRequestFrame -Request $Request -Grammar $Grammar)) {
+        $readings = @($model.ReadText("$($Request.Original)") | Where-Object { "$($_.Upos)" -ne 'PUNCT' -or "$($_.Form)" -eq ',' })
+        # (the readings, words only, are those of the tokens, one for one, or nothing is said here)
+        $wordsRead = @($readings | Where-Object { "$($_.Upos)" -ne 'PUNCT' })
+        $same = $wordsRead.Count -eq $tokens.Count
+        for ($i = 0; $same -and $i -lt $tokens.Count; $i++) {
+            $form = ConvertTo-LambekNormalizedText -Text "$($wordsRead[$i].Form)"
+            if ($form -ne $tokens[$i] -and $tokens[$i] -notmatch '^_[a-z]+_$') { $same = $false }
+        }
+        if ($same) {
+            # (a word the model only guesses never decides: "ecris" without its accent is no participle; and a verb
+            # wished or due before it makes it the thing asked: "the files must be deleted", "I would like them deleted")
+            foreach ($verb in $verbs) {
+                if ($wordsRead[$verb].Doubt) { continue }
+                $wished = @($wordsRead[0..([math]::Max(0, $verb - 1))] | Where-Object { $_ -ne $wordsRead[$verb] -and "$($_.Upos)" -in 'VERB', 'AUX' -and "|$($_.Feats)|" -match '\|(VerbForm=Inf|Mood=Cnd|Mood=Sub)\|' }).Count -gt 0
+                if ($wished) { continue }
+                $feats = "|$($wordsRead[$verb].Feats)|"
+                if ($feats -match '\|Tense=(Past|Fut)\|' -or ($feats -match '\|VerbForm=Part\|' -and $feats -notmatch '\|VerbForm=Inf\|')) { return & $act 'Report' 'form' }
+            }
+            # (and so is a sentence whose verbs before the one of the action say the past or the future, "Ich dachte
+            # nicht, dass...", or whose first verb is said in the third person right after a noun, a name or the
+            # adjective of one, its subject: "La Sorciere Noire enleve...", with no comma between: "Paul, efface..."
+            # calls Paul)
+            $first = $verbs[0]
+            $finite = $null
+            for ($i = 0; $i -lt $wordsRead.Count; $i++) {
+                $feats = "|$($wordsRead[$i].Feats)|"
+                if ("$($wordsRead[$i].Upos)" -notin 'VERB', 'AUX' -or $feats -notmatch '\|VerbForm=Fin\|' -or $wordsRead[$i].Doubt) { continue }
+                if ($i -lt $first -and $feats -match '\|Tense=(Past|Fut)\|') { return & $act 'Report' 'form' }
+                if ($null -eq $finite) { $finite = $i }
+            }
+            if ($null -ne $finite -and $finite -gt 0 -and $finite -le $first) {
+                $feats = "|$($wordsRead[$finite].Feats)|"
+                $at = [Array]::IndexOf($readings, $wordsRead[$finite])
+                $before = $(if ($at -gt 0) { $readings[$at - 1] } else { $null })
+                if (-not $wordsRead[$finite].Doubt -and $feats -match '\|Person=3\|' -and $feats -match '\|Mood=Ind\|' -and $before -and "$($before.Upos)" -in 'NOUN', 'PROPN', 'ADJ' -and
+                    $tokens[$finite - 1] -notin @($dialogue['Addressee'])) { return & $act 'Report' 'form' }
+            }
         }
     }
 

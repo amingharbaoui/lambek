@@ -60,6 +60,11 @@ BeforeAll {
         "K`tQ181799`tperson`t60", "L`tQ181799`tfr`tRichard Dreyfuss", "L`tQ181799`ten`tRichard Dreyfuss", "F`tQ181799`tP21`tQ6581097`t", "F`tQ181799`tP19`tQ1506999`t"
         "K`tQ1087121`tvalue`t0", "L`tQ1087121`tfr`tOrange", "L`tQ1087121`ten`tOrange"
         "K`tQ491350`tcity`t62", "L`tQ491350`tfr`tOrange", "L`tQ491350`ten`tOrange", "F`tQ491350`tP17`tQ30`t"
+        # (several people called Tom, one of them with "Tom" alone as a name; one Napoleon far better known than another)
+        "K`tQ90561312`tperson`t41", "L`tQ90561312`tfr`tTom Moore", "L`tQ90561312`ten`tTom Moore", "A`tQ90561312`tfr`tTom", "F`tQ90561312`tP569`t1920-04-30`t11"
+        "K`tQ2263`tperson`t150", "L`tQ2263`tfr`tTom Hanks", "L`tQ2263`ten`tTom Hanks", "F`tQ2263`tP569`t1956-07-09`t11"
+        "K`tQ517`tperson`t288", "L`tQ517`tfr`tNapoléon Ier", "L`tQ517`ten`tNapoleon", "A`tQ517`tfr`tNapoléon", "F`tQ517`tP569`t1769-08-15`t11"
+        "K`tQ7721`tperson`t128", "L`tQ7721`tfr`tNapoléon III", "L`tQ7721`ten`tNapoleon III", "F`tQ7721`tP569`t1808-04-20`t11"
     )
     $path = Join-Path $TestDrive 'world.facts.gz'
     $file = [IO.File]::Create($path)
@@ -89,6 +94,24 @@ Describe 'What Lambek knows of the world' {
     }
     AfterAll {
         InModuleScope Lambek { $script:FactBase = $null; Clear-LambekTold; $script:Told = $null; $script:Incognito = $false }
+    }
+
+    It 'asks which one is meant for a first name said alone, never guessing: <Text>' -ForEach @(
+        @{ Text = 'quand Tom est-il né ?'; Said = 'Je connais plusieurs personnes appelées Tom : de laquelle parlez-vous ? Dites-moi son nom en entier.' }
+        @{ Text = 'qui est Tom ?'; Said = 'Je connais plusieurs personnes appelées Tom : de laquelle parlez-vous ? Dites-moi son nom en entier.' }
+        @{ Text = 'When was Tom born?'; Said = 'I know several people called Tom: which one do you mean? Tell me their full name.' }
+    ) {
+        Ask $Text | Should -Be $Said
+    }
+
+    It 'names one person by a first name said alone only when far better known than all others given it' {
+        Ask 'quand Napoléon est-il né ?' | Should -Be "Napoléon Ier est né le 15 août 1769, d'après Wikidata."
+        Ask 'quand est né Tom Hanks ?' | Should -Be "Tom Hanks est né le 9 juillet 1956, d'après Wikidata."
+    }
+
+    It 'says it was told of a name but not of that, and reads nothing for it' {
+        $null = Ask 'Tom est un chat.'
+        Ask 'quand Tom est-il né ?' | Should -Be "Vous m'avez parlé de Tom, mais pas de cela : je ne sais pas."
     }
 
     It 'answers a question about the world from what it read, and says where it read it: <Text>' -ForEach @(

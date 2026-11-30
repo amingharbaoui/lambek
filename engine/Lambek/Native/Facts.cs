@@ -64,6 +64,8 @@ public sealed class LambekNameMention
     public LambekThing[] Things;
     // Only the last word of a person's name ("Mozart"), said alone
     public bool Surname;
+    // Only the first word of a person's name ("Tom"), said alone: a name many people are given
+    public bool Given;
 }
 
 // Where a phrase was found among the words of a sentence: the place it starts at, how many words it has
@@ -83,6 +85,7 @@ public sealed class LambekFacts
     readonly Dictionary<string, LambekThing> things = new Dictionary<string, LambekThing>(StringComparer.Ordinal);
     readonly Dictionary<string, List<LambekThing>> names = new Dictionary<string, List<LambekThing>>(StringComparer.Ordinal);
     readonly Dictionary<string, List<LambekThing>> surnames = new Dictionary<string, List<LambekThing>>(StringComparer.Ordinal);
+    readonly Dictionary<string, List<LambekThing>> givens = new Dictionary<string, List<LambekThing>>(StringComparer.Ordinal);
     readonly Dictionary<string, List<LambekThing>> pointing = new Dictionary<string, List<LambekThing>>(StringComparer.Ordinal);
     readonly Dictionary<string, List<LambekThing>> kinds = new Dictionary<string, List<LambekThing>>(StringComparer.Ordinal);
     int longest = 1;
@@ -150,10 +153,23 @@ public sealed class LambekFacts
             HashSet<string> own = new HashSet<string>(StringComparer.Ordinal);
             foreach (string label in thing.Labels.Values) { own.Add(Plain(label)); }
             foreach (string alias in thing.Aliases) { own.Add(Plain(alias)); }
+            // The first word of a person's name ("Tom" of "Tom Moore") names everyone given that name: kept apart, and
+            // an alias that is only that word ("Tom") is no name of that one person
+            HashSet<string> first = new HashSet<string>(StringComparer.Ordinal);
+            if (thing.Is("person"))
+            {
+                foreach (string label in thing.Labels.Values)
+                {
+                    string[] words = Plain(label).Split(' ');
+                    if (words.Length > 1 && words[0].Length >= 3) { first.Add(words[0]); }
+                }
+                foreach (string word in first) { Add(givens, word, thing); }
+            }
             foreach (string name in own)
             {
                 // A name of one or two letters is a word of the sentence, not a name ("a", "us")
                 if (name.Length < 3) { continue; }
+                if (first.Contains(name)) { continue; }
                 Add(names, name, thing);
                 int words = name.Split(' ').Length;
                 if (words > longest) { longest = words; }
@@ -182,7 +198,7 @@ public sealed class LambekFacts
             }
         }
         // The better known first: the order every answer is read in
-        foreach (Dictionary<string, List<LambekThing>> index in new[] { names, surnames, pointing, kinds })
+        foreach (Dictionary<string, List<LambekThing>> index in new[] { names, surnames, givens, pointing, kinds })
         {
             foreach (List<LambekThing> list in index.Values) { list.Sort(Better); }
         }
@@ -307,6 +323,8 @@ public sealed class LambekFacts
                 List<LambekThing> list;
                 if (names.TryGetValue(name, out list)) { found.Add(new LambekNameMention { Start = start, Length = length, Name = name, Things = list.ToArray() }); }
                 else if (length == 1 && surnames.TryGetValue(name, out list)) { found.Add(new LambekNameMention { Start = start, Length = 1, Name = name, Things = list.ToArray(), Surname = true }); }
+                // (and a first name said alone, beside what else the word names: "Tom" is a river too)
+                if (length == 1 && givens.TryGetValue(name, out list)) { found.Add(new LambekNameMention { Start = start, Length = 1, Name = name, Things = list.ToArray(), Given = true }); }
             }
         }
         return found.ToArray();
