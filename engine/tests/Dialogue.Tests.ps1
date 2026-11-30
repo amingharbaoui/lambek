@@ -82,6 +82,14 @@ Describe 'Dialogue act' {
         @{ Text = 'Pendant ce temps la police recherche un tueur.' }
         @{ Text = 'Voici la liste des pistes de l''album.' }
         @{ Text = 'Ich dachte nicht, dass du es schaffen würdest.' }
+        @{ Text = 'A los niños les gusta ver la televisión.' }
+        @{ Text = 'Hay momentos en los que te encuentro realmente interesante.' }
+        @{ Text = 'Perdón por lo que escribí, porque quería vomitar.' }
+        @{ Text = 'Hoy vamos a jugar al béisbol después del trabajo.' }
+        @{ Text = 'La población se ha duplicado en los últimos cinco años.' }
+        @{ Text = 'Het spijt me dat ik je zo lang heb laten wachten.' }
+        @{ Text = 'Het is uiteraard niet de bedoeling dat je in je schoolboek schrijft.' }
+        @{ Text = 'Ele passou a mão no cabelo dela.' }
     ) {
         $plan = New-LambekPlan $Text
         # (what it was told goes, so the tests after read with nothing told)

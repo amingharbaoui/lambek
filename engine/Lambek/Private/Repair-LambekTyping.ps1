@@ -171,9 +171,23 @@ function Test-LambekKnownWord {
         if ($words -and @($words.Lemmas($Word, $other)).Count -gt 0) { return $true }
         $forms = Get-LambekFormModel -Language $other
         if ($forms -and $forms.Lexicon -and $forms.Lexicon.Forms.ContainsKey($Word.ToLowerInvariant())) { return $true }
+        # (a word written without its accents is the word: "escribia" is "escribia" with its accent, never a slip)
+        if ($forms -and $forms.Lexicon -and (Get-LambekPlainForm -Language $other -Forms $forms).Contains($plain)) { return $true }
         if ((Get-LambekDialogueWord -Language $other).Contains($plain)) { return $true }
     }
     return $false
+}
+
+function Get-LambekPlainForm {
+    # The forms the model of a language knows, each without its accents, once
+    param([string] $Language, $Forms)
+
+    if ($null -eq $script:PlainForms) { $script:PlainForms = @{} }
+    if ($script:PlainForms.ContainsKey($Language)) { return , $script:PlainForms[$Language] }
+    $plainForms = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    foreach ($form in $Forms.Lexicon.Forms.Keys) { [void] $plainForms.Add((ConvertTo-LambekNormalizedText -Text "$form")) }
+    $script:PlainForms[$Language] = $plainForms
+    return , $plainForms
 }
 
 function Get-LambekDialogueWord {

@@ -135,6 +135,10 @@ function New-LambekPlan {
             $method = Expand-LambekMethod -Text $Text
             if ($method) { $clauses = @($method.Steps) }
             else { $clauses = @(Split-LambekClause -Text $Text) }
+            # (the clauses of one message are read in the language of the message: "Hoy vamos a jugar al beisbol" alone
+            # passes for English, and "del trabajo" after it for an order to delete)
+            $spokenIn = 'auto'
+            if (-not $method -and $clauses.Count -gt 1) { $spokenIn = (ConvertTo-LambekRequest -Text $Text).Language }
             Add-LambekTrace -Trace $trace -Clock $clock -Stage 'Split' -Detail "$($clauses.Count) step(s)"
             if (@($typing.Changes).Count -gt 0) {
                 Add-LambekTrace -Trace $trace -Clock $clock -Stage 'Read' -Detail "typed: $((@($typing.Changes) | ForEach-Object { "$($_.From)->$($_.To)" }) -join ' ')"
@@ -162,7 +166,7 @@ function New-LambekPlan {
                 $read = $clauses[$i]
                 $vague = $null
                 for ($pass = 0; $pass -lt 2; $pass++) {
-                    $request = ConvertTo-LambekRequest -Text $read
+                    $request = ConvertTo-LambekRequest -Text $read -Language $spokenIn
                     # (what the user wrote, before a vague word was read again with its threshold)
                     if ($pass -eq 0) { $written = $request }
                     $words = @($request.Entities | ForEach-Object { $_.Type }) -join ', '

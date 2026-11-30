@@ -135,6 +135,7 @@ $script:ProblemTrigger = $null
 $script:CategoryWords = $null
 $script:LogicWords = $null
 $script:DialogueWords = $null
+$script:PlainForms = $null
 $script:CategorySupport = $null
 $script:CategoryResolving = $false
 $script:CategoryMessage = $null

@@ -83,13 +83,34 @@ function Get-LambekDialogueAct {
     if ($model -and $verbs.Count -gt 0 -and "$($Request.Original)".Trim() -and "$($Request.Original)".Trim() -notmatch '\?$' -and
         -not (Get-LambekRequestFrame -Request $Request -Grammar $Grammar)) {
         $readings = @($model.ReadText("$($Request.Original)") | Where-Object { "$($_.Upos)" -ne 'PUNCT' -or "$($_.Form)" -eq ',' })
-        # (the readings, words only, are those of the tokens, one for one, or nothing is said here)
-        $wordsRead = @($readings | Where-Object { "$($_.Upos)" -ne 'PUNCT' })
-        $same = $wordsRead.Count -eq $tokens.Count
+        # (the readings, words only, are those of the tokens, one for one, or nothing is said here; a word the model
+        # reads as two, "no" as "em o", "al" as "a el", takes the first of them)
+        $read = @($readings | Where-Object { "$($_.Upos)" -ne 'PUNCT' })
+        $corrected = @($Request.Corrections | ForEach-Object { "$(ConvertTo-LambekNormalizedText -Text "$($_.From)")>$(ConvertTo-LambekNormalizedText -Text "$($_.To)")" })
+        $wordsRead = [System.Collections.Generic.List[object]]::new()
+        $same = $true
+        $j = 0
         for ($i = 0; $same -and $i -lt $tokens.Count; $i++) {
-            $form = ConvertTo-LambekNormalizedText -Text "$($wordsRead[$i].Form)"
-            if ($form -ne $tokens[$i] -and $tokens[$i] -notmatch '^_[a-z]+_$') { $same = $false }
+            if ($j -ge $read.Count) { $same = $false; break }
+            $form = ConvertTo-LambekNormalizedText -Text "$($read[$j].Form)"
+            $next = $(if ($i + 1 -lt $tokens.Count) { $tokens[$i + 1] } else { $null })
+            # (a word the reading corrected is the word written: "escribi" read as "escribe")
+            if ($form -eq $tokens[$i] -or "$form>$($tokens[$i])" -in $corrected) { $wordsRead.Add($read[$j]); $j++; continue }
+            # (a thing put in a place of its own, "_duration_" for "cinco anos", takes the words up to the next token)
+            if ($tokens[$i] -match '^_[a-z]+_$') {
+                $wordsRead.Add($read[$j]); $j++
+                while ($j -lt $read.Count -and $null -ne $next -and $next -notmatch '^_[a-z]+_$' -and (ConvertTo-LambekNormalizedText -Text "$($read[$j].Form)") -ne $next) { $j++ }
+                if ($null -eq $next) { $j = $read.Count }
+                continue
+            }
+            $after = $(if ($j + 2 -lt $read.Count) { ConvertTo-LambekNormalizedText -Text "$($read[$j + 2].Form)" } else { $null })
+            if ($j + 1 -lt $read.Count -and (($null -eq $next -and $j + 2 -eq $read.Count) -or ($null -ne $next -and ($after -eq $next -or $next -match '^_[a-z]+_$')))) {
+                $wordsRead.Add($read[$j]); $j += 2; continue
+            }
+            $same = $false
         }
+        if ($j -ne $read.Count) { $same = $false }
+        $wordsRead = @($wordsRead)
         if ($same) {
             # (a word the model only guesses never decides: "ecris" without its accent is no participle; and a verb
             # wished or due before it makes it the thing asked: "the files must be deleted", "I would like them deleted")
@@ -118,6 +139,34 @@ function Get-LambekDialogueAct {
                 $before = $(if ($at -gt 0) { $readings[$at - 1] } else { $null })
                 if (-not $wordsRead[$finite].Doubt -and $feats -match '\|Person=3\|' -and $feats -match '\|Mood=Ind\|' -and $before -and "$($before.Upos)" -in 'NOUN', 'PROPN', 'ADJ' -and
                     $tokens[$finite - 1] -notin @($dialogue['Addressee'])) { return & $act 'Report' 'form' }
+            }
+            # (an order opens with its verb, after a name called or a word of wish at most. A message naming no file
+            # whose verb of the action comes after a noun the packs do not know, "A los ninos les gusta ver la
+            # television", "Perdon por lo que escribi", or after another verb said, the verb of the action said too,
+            # "Hay momentos en los que te encuentro...", "Het is ... de bedoeling dat je in je schoolboek schrijft", is
+            # told: "les photos de vacances, trie-les" calls them first, and "could you delete...", "je veux que tu
+            # effaces..." wish it)
+            if ($entities.Count -eq 0 -and -not $wordsRead[$first].Doubt) {
+                $calledOrWished = @($tokens[0..([math]::Max(0, $first - 1))] | Where-Object { $_ -in @($dialogue['Wishes']) }).Count -gt 0
+                if ($first -gt 0 -and -not $calledOrWished) {
+                    $featsFirst = "|$($wordsRead[$first].Feats)|"
+                    $saidToo = $featsFirst -match '\|VerbForm=Fin\|' -and $featsFirst -match '\|Mood=Ind\|'
+                    # (or the verb of the action stands in a clause of another verb said: "Het spijt me dat ik je zo
+                    # lang heb laten wachten")
+                    $saidBefore = $false
+                    for ($i = 0; $i -lt $first; $i++) {
+                        $word = $wordsRead[$i]
+                        if ($word.Doubt) { continue }
+                        $at = [Array]::IndexOf($readings, $word)
+                        $comma = $at + 1 -lt $readings.Count -and "$($readings[$at + 1].Form)" -eq ','
+                        if ("$($word.Upos)" -in 'NOUN', 'PROPN' -and -not $typed.ContainsKey($i) -and -not $comma -and $tokens[$i] -notin @($dialogue['Addressee'])) { return & $act 'Report' 'subject' }
+                        $feats = "|$($word.Feats)|"
+                        $said = "$($word.Upos)" -in 'VERB', 'AUX' -and $feats -match '\|VerbForm=Fin\|' -and $feats -match '\|Mood=Ind\|'
+                        if ($saidToo -and $said) { return & $act 'Report' 'form' }
+                        if ($said) { $saidBefore = $true }
+                        if ($saidBefore -and "$($word.Upos)" -eq 'SCONJ') { return & $act 'Report' 'form' }
+                    }
+                }
             }
         }
     }

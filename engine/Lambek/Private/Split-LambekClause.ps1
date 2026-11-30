@@ -18,9 +18,9 @@ function Split-LambekClause {
             return "`0$($quotes.Count - 1)`0"
         })
 
-    # Sequence words in the seven languages, and ";" ("despues de" and "depois de" are "after", not "then";
+    # Sequence words in the seven languages, and ";" ("despues de", "despues del", "depois de", "depois do" are "after", not "then";
     # Dutch "dan" alone is also "than", so only "en dan")
-    $separator = '\s*(?:;|,?\s*\b(?:and then|then|after that|et ensuite|ensuite|puis|y luego|luego|y despu[e\u00E9]s(?!\s+de\b)|despu[e\u00E9]s(?!\s+de\b)|und dann|dann|danach|e poi|poi|quindi|en dan|daarna|vervolgens|e depois(?!\s+de\b)|depois(?!\s+de\b)|em seguida)\b)\s*'
+    $separator = '\s*(?:;|,?\s*\b(?:and then|then|after that|et ensuite|ensuite|puis|y luego|luego|y despu[e\u00E9]s(?!\s+del?\b)|despu[e\u00E9]s(?!\s+del?\b)|und dann|dann|danach|e poi|poi|quindi|en dan|daarna|vervolgens|e depois(?!\s+d[eoa]s?\b)|depois(?!\s+d[eoa]s?\b)|em seguida)\b)\s*'
     $clauses = [regex]::Split($masked, $separator, 'IgnoreCase')
 
     # "and" or "et" before an action word starts a new step: "list the files in C:\A and delete the .tmp files";
