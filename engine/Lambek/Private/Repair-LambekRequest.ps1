@@ -37,7 +37,11 @@ function Repair-LambekRequest {
     $routed = $false
     foreach ($token in @(Get-LambekUnplacedToken -Reading $current)) {
         if (-not $done.Add($token)) { continue }
-        if (-not $named -and $current.Request.Language -and $current.Request.Language -ne 'auto' -and (Test-LambekKnownWord -Word $token.ToLowerInvariant() -Languages @($current.Request.Language))) {
+        # (and a word of the language is changed only for a sentence then whole: "change the name of report.txt to
+        # summary.txt" never becomes "change the make of...", an order to create; "delet the fils in C:\Temp" becomes
+        # "delete the files in C:\Temp")
+        $known = $current.Request.Language -and $current.Request.Language -ne 'auto' -and (Test-LambekKnownWord -Word $token.ToLowerInvariant() -Languages @($current.Request.Language))
+        if ($known -and -not $named) {
             if (-not $routed) { $route = Get-LambekRoute -Text $Original -Language $current.Request.Language; $routed = $true }
             if (-not ($route -and $route.Act -eq 'Order')) { continue }
         }
@@ -51,6 +55,7 @@ function Repair-LambekRequest {
 
             $reading = Test-LambekReading -Text $changed -Original $Original -Language $Language
             if (-not (Test-LambekSameEntity -Before $current.Request -After $reading.Request)) { continue }
+            if ($known -and -not $reading.Grammar.IsSentence) { continue }
 
             # Candidates come cheapest first, so fewer defects is the only way to win
             if ($reading.Defects -lt $best.Defects) {

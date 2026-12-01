@@ -61,7 +61,7 @@
       "Name": "filename",
       "Priority": 45,
       "Kind": "text",
-      "Pattern": "(?<v>\\b[\\w-]*[A-Za-z][\\w-]*\\.[A-Za-z][A-Za-z0-9]{0,4}\\b)"
+      "Pattern": "(?<v>\\b(?![A-Za-z]\\.[A-Za-z]\\.)[\\w-]*[A-Za-z][\\w-]*\\.[A-Za-z][A-Za-z0-9]{0,4}\\b)"
     },
     {
       "Name": "size",

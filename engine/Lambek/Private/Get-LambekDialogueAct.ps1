@@ -146,6 +146,20 @@ function Get-LambekDialogueAct {
             # "Hay momentos en los que te encuentro...", "Het is ... de bedoeling dat je in je schoolboek schrijft", is
             # told: "les photos de vacances, trie-les" calls them first, and "could you delete...", "je veux que tu
             # effaces..." wish it)
+            # (a verb whose particle comes later is another verb: "Zoek het woord op in het woordenboek" looks a word up,
+            # "opzoeken", and searches no files; the particle names no thing of its own after it, and the verb with it
+            # is one the dictionary knows; a message naming files keeps its verb)
+            $packNoun = @($typed.Keys | Where-Object { $_ -ne $first -and $_ -lt $wordsRead.Count -and "$($wordsRead[$_].Upos)" -in 'NOUN', 'PROPN' }).Count -gt 0
+            if ($entities.Count -eq 0 -and -not $packNoun -and "$($wordsRead[$first].Lemma)") {
+                $dictionary = Get-LambekDictionary -Language $Request.Language
+                for ($i = $first + 1; $dictionary -and $i -lt $wordsRead.Count; $i++) {
+                    if ("$($wordsRead[$i].Upos)" -notin 'ADP', 'ADV', 'PART') { continue }
+                    $then = $(if ($i + 1 -lt $wordsRead.Count) { "$($wordsRead[$i + 1].Upos)" } else { '' })
+                    if ($then -in 'DET', 'NOUN', 'PROPN', 'NUM', 'ADJ', 'PRON') { continue }
+                    $joined = "$($wordsRead[$i].Form)".ToLowerInvariant() + "$($wordsRead[$first].Lemma)".ToLowerInvariant()
+                    if (@($dictionary.Senses($joined, $Request.Language, 'v')).Count -gt 0) { return & $act 'Other' 'particle' }
+                }
+            }
             if ($entities.Count -eq 0 -and -not $wordsRead[$first].Doubt) {
                 $calledOrWished = @($tokens[0..([math]::Max(0, $first - 1))] | Where-Object { $_ -in @($dialogue['Wishes']) }).Count -gt 0
                 if ($first -gt 0 -and -not $calledOrWished) {

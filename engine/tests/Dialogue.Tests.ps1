@@ -90,6 +90,9 @@ Describe 'Dialogue act' {
         @{ Text = 'Het spijt me dat ik je zo lang heb laten wachten.' }
         @{ Text = 'Het is uiteraard niet de bedoeling dat je in je schoolboek schrijft.' }
         @{ Text = 'Ele passou a mão no cabelo dela.' }
+        @{ Text = 'Zoek het woord op in het woordenboek.' }
+        @{ Text = 'Who won a U.S. Senate seat for Florida in 2010, but lost in the 2016 Florida Republican Presidential Primary to Donald Trump?' }
+        @{ Text = 'change the name of report.txt to summary.txt' }
     ) {
         $plan = New-LambekPlan $Text
         # (what it was told goes, so the tests after read with nothing told)
@@ -97,11 +100,19 @@ Describe 'Dialogue act' {
         @($plan.Steps | Where-Object { $_.Action }).Count | Should -Be 0
     }
 
+    It 'asks whether "change the name" means rename, never creates' {
+        $plan = New-LambekPlan 'change the name of report.txt to summary.txt'
+        (($plan | ConvertTo-LambekAnswer) -join ' ') | Should -Match '"rename"'
+    }
+
     It 'still reads an order said with a name to call: <Text>' -ForEach @(
         @{ Text = 'Lambek, supprime les logs'; Action = 'files.delete' }
         @{ Text = 'efface les vieux logs'; Action = 'files.delete' }
         @{ Text = 'list the files'; Action = 'files.list' }
         @{ Text = 'the .log files in C:\Temp must be deleted'; Action = 'files.delete' }
+        @{ Text = 'delet the fils in C:\Temp'; Action = 'files.delete' }
+        @{ Text = 'verwijder de oude logs'; Action = 'files.delete' }
+        @{ Text = 'Lösche die Datei aus dem Ordner.'; Action = 'files.delete' }
         @{ Text = 'I would like the .tmp files in C:\Temp deleted'; Action = 'files.delete' }
         @{ Text = 'the .log files in C:\Temp need to be moved to D:\Archive'; Action = 'files.move' }
         @{ Text = 'ecris un script'; Action = 'code.generate' }
