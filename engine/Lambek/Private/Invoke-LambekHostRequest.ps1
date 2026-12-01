@@ -132,6 +132,7 @@ function Invoke-LambekHostRequest {
 
                 # (what is read in Wikidata for this message only)
                 $script:WorldReads = $null
+                $script:ForgotTold = $false
                 if ($context -and $state.Plans.Contains($context)) {
                     $followUp = Resolve-LambekFollowUp -Plan $state.Plans[$context] -Text $params.text -Step $selected
                     $kind = $followUp.Kind
@@ -156,7 +157,7 @@ function Invoke-LambekHostRequest {
                 if (-not $state.Contains('Failed')) { $state.Failed = @{} }
                 if ($chat -and $kind -notin 'explain', 'run') {
                     if ($state.Failed.ContainsKey($chat)) { Add-LambekRephrased -Plan $plan -Previous $state.Failed[$chat] }
-                    if ($plan.Status -ne 'Ready') { $state.Failed[$chat] = $plan } else { $state.Failed.Remove($chat) }
+                    if ($plan.Status -ne 'Ready' -and -not $script:ForgotTold) { $state.Failed[$chat] = $plan } else { $state.Failed.Remove($chat) }
                 }
 
                 # The belief follows the chat: predicted from the turns before, weighed by this one (a Bayes filter)
@@ -174,7 +175,8 @@ function Invoke-LambekHostRequest {
                     # Plans are kept in memory by id (at most 50)
                     $planId = $plan.PlanHash
                     if (-not $planId) { $planId = Get-LambekHash -Text "draft|$($params.text)|$context" }
-                    $state.Plans[$planId] = $plan
+                    # (a message that forgot something is not kept: it says what it forgot)
+                    if (-not $script:ForgotTold) { $state.Plans[$planId] = $plan }
                     while ($state.Plans.Count -gt 50) { $state.Plans.RemoveAt(0) }
 
                     $result = ConvertTo-LambekHostPlan -Id $planId -Plan $plan
@@ -218,6 +220,8 @@ function Invoke-LambekHostRequest {
                             }
                         }
                     })
+                # (a message that forgot something leaves not even its own reading kept, Clear-LambekForgottenTrace)
+                if ($script:ForgotTold) { Clear-LambekReadCache }
             }
             'edit' {
                 $plan = Get-LambekHostPlan -State $state -Params $params

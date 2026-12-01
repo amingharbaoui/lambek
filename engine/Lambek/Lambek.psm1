@@ -120,6 +120,8 @@ $script:LastProofs = $null
 $script:Derivations = $null
 # Whether the last request read forgot a thing told (Resolve-LambekForget), for the request read without the words around it
 $script:ForgotNow = $false
+# Whether this message forgot something told: the app then keeps no plan of it (Clear-LambekForgottenTrace)
+$script:ForgotTold = $false
 # What Lambek knows of the world (Data/Knowledge, read from Wikidata), loaded on first use, and the genders of the
 # names it says
 $script:FactBase = $null

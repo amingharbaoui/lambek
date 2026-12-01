@@ -352,6 +352,8 @@ function New-LambekPlan {
         finally {
             $script:PlanDepth--
             if ($script:PlanDepth -eq 0) { $script:Typed = $null }
+            # (a message that forgot something leaves not even its own reading kept: it names what it forgot)
+            if ($script:PlanDepth -eq 0 -and $script:ForgotTold) { Clear-LambekReadCache }
         }
     }
 }

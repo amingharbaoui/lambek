@@ -86,7 +86,10 @@ function Resolve-LambekCategory {
             # (what does not settle it is only told: the question still waits for its answer)
             if (-not $result -or ($result.PSObject.Properties['Settled'] -and $result.Settled)) { return $result }
         }
-        return Resolve-LambekCategoryMessage -Sentences $sentences -Language $language
+        # (a language rules were told in that reads the shapes but not the message gives way to the others: "All dogs
+        # bark." after "Tous les chiens aboient." is read in English, not given up in French)
+        $result = Resolve-LambekCategoryMessage -Sentences $sentences -Language $language
+        if ($result -or $language -eq $detected) { return $result }
     }
     return $null
 }

@@ -268,6 +268,7 @@ function Remove-LambekToldFact {
             $told.RemoveAt($i)
         }
     }
+    Clear-LambekForgottenTrace -Facts $Facts -Hashes $hashes
     if ($hashes.Count -eq 0 -or -not (Test-Path -LiteralPath $script:ToldPath -PathType Leaf)) { return }
     # (each line kept is chained again; what names a line by its hash names it by its new one)
     # (a line that was not trusted, changed by hand, is left as it is, and stays untrusted: it is never chained)
@@ -301,6 +302,42 @@ function Remove-LambekToldFact {
     $script:ToldJournal = $null
 }
 
+function Clear-LambekForgottenTrace {
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'The user asked for it in words: "forget that Rex is a dog".')]
+    param([object[]] $Facts, [System.Collections.Generic.HashSet[string]] $Hashes)
+
+    # What is forgotten leaves no trace in memory either (the test of the canary: a name never seen, told, used,
+    # forgotten, then looked for everywhere): not in what the other chats of the app were told, where the same line of
+    # the journal was read; not in the readings kept to go faster, keyed by the words said; not in the plans the app
+    # keeps, the message not understood kept for the next one, or the question waiting for its answer, which may say
+    # it or what was concluded from it. A plan kept is dropped whole: what it rests on cannot be told apart
+    if ($script:HostState -and $script:HostState.Contains('Told')) {
+        foreach ($list in @($script:HostState['Told'].Values)) {
+            for ($i = $list.Count - 1; $i -ge 0; $i--) {
+                $one = $list[$i]
+                $hash = $(if ($one.PSObject.Properties['Hash'] -and $one.Hash) { "$($one.Hash)" } else { '' })
+                if (@($Facts | Where-Object { [object]::ReferenceEquals($_, $one) }).Count -gt 0 -or ($hash -and $Hashes.Contains($hash))) { $list.RemoveAt($i) }
+            }
+        }
+    }
+    # (what the other chats concluded, and the proof of their last answer, may rest on it: they go, and are worked out
+    # again from what is still told when asked; this chat keeps its own, to say what fell with it)
+    $here = Get-LambekTold
+    foreach ($kept in @($script:Derivations, $script:LastProofs)) {
+        if ($null -eq $kept) { continue }
+        foreach ($chat in @($kept.Keys)) { if (-not [object]::ReferenceEquals($chat, $here)) { [void] $kept.Remove($chat) } }
+    }
+    $script:ReadCache.Clear()
+    $script:CategoryReadings = $null
+    $script:SpeechReadings = $null
+    $script:CategoryPending = $null
+    if ($script:HostState) {
+        $script:HostState.Plans.Clear()
+        if ($script:HostState.Contains('Failed')) { $script:HostState['Failed'].Clear() }
+    }
+    $script:ForgotTold = $true
+}
+
 function Clear-LambekTold {
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'The user asked for it in words: "forget what I told you".')]
     [CmdletBinding()]
@@ -316,6 +353,9 @@ function Clear-LambekTold {
     $script:ToldJournal = [System.Collections.Generic.List[object]]::new()
     $script:ToldDoubt = 0
     if (Test-Path -LiteralPath $script:ToldPath -PathType Leaf) { Remove-Item -LiteralPath $script:ToldPath -Force }
+    # (nor is anything of it left in memory: what the other chats were told goes with the journal, Clear-LambekForgottenTrace)
+    if ($script:HostState -and $script:HostState.Contains('Told')) { foreach ($list in @($script:HostState['Told'].Values)) { $list.Clear() } }
+    Clear-LambekForgottenTrace -Facts @() -Hashes ([System.Collections.Generic.HashSet[string]]::new())
 }
 
 function Format-LambekFact {
