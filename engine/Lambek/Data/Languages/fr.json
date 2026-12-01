@@ -2007,6 +2007,7 @@
       "Neither": ["ni"],
       "Nor": ["ni"],
       "Counting": { "AtLeast": ["au moins"], "AtMost": ["au plus"], "Exactly": ["exactement"] },
+      "Exist": ["il y a"],
       "Attitudes": { "Believing": ["croire", "penser"], "Forgetting": ["oublier"], "Knowing": ["savoir"], "That": ["que"] },
       "Time": { "Before": ["avant"], "After": ["apres"] },
       "Comparing": {

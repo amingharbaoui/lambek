@@ -382,6 +382,12 @@ function Format-LambekFact {
     # what Lambek cannot say right is never said in a form ("Who: ... What: ..."), nor guessed
     $lexicon = Get-LambekLexicon -Language $Language
     $say = $lexicon.Dialogue.Say
+    # How many there are of a thing ("il y a 3 chats"): said back as it was said; nobody is in it to be turned to the
+    # other side ("ci sono 3 gatti" is never "vi sono")
+    if ("$($Fact.Action)" -eq 'verb:exist') {
+        $said = "$($Fact.Text)".Trim().TrimEnd('.', '!', ';').Trim()
+        return "$($said.Substring(0, 1).ToUpperInvariant())$($said.Substring(1))."
+    }
     # One of several told in one sentence ("Rex et Max sont des chiens"): that sentence, as it was said, from the
     # other side
     if ($Fact.PSObject.Properties['Joined'] -and $Fact.Joined) {

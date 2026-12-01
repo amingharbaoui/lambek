@@ -103,6 +103,12 @@ function New-LambekPlan {
                     $reply = Confirm-LambekProof -Reply $counted.Reply -Language $counted.Language
                     return ConvertTo-LambekReplyPlan -Text $Text -Language $counted.Language -Reply $reply -Spoken
                 }
+                # "il y a 3 chats... combien y a-t-il de chats ?": how many there are of a thing, told and asked
+                $there = Resolve-LambekExist -Text $Text
+                if ($there) {
+                    if (@($there.Facts).Count -gt 0) { Add-LambekTold -Plan ([pscustomobject]@{ Steps = @($there.Facts | ForEach-Object { [pscustomobject]@{ Statement = $_ } }) }) }
+                    return ConvertTo-LambekReplyPlan -Text $Text -Language $there.Language -Reply $there.Reply -Spoken
+                }
                 # "tous les chats de ma soeur sont noirs... Minou est-il noir ?": kept as told, and answered yes, no, or that it
                 # cannot be known, with what the answer rests on
                 $category = Resolve-LambekCategory -Text $Text

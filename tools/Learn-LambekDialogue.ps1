@@ -189,6 +189,25 @@ $general['Counting'] = [ordered]@{
     AtMost = & $plain @([LambekDialogueWords]::AlignedRun($englishSide, $otherSide, 'at most', 3, 3, 20) | Where-Object { $_ })
     Exactly = & $plain @([LambekDialogueWords]::AlignedRun($englishSide, $otherSide, 'exactly', 3, 10, 12) | Where-Object { $_ })
 }
+# (the words that say something is there, at the head of a sentence and before how many: the run of one to three words
+# met the most often where English says "there is", and where it says "there are"; "es gibt", "hay", "ci sono")
+$general['Exist'] = & $plain @($(foreach ($asked in 'there is', 'there are') { [LambekDialogueWords]::AlignedRun($englishSide, $otherSide, $asked, 3, 10, 12) }) | Where-Object { $_ } | Select-Object -Unique)
+# (the words that ask how many: the run met the most often where English says "how many", and the forms that begin as
+# its last word does but for its last two letters and are tagged as words that ask, of more than one: "cuantas" with
+# "cuantos", "quante" with "quanti")
+$howMany = @()
+$how = [LambekDialogueWords]::AlignedRun($englishSide, $otherSide, 'how many', 3, 10, 12)
+if ($how) {
+    $parts = @($how -split ' ')
+    $lastWord = $parts[-1]
+    $head = @($parts | Select-Object -SkipLast 1)
+    $stem = $lastWord.Substring(0, [Math]::Max(1, $lastWord.Length - 2))
+    $howMany = @(@($how) + @(foreach ($form in $model.Tags.Keys) {
+                if (-not $form.StartsWith($stem) -or $form -eq $lastWord -or $form.Length -ne $lastWord.Length) { continue }
+                if (@($model.Tags[$form] | Where-Object { "$_" -match 'PronType=[^|]*Int' -and "$_" -match 'Number=Plur' }).Count -gt 0) { (@($head) + @($form)) -join ' ' }
+            }))
+}
+$general['HowMany'] = & $plain $howMany
 # (the words that tell what someone believes or knows: the verbs met the most often where English says "believe",
 # "think", "know", among the words its treebanks tag as verbs, kept as their lemmas; the word met the most often where
 # it says "that", and the one where it says "if", among those they tag as conjunctions of a clause)

@@ -229,6 +229,12 @@ with (`tools/Learn-LambekDialogue.ps1`, Native/DialogueWords.cs), nothing in it 
 - The adjectives said in their comparative by themselves ("maior", "migliore": Comparing.Comparatives): the words
   its treebanks tag as adjectives met just before the word for "than", with no word for "more" or "less" before them,
   in the sentences of Tatoeba where English says one of its comparatives just before "than", each met five times.
+- The words that say something is there, at the head of a sentence and before how many ("es gibt", "hay", "ci sono",
+  "er zijn": General.Exist): the run of one to three words met the most often where English says "there is", and
+  where it says "there are" (LambekDialogueWords.AlignedRun). The words that ask how many ("wie viele", "cuantos":
+  General.HowMany): the run met the most often where English says "how many", with the forms that begin as its last
+  word does but for its last two letters and that its treebanks tag as words that ask, of more than one ("cuantas"
+  with "cuantos", "quante" with "quanti").
 - The verb that asks to forget a thing told ("vergessen", "olvidar", "dimenticare", "esquecer", "vergeten"): from the
   dictionaries of the languages (`Data/Dictionaries`, whose senses are shared through the Collaborative Interlingual
   Index), the one-word verb that shares the most senses with English "forget"; of several, the one said the most often

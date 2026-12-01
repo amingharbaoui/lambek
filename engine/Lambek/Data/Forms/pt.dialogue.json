@@ -639,6 +639,7 @@
       "Neither": ["nem"],
       "Nor": ["nem"],
       "Counting": { "AtLeast": ["pelo menos"], "AtMost": ["no maximo"], "Exactly": ["exatamente"] },
+      "Exist": ["ha"],
       "Attitudes": { "Believing": ["achar", "acreditar", "pensar"], "Forgetting": ["esquecer"], "Knowing": ["sabar", "saber"], "That": ["que"] },
       "Time": { "Before": ["antes"], "After": ["apos", "depois"] },
       "Comparing": {
@@ -660,7 +661,7 @@
       "Elide": {},
       "Doing": [],
       "One": [],
-      "HowMany": [],
+      "HowMany": ["quantas", "quantos"],
       "CountOf": [],
       "Total": [],
       "Together": [],

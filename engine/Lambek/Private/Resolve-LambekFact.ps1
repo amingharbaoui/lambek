@@ -321,10 +321,12 @@ function Resolve-LambekFactReading {
         # (the name as it was written: "Napoleon" with its accent)
         $writtenName = "$($reply.Candidate.Mention.Name)"
         foreach ($token in @("$Text" -split '[^\p{L}\p{N}]+' | Where-Object { $_ })) { if ([LambekFacts]::Plain($token) -ceq $writtenName) { $writtenName = $token; break } }
+        # (a name is written as one: "chien" in "qui est un chien ?" names nobody the user told of, it asks of a kind)
+        $writtenAsName = $writtenName -cmatch '^\p{Lu}'
         $writtenName = "$($writtenName.Substring(0, 1).ToUpperInvariant())$($writtenName.Substring(1))"
         if ($reply.PSObject.Properties['Which'] -and $reply.Which) {
             if (@((Get-LambekTold).ToArray() | Where-Object { " $([LambekFacts]::Plain("$($_.Text)")) ".Contains(" $($reply.Candidate.Mention.Name) ") }).Count -gt 0) {
-                if (-not $facts['NotTold']) { return $null }
+                if (-not $facts['NotTold'] -or -not $writtenAsName) { return $null }
                 return [pscustomobject]@{ Language = $language; Reply = ($facts['NotTold'] -f $writtenName); Fact = $null }
             }
             return [pscustomobject]@{ Language = $language; Reply = ($facts['Which'] -f $writtenName); Fact = $null }
@@ -341,8 +343,9 @@ function Resolve-LambekFactReading {
                 @($cues | Where-Object { $plainTold.Contains(" $_ ") }).Count -gt 0
             })
         if ($toldName.Count -gt 0 -and $toldSame.Count -eq 0) {
-            # (said so, and nothing guessed: "Tom est un chat", then "quand Tom est-il ne ?")
-            if (-not $facts['NotTold']) { return $null }
+            # (said so, and nothing guessed: "Tom est un chat", then "quand Tom est-il ne ?"; a word that is no name
+            # leaves the conversation to answer)
+            if (-not $facts['NotTold'] -or -not $writtenAsName) { return $null }
             return [pscustomobject]@{ Language = $language; Reply = ($facts['NotTold'] -f $writtenName); Fact = $null }
         }
         $lines = [System.Collections.Generic.List[string]]::new()

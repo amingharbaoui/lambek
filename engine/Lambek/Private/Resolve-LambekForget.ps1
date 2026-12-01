@@ -92,6 +92,20 @@ function Find-LambekForgotten {
         if ($gone.Count -gt 0) { return [pscustomobject]@{ Gone = $gone; Said = $try } }
         break
     }
+    # (how many there are of a thing: "il y a 3 chats")
+    $exists = @(Get-LambekExistWord -Language $Language)
+    # (its verb said last too: "dass es 3 Katzen gibt", "dat er 3 katten zijn")
+    if ($exists.Count -gt 0) {
+        foreach ($try in $tries) {
+            $said = [pscustomobject]@{ Original = $try; Text = $try; Question = $false }
+            $there = Read-LambekExistTold -Sentence $said -Tokens ([string[]] @(ConvertTo-LambekExistToken -Text $try)) -Exists $exists -Language $Language
+            if (-not $there) { continue }
+            $read = $true
+            $gone = @(Get-LambekExistTold -Thing $there.Thing -Language $Language | Where-Object { "$($_.Parameters['number'])" -eq "$($there.Number)" })
+            if ($gone.Count -gt 0) { return [pscustomobject]@{ Gone = $gone; Said = $sentence } }
+            break
+        }
+    }
     # (how many of a kind: "au moins trois chats sont noirs")
     $counting = Read-LambekCategoryTagged -Sentence $sentence -Language $Language -Counting
     if ($counting -and $counting.PSObject.Properties['Count'] -and $counting.Kind -in 'some', 'count') {

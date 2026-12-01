@@ -1638,6 +1638,7 @@
       "Neither": ["neither"],
       "Nor": ["nor"],
       "Counting": { "AtLeast": ["at least"], "AtMost": ["at most"], "Exactly": ["exactly"] },
+      "Exist": ["there is", "there are"],
       "Attitudes": { "Believing": ["believe", "think"], "Forgetting": ["forget"], "Knowing": ["know"], "That": ["that"] },
       "Time": { "Before": ["before"], "After": ["after"] },
       "Comparing": {

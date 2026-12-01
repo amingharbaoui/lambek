@@ -36,9 +36,13 @@ function Resolve-LambekCategory {
     $languages = $(if ($own -or $told.Count -eq 0) { @($detected) + $told } else { $told + @($detected) })
     $languages = @($languages) + @(Get-LambekAvailableLanguage | Where-Object { $_ -notin $languages } | Sort-Object)
     $keeping = @($told)
+    # (a language other than the one the message reads as takes it only when it knows each of its words: "Rex is een
+    # hond" after rules told in English is Dutch, and never read as "Rex is" an "een hond")
+    $plainWords = @(([regex]::Matches($Text, '\p{L}+') | ForEach-Object { $_.Value }) | Where-Object { $_ -cnotmatch '^\p{Lu}' -and $_.Length -ge 2 } | ForEach-Object { $_.ToLowerInvariant() } | Select-Object -Unique)
     foreach ($language in $languages) {
         $words = Get-LambekCategoryVocabulary -Language $language
         if (-not $words) { continue }
+        if ($language -ne $detected -and @($plainWords | Where-Object { -not (Test-LambekKnownWord -Word $_ -Languages @($language)) }).Count -gt 0) { continue }
         $sentences = @(Split-LambekCategorySentence -Text $Text -Language $language)
         if ($sentences.Count -eq 0) { continue }
         # Two names told together ("Rex en Max zijn honden"), in the language the message reads as: a sentence that
