@@ -921,8 +921,36 @@
           "^do (?<q>some) (?<s>.+?) (?<v>[a-z]+)(?: (?<o>.+))?$"
         ],
         [
+          "askwhonot",
+          "^who is not (?<p>.+)$"
+        ],
+        [
+          "askwhonot",
+          "^who isn['’]t (?<p>.+)$"
+        ],
+        [
+          "askwhonot",
+          "^who does not (?<v>[a-z]+)(?: (?<o>.+))?$"
+        ],
+        [
+          "askwhonot",
+          "^who doesn['’]t (?<v>[a-z]+)(?: (?<o>.+))?$"
+        ],
+        [
           "askwho",
           "^who is (?<p>.+)$"
+        ],
+        [
+          "askwho",
+          "^which ones are (?<p>.+)$"
+        ],
+        [
+          "askwho",
+          "^which are (?<p>.+)$"
+        ],
+        [
+          "askwho",
+          "^who are the (?<p>.+)$"
         ],
         [
           "askwho",

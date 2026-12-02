@@ -44,7 +44,10 @@ public static class LambekDialogueWords
             }
         }
         SortedDictionary<string, string[]> lists = new SortedDictionary<string, string[]>(StringComparer.Ordinal);
-        foreach (KeyValuePair<string, Tuple<string, string[]>> pair in Classes)
+        // (a language whose treebanks tag the words that say whose as pronouns, Dutch "mijn": those, as its owners)
+        Dictionary<string, Tuple<string, string[]>> classes = new Dictionary<string, Tuple<string, string[]>>(Classes, StringComparer.Ordinal);
+        classes["OwnerPronouns"] = Tuple.Create("PRON", new[] { "Poss=Yes" });
+        foreach (KeyValuePair<string, Tuple<string, string[]>> pair in classes)
         {
             SortedSet<string> words = new SortedSet<string>(StringComparer.Ordinal);
             foreach (KeyValuePair<string, string[]> word in model.Tags)
@@ -63,6 +66,8 @@ public static class LambekDialogueWords
             }
             lists[pair.Key] = words.ToArray();
         }
+        if (lists["Owners"].Length == 0) lists["Owners"] = lists["OwnerPronouns"];
+        lists.Remove("OwnerPronouns");
         return lists;
     }
 

@@ -13,7 +13,7 @@
       "Together": [],
       "All": [],
       "And": [],
-      "Have": "",
+      "Have": "hebben",
       "Says": {
         "speaker": "",
         "other": ""
@@ -315,9 +315,16 @@
       "elke",
       "enkele",
       "geen",
+      "haar",
       "het",
+      "hun",
+      "jouw",
+      "mijn",
+      "onze",
+      "uw",
       "veel",
-      "welke"
+      "welke",
+      "zijn"
     ],
     "Articles": [
       "de",
@@ -362,7 +369,18 @@
         },
         "Elide": []
       },
-      "Owners": null,
+      "Owners": [
+        "haar",
+        "hun",
+        "jouw",
+        "mijn",
+        "onze",
+        "uw",
+        "zijn"
+      ],
+      "Mine": [
+        "mijn"
+      ],
       "Logic": {
         "static": [],
         "copula": [],
@@ -407,9 +425,16 @@
         "elke",
         "enkele",
         "geen",
+        "haar",
         "het",
+        "hun",
+        "jouw",
+        "mijn",
+        "onze",
+        "uw",
         "veel",
-        "welke"
+        "welke",
+        "zijn"
       ],
       "Prepositions": [
         "aan",

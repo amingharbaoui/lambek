@@ -33,6 +33,43 @@ function Get-LambekGeneralReading {
     $tokens = @($typedAs.Tokens)
     if ($tokens.Count -lt 2 -or $tokens.Count -gt 16) { return $null }
 
+    # "Tengo 3 gatos", "Ho 3 gatti": in a language that leaves the subject out (Get-LambekSubjectDropped), a sentence
+    # opened by a verb its forms model reads as conjugated for the speaker alone is read with the word its treebanks
+    # tag as the speaker said as a subject ("yo tengo 3 gatos"); nothing when no such word was learned. Read as the one
+    # spoken to, the same with the one spoken to ("tienes 3 gatos", "tu tienes 3 gatos", as Lambek says it back)
+    $person = $(if ($Listener) { '2' } else { '1' })
+    if (-not $Once -and -not $Whether -and (Get-LambekSubjectDropped -Language $language) -and
+        @($tokens | Where-Object { $_ -in @($general['Speakers']) -or $_ -in @($general['Addressee']) }).Count -eq 0) {
+        $speaker = Get-LambekDroppedSpeaker -Language $language -Person $person
+        $said = "$($Request.Original)".Trim()
+        $opening = [regex]::Match($said, '^\p{L}+')
+        $model = Get-LambekFormModel -Language $language
+        if ($speaker -and $opening.Success -and $model) {
+            # (read in its sentence, and as its treebanks saw it: "tengo" alone is read as a noun, "tenho" in its
+            # sentence too; a form that is also conjugated for others, "sono", "I am" and "they are", is not read so)
+            $words = [string[]] @([regex]::Matches($said, '[\p{L}\p{N}]+') | ForEach-Object { $_.Value })
+            $words[0] = $words[0].ToLowerInvariant()
+            $tag = @($model.Read($words))
+            $verbal = [System.Collections.Generic.List[string]]::new()
+            if ($tag.Count -eq $words.Count -and "$($tag[0].Upos)" -in 'VERB', 'AUX') { $verbal.Add("|$($tag[0].Feats)|") }
+            $seen = $null
+            if ($model.Tags.TryGetValue($words[0], [ref] $seen)) {
+                foreach ($one in @($seen | Where-Object { $_ -like 'VERB|*' -or $_ -like 'AUX|*' })) { $verbal.Add("|$($one.Substring($one.IndexOf('|') + 1))|") }
+            }
+            $persons = @($verbal | Where-Object { $_ -match '\|Person=' })
+            $mine = @($persons | Where-Object { $_ -match "\|Person=$person\|" -and $_ -match '\|Number=Sing\|' -and $_ -match '\|VerbForm=Fin\|' -and $_ -notmatch '\|Mood=Imp\|' })
+            if ($persons.Count -gt 0 -and $mine.Count -eq $persons.Count) {
+                $text = "$speaker $($said.Substring(0, 1).ToLowerInvariant())$($said.Substring(1))"
+                $with = $null
+                try { $with = ConvertTo-LambekRequest -Text $text -Language $language } catch { $with = $null }
+                if ($with) {
+                    $reading = Get-LambekGeneralReading -Request $with -Listener:$Listener -Once
+                    if ($reading -and $reading.PSObject.Properties['Agent'] -and $reading.Agent -eq 'speaker') { return $reading }
+                }
+            }
+        }
+    }
+
     # "que fait ma soeur" asks what; "(est-ce) que ma soeur habite a Lyon" asks whether. The first reading is tried,
     # then the second: the grammar decides, the word alone cannot
     $marks = @($general['PolarMark'])
@@ -79,7 +116,14 @@ function Get-LambekGeneralReading {
     $first = @($general['Speakers'])
     $second = @($general['Addressee'])
     if ($Listener) { $first = @($general['Addressee']); $second = @($general['Speakers']) }
-    if (@($tokens | Where-Object { $_ -in $second }).Count -gt 0) { return $null }
+    # (a word that is also the article of whose a thing is, before a noun, says whose it is: Spanish "mi" and "tu",
+    # "me" and "you", "mi hermana" and "tu hermana")
+    $owned = @{}
+    for ($i = 0; $i -lt $tokens.Count - 1; $i++) {
+        if ($tokens[$i] -in @($general['Determiners']) -and ($tokens[$i] -in $first -or $tokens[$i] -in $second) -and
+            @($dictionary.Lemmas($tokens[$i + 1], $language) | Where-Object { $_.Pos -eq 'n' }).Count -gt 0) { $owned[$i] = $true }
+    }
+    if (@(for ($i = 0; $i -lt $tokens.Count; $i++) { if ($tokens[$i] -in $second -and -not $owned.ContainsKey($i)) { $i } }).Count -gt 0) { return $null }
     # "what time is it", "which file...": a question word before a noun is not read yet
     $next = @($tokens | Select-Object -Skip 1 | Where-Object { $_ -notin @($general['Skipped']) -and $_ -notin $marks } | Select-Object -First 1)
     # ("qu'est-ce que ma soeur a achete": after "est-ce que" comes a whole sentence, its subject first)
@@ -137,6 +181,7 @@ function Get-LambekGeneralReading {
         # "que", "comment" ask for what the verb takes; "qui", "quel" for the one who does it
         elseif ($token -in @($general['WhatObject'])) { $kind = 'what'; $types.Add('s n^ll s^l') }
         elseif ($token -in @($general['WhatSubject'])) { $kind = 'what'; $types.Add('s s^l n') }
+        elseif ($owned.ContainsKey($i)) { $types.Add('n n^l') }
         elseif ($token -in $first -or $token -in $second -or $token -in $pronouns) { $kind = 'pronoun'; $types.Add('n') }
         # ("la liste des courses", "the name of my cat": a word that links a noun to another noun, n^r n n^l)
         elseif ($token -in @($general['Determiners'])) { $types.Add('n n^l'); if ($token -in @($general['NounLinks'])) { $types.Add('n^r n n^l') } }
@@ -311,7 +356,7 @@ function Get-LambekGeneralChoice {
     $name = & $said $who
     if ($who.Count -eq 1 -and $kinds[$who[0]] -eq 'what') { $asked = 'agent'; $agent = $null; $name = $null }
     elseif ($who.Count -eq 1 -and $tokens[$who[0]] -in $First) { $agent = 'speaker'; $name = $null }
-    elseif (@($who | Where-Object { $tokens[$_] -in @($general['Addressee']) }).Count -gt 0) { return $null }
+    elseif (@($who | Where-Object { $tokens[$_] -in @($general['Addressee']) -and -not ($who.Count -gt 1 -and $kinds[$_] -ne 'pronoun' -and $tokens[$_] -in @($general['Determiners'])) }).Count -gt 0) { return $null }
     # "elle", "he": the one it stands for, as it was told; nobody when the conversation does not say who
     elseif ($who.Count -eq 1 -and $tokens[$who[0]] -in @($general['Pronouns'])) {
         $pronoun = $tokens[$who[0]]
@@ -384,4 +429,37 @@ function Get-LambekGeneralChoice {
         Resolved = $resolved
         Types = (@(for ($w = 0; $w -lt $typed.Count; $w++) { "$($typed[$w].Word):[$($chosen[$w])]" }) -join '  ')
     }
+}
+
+function Get-LambekDroppedSpeaker {
+    param([string] $Language, [string] $Person = '1')
+
+    # The word a language that leaves the subject out says the speaker with as a subject, learned from its treebanks:
+    # among the words learned for the speaker, the one seen only as a pronoun of the speaker alone, never as one the
+    # verb is about ("yo", "io", "eu"; never "me", "mim"); nothing when there is none, or several. With the person 2, the
+    # same among the words learned for the one spoken to ("tu")
+    if ($null -eq $script:DroppedSpeaker) { $script:DroppedSpeaker = @{} }
+    $cached = "$Language|$Person"
+    if ($script:DroppedSpeaker.ContainsKey($cached)) { return $script:DroppedSpeaker[$cached] }
+    $found = $null
+    $model = Get-LambekFormModel -Language $Language
+    if ($model) {
+        $words = @((Get-LambekCategoryVocabulary -Language $Language).Data[$(if ($Person -eq '2') { 'Addressee' } else { 'Speaker' })] | Where-Object { $_ } | ForEach-Object { (ConvertTo-LambekNormalizedText -Text "$_").ToLowerInvariant() } | Select-Object -Unique)
+        # (each form its treebanks wrote, with its accents: Spanish "tu" is the pronoun with its accent, and "your" without)
+        $plain = [System.Collections.Generic.HashSet[string]]::new([string[]] $words, [StringComparer]::Ordinal)
+        $subjects = @(foreach ($form in @($model.Tags.Keys)) {
+                if (-not $plain.Contains((ConvertTo-LambekNormalizedText -Text "$form").ToLowerInvariant())) { continue }
+                $seen = @($model.Tags[$form])
+                if ($seen.Count -eq 0) { continue }
+                $fits = @($seen | Where-Object {
+                        $tag = "|$($_.Substring($_.IndexOf('|') + 1))|"
+                        $_ -like 'PRON|*' -and $tag -match "\|Person=$Person\|" -and $tag -match '\|Number=Sing\|' -and $tag -notmatch '\|(Poss|Clitic|Reflex)=Yes\|' -and
+                        ($tag -match '\|Case=Nom\|' -or $tag -notmatch '\|Case=')
+                    })
+                if ($fits.Count -eq $seen.Count) { "$form" }
+            })
+        if ($subjects.Count -eq 1) { $found = $subjects[0] }
+    }
+    $script:DroppedSpeaker[$cached] = $found
+    return $found
 }

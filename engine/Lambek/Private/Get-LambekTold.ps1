@@ -161,6 +161,8 @@ function Write-LambekToldJournal {
         $entry.Then = $Fact.Then
         $entry.ThenForm = $Fact.ThenForm
     }
+    # One of several told in one sentence ("Minou, Tom et Felix sont mes chats"): that sentence, to be said back whole
+    if ($Fact.PSObject.Properties['Joined'] -and $Fact.Joined) { $entry.Joined = "$($Fact.Joined)" }
     $entry.Hash = Get-LambekHash -Text ($entry | ConvertTo-Json -Compress -Depth 4)
     $Fact.Hash = $entry.Hash
     Add-Content -LiteralPath $script:ToldPath -Value ($entry | ConvertTo-Json -Compress -Depth 4) -Encoding utf8

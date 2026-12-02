@@ -85,10 +85,14 @@ function ConvertTo-LambekAnswer {
                             $reply += "`n" + ($said.Say['Opposite'] -f (Format-LambekFact -Fact $other -Language $language -Register $Register))
                         }
                     }
+                    # More named as his than he said he has: said too
+                    $clash = Get-LambekCountClash -Told @($facts) -Language $language -Register $Register
+                    if ($clash) { $reply += "`n$clash" }
                 }
                 # A question about what was told is answered from the conversation, and only from it. A "pourquoi ?"
                 # needs no sentence of its own: what the answer rested on is listed as it was told
-                $why = $told -and $told.PSObject.Properties['Asked'] -and $told.Asked -and $told.Asked.PSObject.Properties['Kind'] -and $told.Asked.Kind -eq 'why'
+                # (nor does a number counted from what was told: "3 Katzen.", with each sentence it rests on)
+                $why = $told -and $told.PSObject.Properties['Asked'] -and $told.Asked -and $told.Asked.PSObject.Properties['Kind'] -and $told.Asked.Kind -in 'why', 'count'
                 if ($told -and $told.PSObject.Properties['Asked'] -and $told.Asked -and $said -and ($said.Say['Recalled'] -or $why)) {
                     $reply = Get-LambekToldAnswer -Asked $told.Asked -Language $language -Register $Register
                     $reply = Confirm-LambekProof -Reply $reply -Language $language

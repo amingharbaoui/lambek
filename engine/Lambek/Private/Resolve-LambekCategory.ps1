@@ -1141,11 +1141,15 @@ function ConvertTo-LambekCategoryOpaque {
     $denying = @($general['Negations'] | ForEach-Object { ConvertTo-LambekNormalizedText -Text "$_" })
     $words = [System.Collections.Generic.List[string]]::new()
     $content = $false
-    foreach ($reading in $readings) {
+    for ($r = 0; $r -lt $readings.Count; $r++) {
+        $reading = $readings[$r]
         $form = "$($reading.Form)"
         $low = $form.ToLowerInvariant()
         if ("$($reading.Upos)" -eq 'PUNCT') { continue }
-        if ($Predicate -and "$($reading.Upos)" -in 'PRON', 'NUM') { return $null }
+        # (a word that says whose before a noun is no pronoun standing for one named elsewhere, whether its treebanks tag
+        # it so or not: Dutch "mijn kat")
+        $owning = "$($reading.Upos)" -eq 'PRON' -and "|$($reading.Feats)|" -match '\|Poss=Yes\|' -and $r + 1 -lt $readings.Count -and "$($readings[$r + 1].Upos)" -in 'NOUN', 'ADJ'
+        if ($Predicate -and "$($reading.Upos)" -in 'PRON', 'NUM' -and -not $owning) { return $null }
         if (($logic -and $logic.Kinds.ContainsKey($low)) -or (ConvertTo-LambekNormalizedText -Text $low) -in $denying -or "|$($reading.Feats)|" -match '\|Polarity=Neg\|') { return $null }
         $known = $model.Knows($low) -or ($model.Lexicon -and $model.Lexicon.Forms.ContainsKey($low))
         # (a word the language does not know is taken only as a noun, an adjective or a name, as when reading by tags)
@@ -1221,7 +1225,7 @@ function Read-LambekCategoryPart {
         $item.Written.Predicate = $Values['v'].Trim()
     }
     # A question about who has no one named; anything else is about someone or about a kind of things
-    if (-not $item.Predicate -or ($Kind -ne 'askwho' -and -not $item.Subject -and -not $item.Individual)) { return $null }
+    if (-not $item.Predicate -or ($Kind -notin 'askwho', 'askwhonot' -and -not $item.Subject -and -not $item.Individual)) { return $null }
     # A plural said of a kind with no word of how many ("les chats aiment le lait", "cats like milk") is said of the kind,
     # not of every one: it holds "normalement", unless something told says otherwise. Only "tous", "aucun" and their
     # like say every one
@@ -1987,7 +1991,7 @@ function Get-LambekCategoryOpposite {
     $witness = { param([int[]] $units, [object[]] $clauses) $w = $o.AddWitness(); foreach ($atom in $units) { $o.AddToWitness($w, [int[]] @($atom)) }; foreach ($clause in $clauses) { $o.AddToWitness($w, [int[]] $clause) } }
     $every = { param([object[]] $clauses) foreach ($clause in $clauses) { $o.AddEvery([int[]] (@($notS) + @($clause))) } }
     $kind = $Item.Kind
-    if ($kind -in 'askis', 'askdoes', 'askwho') {
+    if ($kind -in 'askis', 'askdoes', 'askwho', 'askwhonot') {
         # (each clause whole: one of several kinds asked is one clause, never one for each)
         $clauses = $notP
         if ($No) { $clauses = $p }
@@ -2247,6 +2251,9 @@ function Resolve-LambekCategoryMessage {
     # (whether someone does something, when what someone does was kept here, told with other things: "Rex et Max
     # aboient", "Rex is a dog. Rex barks."; the memory holds it only as one of them)
     if ($asks.Count -eq 1 -and $asks[0] -eq 'askdoes' -and @(Get-LambekCategoryKnown -Language $Language -Shape | Where-Object { "$($_.Fact.Action)" -eq 'verb:category' -and $_.Item.Kind -in 'does', 'doesnot' }).Count -gt 0) { $individual = $true }
+    # (who is something, when something was kept here as told of someone, told with other things: "Minou, Tom et Felix
+    # sont mes chats"; everything told of anyone is read with it, here and in the memory)
+    if ($asks.Count -eq 1 -and $asks[0] -in 'askwho', 'askwhonot' -and @(Get-LambekCategoryKnown -Language $Language -Shape | Where-Object { "$($_.Fact.Action)" -eq 'verb:category' -and $_.Item.Kind -in 'is', 'isnot' }).Count -gt 0) { $individual = $true }
     # (something told of someone whose contrary was told of that one before, "Rex est petit", then "Rex est grand": read
     # here, where the contraries learned are read, so it is said they cannot both be true)
     if (-not $individual -and $asks.Count -eq 0) {
@@ -2337,6 +2344,9 @@ function Resolve-LambekCategoryMessage {
     if (@($items | Where-Object { $_.Sentence.PSObject.Properties['Each'] -and $_.Sentence.Each }).Count -gt 0) { $about = $true }
     # (one said to be one of several kinds, "Rex est un chien ou un chat": kept here, as nothing else reads it)
     if (@($items | Where-Object { $_.Item.Predicate -and @($_.Item.Predicate.Atoms | Where-Object { "$_".StartsWith('or:') }).Count -gt 0 }).Count -gt 0) { $about = $true }
+    # (who is something, when something was kept here as told of someone: "Minou, Tom et Felix sont mes chats", then
+    # "qui sont mes chats ?")
+    if (@($items | Where-Object { $_.Item.Kind -in 'askwho', 'askwhonot' }).Count -gt 0 -and @($known | Where-Object { "$($_.Fact.Action)" -eq 'verb:category' -and $_.Item.Kind -in 'is', 'isnot' }).Count -gt 0) { $about = $true }
     if (-not $general -and -not $about -and @($known | Where-Object { $_.Item.Kind -in $rules }).Count -eq 0) { return $null }
     # A message with no general rule is taken only when it is about what a rule told is about: "all dogs are animals"
     # was told, "Rex is a dog" and "is Rex an animal?" are for it, "my cat is called Luna" and "do I take the bus?" are
@@ -2386,7 +2396,8 @@ function Resolve-LambekCategoryMessage {
     $set = Get-LambekCategoryStatementSet -Premises $premises
     $atoms = $set.Atoms
     $statements = $set.Statements
-    $listed = { param([int[]] $indices) @(foreach ($i in $indices) { if ($premises[$i].Fact) { "- $(Format-LambekFact -Fact $premises[$i].Fact -Language $Language -Register 'vous' -Bare)" } }) }
+    # (a sentence that told several at once, "Minou et Tom sont vos chats", is said once)
+    $listed = { param([int[]] $indices) @(@(foreach ($i in $indices) { if ($premises[$i].Fact) { "- $(Format-LambekFact -Fact $premises[$i].Fact -Language $Language -Register 'vous' -Bare)" } }) | Select-Object -Unique) }
     # What the dictionary says is no thing told: it is said after them, on its own, so nothing is put in the user's mouth
     $saidOf = { param($item) $item.PSObject.Properties['Circle'] -and $item.Circle }
     $contraryOf = { param($item) $item.PSObject.Properties['Contrary'] -and $item.Contrary }
@@ -2527,8 +2538,10 @@ function Resolve-LambekCategoryMessage {
         & $proof $indices @()
     }
 
-    # "qui est noir ?": every one named that it follows of, each with what it rests on
-    if ($ask.Kind -eq 'askwho') {
+    # "qui est noir ?": every one named that it follows of, each with what it rests on; "qui n'est pas noir ?", every
+    # one named that it follows is not
+    if ($ask.Kind -in 'askwho', 'askwhonot') {
+        $not = $ask.Kind -eq 'askwhonot'
         $named = [System.Collections.Generic.List[object]]::new()
         foreach ($premise in $premises) {
             $one = $premise.Item.Individual
@@ -2537,24 +2550,39 @@ function Resolve-LambekCategoryMessage {
         $found = [System.Collections.Generic.List[object]]::new()
         $used = [System.Collections.Generic.SortedSet[int]]::new()
         foreach ($one in $named) {
-            $opposite = Get-LambekCategoryOpposite -Item $ask -Atoms $atoms -Individual $one.Key
+            $opposite = Get-LambekCategoryOpposite -Item $ask -Atoms $atoms -Individual $one.Key -No:$not
             $support = [LambekCategories]::Smallest($statements, $opposite)
             if ($null -eq $support) { continue }
             $found.Add($one)
             foreach ($i in $support) { [void] $used.Add($i) }
         }
         if ($found.Count -eq 0) { Set-LambekLastProof; return [pscustomobject]@{ Language = $Language; Reply = $data['WhoUnknown']; Facts = $facts } }
-        if ($found.Count -eq 1) {
-            $only = Get-LambekCategorySentence -Item $ask -Shape 'is' -Language $Language -Subject $found[0].Written
+        # (asked of more than one, "quels sont les animaux ?", "wer sind die Tiere?": the one found is named alone, as
+        # what was asked cannot be said of one, "Rex est animaux")
+        $many = $false
+        $model = Get-LambekFormModel -Language $Language
+        if ($model -and $question[0].Sentence -and $question[0].Sentence.PSObject.Properties['Text']) {
+            $many = @($model.ReadText("$($question[0].Sentence.Text)") | Where-Object { -not $_.Doubt -and "$($_.Upos)" -in 'NOUN', 'ADJ', 'DET', 'AUX', 'VERB' -and "|$($_.Feats)|" -match '\|Number=Plur\|' }).Count -gt 0
+        }
+        if ($found.Count -eq 1 -and $many) {
+            $name = Get-LambekProblemShown -Holder ([pscustomobject]@{ Key = $(if ($found[0].Key -eq 'speaker') { 'speaker' } else { "other:$($found[0].Key)" }); Written = $found[0].Written }) -Language $Language
+            $lines.Add("$($name.Substring(0, 1).ToUpperInvariant())$($name.Substring(1)).")
+        }
+        elseif ($found.Count -eq 1) {
+            $only = Get-LambekCategorySentence -Item $ask -Shape $(if ($not) { 'isnot' } else { 'is' }) -Language $Language -Subject $found[0].Written
             if ($found[0].Key -eq 'speaker') {
                 $speaking = $ask.PSObject.Copy(); $speaking.Individual = $found[0]
-                $only = Get-LambekCategorySentence -Item $speaking -Shape 'is' -Language $Language
+                $only = Get-LambekCategorySentence -Item $speaking -Shape $(if ($not) { 'isnot' } else { 'is' }) -Language $Language
             }
+            # (a language that learned no sentence for it names the one found alone)
+            if (-not $only) { $only = Get-LambekProblemShown -Holder ([pscustomobject]@{ Key = $(if ($found[0].Key -eq 'speaker') { 'speaker' } else { "other:$($found[0].Key)" }); Written = $found[0].Written }) -Language $Language }
             $lines.Add("$($only.Substring(0, 1).ToUpperInvariant())$($only.Substring(1)).")
         }
         else {
             $names = @($found | ForEach-Object { Get-LambekProblemShown -Holder ([pscustomobject]@{ Key = $(if ($_.Key -eq 'speaker') { 'speaker' } else { "other:$($_.Key)" }); Written = $_.Written }) -Language $Language })
-            $list = "$(($names[0..($names.Count - 2)]) -join ', ') $($data['And']) $($names[-1])"
+            # (where no word was written for it, the first word learned where English says "and": "und", "y")
+            $and = $(if ($data['And']) { $data['And'] } else { @(Get-LambekConjunctionWord -Language $Language)[0] })
+            $list = $(if ($and) { "$(($names[0..($names.Count - 2)]) -join ', ') $and $($names[-1])" } else { $names -join ', ' })
             $lines.Add("$($list.Substring(0, 1).ToUpperInvariant())$($list.Substring(1)).")
         }
         & $because ([int[]] @($used))

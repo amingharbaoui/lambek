@@ -115,6 +115,11 @@ function New-LambekPlan {
                 if ($category) {
                     if (@($category.Facts).Count -gt 0) { Add-LambekTold -Plan ([pscustomobject]@{ Steps = @($category.Facts | ForEach-Object { [pscustomobject]@{ Statement = $_ } }) }) }
                     $reply = Confirm-LambekProof -Reply $category.Reply -Language $category.Language
+                    # ("Minou, Tom et Felix sont mes chats" after "j'ai 2 chats": more named as his than he has, said)
+                    if (@($category.Facts).Count -gt 0) {
+                        $clash = Get-LambekCountClash -Told @($category.Facts) -Language $category.Language
+                        if ($clash) { $reply = "$reply`n$clash" }
+                    }
                     return ConvertTo-LambekReplyPlan -Text $Text -Language $category.Language -Reply $reply -Spoken
                 }
                 # "et si Tweety etait un pingouin ?": a world imagined, where what would change is said; nothing told changes

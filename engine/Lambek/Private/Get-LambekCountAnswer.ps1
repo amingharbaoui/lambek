@@ -24,6 +24,18 @@ function Resolve-LambekToldQuestion {
     if (@($script:ToldQuestionWords.HowMany | Where-Object { " $plain ".Contains(" $_ ") }).Count -eq 0) { return $null }
     $request = ConvertTo-LambekRequest -Text $Text
     $asked = Get-LambekCountQuestion -Request $request
+    # "combien de chats ai-je ?", "combien ai-je de chats ?": the verb said before its pronoun, put back in its plain
+    # order by the rewrites of the language ("combien de chats j'ai ?"), the ones its problems of quantities use, when
+    # the question does not read as it was said
+    $problems = (Get-LambekLexicon -Language $request.Language).Dialogue['Problems']
+    if (-not $asked -and $problems -and @($problems['Rewrite']).Count -gt 0) {
+        $plainText = $Text
+        foreach ($rule in @($problems['Rewrite'])) { $plainText = [regex]::Replace($plainText, $rule[0], $rule[1]) }
+        if ($plainText -ne $Text) {
+            $request = ConvertTo-LambekRequest -Text $plainText -Language $request.Language
+            $asked = Get-LambekCountQuestion -Request $request
+        }
+    }
     if (-not $asked) { return $null }
     return [pscustomobject]@{ Language = $request.Language; Asked = $asked }
 }
@@ -122,6 +134,19 @@ function Get-LambekCountQuestion {
         $reading = Get-LambekGeneralReading -Request $asked
         if ($reading -and $reading.Kind -eq 'question' -and $reading.Asked -eq 'object' -and $reading.Roles.Count -eq 0) { break }
         $reading = $null
+    }
+    # "wie viele Katzen habe ich", "cuantos gatos tiene mi hermana": in a language with no word learned to ask what
+    # (Dialogue.General.What), the verb that opens the rest before its subject, read as the sentence it asks about
+    # with the thing counted ("ich habe Katzen", "mi hermana tiene gatos", "tengo gatos")
+    if (-not $reading -and @(@($general['What']) + @($general['WhatObject']) | Where-Object { $_ }).Count -eq 0 -and $rest.Count -ge 1) {
+        $counted = Get-LambekWritten -Request $Request -Words @($tokens[$noun])
+        $subject = @($rest | Select-Object -Skip 1)
+        $said = "$(if ($subject.Count -gt 0) { "$(Get-LambekWritten -Request $Request -Words $subject) " })$(Get-LambekWritten -Request $Request -Words @($rest[0])) $counted"
+        try { $asked = ConvertTo-LambekRequest -Text $said -Language $Request.Language } catch { $asked = $null }
+        if ($asked) {
+            $reading = Get-LambekGeneralReading -Request $asked
+            if (-not ($reading -and $reading.Kind -eq 'statement' -and $reading.Agent -in 'speaker', 'other' -and -not ($reading.PSObject.Properties['Negated'] -and $reading.Negated))) { $reading = $null }
+        }
     }
     if (-not $reading) { return $null }
     # "nous", "we": everyone told about, added up
@@ -226,6 +251,10 @@ function Get-LambekCountAnswer {
     }
     $used = [System.Collections.Generic.List[object]]::new()
     $calculation = ''
+    # (a language whose dialogue was learned has no words written to say it: the number and the thing counted, "3
+    # Katzen.", the calculation written out under it when there is one; nothing to say more or fewer with)
+    $plainShape = '{0} {1}.'
+    if ($Asked.Direction -and -not ($say['CountMore'] -and $say['CountFewer'] -and $say['CountSame'])) { return $null }
     if ($Asked.Direction) {
         $other = @(& $pick 'other' $Asked.Compare)
         if ($other.Count -eq 0) { return $null }
@@ -244,12 +273,12 @@ function Get-LambekCountAnswer {
         foreach ($item in @($mine) + @($other)) { $used.Add($item.Fact) }
     }
     elseif ($mine.Count -eq 1 -and -not $Asked.Total) {
-        $first = $say['Count'] -f (& $show $mine[0].Number), (& $form $mine[0].Number)
+        $first = $(if ($say['Count']) { $say['Count'] } else { $plainShape }) -f (& $show $mine[0].Number), (& $form $mine[0].Number)
         $used.Add($mine[0].Fact)
     }
     else {
         $total = ($mine | Measure-Object -Property Number -Sum).Sum
-        $first = $say['CountTotal'] -f (& $show $total), (& $form $total)
+        $first = $(if ($say['CountTotal']) { $say['CountTotal'] } else { $plainShape }) -f (& $show $total), (& $form $total)
         if ($mine.Count -gt 1) { $calculation = "$(@($mine | ForEach-Object { & $show $_.Number }) -join ' + ') = $(& $show $total)" }
         foreach ($item in $mine) { $used.Add($item.Fact) }
     }
@@ -300,5 +329,126 @@ function Get-LambekWhyAnswer {
     # What no one told, said after it and on its own, with the source named, as the answer said it
     if ($proof.PSObject.Properties['Consulted']) { foreach ($line in @($proof.Consulted)) { if ($line) { $lines.Add($line) } } }
     if ($proof.Calculation) { $lines.Add($say['WhyCalculated'] -f $proof.Calculation) }
+    return ($lines -join "`n")
+}
+
+function Get-LambekCountClash {
+    [CmdletBinding()]
+    param(
+        # The things just told: the clash is said only when one of them is in it
+        [Parameter(Mandatory)]
+        [AllowEmptyCollection()]
+        [object[]] $Told,
+
+        [Parameter(Mandatory)]
+        [string] $Language,
+
+        [string] $Register = 'vous'
+    )
+
+    # "j'ai 2 chats" and "Minou, Tom et Felix sont mes chats": the number of a thing the user said he has, against the
+    # ones he named as his, of the same thing. More named than he has cannot all be true: it is said, with the sentences,
+    # and both are kept, as with a thing told and its opposite. The verb that says one has is the one of the language
+    # (Dialogue.Problems.Have, learned where English says "have"); what is his, a thing said with a word its treebanks tag
+    # as saying whose, for the one who speaks (Poss=Yes, Person=1 or Person[psor]=1: "mes", "my", "meine"), or learned so
+    # (Dialogue.General.Mine: "mio"). Nothing is said where either
+    # cannot be read
+    if (@($Told).Count -eq 0) { return $null }
+    $lexicon = Get-LambekLexicon -Language $Language
+    $general = $lexicon.Dialogue['General']
+    $problems = $lexicon.Dialogue['Problems']
+    $have = $(if ($problems -and $problems['Have']) { ConvertTo-LambekNormalizedText -Text "$($problems['Have'])" } else { '' })
+    $model = Get-LambekFormModel -Language $Language
+    $data = (Get-LambekCategoryVocabulary -Language $Language).Data
+    if (-not $have -or -not $model -or -not $general -or -not $data['Clash']) { return $null }
+    $logic = Get-LambekLogicWord -Language $Language
+    $copulas = @(@($logic.Copulas) | Where-Object { $_ } | ForEach-Object { ConvertTo-LambekNormalizedText -Text "$_" })
+    $dictionary = Get-LambekDictionary -Language $Language
+    $lemmaOf = {
+        param([string] $word)
+        $plain = ConvertTo-LambekNormalizedText -Text $word
+        $set = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        [void] $set.Add($plain)
+        if ($dictionary) { foreach ($lemma in @($dictionary.Lemmas($plain, $Language) | Where-Object { $_.Pos -eq 'n' })) { [void] $set.Add((ConvertTo-LambekNormalizedText -Text "$($lemma.Lemma)")) } }
+        # (and as its treebanks and its forms read it, where the dictionary does not have it: "honden" is "hond")
+        $form = $word.ToLowerInvariant()
+        $tags = $null
+        if ($model.Tags.TryGetValue($form, [ref] $tags)) {
+            foreach ($tag in @($tags | Where-Object { "$_" -like 'NOUN|*' })) { $lemma = $model.LemmaFor($form, $tag); if ($lemma) { [void] $set.Add((ConvertTo-LambekNormalizedText -Text "$lemma")) } }
+        }
+        $entries = $null
+        if ($model.Lexicon -and $model.Lexicon.TryGet($form, [ref] $entries)) {
+            foreach ($entry in @($entries | Where-Object { "$($_.Upos)" -eq 'NOUN' -and $_.Lemma })) { [void] $set.Add((ConvertTo-LambekNormalizedText -Text "$($entry.Lemma)")) }
+        }
+        return , $set
+    }
+    # (a word that says the one who speaks has it: "mes", "my", "meine"; learned where English says "my" too
+    # (Dialogue.General.Mine), where the treebanks do not tag its person, "mio")
+    $mineWords = @(@($general['Mine']) | Where-Object { $_ } | ForEach-Object { ConvertTo-LambekNormalizedText -Text "$_" })
+    $mine = {
+        param([string] $word)
+        if ((ConvertTo-LambekNormalizedText -Text $word) -in $mineWords) { return $true }
+        $tags = $null
+        if (-not $model.Tags.TryGetValue($word.ToLowerInvariant(), [ref] $tags)) { return $false }
+        return @($tags | Where-Object { "|$_|" -match '\|Poss=Yes\|' -and "|$_|" -match '\|Person(?:\[psor\])?=1\|' }).Count -gt 0
+    }
+    $roles = { param($fact) if ($fact.PSObject.Properties['Values'] -and $fact.Values) { $fact.Values } elseif ($fact.PSObject.Properties['Parameters'] -and $fact.Parameters) { $fact.Parameters } else { @{} } }
+    $here = @((Get-LambekTold).ToArray())
+    $hashes = @($here | Where-Object { $_.PSObject.Properties['Hash'] -and $_.Hash } | ForEach-Object { $_.Hash })
+    $all = @(@((Get-LambekToldJournal).ToArray() | Where-Object { $_.Hash -notin $hashes }) + $here + @($Told | Where-Object { $here -notcontains $_ }))
+    # The numbers told of what he has, the last for each thing; the ones named as his, each thing
+    $counts = [ordered]@{}
+    $named = [System.Collections.Generic.List[object]]::new()
+    foreach ($fact in $all) {
+        if (-not $fact -or ($fact.PSObject.Properties['Condition'] -and $fact.Condition) -or ($fact.PSObject.Properties['Negated'] -and $fact.Negated)) { continue }
+        if ($fact.PSObject.Properties['Replaced'] -and $fact.Replaced) { continue }
+        $action = ConvertTo-LambekNormalizedText -Text "$($fact.Action)"
+        if ($action -eq "verb:$have" -and $fact.Agent -eq 'speaker') {
+            foreach ($value in @((& $roles $fact).Values)) {
+                $match = [regex]::Match("$([LambekNumberWords]::Digitize((Format-LambekValue -Value $value), $Language))", '^(\d+)\s+(\p{L}+)$')
+                if (-not $match.Success) { continue }
+                # (one thing for all its forms: "chats" and "chat" are kept under the first of their lemmas)
+                $set = & $lemmaOf $match.Groups[2].Value
+                $key = @([string[]] [System.Linq.Enumerable]::ToArray($set) | Sort-Object)[0]
+                $counts[$key] = [pscustomobject]@{ Number = [int] $match.Groups[1].Value; Lemmas = $set; Fact = $fact }
+                break
+            }
+            continue
+        }
+        # ("Minou est mon chat": told as one being of a kind, or read as one being something)
+        $name = $null
+        $words = @()
+        if ($action -eq 'verb:category' -and "$($fact.Core)" -match '^category\(is\|name:([^|]+)\|op:') {
+            $name = $Matches[1]
+            $words = @([regex]::Matches("$($fact.Text)", '\p{L}+') | ForEach-Object { $_.Value } | Select-Object -Skip 1)
+        }
+        elseif ($action -in @($copulas | ForEach-Object { "verb:$_" }) -and $fact.Agent -eq 'other' -and $fact.Name) {
+            $name = ConvertTo-LambekNormalizedText -Text "$($fact.Name)"
+            $words = @(foreach ($value in @((& $roles $fact).Values)) { [regex]::Matches((Format-LambekValue -Value $value), '\p{L}+') | ForEach-Object { $_.Value } })
+        }
+        if (-not $name -or $words.Count -lt 2) { continue }
+        $owner = @($words | Where-Object { & $mine $_ })
+        if ($owner.Count -ne 1) { continue }
+        $named.Add([pscustomobject]@{ Name = $name; Lemmas = (& $lemmaOf $words[-1]); Fact = $fact })
+    }
+    $lines = [System.Collections.Generic.List[string]]::new()
+    foreach ($key in @($counts.Keys)) {
+        $count = $counts[$key]
+        $these = @($named | Where-Object { $_.Lemmas.Overlaps($count.Lemmas) })
+        $names = @($these | ForEach-Object { $_.Name } | Select-Object -Unique)
+        if ($names.Count -le $count.Number) { continue }
+        # (only when one of the things just told is in it)
+        $in = @(@($count.Fact) + @($these | ForEach-Object { $_.Fact }))
+        if (@($Told | Where-Object { $in -contains $_ }).Count -eq 0) { continue }
+        $lines.Add($data['Clash'])
+        $shown = @{}
+        foreach ($fact in $in) {
+            $line = "- $(Format-LambekFact -Fact $fact -Language $Language -Register $Register)"
+            if ($shown.ContainsKey($line)) { continue }
+            $shown[$line] = $true
+            $lines.Add($line)
+        }
+    }
+    if ($lines.Count -eq 0) { return $null }
     return ($lines -join "`n")
 }

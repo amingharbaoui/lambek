@@ -101,7 +101,7 @@ function Find-LambekForgotten {
             $there = Read-LambekExistTold -Sentence $said -Tokens ([string[]] @(ConvertTo-LambekExistToken -Text $try)) -Exists $exists -Language $Language
             if (-not $there) { continue }
             $read = $true
-            $gone = @(Get-LambekExistTold -Thing $there.Thing -Language $Language | Where-Object { "$($_.Parameters['number'])" -eq "$($there.Number)" })
+            $gone = @(Get-LambekExistTold -Thing $there.Thing -Language $Language | Where-Object { "$(Get-LambekExistValue -Fact $_ -Name 'number')" -eq "$($there.Number)" })
             if ($gone.Count -gt 0) { return [pscustomobject]@{ Gone = $gone; Said = $sentence } }
             break
         }

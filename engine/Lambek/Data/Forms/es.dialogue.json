@@ -13,7 +13,7 @@
       "Together": [],
       "All": [],
       "And": [],
-      "Have": "",
+      "Have": "tener",
       "Says": {
         "speaker": "",
         "other": ""
@@ -462,6 +462,10 @@
         "sus",
         "tu",
         "tus"
+      ],
+      "Mine": [
+        "mi",
+        "mis"
       ],
       "Logic": {
         "static": [],

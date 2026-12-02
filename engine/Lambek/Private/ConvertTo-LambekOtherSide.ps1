@@ -164,7 +164,13 @@ function ConvertTo-LambekOtherSideLearned {
             $mine = @(& $seen $words[$i].Value | ForEach-Object { $_ -replace "Person=$from", "Person=$to" })
             $best = $null
             $score = -1.0
-            foreach ($candidate in $theirs) {
+            # (a word that says whose is turned into one that says whose: among the words learned for it too, Dutch "jouw")
+            $candidates = @($theirs)
+            if ($feats -match '\|Poss=Yes\|') {
+                $owners = @((Get-LambekLexicon -Language $Language).Dialogue['General']['Owners'] | Where-Object { $_ } | ForEach-Object { ConvertTo-LambekNormalizedText -Text "$_" })
+                $candidates = @(@($theirs) + $owners | Select-Object -Unique)
+            }
+            foreach ($candidate in $candidates) {
                 $tagged = @(& $seen $candidate)
                 if (@($tagged | Where-Object { $_ -ceq $wanted }).Count -eq 0) { continue }
                 $both = @($tagged | Where-Object { $_ -in $mine }).Count

@@ -1022,8 +1022,28 @@
           "^est-ce que (?<q>certains|certaines) (?<s>.+?) (?<v>\\p{L}+)(?: (?<o>.+))?$"
         ],
         [
+          "askwhonot",
+          "^qui n['’]est pas (?<p>.+)$"
+        ],
+        [
+          "askwhonot",
+          "^qui ne (?<v>\\p{L}+) pas(?: (?<o>.+))?$"
+        ],
+        [
+          "askwhonot",
+          "^qui n['’](?<v>\\p{L}+) pas(?: (?<o>.+))?$"
+        ],
+        [
           "askwho",
           "^qui est (?<p>.+)$"
+        ],
+        [
+          "askwho",
+          "^(?:quels|quelles) sont les (?<p>.+)$"
+        ],
+        [
+          "askwho",
+          "^qui sont les (?<p>.+)$"
         ],
         [
           "askwho",

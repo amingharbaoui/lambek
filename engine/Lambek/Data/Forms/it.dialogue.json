@@ -13,7 +13,7 @@
       "Together": [],
       "All": [],
       "And": [],
-      "Have": "",
+      "Have": "avere",
       "Says": {
         "speaker": "",
         "other": ""
@@ -465,6 +465,12 @@
         "tuoi",
         "vostra",
         "vostre"
+      ],
+      "Mine": [
+        "mia",
+        "mie",
+        "miei",
+        "mio"
       ],
       "Logic": {
         "static": [],

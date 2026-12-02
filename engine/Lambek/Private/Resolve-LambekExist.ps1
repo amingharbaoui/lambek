@@ -75,6 +75,32 @@ function Read-LambekExistTold {
         if ($written.Count -ge $count -and (ConvertTo-LambekNormalizedText -Text (@($written | Select-Object -Last $count) -join ' ')) -eq $thing) { $thing = @($written | Select-Object -Last $count) -join ' ' }
         return [pscustomobject]@{ Number = [int] $match.Groups[1].Value; Thing = $thing }
     }
+    # "il n'y a pas de chat", "there are no cats", "es gibt keine Katzen", "no hay gatos", "er zijn geen katten": the
+    # same said with the words that say not (Dialogue.General.Negations and Not, and the words of logic that say none,
+    # "kein", "geen", "aucun"), and no number: none of the thing. The words the negation puts before the thing ("de",
+    # "d'") are left out with it; a sentence with only those, and no word that says not, is not read so
+    $general = (Get-LambekLexicon -Language $Language).Dialogue['General']
+    $logic = Get-LambekLogicWord -Language $Language
+    $nots = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    foreach ($word in @(@($general['Negations']) + @($general['Not']))) { if ($word) { [void] $nots.Add((ConvertTo-LambekNormalizedText -Text "$word")) } }
+    if ($logic -and $logic.Kinds) { foreach ($key in @($logic.Kinds.Keys)) { if ("$($logic.Kinds[$key])" -eq 'no') { [void] $nots.Add((ConvertTo-LambekNormalizedText -Text "$key")) } } }
+    $before = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    if ($logic -and $logic.Negated) { [void] $before.Add((ConvertTo-LambekNormalizedText -Text "$($logic.Negated)")) }
+    if ($logic -and $logic.Elided) { foreach ($key in @($logic.Elided.Keys)) { [void] $before.Add((ConvertTo-LambekNormalizedText -Text ("$($logic.Elided[$key])" -replace "['\u2019]", ''))) } }
+    $kept = [string[]] @($Tokens | Where-Object { -not $nots.Contains($_) -and -not $before.Contains($_) })
+    if ($kept.Count -eq $Tokens.Count -or @($Tokens | Where-Object { $nots.Contains($_) }).Count -eq 0) { return $null }
+    foreach ($exist in @($Exists | Sort-Object { -$_.Count })) {
+        if ($kept.Count -lt $exist.Count + 1 -or $kept.Count -gt $exist.Count + 2) { continue }
+        if ((@($kept[0..($exist.Count - 1)]) -join ' ') -ne ($exist -join ' ')) { continue }
+        $words = @($kept | Select-Object -Skip $exist.Count)
+        if (@($words | Where-Object { $_ -notmatch '^\p{L}+$' }).Count -gt 0) { continue }
+        if ("$([LambekNumberWords]::Digitize(($words -join ' '), $Language))" -match '\d') { continue }
+        # (the thing as it was written, the last words of the sentence: "Katzen", "chat")
+        $thing = $words -join ' '
+        $written = @([regex]::Matches("$($Sentence.Text)", '\p{L}+') | ForEach-Object { $_.Value })
+        if ($written.Count -ge $words.Count -and (ConvertTo-LambekNormalizedText -Text (@($written | Select-Object -Last $words.Count) -join ' ')) -eq $thing) { $thing = @($written | Select-Object -Last $words.Count) -join ' ' }
+        return [pscustomobject]@{ Number = 0; Thing = $thing }
+    }
     return $null
 }
 
@@ -120,7 +146,7 @@ function Get-LambekExistTold {
     $found = @(foreach ($fact in @($before) + @($told)) {
             if (-not $fact -or "$($fact.Action)" -ne 'verb:exist' -or "$($fact.Language)" -ne $Language) { continue }
             if ($fact.PSObject.Properties['Replaced'] -and $fact.Replaced) { continue }
-            $thing = "$($fact.Parameters['thing'])"
+            $thing = "$(Get-LambekExistValue -Fact $fact -Name 'thing')"
             if (-not (& $lemmas (@($thing -split '\s+')[0])).Overlaps($wanted)) { continue }
             $fact
         })
@@ -160,14 +186,14 @@ function Add-LambekExistTold {
     $shape = 'Noted'
     if ($script:Incognito) { $shape += 'Here' }
     $lines.Add(($say[$shape] -f (Format-LambekFact -Fact $fact -Language $Language -Register 'vous')))
-    $taken = @($last | Where-Object { "$($_.Parameters['number'])" -ne "$($Told.Number)" })
+    $taken = @($last | Where-Object { "$(Get-LambekExistValue -Fact $_ -Name 'number')" -ne "$($Told.Number)" })
     foreach ($old in $taken) { Set-LambekToldReplaced -Fact $old -By $fact }
     if ($taken.Count -gt 0) {
         if ($data['Replaced']) { $lines.Add($data['Replaced']) }
         foreach ($old in $taken) { $lines.Add("- $(Format-LambekFact -Fact $old -Language $Language -Register 'vous' -Bare)") }
     }
     # (the same number told again is not told twice)
-    $facts = @(if (@($last | Where-Object { "$($_.Parameters['number'])" -eq "$($Told.Number)" }).Count -eq 0) { $fact })
+    $facts = @(if (@($last | Where-Object { "$(Get-LambekExistValue -Fact $_ -Name 'number')" -eq "$($Told.Number)" }).Count -eq 0) { $fact })
     Set-LambekLastProof
     return [pscustomobject]@{ Language = $Language; Reply = ($lines -join "`n"); Facts = $facts }
 }
@@ -185,13 +211,23 @@ function Get-LambekExistAnswer {
         return [pscustomobject]@{ Language = $Language; Reply = $unknown; Facts = @() }
     }
     $fact = $found[0]
-    $number = [int] "$($fact.Parameters['number'])"
+    $number = [int] "$(Get-LambekExistValue -Fact $fact -Name 'number')"
     $lines = [System.Collections.Generic.List[string]]::new()
     # (the number and the thing as told, where the language has learned no words for it)
     $shape = $(if ($say['Count']) { $say['Count'] } else { '{0} {1}.' })
-    $first = $shape -f "$number", "$($fact.Parameters['thing'])"
+    $first = $shape -f "$number", "$(Get-LambekExistValue -Fact $fact -Name 'thing')"
     $lines.Add($first.Substring(0, 1).ToUpperInvariant() + $first.Substring(1))
     $lines.Add("- $(Format-LambekFact -Fact $fact -Language $Language -Register 'vous')")
     Set-LambekLastProof -Facts @($fact)
     return [pscustomobject]@{ Language = $Language; Reply = ($lines -join "`n"); Facts = @() }
+}
+
+function Get-LambekExistValue {
+    param([pscustomobject] $Fact, [string] $Name)
+
+    # A value of a thing told of how many there are, told here (Parameters) or before, read back from the journal
+    # (Values)
+    if ($Fact.PSObject.Properties['Values'] -and $Fact.Values) { return "$($Fact.Values[$Name])" }
+    if ($Fact.PSObject.Properties['Parameters'] -and $Fact.Parameters) { return "$($Fact.Parameters[$Name])" }
+    return ''
 }

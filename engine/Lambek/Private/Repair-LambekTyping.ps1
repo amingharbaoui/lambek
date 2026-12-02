@@ -77,9 +77,11 @@ function Repair-LambekTyping {
                 if ($heardOften -and $heardOften.Knows($lower)) { return $word }
                 $words = Get-LambekDictionary -Language $other
                 if ($words -and @($words.Lemmas($lower, $other)).Count -gt 0) { return $word }
-                # (nor a word of the dictionary the language learned its words from: "ladra" of "ladrar")
+                # (nor a word of the dictionary the language learned its words from: "ladra" of "ladrar"; nor a form its
+                # treebanks have: "quienes", never "quieres")
                 $forms = Get-LambekFormModel -Language $other
                 if ($forms -and $forms.Lexicon -and $forms.Lexicon.Forms.ContainsKey($lower)) { return $word }
+                if ($forms -and $forms.Tags.ContainsKey($lower)) { return $word }
                 # (nor a word the language was learned to talk with: "noch" of "noch ... noch")
                 if ((Get-LambekDialogueWord -Language $other).Contains($plain)) { return $word }
             }
@@ -90,6 +92,7 @@ function Repair-LambekTyping {
                 if ($words -and @($words.Lemmas($lower, $other)).Count -gt 0) { return $word }
                 $forms = Get-LambekFormModel -Language $other
                 if ($forms -and $forms.Lexicon -and $forms.Lexicon.Forms.ContainsKey($lower)) { return $word }
+                if ($forms -and $forms.Tags.ContainsKey($lower)) { return $word }
             }
             if ($capital) { return (Repair-LambekCapital -Word $word -Index $match.Index -Text $Text -Language $Language -Lexicon $lexicon -Changes $changes -Shift $shift) }
             $near = @($dictionary.Near($lower, $Language, 1))
@@ -171,8 +174,10 @@ function Test-LambekKnownWord {
         if ($words -and @($words.Lemmas($Word, $other)).Count -gt 0) { return $true }
         $forms = Get-LambekFormModel -Language $other
         if ($forms -and $forms.Lexicon -and $forms.Lexicon.Forms.ContainsKey($Word.ToLowerInvariant())) { return $true }
+        # (a form its treebanks have: "quienes", never "quieres")
+        if ($forms -and $forms.Tags.ContainsKey($Word.ToLowerInvariant())) { return $true }
         # (a word written without its accents is the word: "escribia" is "escribia" with its accent, never a slip)
-        if ($forms -and $forms.Lexicon -and (Get-LambekPlainForm -Language $other -Forms $forms).Contains($plain)) { return $true }
+        if ($forms -and (Get-LambekPlainForm -Language $other -Forms $forms).Contains($plain)) { return $true }
         if ((Get-LambekDialogueWord -Language $other).Contains($plain)) { return $true }
     }
     return $false
@@ -185,7 +190,8 @@ function Get-LambekPlainForm {
     if ($null -eq $script:PlainForms) { $script:PlainForms = @{} }
     if ($script:PlainForms.ContainsKey($Language)) { return , $script:PlainForms[$Language] }
     $plainForms = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-    foreach ($form in $Forms.Lexicon.Forms.Keys) { [void] $plainForms.Add((ConvertTo-LambekNormalizedText -Text "$form")) }
+    if ($Forms.Lexicon) { foreach ($form in $Forms.Lexicon.Forms.Keys) { [void] $plainForms.Add((ConvertTo-LambekNormalizedText -Text "$form")) } }
+    foreach ($form in $Forms.Tags.Keys) { [void] $plainForms.Add((ConvertTo-LambekNormalizedText -Text "$form")) }
     $script:PlainForms[$Language] = $plainForms
     return , $plainForms
 }

@@ -174,15 +174,36 @@ function Read-LambekCategoryTagged {
     # (written with its accents or without: "quien" is the "quien" of the treebank, with its accent)
     $opening = ConvertTo-LambekNormalizedText -Text "$(if ($readings.Count -gt 0) { $readings[0].Form })"
     $who = $Question -and $readings.Count -gt 1 -and @($logic.Kinds.Keys | Where-Object { $logic.Kinds[$_] -eq 'who' -and (ConvertTo-LambekNormalizedText -Text $_) -eq $opening }).Count -gt 0
+    # (or by a word that asks, of more than one, before the copula: "welche sind Tiere", "cuales son animales",
+    # "quienes son animales", which ones are)
+    # (its treebank may tag it as relative, or not say its number: at the head of a question, before the copula, it asks;
+    # and the copula after it is one, whatever the tagger guessed: "welke zijn dieren", "zijn" read as "his". Only a
+    # copula its treebanks saw said of several: "was ist die Hauptstadt", "what is the capital" ask what, not who)
+    $several = $false
+    if ($readings.Count -gt 1) {
+        $copulaTags = $null
+        if ($model.Tags.TryGetValue("$($readings[1].Form)".ToLowerInvariant(), [ref] $copulaTags)) {
+            $several = @($copulaTags | Where-Object { ("$_" -like 'AUX|*' -or "$_" -like 'VERB|*') -and "|$_|" -match '\|Number=Plur\|' }).Count -gt 0
+        }
+    }
+    if (-not $who -and $Question -and $several -and $readings.Count -gt 2 -and "$($readings[0].Upos)" -in 'PRON', 'DET' -and -not $readings[0].Doubt -and
+        "|$($readings[0].Feats)|" -match '\|PronType=(?:[A-Za-z]+,)*(?:Int|Rel)(?:,[A-Za-z]+)*\|' -and (& $isCopula 1)) {
+        $who = $true
+        $readings[1].Upos = 'AUX'
+    }
     $upos = [string[]]::new($readings.Count)
     for ($r = 0; $r -lt $readings.Count; $r++) {
         $form = "$($readings[$r].Form)"
         $upos[$r] = "$($readings[$r].Upos)"
+        # (a word that says whose before a noun goes with it as an article does, whether its treebanks tag it so or as a
+        # pronoun: Dutch "mijn kat")
+        if ($upos[$r] -eq 'PRON' -and "|$($readings[$r].Feats)|" -match '\|Poss=Yes\|' -and $r + 1 -lt $readings.Count -and "$($readings[$r + 1].Upos)" -in 'NOUN', 'ADJ') { $upos[$r] = 'DET'; $readings[$r].Upos = 'DET' }
         if ($form.Length -gt 0 -and [char]::IsUpper($form[0]) -and $names.Contains((ConvertTo-LambekNormalizedText -Text $form))) { $upos[$r] = 'PROPN'; $readings[$r].Upos = 'PROPN' }
         # (a word the dictionary of the language has is one of its words too: "abbaiano", "fressen")
         $known = $model.Knows($form.ToLowerInvariant()) -or $model.Learned.ContainsKey($form.ToLowerInvariant()) -or ($model.Lexicon -and $model.Lexicon.Forms.ContainsKey($form.ToLowerInvariant()))
         $capital = $form.Length -gt 0 -and [char]::IsUpper($form[0])
-        if (-not $known -and $capital -and ($r -gt 0 -or $upos[$r] -in 'VERB', 'AUX', 'X')) { $upos[$r] = 'PROPN' }
+        # (nor a word no one knows, written with a capital before a verb: "Minou is een kat", "Minou" guessed an adverb)
+        if (-not $known -and $capital -and ($r -gt 0 -or $upos[$r] -in 'VERB', 'AUX', 'X' -or ($r + 1 -lt $readings.Count -and "$($readings[$r + 1].Upos)" -in 'VERB', 'AUX'))) { $upos[$r] = 'PROPN' }
         elseif (-not $known -and $upos[$r] -notin 'NOUN', 'ADJ', 'PROPN') { return $null }
         if (-not ($who -and $r -eq 0) -and "|$($readings[$r].Feats)|" -match '\|PronType=(?:[A-Za-z]+,)*Int(?:,[A-Za-z]+)*\|') { return $null }
     }
@@ -285,10 +306,14 @@ function Read-LambekCategoryTagged {
     if ($verbal.Count -eq 0) { return $null }
 
     # Who: the word that asks it, then the copula and what the one asked is ("wer ist ein Tier"), or the verb and what
-    # it is done to ("wie blaft", "quien come carne"); nothing that says not
+    # it is done to ("wie blaft", "quien come carne"); with what says not, who is not ("quien no es un perro", "wer ist
+    # kein Hund", "wie blaft niet")
     if ($who) {
-        if (@($negative | Where-Object { $_ }).Count -gt 0 -or $upos[1] -notin 'AUX', 'VERB') { return $null }
-        if ($Shape) { return [pscustomobject]@{ Kind = 'askwho' } }
+        $at = 1
+        while ($at -lt $readings.Count -and $negative[$at]) { $at++ }
+        if ($at -ge $readings.Count -or $upos[$at] -notin 'AUX', 'VERB') { return $null }
+        $asking = $(if (@($negative | Where-Object { $_ }).Count -gt 0) { 'askwhonot' } else { 'askwho' })
+        if ($Shape) { return [pscustomobject]@{ Kind = $asking } }
         $asked = @{}
         $lemmas = @{}
         foreach ($reading in $readings) {
@@ -296,17 +321,17 @@ function Read-LambekCategoryTagged {
             $lemmas[(ConvertTo-LambekNormalizedText -Text "$($reading.Form)")] = ConvertTo-LambekNormalizedText -Text "$($reading.Lemma)"
         }
         $asked['lemmas'] = $lemmas
-        $rest = & $text 2 $readings.Count
-        if (& $isCopula 1) {
+        $rest = & $text ($at + 1) $readings.Count
+        if (& $isCopula $at) {
             if (-not $rest) { return $null }
             $asked['p'] = $rest
         }
         else {
-            $asked['v'] = "$($readings[1].Form)"
-            $asked['lemma'] = "$($readings[1].Lemma)"
+            $asked['v'] = "$($readings[$at].Form)"
+            $asked['lemma'] = "$($readings[$at].Lemma)"
             if ($rest) { $asked['o'] = $rest }
         }
-        return Read-LambekCategoryPart -Kind 'askwho' -Values $asked -Language $Language
+        return Read-LambekCategoryPart -Kind $asking -Values $asked -Language $Language
     }
     # (asked with the word the language says "does" with, first, and no other verb read: the verb is the word after
     # the one asked of that its treebanks or its dictionary also give as a verb, "do all dogs bark", "bark" read a

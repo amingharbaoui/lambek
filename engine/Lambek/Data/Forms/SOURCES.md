@@ -235,6 +235,13 @@ with (`tools/Learn-LambekDialogue.ps1`, Native/DialogueWords.cs), nothing in it 
   General.HowMany): the run met the most often where English says "how many", with the forms that begin as its last
   word does but for its last two letters and that its treebanks tag as words that ask, of more than one ("cuantas"
   with "cuantos", "quante" with "quanti").
+- The words that say whose (General.Owners): the words its treebanks tag most often as determiners that say whose
+  (Poss=Yes); where none is tagged so, the pronouns that say whose (Dutch "mijn", "jouw"), which are said before a noun
+  as the others are (added to General.Determiners). Those that say the one who speaks has it ("mein", "mio":
+  General.Mine): the forms of the one met the most often where English says "my", among the owners, with the same lemma.
+- The verb that says one has something ("haben", "tener", "avere", "ter", "hebben": Problems.Have): the one met the
+  most often where English says "have", among the words its treebanks tag as verbs or as verbs that help, kept as its
+  lemma.
 - The verb that asks to forget a thing told ("vergessen", "olvidar", "dimenticare", "esquecer", "vergeten"): from the
   dictionaries of the languages (`Data/Dictionaries`, whose senses are shared through the Collaborative Interlingual
   Index), the one-word verb that shares the most senses with English "forget"; of several, the one said the most often

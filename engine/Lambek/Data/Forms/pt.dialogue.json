@@ -13,7 +13,7 @@
       "Together": [],
       "All": [],
       "And": [],
-      "Have": "",
+      "Have": "ter",
       "Says": {
         "speaker": "",
         "other": ""
@@ -433,6 +433,12 @@
         "minhas",
         "nossa",
         "teu"
+      ],
+      "Mine": [
+        "meu",
+        "meus",
+        "minha",
+        "minhas"
       ],
       "Logic": {
         "static": [],

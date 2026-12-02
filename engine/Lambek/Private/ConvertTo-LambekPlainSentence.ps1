@@ -14,6 +14,14 @@ function ConvertTo-LambekPlainSentence {
     # "Combien Paul a-t-il de pommes ?": the pronoun that repeats the one named before the verb is left out,
     # "Combien Paul a de pommes ?" (only after "combien" and a name: "Combien a-t-il de pommes ?" keeps its subject)
     $Text = [regex]::Replace($Text, '(?<head>\b[Cc]ombien\s+(?:de\s+\p{L}+\s+)?\p{Lu}\p{L}*(?:\s+et\s+\p{Lu}\p{L}*)?\s+\p{L}+)(?:-t)?-(?:il|elle|ils|elles)\b', '${head}')
+    # and so after someone said with whose it is, the words of the language that say it ("Combien de chats ma soeur
+    # a-t-elle ?", "Combien de chats ma soeur a ?")
+    if ($Text -match '(?i)\bcombien\b' -and $Text -match '\p{L}(?:-t)?-(?:il|elle|ils|elles)\b') {
+        $owners = @((Get-LambekLexicon -Language 'fr').Dialogue['General']['Owners'] | Where-Object { $_ } | ForEach-Object { [regex]::Escape("$_") })
+        if ($owners.Count -gt 0) {
+            $Text = [regex]::Replace($Text, "(?<head>\b[Cc]ombien\s+(?:de\s+\p{L}+\s+)?(?i:$($owners -join '|'))\s+\p{L}+\s+\p{L}+)(?:-t)?-(?:il|elle|ils|elles)\b", '${head}')
+        }
+    }
 
     # "Paul est-il grand ?", "ma soeur habite-t-elle a Lyon ?": a question said with the verb before a pronoun that
     # repeats the one named, said plain ("est-ce que Paul est grand ?"); only after a name or someone said with whose or

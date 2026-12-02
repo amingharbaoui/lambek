@@ -23,8 +23,9 @@ function Get-LambekToken {
             if ($token.Text -match '^[\p{L}\p{N}_]+$') {
                 $words.Add($token.Text)
             }
-            # A word with the punctuation that ends a sentence glued to it ("why?", "ok!")
-            elseif ($token.Text -match '^(?<word>[\p{L}\p{N}_]+)[?!.,;:]+$') {
+            # A word with the punctuation that ends a sentence glued to it ("why?", "ok!"), or the one that opens a
+            # question or an exclamation in Spanish before it (U+00BF, U+00A1)
+            elseif ($token.Text -match '^[\u00bf\u00a1]*(?<word>[\p{L}\p{N}_]+)[?!.,;:]*$') {
                 $words.Add($Matches['word'])
             }
         }

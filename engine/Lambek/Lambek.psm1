@@ -171,6 +171,9 @@ $script:LearnedSmallWords = $null
 $script:LearnedAntonyms = $null
 # Whether each language leaves out the one a sentence is about, learned (Data/Forms/<language>.subject), loaded once
 $script:LearnedSubject = $null
+# The word each language that leaves the subject out says the speaker and the one spoken to with as a subject, learned
+# from its treebanks ("yo", "io"), found once
+$script:DroppedSpeaker = $null
 $script:SpeechFusion = $null
 $script:SpeechFrames = $null
 $script:SpeechReadings = $null

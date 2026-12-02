@@ -153,10 +153,19 @@ $categories['NotVerbs'] = & $plain (@($copulas) + @($auxiliaries))
 
 $general = $dialogue['General']
 $general['Owners'] = & $plain $lists['Owners']
+# (the words that say the one who speaks has it, "mein", "mio": the forms of the one met the most often where English
+# says "my", among the words that say whose; some treebanks do not tag their person, "mio")
+$my = [LambekDialogueWords]::Aligned($englishSide, $otherSide, 'my', [string[]] $lists['Owners'], 20, 12)
+$general['Mine'] = @()
+if ($my) {
+    $myLemma = $model.LemmaFor($my, @($model.Tags[$my])[0])
+    $general['Mine'] = & $plain @($lists['Owners'] | Where-Object { $model.LemmaFor($_, @($model.Tags[$_])[0]) -eq $myLemma })
+}
 $general['Speakers'] = & $plain $lists['Speakers']
 $general['Addressee'] = & $plain $lists['Addressee']
 $general['Pronouns'] = & $plain $lists['Pronouns']
-$general['Determiners'] = & $plain $lists['Determiners']
+# (the words that say whose are said before a noun as the others are, Dutch "mijn" too)
+$general['Determiners'] = & $plain (@($lists['Determiners']) + @($lists['Owners']))
 $general['Prepositions'] = & $plain $lists['Prepositions']
 $general['Auxiliaries'] = & $plain $lists['Auxiliaries']
 $general['Negations'] = & $plain $lists['Negations']
@@ -252,6 +261,11 @@ $general['Attitudes'] = [ordered]@{
     That = & $plain @([LambekDialogueWords]::Aligned($englishSide, $otherSide, 'that', $clauses, 20, 12) | Where-Object { $_ })
 }
 $general['Conditions'] = & $plain @([LambekDialogueWords]::Aligned($englishSide, $otherSide, 'if', $clauses, 20, 12) | Where-Object { $_ })
+# (the verb that says one has something, "ich habe 3 Katzen": the one met the most often where English says "have",
+# among the words its treebanks tag as verbs or as verbs that help, kept as its lemma)
+[string[]] $having = & $tagged '^(VERB|AUX)\|'
+$had = [LambekDialogueWords]::Aligned($englishSide, $otherSide, 'have', $having, 20, 12)
+if ($had) { $dialogue['Problems']['Have'] = "$(@(& $plain @($model.LemmaFor($had, 'VERB')))[0])" }
 # (the words that put one thing done before or after another: the run of words met the most often where English says
 # "before", "after", and the preposition, never the one that says whose ("de", "di"); and the days counted from today,
 # met where it says "yesterday", "today", "tomorrow")
