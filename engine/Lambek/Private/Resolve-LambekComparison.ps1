@@ -635,15 +635,23 @@ function Resolve-LambekComparisonMessage {
             Add-LambekFallenLine -Lines $lines -Fallen $fallen -Data $data
         }
         # (one done before another and after it is no clash: one may do it more than once)
+        # (what a "pourquoi ?" says again: the sentences that cannot be true together, and the contraries of the dictionaries)
+        $clashed = $false
         foreach ($entry in @($now | Where-Object { $_.Item.Kind -eq 'compare' -and -not "$($_.Item.Of)".StartsWith('time:') })) {
             $back = Find-LambekComparisonPath -Known $all -Of $entry.Item.Of -From "$($entry.Item.Smaller.Key)" -To "$($entry.Item.Greater.Key)" -Strict:(& $equal $entry.Item) -Language $Language
             if ($back) {
                 $lines.Add($data['Clash'])
-                foreach ($step in @(Select-LambekComparisonOnce -Items @(@($back) + @($entry)) -Key { param($s) "$($s.Fact.Joined)|$($s.Fact.Text)" })) { $lines.Add("- $(Format-LambekFact -Fact $step.Fact -Language $Language -Register 'vous' -Bare)") }
+                $steps = @(Select-LambekComparisonOnce -Items @(@($back) + @($entry)) -Key { param($s) "$($s.Fact.Joined)|$($s.Fact.Text)" })
+                foreach ($step in $steps) { $lines.Add("- $(Format-LambekFact -Fact $step.Fact -Language $Language -Register 'vous' -Bare)") }
+                $contraries = @(Get-LambekComparisonContrary -Path $steps -Language $Language)
+                $consulted = @(foreach ($one in $contraries) { Format-LambekComparisonContrary -Contrary $one -Language $Language })
+                foreach ($line in $consulted) { $lines.Add($line) }
+                Set-LambekLastProof -Facts @($steps | ForEach-Object { $_.Fact }) -Consulted $consulted -Verdict 'both'
+                $clashed = $true
                 break
             }
         }
-        Set-LambekLastProof
+        if (-not $clashed) { Set-LambekLastProof }
         return [pscustomobject]@{ Language = $Language; Reply = ($lines -join "`n"); Facts = $facts }
     }
     $ask = $asks[0].Item

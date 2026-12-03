@@ -2196,6 +2196,28 @@ function Add-LambekCategoryAssumed {
     }
 }
 
+function Find-LambekCategoryNewClash {
+    param([System.Collections.Generic.List[object]] $Premises, [object[]] $Now)
+
+    # The fewest premises that cannot be true together and hold something told now (Now: the things told now), as
+    # indices of the premises; none when what is told now can be true with the rest. What already could not be true
+    # was said when it was told: it is set aside, so what cannot be true with what is told now is found under it
+    $toldNow = @($Now)
+    $keep = [System.Collections.Generic.List[int]]::new()
+    for ($i = 0; $i -lt $Premises.Count; $i++) { $keep.Add($i) }
+    $isNow = { param($premise) $premise.Fact -and @($toldNow | Where-Object { [object]::ReferenceEquals($_, $premise.Fact) }).Count -gt 0 }
+    while ($true) {
+        $atoms = @{}
+        $statements = [LambekCategoryStatement[]] @($keep | ForEach-Object { ConvertTo-LambekCategoryStatement -Item $Premises[$_].Item -Atoms $atoms })
+        if ([LambekCategories]::Satisfiable($statements)) { return @() }
+        $core = @([LambekCategories]::Smallest($statements, $null) | ForEach-Object { $keep[$_] })
+        if (@($core | Where-Object { & $isNow $Premises[$_] }).Count -gt 0) { return $core }
+        $before = @($core | Where-Object { $Premises[$_].Fact })
+        if ($before.Count -eq 0) { return @() }
+        foreach ($i in $before) { [void] $keep.Remove($i) }
+    }
+}
+
 function Get-LambekCategoryStatementSet {
     param([System.Collections.Generic.List[object]] $Premises)
 
@@ -2440,6 +2462,7 @@ function Resolve-LambekCategoryMessage {
     $lines = [System.Collections.Generic.List[string]]::new()
 
     $question = @($items | Where-Object { $_.Item.Kind.StartsWith('ask') })
+    $clash = $null
     if ($question.Count -eq 0) {
         # Told: said back, and said at once when it cannot be true with what was told before
         $shape = 'Noted'
@@ -2472,11 +2495,22 @@ function Resolve-LambekCategoryMessage {
                 $lines.Add("- $(Format-LambekFact -Fact $goneFact -Language $Language -Register 'vous' -Bare)")
             }
             elseif (-not [LambekCategories]::Satisfiable($statements)) {
-                $lines.Add($data['Clash'])
-                $smallest = [LambekCategories]::Smallest($statements, $null)
-                foreach ($line in & $listed $smallest) { $lines.Add($line) }
-                foreach ($line in & $read $smallest) { $lines.Add($line) }
+                # (what cannot be true with what is told now; what could not be true before was said when it was told)
+                $smallest = [int[]] @(Find-LambekCategoryNewClash -Premises $premises -Now $facts)
+                if ($smallest.Count -gt 0) {
+                    $lines.Add($data['Clash'])
+                    foreach ($line in & $listed $smallest) { $lines.Add($line) }
+                    foreach ($line in & $read $smallest) { $lines.Add($line) }
+                    $clash = $smallest
+                }
             }
+        }
+        # What someone was told to believe and not to believe, or believes and cannot all be true: said at once too
+        # (not when what is told takes the place of what was told: "non, en fait Alice ne croit pas...")
+        $believed = $null
+        if (-not $correcting) {
+            $believed = Get-LambekCategoryBeliefClash -Known $known -Items $items -Facts $facts -Language $Language
+            foreach ($line in @($believed.Lines)) { $lines.Add($line) }
         }
         # What had been concluded from what was taken back and no longer follows: said, and no longer held
         if ($goneFacts.Count -gt 0) {
@@ -2484,7 +2518,20 @@ function Resolve-LambekCategoryMessage {
             $fallen = @(Get-LambekDerivationFallen -Gone $goneFacts.ToArray() -Statements $statements -Atoms $atoms -Keys $keys)
             Add-LambekFallenLine -Lines $lines -Fallen $fallen -Data $data
         }
-        Set-LambekLastProof
+        # What was said cannot be true together is what a "pourquoi ?" says again: the sentences, and what the
+        # dictionaries said
+        $clashFacts = [System.Collections.Generic.List[object]]::new()
+        $clashRead = [System.Collections.Generic.List[string]]::new()
+        if ($clash) {
+            foreach ($i in $clash) { if ($premises[$i].Fact -and -not $clashFacts.Contains($premises[$i].Fact)) { $clashFacts.Add($premises[$i].Fact) } }
+            foreach ($line in & $read ([int[]] $clash)) { $clashRead.Add($line) }
+        }
+        if ($believed) {
+            foreach ($fact in @($believed.Facts)) { if (-not $clashFacts.Contains($fact)) { $clashFacts.Add($fact) } }
+            foreach ($line in @($believed.Read)) { $clashRead.Add($line) }
+        }
+        if ($clashFacts.Count -gt 0) { Set-LambekLastProof -Facts $clashFacts.ToArray() -Consulted $clashRead.ToArray() -Verdict 'both' }
+        else { Set-LambekLastProof }
         return [pscustomobject]@{ Language = $Language; Reply = ($lines -join "`n"); Facts = $facts }
     }
 

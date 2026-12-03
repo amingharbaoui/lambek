@@ -1080,6 +1080,8 @@
       "WhoUnknown": "I cannot tell from what you told me.",
       "Contradiction": "What you told me contradicts itself: these sentences cannot all be true together:",
       "Clash": "Careful: with what you told me, these sentences cannot all be true together:",
+      "BeliefClash": "Careful: these beliefs cannot all be true together:",
+      "BeliefClashToo": "But these beliefs cannot all be true together:",
       "Replaced": "I replace what you told me before:",
       "Fallen": "What I had concluded from it no longer holds:",
       "Forgot": "I have forgotten what you told me:",

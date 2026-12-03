@@ -1322,6 +1322,89 @@ Describe 'General rules told in words' {
             Tell "Alice ne croit pas que Rex est noir"
             (Ask 'Rex est-il noir ?') -join ' ' | Should -Not -BeLike 'Non*'
         }
+
+        It 'says at once that what someone believes and does not believe cannot be true together: <Said>' -ForEach @(
+            @{ Before = @(); Told = 'Alice croit que Rex est noir. Alice ne croit pas que Rex est noir.'; Said = "*Attention : avec ce que vous m'avez dit, ces phrases ne peuvent pas être vraies ensemble :*Alice croit que Rex est noir*Alice ne croit pas que Rex est noir*" }
+            @{ Before = @('Alice croit que Rex est noir'); Told = 'Alice ne croit pas que Rex est noir'; Said = "*ces phrases ne peuvent pas être vraies ensemble :*Alice croit que Rex est noir*Alice ne croit pas que Rex est noir*" }
+            @{ Before = @('Alice ne croit pas que Rex est noir'); Told = 'Alice croit que Rex est noir'; Said = "*ces phrases ne peuvent pas être vraies ensemble :*Alice croit que Rex est noir*Alice ne croit pas que Rex est noir*" }
+            @{ Before = @('Alice sait que Rex est noir'); Told = 'Alice ne croit pas que Rex est noir'; Said = "*ces phrases ne peuvent pas être vraies ensemble :*Alice sait que Rex est noir*Alice ne croit pas que Rex est noir*" }
+            @{ Before = @('Alice believes that Rex is black'); Told = 'Alice does not believe that Rex is black'; Said = '*Careful: with what you told me, these sentences cannot all be true together:*Alice believes that Rex is black*Alice does not believe that Rex is black*' }
+            @{ Before = @(); Told = 'Alice glaubt, dass Rex schwarz ist. Alice glaubt nicht, dass Rex schwarz ist.'; Said = '*Das kann nicht wahr sein.*Alice glaubt, dass Rex schwarz ist*Alice glaubt nicht, dass Rex schwarz ist*' }
+            @{ Before = @('Alice cree que Rex es negro.'); Told = 'Alice no cree que Rex es negro.'; Said = '*Eso no puede ser verdad.*Alice cree que Rex es negro*Alice no cree que Rex es negro*' }
+        ) {
+            Tell $Before
+            (Ask $Told) -join "`n" | Should -BeLike $Said
+        }
+
+        It 'says again why after it said they cannot be true together' {
+            Tell 'Alice croit que Rex est noir'
+            $null = Ask 'Alice ne croit pas que Rex est noir'
+            (Ask 'Pourquoi ?') -join "`n" | Should -BeLike "Parce que vous m'avez dit :*Alice croit que Rex est noir*Alice ne croit pas que Rex est noir*"
+            (& (Get-Module Lambek) { Get-LambekLastProof }).Verdict | Should -Be 'both'
+        }
+
+        It 'says at once that what someone believes cannot all be true, in the words learned for it: <Told>' -ForEach @(
+            @{ Told = "Alice croit que Rex est noir. Alice croit que Rex n'est pas noir."; Said = "*Attention : ces croyances ne peuvent pas être vraies ensemble :*Alice croit que Rex est noir*Alice croit que Rex n'est pas noir*" }
+            @{ Told = 'Alice croit que Rex est petit. Alice croit que Rex est grand.'; Said = '*Attention : ces croyances ne peuvent pas être vraies ensemble :*Alice croit que Rex est petit*Alice croit que Rex est grand*« petit » est le contraire de « grand »*' }
+            @{ Told = "Alice sait que Rex est noir. Alice croit que Rex n'est pas noir."; Said = "*Attention : ces croyances ne peuvent pas être vraies ensemble :*Alice sait que Rex est noir*Alice croit que Rex n'est pas noir*" }
+            @{ Told = 'Alice believes that Rex is small. Alice believes that Rex is big.'; Said = '*Careful: these beliefs cannot all be true together:*Alice believes that Rex is small*Alice believes that Rex is big*' }
+        ) {
+            (Ask $Told) -join "`n" | Should -BeLike $Said
+            (Ask 'Pourquoi ?') -join "`n" | Should -BeLike "*Alice*Alice*"
+        }
+
+        It 'never says what one believes is what was told that cannot be true, in a language that learned no words for it' {
+            # (what was told can be true: Alice may believe both)
+            (Ask "Alice glaubt, dass Rex schwarz ist. Alice glaubt, dass Rex nicht schwarz ist.") -join "`n" | Should -Not -BeLike '*kann nicht wahr*'
+        }
+
+        It 'says it once, when it is told, and not again with what is told after it' {
+            Tell "Alice croit que Rex est noir. Alice croit que Rex n'est pas noir."
+            (Ask 'Alice croit que Max est blanc.') -join "`n" | Should -Not -BeLike '*ne peuvent pas*'
+            Tell "Rex est noir. Rex n'est pas noir."
+            $said = (Ask 'Max est petit. Max est grand.') -join "`n"
+            $said | Should -BeLike '*ne peuvent pas être vraies ensemble*Max est petit*Max est grand*'
+            $said | Should -Not -BeLike '*Rex est noir*'
+            (Ask 'Max est un chien.') -join "`n" | Should -Not -BeLike '*ne peuvent pas*'
+        }
+
+        It 'says no clash when what is told takes the place of what was told' {
+            Tell 'Alice croit que Rex est noir'
+            (Ask 'Non, en fait Alice ne croit pas que Rex est noir') -join "`n" | Should -Not -BeLike '*ne peuvent pas*'
+        }
+
+        It 'answers yes to a belief told, when what one believes cannot all be true: <Asked>' -ForEach @(
+            @{ Told = "Alice croit que Rex est noir. Alice croit que Rex n'est pas noir."; Asked = 'Alice croit-elle que Rex est noir ?'; Said = "Oui : Alice croit que Rex est noir.*Parce que vous m'avez dit :*Alice croit que Rex est noir*Mais ces croyances ne peuvent pas être vraies ensemble :*Alice croit que Rex n'est pas noir*" }
+            @{ Told = "Alice croit que Rex est noir. Alice croit que Rex n'est pas noir."; Asked = "Alice croit-elle que Rex n'est pas noir ?"; Said = "Oui : Alice croit que Rex n'est pas noir.*" }
+            @{ Told = "Alice sait que Rex est noir. Alice croit que Rex n'est pas noir."; Asked = 'Alice croit-elle que Rex est noir ?'; Said = "Oui*Alice sait que Rex est noir*" }
+            @{ Told = 'Alice believes that Rex is black. Alice believes that Rex is not black.'; Asked = 'Does Alice believe that Rex is black?'; Said = 'Yes: Alice believes that Rex is black.*But these beliefs cannot all be true together:*' }
+            @{ Told = 'Alice cree que Rex es negro. Alice cree que Rex no es negro.'; Asked = '¿Cree Alice que Rex es negro?'; Said = 'Sí*Alice cree que Rex es negro*' }
+        ) {
+            Tell $Told
+            $said = (Ask $Asked) -join "`n"
+            $said | Should -BeLike $Said
+            (& (Get-Module Lambek) { Get-LambekLastProof }).Verdict | Should -Be 'true'
+        }
+
+        It 'answers what one believes from what the question reaches, when the rest cannot all be true' {
+            # (what shares no word nor one named with the question cannot give it nor take it back, as for what is so)
+            Tell 'Alice croit que tous les chats sont noirs', 'Alice croit que Tom est un chat', "Alice croit que Rex est un chien. Alice croit que Rex n'est pas un chien."
+            $said = (Ask 'Alice croit-elle que Tom est noir ?') -join "`n"
+            $said | Should -BeLike 'Oui : Alice croit que Tom est noir.*tous les chats sont noirs*Tom est un chat*'
+            $said | Should -Not -BeLike '*Rex*'
+        }
+
+        It 'still says both told cannot be true when she was told not to believe what she believes' {
+            Tell "Alice croit que Rex est noir. Alice croit que Rex n'est pas noir.", 'Alice ne croit pas que Rex est noir'
+            (Ask 'Alice croit-elle que Rex est noir ?') -join "`n" | Should -BeLike "Ce que vous m'avez dit se contredit*Alice croit que Rex est noir*Alice ne croit pas que Rex est noir*"
+        }
+
+        It 'says again why after two compared told cannot be true together' {
+            $null = Ask 'Rex est plus grand que Max. Max est plus grand que Rex.'
+            (Ask 'Pourquoi ?') -join "`n" | Should -BeLike "Parce que vous m'avez dit :*Max est plus grand que Rex*Rex est plus grand que Max*"
+            $null = Ask 'Rex is bigger than Max. Rex is smaller than Max.'
+            (Ask 'Why?') -join "`n" | Should -BeLike '*Rex is smaller than Max*Rex is bigger than Max*"small" is the opposite of "big"*'
+        }
     }
 
     Context 'Which of two kinds one is' {
