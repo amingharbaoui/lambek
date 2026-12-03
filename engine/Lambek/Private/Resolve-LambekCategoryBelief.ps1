@@ -141,6 +141,22 @@ function Resolve-LambekCategoryBelief {
         Add-LambekDerivation -Item $ask -Key "belief:$holder|$askedSign" -Verdict 'true' -Sentence $sentence -Facts @($used | ForEach-Object { $_.Fact }) `
             -Check @{ Kind = 'belief'; Entry = $asked[0]; Language = $Language }
     }
+    # (no too: what she believes, said with the sentence turned the other way, "Alice croit que Tom n'est pas noir"; a
+    # language that learned no words to say what no longer holds says it does not know it now, with the sentence asked,
+    # which is not known either way then)
+    if ($answer -eq 'no' -and $lead) {
+        $turned = $null
+        if ($data['Fallen']) {
+            $shape = @{ is = 'isnot'; does = 'isnot'; isnot = 'is'; doesnot = 'is' }[$said.Kind]
+            $inside = $(if ($shape) { Get-LambekCategorySentence -Item $said -Shape $shape -Language $Language -Plain })
+            if ($inside) { $turned = "$lead $inside" }
+        }
+        elseif ($sentence) { $turned = $sentence }
+        if ($turned) {
+            Add-LambekDerivation -Item $ask -Key "belief:$holder|$askedSign" -Verdict 'false' -Sentence $turned -Facts @($used | ForEach-Object { $_.Fact }) `
+                -Check @{ Kind = 'belief'; Entry = $asked[0]; Language = $Language }
+        }
+    }
     return [pscustomobject]@{ Language = $Language; Reply = ($lines -join "`n"); Facts = $facts }
 }
 

@@ -193,6 +193,22 @@ function Get-LambekDerivationVerdict {
     if ($check.Kind -eq 'count') {
         return Resolve-LambekCountQuestion -Ask $check.Ask -Language $check.Language -Check
     }
+    if ($check.Kind -eq 'number') {
+        # (counted again from everything still held, as the question was answered: the same number holds, another one
+        # says the contrary, none is not known)
+        $told = @((Get-LambekTold).ToArray())
+        $here = @($told | Where-Object { $_.PSObject.Properties['Hash'] -and $_.Hash } | ForEach-Object { $_.Hash })
+        $before = @((Get-LambekToldJournal).ToArray() | Where-Object { $_.Hash -notin $here })
+        $all = @(Get-LambekDeduced -Facts (@($told) + @($before)))
+        $again = Get-LambekCountAnswer -Asked $check.Asked -Facts (@($before) + @($all | Where-Object { $before -notcontains $_ })) -Language $check.Language -Register $check.Register -Check
+        if (-not $again) { return 'none' }
+        return $(if ("$again" -ceq "$($check.Said)") { 'true' } else { 'false' })
+    }
+    if ($check.Kind -eq 'exist') {
+        $again = Get-LambekExistAnswer -Noun $check.Noun -Language $check.Language -Check
+        if (-not $again) { return 'none' }
+        return $(if ("$again" -ceq "$($check.Said)") { 'true' } else { 'false' })
+    }
     if ($check.Kind -eq 'belief') {
         return Resolve-LambekCategoryBelief -Items @($check.Entry) -Known @(Get-LambekCategoryKnown -Language $check.Language) -Language $check.Language -Check
     }

@@ -1087,6 +1087,45 @@ Describe 'General rules told in words' {
             (Ask 'Alice croit-elle que Rex aboie ?') -join ' ' | Should -BeLike 'Je ne peux pas le conclure*'
         }
 
+        It 'forgets what someone believes, and what was concluded she does not believe' {
+            Tell "Alice croit que aucun chat n'est noir. Alice croit que Tom est un chat."
+            (Ask 'Alice croit-elle que Tom est noir ?') -join ' ' | Should -BeLike 'Non.*'
+            Ask "Oublie qu'Alice croit que Tom est un chat." | Should -Be (@(
+                    "J'ai oublié ce que vous m'aviez dit :"
+                    '- « Alice croit que Tom est un chat »'
+                    "Ce que j'en avais conclu ne tient plus :"
+                    "- Alice croit que Tom n'est pas noir."
+                ) -join "`n")
+            (Ask 'Alice croit-elle que Tom est noir ?') -join ' ' | Should -BeLike 'Je ne peux pas le conclure*'
+        }
+
+        It 'says what no longer holds of how many, when it was concluded no: <Forget>' -ForEach @(
+            @{ Told = 'Au moins trois chats sont noirs.'; Asked = 'Exactement deux chats sont-ils noirs ?'; Forget = "Oublie qu'au moins trois chats sont noirs."; Said = "*Ce que j'en avais conclu ne tient plus :*- Il n'est pas vrai qu'exactement deux chats sont noirs.*" }
+            @{ Told = 'Au plus deux chats sont noirs.'; Asked = 'Au moins trois chats sont-ils noirs ?'; Forget = "Oublie qu'au plus deux chats sont noirs."; Said = "*Ce que j'en avais conclu ne tient plus :*- Il n'est pas vrai qu'au moins trois chats sont noirs.*" }
+            @{ Told = 'At least three cats are black.'; Asked = 'Are exactly two cats black?'; Forget = 'Forget that at least three cats are black.'; Said = '*What I had concluded from it no longer holds:*- It is not true that exactly two cats are black.*' }
+            @{ Told = 'Mindestens drei Katzen sind schwarz.'; Asked = 'Sind genau zwei Katzen schwarz?'; Forget = 'Vergiss, dass mindestens drei Katzen schwarz sind.'; Said = '*Ich weiß nicht.*- Genau zwei Katzen sind schwarz.*' }
+        ) {
+            Tell $Told
+            (Ask $Asked) -join ' ' | Should -BeLike '*N*'
+            (Ask $Forget) -join "`n" | Should -BeLike $Said
+        }
+
+        It 'says what no longer holds of a number counted: <Forget>' -ForEach @(
+            @{ Told = @('Il y a trois chats.'); Asked = 'Combien y a-t-il de chats ?'; Forget = "Oublie qu'il y a trois chats."; Said = "*Ce que j'en avais conclu ne tient plus :*- 3 chats.*" }
+            @{ Told = @("J'ai deux chats.", 'Ma soeur a trois chats.'); Asked = 'Combien de chats avons-nous en tout ?'; Forget = 'Oublie que ma soeur a trois chats.'; Said = "*Ce que j'en avais conclu ne tient plus :*- 5 chats en tout.*" }
+            @{ Told = @('Hay tres gatos.'); Asked = '¿Cuántos gatos hay?'; Forget = 'Olvida que hay tres gatos.'; Said = '*No sé.*- 3 gatos.*' }
+        ) {
+            Tell $Told
+            $null = Ask $Asked
+            (Ask $Forget) -join "`n" | Should -BeLike $Said
+        }
+
+        It 'keeps quiet of a number that still holds when what is forgotten was not counted' {
+            Tell "J'ai deux chats.", 'Ma soeur a trois chiens.'
+            $null = Ask 'Combien de chats ai-je ?'
+            (Ask 'Oublie que ma soeur a trois chiens.') -join "`n" | Should -Not -BeLike '*ne tient plus*'
+        }
+
         It 'forgets one compared with another in English' {
             Tell 'Rex is taller than Max. Max is taller than Tom.'
             $null = Ask 'Is Rex taller than Tom?'

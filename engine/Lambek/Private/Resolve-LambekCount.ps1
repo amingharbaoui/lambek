@@ -215,6 +215,29 @@ function Resolve-LambekCountQuestion {
         $steps = & $list @($no[0])
         $way = $(if ($null -ne $least -and $null -ne $no[0].Told.Item.Count.Most -and $no[0].Told.Item.Count.Most -lt $least) { 'notleast' } else { 'notmost' })
         Set-LambekLastProof -Facts @($steps | Where-Object { $_ } | Select-Object -Unique) -Conclusion @(ConvertTo-LambekCountForm -Item $ask -Way $way) -Forms @(& $forms @($no[0]))
+        # (kept too, said as what is not true, in the words learned for it: "il n'est pas vrai qu'au moins trois chats
+        # sont noirs"; a language that learned no words to say what no longer holds says it does not know it now, with
+        # the sentence asked, which is not known either way then)
+        $statement = ConvertTo-LambekOtherSide -Text $ask.Statement -Language $Language -Register 'vous'
+        if (-not $statement) { $statement = $ask.Statement }
+        $statement = "$statement".Trim().TrimEnd('.')
+        $turned = $null
+        if ($data['Fallen']) {
+            if ($data['NotThat'] -and $statement) {
+                # (with a small letter when it starts with the words that say how many, "au moins", as the question did)
+                $counting = (Get-LambekLexicon -Language $Language).Dialogue['General']['Counting']
+                $opening = @(foreach ($way in 'AtLeast', 'AtMost', 'Exactly') { @($counting[$way]) | Where-Object { $_ } })
+                $plainStart = ConvertTo-LambekNormalizedText -Text $statement
+                if (@($opening | Where-Object { $plainStart.StartsWith((ConvertTo-LambekNormalizedText -Text "$_") + ' ') }).Count -gt 0) { $statement = $statement.Substring(0, 1).ToLowerInvariant() + $statement.Substring(1) }
+                $turned = $data['NotThat'] -f $statement
+                foreach ($rule in @($data['NotThatElide'])) { if ($rule) { $turned = [regex]::Replace($turned, "$($rule[0])", "$($rule[1])") } }
+            }
+        }
+        elseif ($statement) { $turned = $statement }
+        if ($turned) {
+            Add-LambekDerivation -Item $ask -Key (@(if ($null -ne $least) { ConvertTo-LambekCountForm -Item $ask -Way 'least' }; if ($null -ne $most) { ConvertTo-LambekCountForm -Item $ask -Way 'most' }) -join ' ') -Verdict 'false' -Sentence $turned `
+                -Facts @($steps | Where-Object { $_ } | Select-Object -Unique) -Check @{ Kind = 'count'; Ask = [pscustomobject]@{ Item = $ask }; Language = $Language }
+        }
     }
     elseif ($yes.Count -eq $asked) {
         $lines.Add($data['YesShort'])

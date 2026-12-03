@@ -1084,6 +1084,7 @@
       "BeliefClashToo": "But these beliefs cannot all be true together:",
       "Replaced": "I replace what you told me before:",
       "Fallen": "What I had concluded from it no longer holds:",
+      "NotThat": "it is not true that {0}",
       "Forgot": "I have forgotten what you told me:",
       "ForgotNone": "I cannot find that in what you told me: I forget nothing.",
       "ForgotCannot": "I cannot forget that kind of sentence yet: I forget nothing.",

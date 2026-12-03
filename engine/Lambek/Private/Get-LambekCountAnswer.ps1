@@ -180,7 +180,10 @@ function Get-LambekCountAnswer {
         [Parameter(Mandatory)]
         [string] $Language,
 
-        [string] $Register = 'vous'
+        [string] $Register = 'vous',
+
+        # Only the first line of the answer, and nothing kept: for a number worked out again (Get-LambekDerivationVerdict)
+        [switch] $Check
     )
 
     # The numbers told with the thing counted ("j'ai 3 chats", "ma soeur a deux chats"), the last one told for each one,
@@ -283,6 +286,7 @@ function Get-LambekCountAnswer {
         foreach ($item in $mine) { $used.Add($item.Fact) }
     }
     $first = $first.Substring(0, 1).ToUpperInvariant() + $first.Substring(1)
+    if ($Check) { return $first }
     $lines = [System.Collections.Generic.List[string]]::new()
     $lines.Add($first)
     foreach ($fact in $used) { $lines.Add("- $(Format-LambekFact -Fact $fact -Language $Language -Register $Register)") }
@@ -291,6 +295,11 @@ function Get-LambekCountAnswer {
     $leaves = [System.Collections.Generic.List[object]]::new()
     foreach ($fact in $used) { foreach ($leaf in Get-LambekProofLeaf -Fact $fact) { if (-not $leaves.Contains($leaf)) { $leaves.Add($leaf) } } }
     Set-LambekLastProof -Facts $leaves.ToArray() -Calculation $calculation
+    # (the number, and what it rests on, kept so that when one of those is taken back it can be said that the number no
+    # longer holds: worked out again from what is still told)
+    $what = "number:$($Asked.Holder)|$($Asked.Name)|$(ConvertTo-LambekNormalizedText -Text "$($Asked.Noun)")|$($Asked.Verb)|$($Asked.Total)|$($Asked.Direction)|$($Asked.Compare)"
+    Add-LambekDerivation -Item $Asked -Key $what -Verdict 'true' -Sentence $first.Trim().TrimEnd('.') -Facts $leaves.ToArray() `
+        -Check @{ Kind = 'number'; Asked = $Asked; Language = $Language; Register = $Register; Said = $first }
     return ($lines -join "`n")
 }
 

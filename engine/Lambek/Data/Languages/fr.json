@@ -1231,6 +1231,13 @@
       "BeliefClashToo": "Mais ces croyances ne peuvent pas être vraies ensemble :",
       "Replaced": "Je remplace ce que vous m'aviez dit :",
       "Fallen": "Ce que j'en avais conclu ne tient plus :",
+      "NotThat": "il n'est pas vrai que {0}",
+      "NotThatElide": [
+        [
+          "(?<![\\p{L}])que (?=[aeiouyà-ÿ])",
+          "qu'"
+        ]
+      ],
       "Forgot": "J'ai oublié ce que vous m'aviez dit :",
       "ForgotNone": "Je ne trouve pas cela dans ce que vous m'avez dit : je n'oublie rien.",
       "ForgotCannot": "Je ne sais pas encore oublier cette sorte de phrase : je n'oublie rien.",
