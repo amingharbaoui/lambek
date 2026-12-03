@@ -209,6 +209,23 @@ there does the reader of general rules take a question that names nobody as aske
 perro" → "¿ladra?" is asked of Rex), or of each one of the group told together last when the verb is plural. The
 treebanks are those of `<language>.logic`, the same files, the same hashes (written in the first line of each file).
 
+## The contraries (`<language>.antonyms`)
+
+Learned by `tools/Learn-LambekAntonyms.ps1`, nothing written by hand. Two sources that do not come from each other must
+both say that two adjectives are contraries:
+
+- Wiktionary (English edition, read by Wiktextract, kaikki.org; CC BY-SA 4.0 and GFDL): the antonyms of each adjective
+  of the language;
+- the wordnet of the language (`engine/Lambek/Data/Dictionaries`): the members of the meanings an adjective's meanings
+  are the antonym of; or, for a word the wordnet of the language says nothing of (the Dutch wordnet has no "klein"),
+  the Open English WordNet 2022 read through the English word met the most often where the language says the word in
+  the sentences of Tatoeba translated from English (OPUS v2023-04-12, CC BY 2.0 FR), among the words the English
+  treebanks tag as adjectives ("klein": "small", "groot": "big").
+
+A word keeps its contraries only when they are all of one meaning ("small": "big" and "large"); a word of contraries of
+different meanings keeps none ("short": "long" and "tall"; German "kurz": "weit" and "lang"), as one of them would be
+wrong where the other is meant. Each file names its sources in its first lines.
+
 ## The dialogues learned (`<language>.dialogue.json`)
 
 German, Spanish, Dutch, Portuguese and Italian have no dialogue written for them: Lambek learned the one it reasons

@@ -1,14 +1,31 @@
 #lambek-antonyms 1 nl
 #source Wiktionary, English edition, by Wiktextract (kaikki.org), CC BY-SA 4.0 and GFDL
 #source Open Dutch WordNet, Open English WordNet 2022
+#english Open English WordNet 2022, through Tatoeba (OPUS v2023-04-12, CC BY 2.0 FR): the pairs marked english
 brandbaar	vuurvast
+concaaf	convex
+convex	holrond
 deflatoir	inflatoir
 denkbaar	ondenkbaar
+donker	licht	english
 drinkbaar	ondrinkbaar
+eerst	laatst	english
 eetbaar	oneetbaar
+gemakkelijk	moeilijk	english
+gesloten	open	english
+goed	slecht	english
+groot	klein	english
+heet	koud	english
 hoorbaar	onhoorbaar
 irrelevant	relevant
+kort	lang	english
+laat	vroeg	english
+leeg	vol	english
+lelijk	mooi	english
+makkelijk	moeilijk	english
+mogelijk	onmogelijk	english
 nutteloos	nuttig
 ontoereikend	toereikend
 onverkoopbaar	verkoopbaar
 winters	zomers
+wit	zwart	english

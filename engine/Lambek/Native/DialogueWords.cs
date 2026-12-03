@@ -196,6 +196,42 @@ public static class LambekDialogueWords
         return best.Key;
     }
 
+    // For each word of one side, the word of the other side met where it is, among the words given ("klein": "small"),
+    // as Aligned scores it (in the most short pairs with it, weighed by how often it is with it), all at once: one pass
+    // over the pairs. A word with no word given met with it at least so many times has none
+    public static Dictionary<string, string> AlignedEach(string[] from, string[] to, IEnumerable<string> asked, IEnumerable<string> words, int least, int longest)
+    {
+        HashSet<string> wanted = new HashSet<string>(asked, StringComparer.Ordinal);
+        HashSet<string> candidates = new HashSet<string>(words, StringComparer.Ordinal);
+        Dictionary<string, int> seen = new Dictionary<string, int>(StringComparer.Ordinal);
+        Dictionary<string, Dictionary<string, int>> together = new Dictionary<string, Dictionary<string, int>>(StringComparer.Ordinal);
+        for (int i = 0; i < from.Length && i < to.Length; i++)
+        {
+            List<string> theirs = Word.Matches(to[i].ToLowerInvariant()).Cast<System.Text.RegularExpressions.Match>().Select(m => m.Value).ToList();
+            if (theirs.Count > longest) continue;
+            List<string> ours = Word.Matches(from[i].ToLowerInvariant()).Cast<System.Text.RegularExpressions.Match>().Select(m => m.Value).Distinct(StringComparer.Ordinal).Where(w => wanted.Contains(w)).ToList();
+            foreach (string word in theirs.Distinct(StringComparer.Ordinal))
+            {
+                if (!candidates.Contains(word)) continue;
+                int n; seen.TryGetValue(word, out n); seen[word] = n + 1;
+                foreach (string mine in ours)
+                {
+                    Dictionary<string, int> with;
+                    if (!together.TryGetValue(mine, out with)) { with = new Dictionary<string, int>(StringComparer.Ordinal); together[mine] = with; }
+                    with.TryGetValue(word, out n); with[word] = n + 1;
+                }
+            }
+        }
+        Dictionary<string, string> found = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (KeyValuePair<string, Dictionary<string, int>> pair in together)
+        {
+            KeyValuePair<string, int> best = pair.Value.Where(p => p.Value >= least)
+                .OrderByDescending(p => (double) p.Value * p.Value / seen[p.Key]).ThenBy(p => p.Key, StringComparer.Ordinal).FirstOrDefault();
+            if (best.Key != null) found[pair.Key] = best.Key;
+        }
+        return found;
+    }
+
     // The words of the other language met where some English words are, one after the other ("at least": "au moins",
     // "mindestens"): among the runs of one to so many words of the other sentence, the one in the most short pairs with
     // them, weighed by how often it is with them, as Aligned; a run is kept only when it says more than the words in it

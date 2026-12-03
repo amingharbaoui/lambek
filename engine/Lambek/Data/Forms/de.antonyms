@@ -1,16 +1,51 @@
 #lambek-antonyms 1 de
 #source Wiktionary, English edition, by Wiktextract (kaikki.org), CC BY-SA 4.0 and GFDL
 #source OdeNet 1.3, Open English WordNet 2022
+#english Open English WordNet 2022, through Tatoeba (OPUS v2023-04-12, CC BY 2.0 FR): the pairs marked english
 alt	jung
+arm	reich	english
+auf	geschlossen
+auf	zu
 behaglich	unbehaglich
+billig	teuer	english
+blod	klug	english
+blod	schlau	english
+dick	dunn	english
 extrinsisch	intrinsisch
+falsch	korrekt	english
+falsch	recht	english
+falsch	richtig	english
+fruh	spat	english
 gebunden	ungebunden
+geoffnet	geschlossen
+geoffnet	zu
 gerauschvoll	leise
+geschlossen	offen
+glucklich	unglucklich	english
 gross	klein
+gut	schlecht	english
+hasslich	schon	english
+hasslich	wunderschon	english
+hoflich	unhoflich	english
+horizontal	senkrecht
+horizontal	vertikal
 hydrophil	hydrophob
-kurz	weit
+kuhl	warm
 kurzsichtig	weitsichtig
-leicht	schwer
+langsam	schnell	english
+leer	voll	english
+mehr	weniger	english
+nass	trocken	english
+nutzlich	nutzlos	english
+offen	zu
+offentlich	personlich
+offentlich	privat
 postnatal	pranatal
+privat	publik
 produktiv	unproduktiv
 ratsam	unratsam
+sauber	schmutzig	english
+schwarz	weiss	english
+senkrecht	waagerecht
+vertikal	waagerecht
+vertikal	waagrecht

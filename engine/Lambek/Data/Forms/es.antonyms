@@ -1,6 +1,7 @@
 #lambek-antonyms 1 es
 #source Wiktionary, English edition, by Wiktextract (kaikki.org), CC BY-SA 4.0 and GFDL
 #source Multilingual Central Repository 3.0, Open English WordNet 2022
+#english Open English WordNet 2022, through Tatoeba (OPUS v2023-04-12, CC BY 2.0 FR): the pairs marked english
 abierto	cerrado
 absoluto	relativo
 abstracto	concreto
@@ -9,6 +10,7 @@ adecuado	inadecuado
 agradable	desagradable
 agresivo	manso
 agudo	grave
+alegre	triste
 alto	bajo
 ancho	estrecho
 animado	inanimado
@@ -16,18 +18,25 @@ anterior	posterior
 antiguo	moderno
 apagado	encendido
 artificial	natural
+aspero	liso
 atono	tonico
 audible	inaudible
 ausente	presente
 automatico	manual
+barato	caro
+barato	costoso
+bello	feo
 blanco	negro
-calido	frio
+blando	duro
+bonito	feo
 capaz	incapaz
 casado	soltero
 cercano	lejano
 coherente	incoherente
 comodo	incomodo
 compatible	incompatible
+complejo	sencillo
+complejo	simple
 completo	incompleto
 comprensible	incomprensible
 concavo	convexo
@@ -42,10 +51,13 @@ dependiente	independiente
 deseable	indeseable
 desobediente	obediente
 desventajoso	ventajoso
+diferente	igual
+diferente	similar
 dificil	facil
 digno	indigno
 directo	indirecto
 discutible	indiscutible
+distinto	igual
 estable	inestable
 esteril	fertil
 exacto	inexacto
@@ -53,7 +65,9 @@ exterior	interior
 externo	interno
 falible	infalible
 falso	verdadero
+feliz	triste
 femenino	masculino
+feo	hermoso
 finito	infinito
 flexible	inflexible
 formal	informal
@@ -61,7 +75,8 @@ grande	pequeno
 habil	torpe
 heterogeneo	homogeneo
 horizontal	vertical
-humedo	seco
+ilegal	legal
+ilegal	licito
 ilegitimo	legitimo
 impar	par
 imperfecto	perfecto
@@ -91,8 +106,10 @@ muerto	vivo
 negativo	positivo
 objetivo	subjetivo
 occidental	oriental
+peligroso	salvo	english
 pobre	rico
 primero	ultimo
 privado	publico
 profundo	superficial
 rural	urbano
+tarde	temprano	english

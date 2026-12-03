@@ -1,24 +1,36 @@
 #lambek-antonyms 1 pt
 #source Wiktionary, English edition, by Wiktextract (kaikki.org), CC BY-SA 4.0 and GFDL
 #source OpenWN-PT, Open English WordNet 2022
+#english Open English WordNet 2022, through Tatoeba (OPUS v2023-04-12, CC BY 2.0 FR): the pairs marked english
 aceitavel	inaceitavel
 acreditavel	inacreditavel
 admissivel	inadmissivel
 afebril	febril
 agradavel	desagradavel
 alto	baixo
+amplo	estreito
 analfabeto	letrado
+antigo	novo
 antinatural	natural
 ascendente	descendente
 aspero	liso
 assimetrico	simetrico
+assincrono	sincronico
+assincrono	sincrono
 atipico	tipico
 barato	caro
+bebado	sobrio
+bebedo	sobrio
+belo	feio
 bendito	maldito
 benigno	maligno
+bom	mau
+bom	ruim
+bonito	feio
 bruto	liquido
 canhoto	destro
 capaz	incapaz
+cedo	tardio
 centrifugo	centripeto
 cheio	vazio
 comparavel	incomparavel
@@ -29,11 +41,14 @@ complexo	simples
 compreensivel	incompreensivel
 comum	individual
 concavo	convexo
+conciso	prolixo
 consciente	inconsciente
 constante	inconstante
 constitucional	inconstitucional
 construtivo	destrutivo
+correto	incorreto
 covarde	valente
+culpado	inocente	english
 curavel	incuravel
 curto	longo
 dependente	independente
@@ -47,15 +62,21 @@ digno	indigno
 direito	esquerdo
 dispensavel	indispensavel
 disponivel	indisponivel
+doente	saudavel
 doloroso	indolor
+ebrio	sobrio
 efetivo	inutil
 elegivel	inelegivel
+embriagado	sobrio
 endogeno	exogeno
 endotermico	exotermico
 especifico	geral
 esperado	inesperado
+espesso	fino
 esquecivel	inesquecivel
 estavel	instavel
+esteril	fertil
+estreito	largo
 evitavel	inevitavel
 explicavel	inexplicavel
 explicito	implicito
@@ -64,9 +85,15 @@ externo	interno
 extraordinario	ordinario
 falivel	infalivel
 falso	verdadeiro
+fecundo	infertil
 federal	unitario
+feio	lindo
+feliz	infeliz
+fertil	infertil
 finito	infinito
+fino	grosso
 flexivel	inflexivel
+forte	fraco	english
 fundo	raso
 grande	pequeno
 grato	ingrato
@@ -74,6 +101,7 @@ heterogeneo	homogeneo
 heterossexual	homossexual
 horizontal	vertical
 hospitaleiro	inospito
+idiota	inteligente	english
 ilegal	legal
 ilegitimo	legitimo
 imoral	moral
@@ -105,15 +133,25 @@ irracional	racional
 irregular	regular
 irremediavel	remediavel
 irrepetivel	repetivel
+laconico	prolixo
+lento	rapido
+lento	veloz
+longinquo	perto
+longinquo	proximo
+longinquo	vizinho
 maduro	verde
 manso	selvagem
 melhor	pior
+molhado	seco
 monocromatico	policromatico
 monolingue	multilingue
 morto	vivo
 obrigatorio	opcional
 otimista	pessimista
 pobre	rico
+precoce	tardio
+primeiro	ultimo	english
 privado	publico
 profano	sagrado
 qualitativo	quantitativo
+seco	umido

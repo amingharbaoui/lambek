@@ -62,9 +62,8 @@ function Resolve-LambekComparisonDegree {
         $atom = "$($atoms[0])"
         $of = $atom -replace '^op:', ''
         # (and what was compared with its contrary: "plus petit" for "grand")
-        $contrary = $null
-        $other = $(if ((Get-LambekAntonym -Language $language).Pairs.TryGetValue($of, [ref] $contrary)) { $contrary } else { $null })
-        $compared = @($known | Where-Object { $_.Item.Of -eq $of -or ($other -and $_.Item.Of -eq $other) })
+        $others = @(Get-LambekContraryOf -Word $of -Language $language)
+        $compared = @($known | Where-Object { $_.Item.Of -eq $of -or $_.Item.Of -in $others })
         if ($compared.Count -gt 0) { $detected = $language; break }
     }
     if (-not $detected) { return $null }
@@ -220,8 +219,20 @@ function Read-LambekComparison {
         $known = $null
         $listed = $model.Lexicon -and $model.Lexicon.Forms.ContainsKey($plain[$adjective]) -and @($model.Lexicon.Forms[$plain[$adjective]] | Where-Object { "$($_.Upos)" -eq 'ADJ' }).Count -gt 0
         $tags = @($(if ($model.Tags.TryGetValue($tokens[$adjective].ToLowerInvariant(), [ref] $known)) { $known | Where-Object { "$_".StartsWith('ADJ|') } }))
-        if (-not $listed -and $tags.Count -eq 0) { return $null }
-        if ($tags.Count -gt 0) {
+        # (nor given so, "shorter": an adjective said in its comparative by how its letters end, when what it is made
+        # from is an adjective its treebanks saw, "short")
+        $made = @()
+        if (-not $listed -and $tags.Count -eq 0) {
+            $made = @(@($model.Analyze($tokens[$adjective].ToLowerInvariant())) | Where-Object {
+                    $base = $null
+                    "$($_.Upos)" -eq 'ADJ' -and "|$($_.Feats)|" -match '\|Degree=Cmp\|' -and "$($_.Lemma)" -and "$($_.Lemma)" -ne $tokens[$adjective].ToLowerInvariant() -and
+                    $model.Tags.TryGetValue("$($_.Lemma)".ToLowerInvariant(), [ref] $base) -and @($base | Where-Object { "$_".StartsWith('ADJ|') }).Count -gt 0
+                } | Select-Object -First 1)
+            if ($made.Count -eq 0) { return $null }
+            $feats = "$($made[0].Feats)"
+            $lemma = "$($made[0].Lemma)"
+        }
+        elseif ($tags.Count -gt 0) {
             $feats = "$($tags[0])".Substring(4)
             $lemma = $model.LemmaFor($tokens[$adjective], "$($tags[0])")
         }
@@ -396,22 +407,39 @@ function Get-LambekAntonym {
     param([string] $Language)
 
     # The adjectives of a language that say the contrary of each other, learned (tools/Learn-LambekAntonyms.ps1,
-    # Data/Forms/<language>.antonyms: two sources agreeing, each the only contrary of the other): "petit" for "grand"
-    # and "grand" for "petit", and the sources named; loaded once, nothing when there are none
+    # Data/Forms/<language>.antonyms: two sources agreeing, each the only contrary of the other but for words of one
+    # meaning): "petit" for "grand" and "grand" for "petit"; "small" for "big" and "large", which mean the same (All);
+    # and the sources named; loaded once, nothing when there are none
     if ($null -eq $script:LearnedAntonyms) { $script:LearnedAntonyms = @{} }
     if ($script:LearnedAntonyms.ContainsKey($Language)) { return $script:LearnedAntonyms[$Language] }
     $pairs = [System.Collections.Generic.Dictionary[string, string]]::new([StringComparer]::Ordinal)
+    $all = [System.Collections.Generic.Dictionary[string, string[]]]::new([StringComparer]::Ordinal)
+    $add = { param($a, $b) if ($all.ContainsKey($a)) { $all[$a] = [string[]] @(@($all[$a]) + $b) } else { $all[$a] = [string[]] @($b) } }
     $sources = [System.Collections.Generic.List[string]]::new()
+    $english = ''
+    $through = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     $path = Join-Path $PSScriptRoot "../Data/Forms/$Language.antonyms"
     if (Test-Path -LiteralPath $path -PathType Leaf) {
         foreach ($line in [IO.File]::ReadAllLines([IO.Path]::GetFullPath($path), [Text.Encoding]::UTF8)) {
             if ($line.StartsWith('#source ')) { $sources.Add(($line.Substring(8) -split ',')[0].Trim()); continue }
+            if ($line.StartsWith('#english ')) { $english = ($line.Substring(9) -split ',')[0].Trim(); continue }
             if (-not $line -or $line.StartsWith('#')) { continue }
-            $a, $b = $line.Split("`t")
-            if ($a -and $b) { $pairs[$a] = $b; $pairs[$b] = $a }
+            $a, $b, $how = $line.Split("`t")
+            # (a pair read through English: its sources are Wiktionary and the English wordnet)
+            if ($a -and $b -and $how -eq 'english') { [void] $through.Add("$a`t$b"); [void] $through.Add("$b`t$a") }
+            if ($a -and $b) {
+                if (-not $pairs.ContainsKey($a)) { $pairs[$a] = $b }
+                if (-not $pairs.ContainsKey($b)) { $pairs[$b] = $a }
+                & $add $a $b
+                & $add $b $a
+            }
         }
     }
-    $found = [pscustomobject]@{ Pairs = $pairs; Source = (@($sources | Where-Object { $_ }) -join ', ') }
+    $named = @($sources | Where-Object { $_ })
+    $found = [pscustomobject]@{
+        Pairs = $pairs; All = $all; Source = ($named -join ', '); Through = $through
+        English = $(if ($english) { (@($named | Select-Object -First 1) + @($english)) -join ', ' } else { '' })
+    }
     $script:LearnedAntonyms[$Language] = $found
     return $found
 }
@@ -421,11 +449,11 @@ function Get-LambekComparisonContrary {
 
     # The contraries a way of comparing goes through ("Rex est plus petit que Max" asked as "plus grand"): each once, as
     # the checker reads it, antonym(grand|petit) (the two in the order of their letters), and where it comes from
-    $named = (Get-LambekAntonym -Language $Language).Source
     $seen = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     foreach ($step in @($Path)) {
         if (-not $step -or -not $step.PSObject.Properties['Turned']) { continue }
         $pair = @("$($step.Item.Of)", "$($step.Turned.Of)") | Sort-Object -CaseSensitive
+        $named = Get-LambekContrarySource -Word $pair[0] -Other $pair[1] -Language $Language
         $form = "antonym($($pair[0])|$($pair[1]))"
         if ($seen.Add($form)) { [pscustomobject]@{ Form = $form; Of = "$($step.Item.Of)"; Other = "$($step.Turned.Of)"; From = [pscustomobject]@{ Kind = 'dictionary'; Name = $named; Id = "$($pair[0])<>$($pair[1])" } } }
     }
@@ -470,8 +498,8 @@ function Find-LambekComparisonPath {
     foreach ($entry in @($Known | Where-Object { $_.Item.Of -eq $Of -and $_.Item.Kind -eq 'compare' })) { $edges.Add($entry) }
     # One told more of the contrary ("Rex est plus petit que Max") is less of it, the other way round (Max is more grand
     # than Rex): a step turned, which keeps what was told (Turned)
-    $contrary = $null
-    if ($Language -and (Get-LambekAntonym -Language $Language).Pairs.TryGetValue($Of, [ref] $contrary)) {
+    # (each contrary learned: "smaller" for "bigger" and for "larger")
+    foreach ($contrary in @(if ($Language) { Get-LambekContraryOf -Word $Of -Language $Language })) {
         foreach ($entry in @($Known | Where-Object { $_.Item.Of -eq $contrary -and $_.Item.Kind -eq 'compare' })) {
             $turned = [pscustomobject]@{
                 Kind = 'compare'; Of = $Of; Greater = $entry.Item.Smaller; Smaller = $entry.Item.Greater
@@ -586,12 +614,10 @@ function Resolve-LambekComparisonMessage {
         # of the same thing or of its contrary ("plus petit"): it is replaced, the journal keeps both, and it is said;
         # then what had been concluded from it and no longer follows
         $gone = [System.Collections.Generic.List[object]]::new()
-        $pairs = (Get-LambekAntonym -Language $Language).Pairs
         foreach ($entry in @($now | Where-Object { $_.Item.Kind -eq 'compare' -and $_.Fact -and -not "$($_.Item.Of)".StartsWith('time:') })) {
             $correcting = $Items | Where-Object { [object]::ReferenceEquals($_.Item, $entry.Item) } | Select-Object -First 1
             if (-not ($correcting -and $correcting.Sentence.PSObject.Properties['Correcting'] -and $correcting.Sentence.Correcting)) { continue }
-            $contrary = $null
-            $of = @($entry.Item.Of) + @(if ($pairs.TryGetValue("$($entry.Item.Of)", [ref] $contrary)) { $contrary })
+            $of = @($entry.Item.Of) + @(Get-LambekContraryOf -Word "$($entry.Item.Of)" -Language $Language)
             $two = @("$($entry.Item.Greater.Key)", "$($entry.Item.Smaller.Key)") | Sort-Object
             foreach ($old in @($known | Where-Object { $_.Item.Kind -eq 'compare' -and "$($_.Item.Of)" -in $of })) {
                 $both = @("$($old.Item.Greater.Key)", "$($old.Item.Smaller.Key)") | Sort-Object
@@ -735,4 +761,23 @@ function Resolve-LambekComparisonMessage {
     Set-LambekLastProof
     $lines.Add(($data['Unknown'] -f ($say['Quote'] -f $said)))
     return [pscustomobject]@{ Language = $Language; Reply = ($lines -join "`n"); Facts = $facts }
+}
+
+function Get-LambekContraryOf {
+    param([string] $Word, [string] $Language)
+
+    # Every contrary learned of a word ("small": "big" and "large"), none when it has none
+    $found = $null
+    if ((Get-LambekAntonym -Language $Language).All.TryGetValue($Word, [ref] $found)) { return [string[]] @($found) }
+    return [string[]] @()
+}
+
+function Get-LambekContrarySource {
+    param([string] $Word, [string] $Other, [string] $Language)
+
+    # The sources that say two words are contraries: Wiktionary and the wordnet of the language, or, for a pair read
+    # through English, Wiktionary and the English wordnet
+    $learned = Get-LambekAntonym -Language $Language
+    if ($learned.English -and $learned.Through.Contains("$Word`t$Other")) { return $learned.English }
+    return $learned.Source
 }

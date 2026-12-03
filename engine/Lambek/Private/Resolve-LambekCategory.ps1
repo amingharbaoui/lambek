@@ -33,6 +33,13 @@ function Resolve-LambekCategory {
     $kept = { param($l) @(Get-LambekCategoryKnown -Language $l -Shape | Where-Object { $_.Item.Kind -in 'all', 'no', 'some', 'somenot', 'if', 'or' -or ((Get-LambekLexicon -Language $l).Dialogue['Learned'] -and "$($_.Fact.Action)" -eq 'verb:category') }).Count -gt 0 }
     $told = @(Get-LambekAvailableLanguage | Sort-Object | Where-Object { $_ -ne $detected -and (& $kept $_) })
     $own = & $kept $detected
+    # (but a language only told in in another conversation, kept in the memory, comes first only when this one is not
+    # in the language the message reads as: "Rex is small" in a chat in English, after rules told in Dutch in another
+    # chat, whose texts also have "small")
+    $here = @((Get-LambekTold).ToArray())
+    $toldHere = @($told | Where-Object { $one = $_; @($here | Where-Object { "$($_.Language)" -eq $one }).Count -gt 0 })
+    $agreed = $script:LanguageHint -and $script:LanguageHint -eq $detected
+    if ($agreed -and $toldHere.Count -eq 0) { $own = $true }
     $languages = $(if ($own -or $told.Count -eq 0) { @($detected) + $told } else { $told + @($detected) })
     $languages = @($languages) + @(Get-LambekAvailableLanguage | Where-Object { $_ -notin $languages } | Sort-Object)
     $keeping = @($told)
@@ -1671,8 +1678,7 @@ function Get-LambekCategoryContrary {
     # grand ?" is no, and told "Rex est petit" and "Rex est grand", the two cannot both be true, and it is said, with
     # the dictionaries named (four values: what is told both ways is neither yes nor no). Only for two words both said
     # in the conversation, and never when a rule told ties them ("certains petits sont grands"): a sentence comes first
-    $pairs = (Get-LambekAntonym -Language $Language).Pairs
-    if ($pairs.Count -eq 0) { return }
+    if ((Get-LambekAntonym -Language $Language).All.Count -eq 0) { return }
     $words = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     # (each word with the atom it was read as: "rapido" as "op:rapido")
     $atomOf = @{}
@@ -1694,19 +1700,21 @@ function Get-LambekCategoryContrary {
             foreach ($a in @($item.Subject.Atoms | ForEach-Object { Get-LambekCategoryContraryKey -Atom "$_" })) { foreach ($b in @($item.Predicate.Atoms | ForEach-Object { Get-LambekCategoryContraryKey -Atom "$_" })) { [void] $tied.Add("$a`t$b"); [void] $tied.Add("$b`t$a") } }
         }
     }
-    $named = (Get-LambekAntonym -Language $Language).Source
     $seen = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     foreach ($word in @($words | Sort-Object -CaseSensitive)) {
-        $other = $null
-        if (-not $pairs.TryGetValue($word, [ref] $other) -or -not $words.Contains($other)) { continue }
-        $first, $second = @($word, $other) | Sort-Object -CaseSensitive
-        if (-not $seen.Add("$first`t$second") -or $tied.Contains("$first`t$second")) { continue }
-        [pscustomobject]@{
-            Kind = 'no'; Quantifier = ''; Individual = $null; Verb = $false; Member = $false; Default = $false
-            Subject = [pscustomobject]@{ Atoms = @($atomOf[$first]) }
-            Predicate = [pscustomobject]@{ Atoms = @($atomOf[$second]) }
-            Written = [pscustomobject]@{ Subject = $first; Predicate = $second; Object = '' }
-            Contrary = [pscustomobject]@{ Of = $first; Other = $second; From = [pscustomobject]@{ Kind = 'dictionary'; Name = $named; Id = "$first<>$second" } }
+        # (each contrary learned of it: "small" of "big" and of "large")
+        foreach ($other in @(Get-LambekContraryOf -Word $word -Language $Language)) {
+            if (-not $words.Contains($other)) { continue }
+            $first, $second = @($word, $other) | Sort-Object -CaseSensitive
+            if (-not $seen.Add("$first`t$second") -or $tied.Contains("$first`t$second")) { continue }
+            $named = Get-LambekContrarySource -Word $first -Other $second -Language $Language
+            [pscustomobject]@{
+                Kind = 'no'; Quantifier = ''; Individual = $null; Verb = $false; Member = $false; Default = $false
+                Subject = [pscustomobject]@{ Atoms = @($atomOf[$first]) }
+                Predicate = [pscustomobject]@{ Atoms = @($atomOf[$second]) }
+                Written = [pscustomobject]@{ Subject = $first; Predicate = $second; Object = '' }
+                Contrary = [pscustomobject]@{ Of = $first; Other = $second; From = [pscustomobject]@{ Kind = 'dictionary'; Name = $named; Id = "$first<>$second" } }
+            }
         }
     }
 }
@@ -2257,11 +2265,9 @@ function Resolve-LambekCategoryMessage {
     # (something told of someone whose contrary was told of that one before, "Rex est petit", then "Rex est grand": read
     # here, where the contraries learned are read, so it is said they cannot both be true)
     if (-not $individual -and $asks.Count -eq 0) {
-        $pairs = (Get-LambekAntonym -Language $Language).Pairs
         $contraries = @(foreach ($sentence in $Sentences) {
                 foreach ($word in @([regex]::Matches("$($sentence.Text)", '\p{L}+') | ForEach-Object { ConvertTo-LambekNormalizedText -Text $_.Value })) {
-                    $other = $null
-                    if ($pairs.TryGetValue("$word", [ref] $other)) { $other }
+                    Get-LambekContraryOf -Word "$word" -Language $Language
                 }
             })
         if ($contraries.Count -gt 0 -and @(Get-LambekCategoryKnown -Language $Language | Where-Object { $_.Item.Kind -eq 'is' -and $_.Item.Individual -and $_.Item.Predicate -and @($_.Item.Predicate.Atoms | Where-Object { (Get-LambekCategoryContraryKey -Atom "$_") -in $contraries }).Count -gt 0 }).Count -gt 0) { $individual = $true }
@@ -2320,9 +2326,8 @@ function Resolve-LambekCategoryMessage {
     # (how someone is, asked of the contrary of what that one was told to be, "Rex est petit", "Rex est-il grand ?":
     # kept here, where the contraries learned are read, not by the memory, which only says what was told)
     if (-not $about -and $asked.Count -eq 1) {
-        $pairs = (Get-LambekAntonym -Language $Language).Pairs
         $who = $asked[0].Item.Individual.Key
-        $contraries = @(foreach ($atom in @($asked[0].Item.Predicate.Atoms)) { $other = $null; if ($pairs.TryGetValue((Get-LambekCategoryContraryKey -Atom "$atom"), [ref] $other)) { $other } })
+        $contraries = @(foreach ($atom in @($asked[0].Item.Predicate.Atoms)) { Get-LambekContraryOf -Word (Get-LambekCategoryContraryKey -Atom "$atom") -Language $Language })
         if ($contraries.Count -gt 0) {
             $told = @(@($known) + @($items) | Where-Object { $_.Item.Kind -eq 'is' -and $_.Item.Individual -and $_.Item.Individual.Key -eq $who -and $_.Item.Predicate } | ForEach-Object { $_.Item.Predicate.Atoms | ForEach-Object { Get-LambekCategoryContraryKey -Atom "$_" } })
             if (@($told | Where-Object { "$_" -in $contraries }).Count -gt 0) { $about = $true }
@@ -2331,10 +2336,9 @@ function Resolve-LambekCategoryMessage {
     # (two contraries told of the same one, now or before, "Rex est petit", "Rex est grand": kept here, where the
     # contraries learned are read, so it is said they cannot both be true)
     if (-not $about) {
-        $pairs = (Get-LambekAntonym -Language $Language).Pairs
         $toldNow = @($items | Where-Object { $_.Item.Kind -eq 'is' -and $_.Item.Individual -and $_.Item.Predicate })
         foreach ($entry in $toldNow) {
-            $contraries = @(foreach ($atom in @($entry.Item.Predicate.Atoms)) { $other = $null; if ($pairs.TryGetValue((Get-LambekCategoryContraryKey -Atom "$atom"), [ref] $other)) { $other } })
+            $contraries = @(foreach ($atom in @($entry.Item.Predicate.Atoms)) { Get-LambekContraryOf -Word (Get-LambekCategoryContraryKey -Atom "$atom") -Language $Language })
             if ($contraries.Count -eq 0) { continue }
             $same = @(@($known) + @($items) | Where-Object { $_.Item.Kind -eq 'is' -and $_.Item.Individual -and $_.Item.Individual.Key -eq $entry.Item.Individual.Key -and $_.Item.Predicate } | ForEach-Object { $_.Item.Predicate.Atoms | ForEach-Object { Get-LambekCategoryContraryKey -Atom "$_" } })
             if (@($same | Where-Object { "$_" -in $contraries }).Count -gt 0) { $about = $true }

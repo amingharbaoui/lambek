@@ -1679,6 +1679,64 @@ Describe 'General rules told in words' {
             $found = $null
             if ($pairs.TryGetValue($Word, [ref] $found)) { $found | Should -Be $Contrary } else { $Contrary | Should -BeNullOrEmpty }
         }
+
+        It 'learns the contraries of one meaning together, and none of a word of two meanings: <Language> <Word>' -ForEach @(
+            @{ Language = 'en'; Word = 'small'; Contraries = @('big', 'large') }
+            @{ Language = 'en'; Word = 'big'; Contraries = @('little', 'small') }
+            @{ Language = 'en'; Word = 'short'; Contraries = @() }
+            @{ Language = 'en'; Word = 'old'; Contraries = @() }
+            @{ Language = 'de'; Word = 'kurz'; Contraries = @() }
+            @{ Language = 'de'; Word = 'leicht'; Contraries = @() }
+            @{ Language = 'nl'; Word = 'klein'; Contraries = @('groot') }
+            @{ Language = 'it'; Word = 'piccolo'; Contraries = @('grande') }
+        ) {
+            $found = & (Get-Module Lambek) { param($w, $l) Get-LambekContraryOf -Word $w -Language $l } $Word $Language
+            @($found | Sort-Object) | Should -Be @($Contraries)
+        }
+
+        It 'reads one compared with any contrary of one meaning: <Asked>' -ForEach @(
+            @{ Told = 'Rex is smaller than Max.'; Asked = 'Is Max bigger than Rex?'; Said = 'Yes: Max is bigger than Rex.*Rex is smaller than Max*"small" is the opposite of "big"*' }
+            @{ Told = 'Rex is smaller than Max.'; Asked = 'Is Max larger than Rex?'; Said = 'Yes: Max is larger than Rex.*' }
+            @{ Told = 'Rex is bigger than Max.'; Asked = 'Is Rex smaller than Max?'; Said = 'No: Max is smaller than Rex.*' }
+            @{ Told = 'Rex is kleiner dan Max.'; Asked = 'Is Max groter dan Rex?'; Said = 'Ja. Max is groter dan Rex.*klein <> groot*' }
+            @{ Told = 'Rex è più piccolo di Max.'; Asked = 'Max è più grande di Rex?'; Said = 'Sì. Max è più grande di Rex.*' }
+        ) {
+            Tell $Told
+            (Ask $Asked) -join ' ' | Should -BeLike $Said
+        }
+
+        It 'reads a comparative its treebanks never saw, by how it ends, made from an adjective they saw' {
+            Tell 'Rex is shorter than Max.'
+            (Ask 'Is Rex shorter than Max?') -join ' ' | Should -BeLike 'Yes: Rex is shorter than Max.*'
+        }
+
+        It 'never takes "shorter" for "less tall", as short is also the contrary of long' {
+            Tell 'Rex is shorter than Max.'
+            $said = (Ask 'Is Max taller than Rex?') -join ' '
+            $said | Should -Not -BeLike 'Yes*'
+            $said | Should -Not -BeLike 'No*'
+        }
+
+        It 'reads a message in the language of the conversation, after rules told in another language in another conversation' {
+            Tell 'Alle honden zijn dieren.'
+            $said = & (Get-Module Lambek) {
+                # (a new conversation: what was told before is in the memory only)
+                $script:Told = [System.Collections.Generic.List[object]]::new()
+                $script:LanguageHint = 'en'
+                try { (New-LambekPlan 'Rex is small.' | ConvertTo-LambekAnswer) -join ' ' } finally { $script:LanguageHint = $null }
+            }
+            $said | Should -BeLike 'Noted. Rex is small.*'
+        }
+
+        It 'reads a message in the language rules were told in, in this conversation' {
+            Tell 'todos os cães que latem são barulhentos', 'Rex é um cão'
+            $said = & (Get-Module Lambek) {
+                $script:LanguageHint = 'en'
+                try { (New-LambekPlan 'Rex late' | ConvertTo-LambekAnswer) -join ' ' } finally { $script:LanguageHint = $null }
+            }
+            $said | Should -BeLike '*Rex late*'
+            (Ask 'Rex é barulhento?') -join ' ' | Should -BeLike 'Sim.*'
+        }
     }
 
     Context 'One said to be as much as another' {
