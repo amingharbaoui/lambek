@@ -142,4 +142,24 @@ Describe 'A dialogue learned, not written' {
         [LambekDialogueWords]::Phrase($english, $other, 'No.') | Should -Be 'Nein.'
         [LambekDialogueWords]::Aligned($english, $other, 'of', [string[]] @('von', 'voller', 'mir'), 1, 12) | Should -Be 'von'
     }
+
+    It 'learns the words a sentence opens with where English opens it with actually' {
+        $english = [string[]] @('Actually, I am here.', 'Actually it works.', 'Actually, no.', 'Actually I know.', 'I am here.', 'It works.', 'In reality it is late.')
+        $other = [string[]] @('Eigentlich bin ich hier.', 'Eigentlich geht es.', 'Eigentlich nicht.', 'Ich weiss es eigentlich.', 'Ich bin hier.', 'Es geht.', 'Eigentlich ist es spat.')
+        # (met three times where English opens with it, and in four sentences it opens in all: kept; "ich", "es": not)
+        [LambekDialogueWords]::Openings($english, $other, 'actually', 3, 3, 2) | Should -Be @('eigentlich')
+        [LambekDialogueWords]::Openings($english, $other, 'actually', 3, 4, 2) | Should -BeNullOrEmpty
+    }
+
+    It 'knows the words learned that open a sentence taking back what was told: <Language>' -ForEach @(
+        @{ Language = 'de'; Word = 'eigentlich' }
+        @{ Language = 'nl'; Word = 'eigenlijk' }
+        @{ Language = 'it'; Word = 'in realtà' }
+        @{ Language = 'es'; Word = 'en realidad' }
+        @{ Language = 'pt'; Word = 'na verdade' }
+    ) {
+        $data = InModuleScope Lambek -Parameters @{ Language = $Language } { param($Language) (Get-LambekCategoryVocabulary -Language $Language).Data }
+        @($data['Actually']) | Should -Contain $Word
+        @($data['Corrections']) | Should -Contain $Word
+    }
 }

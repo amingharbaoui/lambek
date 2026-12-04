@@ -276,6 +276,46 @@ public static class LambekDialogueWords
         return best.Key;
     }
 
+    // The words the other language opens its sentences with where English opens them with some words ("Actually":
+    // "eigentlich", "in realta", "de hecho"): among the runs of one to so many words a sentence of the other language
+    // starts with, those met at least so many times where the English sentence starts with them, weighed by how often
+    // they start any sentence (with them in many pairs, and in most of its own: at least as often as the root of how
+    // many sentences they start); a run that only adds a word to a shorter one is not one of them unless it is with them
+    // nearly as often ("in realta", not "in"; "en realidad", not "en realidad soy"). The best first, at most so many
+    public static string[] Openings(string[] english, string[] other, string opening, int most, int least, int count)
+    {
+        string[] wanted = opening.ToLowerInvariant().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        Dictionary<string, int> together = new Dictionary<string, int>(StringComparer.Ordinal);
+        Dictionary<string, int> seen = new Dictionary<string, int>(StringComparer.Ordinal);
+        for (int i = 0; i < english.Length && i < other.Length; i++)
+        {
+            List<string> theirs = Word.Matches(other[i].ToLowerInvariant()).Cast<System.Text.RegularExpressions.Match>().Select(m => m.Value).ToList();
+            if (theirs.Count == 0) continue;
+            List<string> ours = Word.Matches(english[i].ToLowerInvariant()).Cast<System.Text.RegularExpressions.Match>().Select(m => m.Value).ToList();
+            bool has = ours.Count >= wanted.Length;
+            for (int j = 0; has && j < wanted.Length; j++) { if (ours[j] != wanted[j]) { has = false; } }
+            for (int n = 1; n <= most && n <= theirs.Count; n++)
+            {
+                string run = string.Join(" ", theirs.Take(n));
+                int c; seen.TryGetValue(run, out c); seen[run] = c + 1;
+                if (has) { together.TryGetValue(run, out c); together[run] = c + 1; }
+            }
+        }
+        Func<string, int> with = run => { int c; together.TryGetValue(run, out c); return c; };
+        List<string> kept = new List<string>();
+        foreach (KeyValuePair<string, int> pair in together)
+        {
+            if (pair.Value < least || (double) pair.Value * pair.Value < seen[pair.Key]) continue;
+            string[] words = pair.Key.Split(' ');
+            // (a word added to a shorter run met with them much more often)
+            if (words.Length > 1 && with(string.Join(" ", words.Take(words.Length - 1))) * 0.8 > pair.Value) continue;
+            // (a shorter run that a longer one holds, met with them nearly as often)
+            if (together.Any(p => p.Key.StartsWith(pair.Key + " ", StringComparison.Ordinal) && p.Value >= 0.8 * pair.Value)) continue;
+            kept.Add(pair.Key);
+        }
+        return kept.OrderByDescending(r => (double) with(r) * with(r) / seen[r]).ThenBy(r => r, StringComparer.Ordinal).Take(count).ToArray();
+    }
+
     // The two words of the other language met where two English words are said together, the first before the second
     // ("neither ... nor": "weder ... noch", "ni ... ni"): among the words given, the pair, in the order said, in the most
     // short pairs with them, weighed by how often it is with them, as Aligned; the same word twice when the language

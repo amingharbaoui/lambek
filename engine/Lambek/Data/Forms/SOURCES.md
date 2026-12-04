@@ -242,6 +242,11 @@ with (`tools/Learn-LambekDialogue.ps1`, Native/DialogueWords.cs), nothing in it 
   sentences told that cannot all be true ("Das kann nicht wahr sein."); among several, the one whose rarest word the language says the most, then the
   one it says most often. Short answers, with what they rest on after them: a sentence not in the translated
   sentences is not said.
+- The words that take back what was told: the sentences Tatoeba gives for "No." and "I was wrong.", and the words
+  (one to three) the language opens a sentence with where English opens it with "Actually", met there at least three
+  times and in sentences they open at least as often as the root of how many sentences they open, a word added to a
+  shorter run kept only when met there nearly as often ("eigentlich", "eigenlijk", "in realtà", "en realidad", "de
+  hecho", "na verdade"; at most two). These last take back what was told with or without a comma after them.
 - How it says that one is of a kind: the form of the copula found after a name where English says "<name> is a ...".
 - The adjectives said in their comparative by themselves ("maior", "migliore": Comparing.Comparatives): the words
   its treebanks tag as adjectives met just before the word for "than", with no word for "more" or "less" before them,

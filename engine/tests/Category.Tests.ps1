@@ -870,6 +870,33 @@ Describe 'General rules told in words' {
             (Ask 'Rex est grand.') -join ' ' | Should -BeLike "*Je remplace*Rex est petit*Ce que j'en avais conclu ne tient plus :*- Rex est mignon.*"
         }
 
+        It 'takes back with the words that open a sentence where English says actually, with no comma: <Taken>' -ForEach @(
+            @{ Told = 'Rex est un chien'; Taken = 'En fait Rex est un chat.'; Said = "*Je remplace ce que vous m'aviez dit :*- Rex est un chien.*"; Asked = 'Rex est-il un chien ?'; Yes = 'Oui*' }
+            @{ Told = 'Rex is a dog'; Taken = 'Actually Rex is a cat.'; Said = '*I replace what you told me before:*- Rex is a dog.*'; Asked = 'Is Rex a dog?'; Yes = 'Yes*' }
+            @{ Told = 'Rex ist ein Hund.'; Taken = 'Eigentlich ist Rex eine Katze.'; Said = 'Ich verstehe. Rex ist eine Katze.*- Rex ist ein Hund.*'; Asked = 'Ist Rex ein Hund?'; Yes = 'Ja*' }
+            @{ Told = 'Rex ist ein Hund.'; Taken = 'Nein, eigentlich ist Rex eine Katze.'; Said = 'Ich verstehe. Rex ist eine Katze.*- Rex ist ein Hund.*'; Asked = 'Ist Rex ein Hund?'; Yes = 'Ja*' }
+            @{ Told = 'Rex is een hond.'; Taken = 'Nee, eigenlijk is Rex een kat.'; Said = 'Ik begrijp het. Rex is een kat.*- Rex is een hond.*'; Asked = 'Is Rex een hond?'; Yes = 'Ja*' }
+            @{ Told = 'Rex è un cane.'; Taken = 'In realtà Rex è un gatto.'; Said = 'Capisco. Rex è un gatto.*- Rex è un cane.*'; Asked = 'Rex è un cane?'; Yes = 'S*' }
+        ) {
+            Tell $Told
+            (Ask $Taken) -join "`n" | Should -BeLike $Said
+            (Ask $Asked) -join ' ' | Should -Not -BeLike $Yes
+        }
+
+        It 'takes back one compared with another with them, the verb said first: <Taken>' -ForEach @(
+            @{ Told = 'Max ist größer als Tom.'; Taken = 'Eigentlich ist Tom größer als Max.'; Asked = 'Ist Max größer als Tom?'; No = 'Nein*' }
+            @{ Told = 'Max is groter dan Tom.'; Taken = 'Eigenlijk is Tom groter dan Max.'; Asked = 'Is Max groter dan Tom?'; No = 'Nee*' }
+            @{ Told = 'Max est plus grand que Tom.'; Taken = 'En fait Tom est plus grand que Max.'; Asked = 'Max est-il plus grand que Tom ?'; No = 'Non*' }
+        ) {
+            Tell $Told, $Taken
+            (Ask $Asked) -join ' ' | Should -BeLike $No
+        }
+
+        It 'never reads what follows them as a question' {
+            Tell 'Rex ist ein Hund.'
+            (Ask 'Nein, eigentlich ist Rex eine Katze.') -join ' ' | Should -Not -BeLike 'Ja*'
+        }
+
         It 'lets go of what is taken back with <Taken>' -ForEach @(
             @{ Taken = 'non, en fait Tom est un chien' }
             @{ Taken = "je me suis trompé, Tom n'est pas un chat" }

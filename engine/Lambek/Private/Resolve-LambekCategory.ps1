@@ -923,6 +923,7 @@ function Split-LambekCategorySentence {
     $lead = @($data['Lead'] | Where-Object { $_ -and (ConvertTo-LambekNormalizedText -Text "$_").ToLowerInvariant() -notin $neither } | ForEach-Object { [regex]::Escape("$_") })
     # (the words that take back what was told, the longest first: "non, en fait", "I was wrong")
     $taking = @($data['Corrections'] | Where-Object { $_ } | Sort-Object { -"$_".Length }, { "$_" } | ForEach-Object { [regex]::Escape("$_") -replace '\\ ', '\s+' })
+    $opening = @($data['Actually'] | Where-Object { $_ } | Sort-Object { -"$_".Length }, { "$_" } | ForEach-Object { [regex]::Escape("$_") -replace '\\ ', '\s+' })
     $sentences = [System.Collections.Generic.List[object]]::new()
     foreach ($part in [regex]::Split($Text.Trim(), '(?<=[.!?;])\s+')) {
         $original = $part.Trim()
@@ -940,6 +941,19 @@ function Split-LambekCategorySentence {
             if ($taken.Success -and $taken.Length -lt $plain.Length) {
                 $plain = $plain.Substring($taken.Length)
                 if ($lead.Count -gt 0) { $plain = [regex]::Replace($plain, "(?i)^(?:$($lead -join '|'))\s*,?\s+", '') }
+                # ("nein, eigentlich ist Rex eine Katze": the verb before the one it is about, read where a sentence
+                # alone says it)
+                $plain = Resolve-LambekCategoryFronted -Text $plain -Language $Language
+                $correcting = $true
+            }
+        }
+        # (or opened by the words the language says where English says "actually", with no comma after them too: "en
+        # fait Tom est un chien", "eigentlich ist Rex eine Katze"; the verb said before the one it is about, after them,
+        # read where a sentence alone says it)
+        if (-not $question -and $opening.Count -gt 0) {
+            $opened = [regex]::Match($plain, "(?i)^(?:$($opening -join '|'))(?:\s*[,:]\s*|\s+)")
+            if ($opened.Success -and $opened.Length -lt $plain.Length) {
+                $plain = Resolve-LambekCategoryFronted -Text $plain.Substring($opened.Length) -Language $Language
                 $correcting = $true
             }
         }
@@ -970,6 +984,32 @@ function Test-LambekCategoryWording {
     if ($Text -notmatch "^[\p{L}\p{N}'\u2019 -]+$") { return $false }
     foreach ($word in @($Text -split '\s+' | Where-Object { $_ })) { if ($word -match '\p{N}' -and $word -notmatch '\p{L}') { return $false } }
     return $true
+}
+
+function Resolve-LambekCategoryFronted {
+    param([string] $Text, [string] $Language)
+
+    # A sentence that had words before it ("eigentlich ist Rex eine Katze", "eigenlijk is Max groter dan Tom"): read as it
+    # is; else, when it starts with a verb, with the verb put after the one it is about, one to three words on, as a
+    # sentence alone says it ("Rex ist eine Katze"), when it then reads as a thing told or one compared with another
+    $told = 'is', 'isnot', 'does', 'doesnot', 'all', 'no', 'some', 'somenot'
+    $reads = {
+        param([string] $said)
+        $read = Read-LambekCategorySentence -Sentence $said -Language $Language
+        if ($read -and $read.Kind -in $told) { return $true }
+        return @(Read-LambekComparison -Sentence $said -Language $Language | Where-Object { $_ }).Count -gt 0
+    }
+    if (& $reads $Text) { return $Text }
+    $words = @($Text -split '\s+' | Where-Object { $_ })
+    $model = Get-LambekFormModel -Language $Language
+    if (-not $model -or $words.Count -lt 3) { return $Text }
+    $first = @($model.Read([string[]] $words))[0]
+    if ("$($first.Upos)" -notin 'VERB', 'AUX') { return $Text }
+    for ($k = 1; $k -le 3 -and $k -lt $words.Count - 1; $k++) {
+        $moved = (@($words[1..$k]) + @($words[0]) + @($words[($k + 1)..($words.Count - 1)])) -join ' '
+        if (& $reads $moved) { return $moved }
+    }
+    return $Text
 }
 
 function Split-LambekCategoryCorrection {
