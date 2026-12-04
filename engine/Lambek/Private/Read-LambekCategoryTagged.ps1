@@ -48,6 +48,34 @@ function Get-LambekLogicWord {
     return $found
 }
 
+function Repair-LambekUnseenReading {
+    param([object[]] $Readings, [object] $Model)
+
+    # A word the tagger reads as its treebanks never saw it, when they saw it another way, is read the way they saw it
+    # most: "rossi" read as a name, or as a verb never seen, is "rosso", what something is like; "Kuehe" read as a name is
+    # the plural of "Kuh". A word written with a capital stays a name unless it is read as a kind in the plural
+    # ("Kuehe"), as a name is not ("Max", "Rosa")
+    foreach ($reading in $Readings) {
+        if ("$($reading.Upos)" -notin 'NOUN', 'PROPN', 'ADJ', 'VERB') { continue }
+        # (a name is written with a capital: one written small, "rossi", is read again even when a name like it was seen)
+        $small = "$($reading.Form)" -cmatch '^\p{Ll}'
+        if ($Model.Seen("$($reading.Lemma)", "$($reading.Upos)") -gt 0 -and -not ($small -and "$($reading.Upos)" -eq 'PROPN')) { continue }
+        $best = $null
+        $most = 0
+        foreach ($other in @($Model.Analyze("$($reading.Form)"))) {
+            if ("$($other.Upos)" -notin 'NOUN', 'ADJ') { continue }
+            $count = $Model.Seen("$($other.Lemma)", "$($other.Upos)")
+            if ($count -gt $most) { $best = $other; $most = $count }
+        }
+        if (-not $best) { continue }
+        $kinds = "$($best.Upos)" -eq 'NOUN' -and "|$($best.Feats)|" -match '\|Number=Plur\|'
+        if ("$($reading.Upos)" -eq 'PROPN' -and -not $small -and -not $kinds) { continue }
+        $reading.Lemma = "$($best.Lemma)"
+        $reading.Upos = "$($best.Upos)"
+        $reading.Feats = "$($best.Feats)"
+    }
+}
+
 function Read-LambekCategoryTagged {
     # A general rule or a question about one read by what its words are, as the treebanks of the language tag them, and
     # by its words of logic, learned: no pattern written for a language. The verb is the first word tagged AUX or VERB:
@@ -122,6 +150,7 @@ function Read-LambekCategoryTagged {
 
     # The words read in context, each with the written word it is in
     $readings = @($model.ReadText(($written -join ' ')))
+    Repair-LambekUnseenReading -Readings $readings -Model $model
     $of = [int[]]::new($readings.Count)
     $at = 0
     for ($w = 0; $w -lt $written.Count; $w++) {

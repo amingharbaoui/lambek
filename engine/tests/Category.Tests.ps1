@@ -2200,6 +2200,12 @@ Describe 'General rules told in words' {
             @{ Told = 'Rex e Max são pretos'; Asked = 'Rex é pretos?'; Said = 'Sim. Rex é preto.*' }
             @{ Told = 'Rex y Max son negros'; Asked = '¿Es Rex negros?'; Said = 'Sí. Rex es negro.*' }
             @{ Told = 'Mimi y Lola son rojas'; Asked = '¿Es Mimi rojas?'; Said = 'Sí. Mimi es roja.*' }
+            @{ Told = 'Rex et Max sont rouges'; Asked = 'Rex est-il rouges ?'; Said = 'Oui : Rex est rouge.*' }
+            @{ Told = 'Rex et Max sont jaunes'; Asked = 'Rex est-il jaunes ?'; Said = 'Oui : Rex est jaune.*' }
+            @{ Told = 'Lola y Mimi son vacas'; Asked = '¿Es Lola vacas?'; Said = 'Sí. Lola es una vaca.*' }
+            @{ Told = 'Lola und Mimi sind Kühe'; Asked = 'Ist Lola Kühe?'; Said = 'Ja. Lola ist eine Kuh.*' }
+            @{ Told = 'Bunny und Momo sind Hasen'; Asked = 'Ist Bunny Hasen?'; Said = 'Ja. Bunny ist ein Hase.*' }
+            @{ Told = 'Rex e Max sono rossi'; Asked = 'Rex è rossi?'; Said = 'Sì. Rex è rosso.*' }
         ) {
             Tell $Told
             (Ask $Asked) -join "`n" | Should -BeLike $Said

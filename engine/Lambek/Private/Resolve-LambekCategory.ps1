@@ -2164,13 +2164,23 @@ function ConvertTo-LambekCategoryOne {
         $many = $false
         if ($words.Count -eq 2) { $many = (ConvertTo-LambekNormalizedText -Text $words[0]) -in $plural }
         elseif ($read.Count -eq 1) { $many = "$($read[0].Upos)" -in 'NOUN', 'ADJ' -and "|$($read[0].Feats)|" -match '\|Number=Plur\|' }
+        # (or as the dictionary gives it, when the tagger reads it otherwise: "jaunes")
+        $book = Get-LambekDictionary -Language $Language
+        if (-not $many -and $words.Count -eq 1 -and $book) {
+            $many = @(@($book.Lemmas((ConvertTo-LambekNormalizedText -Text $words[0]), $Language)) | Where-Object { $_.Pos -in 'a', 'n' -and "$($_.Tag)" -match 'p$' }).Count -gt 0
+        }
         if (-not $many) { return $null }
         # (said with no article, a noun only when its dictionary gives it as no adjective; else what it is like, for
         # one: "noirs" is "noir")
         $noun = $(if ($words.Count -eq 2) { $true } else { $null })
         $said = ConvertTo-LambekCategorySingular -Text $words[-1] -Language $Language -Noun $noun
-        # (what it is like keeps its gender: "gentilles" is "gentille")
+        if ($said -and (ConvertTo-LambekNormalizedText -Text $said) -eq (ConvertTo-LambekNormalizedText -Text $words[-1])) { $said = $null }
+        # (what it is like keeps its gender: "gentilles" is "gentille"; one the same for both, "rouges", is "rouge")
         $dictionary = Get-LambekDictionary -Language $Language
+        if (-not $said -and $words.Count -eq 1 -and $dictionary) {
+            $entry = @($dictionary.Lemmas((ConvertTo-LambekNormalizedText -Text $words[-1]), $Language) | Where-Object { $_.Pos -eq 'a' -and "$($_.Tag)" -eq 'p' } | Select-Object -First 1)
+            if ($entry.Count -eq 1) { $said = @($dictionary.Forms("$($entry[0].Lemma)", $Language, 'a', 's'))[0] }
+        }
         if ($said -and $said -notmatch '\s' -and $dictionary) {
             $entry = @($dictionary.Lemmas((ConvertTo-LambekNormalizedText -Text $words[-1]), $Language) | Where-Object { $_.Pos -eq 'a' -and "$($_.Tag)" -match '^[mf]p' } | Select-Object -First 1)
             if ($entry.Count -eq 1) {
@@ -2196,8 +2206,22 @@ function ConvertTo-LambekCategoryOne {
         $many = @($model.Inflect("$($copula.Lemma)", 'AUX', 'Mood=Ind|Number=Plur|Tense=Pres|VerbForm=Fin') | Where-Object { $_ })
         if ($many.Count -eq 0) { return $null }
         $plural = @($model.Read([string[]] @("$($many[0])", $words[0])))
+        Repair-LambekUnseenReading -Readings $plural -Model $model
         if ($plural.Count -ne 2 -or "|$($plural[1].Feats)|" -notmatch '\|Number=Plur\|' -or "$($plural[1].Upos)" -notin 'NOUN', 'ADJ') { return $null }
         $taken = $plural[1]
+        # (of the ways the word may be read in the plural, a kind or what something is like, the one whose lemma the
+        # treebanks saw most, when they saw the one the tagger reads it as less: "vacas" read as of "vaco", never seen,
+        # is of "vaca")
+        $best = $null
+        $most = $model.Seen("$($taken.Lemma)", "$($taken.Upos)")
+        foreach ($other in @($model.Analyze($words[0]))) {
+            if ("$($other.Upos)" -notin 'NOUN', 'ADJ' -or "|$($other.Feats)|" -notmatch '\|Number=Plur\|') { continue }
+            # (of the kind it was read as where it was asked, when that is known: "gatas" is of "gata", not "gato")
+            if ($Kind -and (ConvertTo-LambekNormalizedText -Text "$($other.Lemma)") -ne (ConvertTo-LambekNormalizedText -Text $Kind)) { continue }
+            $count = $model.Seen("$($other.Lemma)", "$($other.Upos)")
+            if ($count -gt $most) { $best = $other; $most = $count }
+        }
+        if ($best) { $taken = [pscustomobject]@{ Upos = "$($best.Upos)"; Lemma = "$($best.Lemma)"; Feats = "$($best.Feats)" } }
         if ($Kind -and (ConvertTo-LambekNormalizedText -Text "$($taken.Lemma)") -ne (ConvertTo-LambekNormalizedText -Text $Kind)) { return $null }
         $asNoun = $model.Seen("$($taken.Lemma)", 'NOUN')
         $asAdjective = $model.Seen("$($taken.Lemma)", 'ADJ')
@@ -2228,6 +2252,18 @@ function ConvertTo-LambekCategoryOne {
     # (the noun for one: its lemma when that is read as one noun of the same lemma, else its form for one; its gender
     # the one most of these readings give)
     $votes = @(@(if ($baseNoun) { $base[0] }) + $readings | ForEach-Object { if ("|$($_.Feats)|" -match '\|Gender=(\w+)\|') { $Matches[1] } })
+    # (the gender the lexicon of the language gives the noun, when it gives one: "Kuehe" is of "Kuh", feminine, which a
+    # tagger may read otherwise)
+    $given = @(@($model.Analyze($words[$at])) | Where-Object { "$($_.Upos)" -eq 'NOUN' -and (ConvertTo-LambekNormalizedText -Text "$($_.Lemma)") -eq (ConvertTo-LambekNormalizedText -Text $lemma) } |
+            ForEach-Object { if ("|$($_.Feats)|" -match '\|Gender=(\w+)\|') { $Matches[1] } })
+    if ($given.Count -gt 0) { $votes = $given }
+    # (and above all the gender the dictionary of the language gives it, from Wiktionary: "Hasen" is of "Hase", masculine)
+    $dictionary = Get-LambekDictionary -Language $Language
+    if ($dictionary) {
+        $written = @(@($dictionary.Lemmas((ConvertTo-LambekNormalizedText -Text $words[$at]), $Language)) | Where-Object { $_.Pos -eq 'n' -and (ConvertTo-LambekNormalizedText -Text "$($_.Lemma)") -eq (ConvertTo-LambekNormalizedText -Text $lemma) } |
+                ForEach-Object { switch -Regex ("$($_.Tag)") { '(^|\.)MASC(\.|$)' { 'Masc' } '(^|\.)FEM(\.|$)' { 'Fem' } '(^|\.)NEUT(\.|$)' { 'Neut' } } })
+        if ($written.Count -gt 0) { $votes = $written }
+    }
     $gender = $(if ($votes.Count -gt 0) { @($votes | Group-Object | Sort-Object { -$_.Count }, { [array]::IndexOf($votes, $_.Name) })[0].Name } else { '' })
     $case = $(if ("|$($read[$at].Feats)|" -match '\|Case=(\w+)\|') { $Matches[1] } else { '' })
     $single = $(if ($baseNoun) { $lemma } else { $null })
