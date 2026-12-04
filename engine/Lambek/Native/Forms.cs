@@ -602,6 +602,7 @@ public class LambekForms
             LearnedLemmas.Add(word.Lemma);
         }
         merged = null;
+        seenAs = null;
         speaking = null;
         heard = null;
         bridges.Clear();
@@ -614,6 +615,7 @@ public class LambekForms
         Learned.Clear();
         LearnedLemmas.Clear();
         merged = null;
+        seenAs = null;
         speaking = null;
         heard = null;
         bridges.Clear();
@@ -944,6 +946,31 @@ public class LambekForms
         // A noun or an adjective that nothing ends like ("CGI", "junior") is said as its lemma in the singular
         if ((upos == "NOUN" || upos == "ADJ" || upos == "PROPN") && !want.Contains("Number=Plur")) { how = "lemma"; return new[] { written }; }
         return new string[0];
+    }
+
+    // How many times the treebanks saw a lemma as a part of speech, all its forms together ("gato" as a noun, as an
+    // adjective): 0 when never
+    Dictionary<string, long> seenAs;
+    public long Seen(string lemma, string upos)
+    {
+        if (string.IsNullOrEmpty(lemma) || string.IsNullOrEmpty(upos)) return 0;
+        if (seenAs == null)
+        {
+            Dictionary<string, long> built = new Dictionary<string, long>(StringComparer.Ordinal);
+            foreach (KeyValuePair<string, SortedDictionary<string, int>> paradigm in AllParadigms())
+            {
+                string[] parts = paradigm.Key.Split('\t');
+                if (parts.Length < 2) continue;
+                string key = parts[0] + "\t" + parts[1];
+                long count;
+                built.TryGetValue(key, out count);
+                built[key] = count + paradigm.Value.Values.Sum(value => (long) value);
+            }
+            seenAs = built;
+        }
+        long seen;
+        seenAs.TryGetValue(upos + "\t" + Written(lemma), out seen);
+        return seen;
     }
 
     // The features that change how a word is written

@@ -2194,9 +2194,12 @@ Describe 'General rules told in words' {
             (Ask $Asked) -join "`n" | Should -BeLike $Said
         }
 
-        It 'leaves as it was said a word that may be a kind or what something is like: <Asked>' -ForEach @(
-            @{ Told = 'Rex y Max son perros'; Asked = '¿Es Rex perros?'; Said = 'Sí. Rex es perros.*' }
-            @{ Told = 'Rex e Max são pretos'; Asked = 'Rex é pretos?'; Said = 'Sim. Rex é pretos.*' }
+        It 'says a kind or what something is like as its treebanks saw it most: <Asked>' -ForEach @(
+            @{ Told = 'Rex y Max son perros'; Asked = '¿Es Rex perros?'; Said = 'Sí. Rex es un perro.*' }
+            @{ Told = 'Minou e Tom são gatos'; Asked = 'Minou é gatos?'; Said = 'Sim. Minou é um gato.*' }
+            @{ Told = 'Rex e Max são pretos'; Asked = 'Rex é pretos?'; Said = 'Sim. Rex é preto.*' }
+            @{ Told = 'Rex y Max son negros'; Asked = '¿Es Rex negros?'; Said = 'Sí. Rex es negro.*' }
+            @{ Told = 'Mimi y Lola son rojas'; Asked = '¿Es Mimi rojas?'; Said = 'Sí. Mimi es roja.*' }
         ) {
             Tell $Told
             (Ask $Asked) -join "`n" | Should -BeLike $Said

@@ -2189,26 +2189,26 @@ function ConvertTo-LambekCategoryOne {
     # in the plural when either reads it so, or when its form is not its lemma, a noun for one)
     $alone = @($model.Read([string[]] @($words[$at])))
     # (said alone, with no article: a kind or what something is like, as its treebanks read it after the verb said of
-    # many, "sono cani", "sono neri"; a word the lexicon of the language also gives as what something is like, with the
-    # same lemma, "perros", "pretos", is left as it was said: which one it is cannot be told)
+    # many, "sono cani", "sono neri", unless they saw its lemma the other way more often: "pretos" is read as a noun
+    # there, but "preto" was seen more often as what something is like, so it is "preto"; "gatos" is "um gato")
     if ($words.Count -eq 1) {
         if (-not $copula) { return $null }
         $many = @($model.Inflect("$($copula.Lemma)", 'AUX', 'Mood=Ind|Number=Plur|Tense=Pres|VerbForm=Fin') | Where-Object { $_ })
         if ($many.Count -eq 0) { return $null }
         $plural = @($model.Read([string[]] @("$($many[0])", $words[0])))
-        if ($plural.Count -ne 2 -or "|$($plural[1].Feats)|" -notmatch '\|Number=Plur\|') { return $null }
+        if ($plural.Count -ne 2 -or "|$($plural[1].Feats)|" -notmatch '\|Number=Plur\|' -or "$($plural[1].Upos)" -notin 'NOUN', 'ADJ') { return $null }
         $taken = $plural[1]
         if ($Kind -and (ConvertTo-LambekNormalizedText -Text "$($taken.Lemma)") -ne (ConvertTo-LambekNormalizedText -Text $Kind)) { return $null }
-        if ("$($taken.Upos)" -eq 'ADJ') {
+        $asNoun = $model.Seen("$($taken.Lemma)", 'NOUN')
+        $asAdjective = $model.Seen("$($taken.Lemma)", 'ADJ')
+        $adjective = $(if ("$($taken.Upos)" -eq 'ADJ') { $asNoun -le $asAdjective } else { $asAdjective -gt $asNoun })
+        if ($adjective) {
             $wanted = @(@("$($taken.Feats)" -split '\|' | Where-Object { $_ -match '^Gender=' }) + @('Number=Sing'))
             $forms = @($model.Inflect("$($taken.Lemma)", 'ADJ', (($wanted | Sort-Object) -join '|')) | Where-Object { $_ })
             if ($forms.Count -eq 0 -or "$($forms[0])".ToLowerInvariant() -eq $words[0].ToLowerInvariant()) { return $null }
             return "$($forms[0])"
         }
-        if ("$($taken.Upos)" -ne 'NOUN') { return $null }
-        $entries = $null
-        if ($model.Lexicon -and $model.Lexicon.TryGet($words[0], [ref] $entries) -and
-            @($entries | Where-Object { "$($_.Upos)" -eq 'ADJ' -and (ConvertTo-LambekNormalizedText -Text "$($_.Lemma)") -eq (ConvertTo-LambekNormalizedText -Text "$($taken.Lemma)") }).Count -gt 0) { return $null }
+        if ("$($taken.Upos)" -eq 'ADJ') { $taken = [pscustomobject]@{ Upos = 'NOUN'; Lemma = $taken.Lemma; Feats = $taken.Feats } }
         $read = @($taken)
     }
     $readings = @(@($read[$at]) + @(if ($alone.Count -eq 1) { $alone[0] }) | Where-Object { "$($_.Upos)" -eq 'NOUN' })
