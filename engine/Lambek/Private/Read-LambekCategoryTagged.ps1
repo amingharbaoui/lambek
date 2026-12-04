@@ -551,6 +551,10 @@ function Read-LambekCategoryTagged {
                 $named = @($entries | Where-Object { "$($_.Upos)" -eq 'NOUN' }).Count -eq 0 -and @($entries | Where-Object { "$($_.Upos)" -eq 'PROPN' }).Count -gt 0
             }
             if ($null -ne $v -and (& $has $v 'Number=Sing')) { $named = $true }
+            # (nor asked with the copula first, said of one: "is Rex honden?", "es Rex perros?", where what it is comes
+            # after the one asked about)
+            if ($null -eq $v -and $null -ne $copula -and $front -and (& $has $copula 'Number=Sing') -and
+                @(for ($r = $from; $r -lt $nouns[-1]; $r++) { if ($upos[$r] -eq 'PROPN') { $r } }).Count -gt 0) { $named = $true }
         }
         if ($nouns.Count -gt 0 -and $upos[$nouns[-1]] -eq 'NOUN' -and (& $has $nouns[-1] 'Number=Plur') -and -not $named) {
             $generic = $true

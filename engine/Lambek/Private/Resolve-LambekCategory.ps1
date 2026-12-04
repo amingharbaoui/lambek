@@ -392,7 +392,13 @@ function Join-LambekCategoryEach {
     # aboient"; one the answer puts of its own, "Rex and Max does bark", is said of each, "Yes: Rex does bark.")
     $before = @(($first[0].Substring(0, $first[0].IndexOf([char] 1)) + "$($Each[0].Together)") -split '\s+' | Where-Object { $_ })
     $words = @($lines[0] -split '\s+' | Where-Object { $_ })
-    $asked = @("$($Each[0].Text)" -split '[\s-]+' | Where-Object { $_ } | ForEach-Object { $_.ToLowerInvariant() })
+    # (the words asked: after the one named, each part of a word joined with "-", "aboient-ils"; before it, whole, so
+    # that "est-ce que Rex sont des chiens" does not ask "est")
+    $askedText = "$($Each[0].Text)"
+    $named = [regex]::Match($askedText, "(?<![\p{L}])$([regex]::Escape("$($Each[0].Member)"))(?![\p{L}])")
+    $opening = ''
+    if ($named.Success) { $opening = $askedText.Substring(0, $named.Index); $askedText = $askedText.Substring($named.Index + $named.Length) }
+    $asked = @(@($opening -split '\s+') + @($askedText -split '[\s-]+') | Where-Object { $_ } | ForEach-Object { $_.ToLowerInvariant() })
     if ($before.Count -ge $words.Count) { return ($Replies -join "`n") }
     $next = ($words[$before.Count] -replace '[\p{P}-[''\-]]+$', '').ToLowerInvariant()
     if ($next -notin $asked) { return ($Replies -join "`n") }
@@ -2114,6 +2120,140 @@ function Resolve-LambekCategoryWhich {
     return [pscustomobject]@{ Item = $found[0].Item; Support = $found[0].Support; Least = $found[0].Least; Line = "$($sentence.Substring(0, 1).ToUpperInvariant())$($sentence.Substring(1))." }
 }
 
+function ConvertTo-LambekCategoryOne {
+    param(
+        [string] $Text,
+        [string] $Language,
+        # The sentence it is said in, read whole: a word alone may be read wrong ("Pferde")
+        [string] $Sentence = '',
+        # The kind it was read as where it was asked ("hund"): the noun said for one must be of that kind
+        [string] $Kind = ''
+    )
+
+    # A kind said in the plural ("des chiens", "dogs", "Hunde", "cani", "unos perros"), said of one: "un chien", "a
+    # dog", "ein Hund", "un cane", "un perro". Only a noun alone, with or without its article; nothing when it is not in
+    # the plural, or when its form for one, or the article said before it, is not known. The language's own article
+    # for one and the noun's dictionary give it where they are known (French, English); else the forms model of the
+    # language: the noun for one (its lemma, when the treebanks read that as one, else its form for one, its gender and
+    # its case), and the article it reads before that noun as one of a kind (Definite=Ind), in the form for its gender,
+    # its case and one
+    $data = (Get-LambekCategoryVocabulary -Language $Language).Data
+    $words = @($Text.Trim() -split '\s+' | Where-Object { $_ })
+    if ($words.Count -lt 1 -or $words.Count -gt 2) { return $null }
+    $model = Get-LambekFormModel -Language $Language
+    # (the words as read in the sentence, where it is said; else alone)
+    $read = @()
+    $copula = $null
+    if ($model -and $Sentence) {
+        $all = @($Sentence.Trim() -split '\s+' | Where-Object { $_ } | ForEach-Object { $_ -replace '[.,;:!?]+$', '' })
+        for ($at = $all.Count - $words.Count; $at -ge 0; $at--) {
+            if ((@($all[$at..($at + $words.Count - 1)]) -join ' ') -ceq ($words -join ' ')) {
+                $whole = @($model.Read([string[]] $all))
+                if ($whole.Count -eq $all.Count) {
+                    $read = @($whole[$at..($at + $words.Count - 1)])
+                    if ($at -gt 0 -and "$($whole[$at - 1].Upos)" -in 'AUX', 'VERB') { $copula = $whole[$at - 1] }
+                }
+                break
+            }
+        }
+    }
+    if ($model -and $read.Count -ne $words.Count) { $read = @($model.Read([string[]] $words)) }
+    $indefinite = $data['Indefinite']
+    if ($indefinite -and "$($indefinite['m'])") {
+        $plural = @($data['PluralArticles'] | ForEach-Object { ConvertTo-LambekNormalizedText -Text "$_" })
+        $many = $false
+        if ($words.Count -eq 2) { $many = (ConvertTo-LambekNormalizedText -Text $words[0]) -in $plural }
+        elseif ($read.Count -eq 1) { $many = "$($read[0].Upos)" -in 'NOUN', 'ADJ' -and "|$($read[0].Feats)|" -match '\|Number=Plur\|' }
+        if (-not $many) { return $null }
+        # (said with no article, a noun only when its dictionary gives it as no adjective; else what it is like, for
+        # one: "noirs" is "noir")
+        $noun = $(if ($words.Count -eq 2) { $true } else { $null })
+        $said = ConvertTo-LambekCategorySingular -Text $words[-1] -Language $Language -Noun $noun
+        # (what it is like keeps its gender: "gentilles" is "gentille")
+        $dictionary = Get-LambekDictionary -Language $Language
+        if ($said -and $said -notmatch '\s' -and $dictionary) {
+            $entry = @($dictionary.Lemmas((ConvertTo-LambekNormalizedText -Text $words[-1]), $Language) | Where-Object { $_.Pos -eq 'a' -and "$($_.Tag)" -match '^[mf]p' } | Select-Object -First 1)
+            if ($entry.Count -eq 1) {
+                $forms = @($dictionary.Forms("$($entry[0].Lemma)", $Language, 'a', "$("$($entry[0].Tag)".Substring(0, 1))s"))
+                if ($forms.Count -gt 0) { $said = "$($forms[0])" }
+            }
+        }
+        if (-not $said -or (ConvertTo-LambekNormalizedText -Text $said) -eq (ConvertTo-LambekNormalizedText -Text $words[-1])) { return $null }
+        return $said
+    }
+    if (-not $model -or $read.Count -ne $words.Count) { return $null }
+    $at = $words.Count - 1
+    # (with its article, the article says it: one of many, "unos perros", "dei cani"; "un cane" is one)
+    if ($words.Count -eq 2 -and ("$($read[0].Upos)" -ne 'DET' -or "|$($read[0].Feats)|" -notmatch '\|Number=Plur\|')) { return $null }
+    # (the noun read in the sentence and alone, as a tagger may read a word said after a verb for one as one itself:
+    # in the plural when either reads it so, or when its form is not its lemma, a noun for one)
+    $alone = @($model.Read([string[]] @($words[$at])))
+    # (said alone, with no article: a kind or what something is like, as its treebanks read it after the verb said of
+    # many, "sono cani", "sono neri"; a word the lexicon of the language also gives as what something is like, with the
+    # same lemma, "perros", "pretos", is left as it was said: which one it is cannot be told)
+    if ($words.Count -eq 1) {
+        if (-not $copula) { return $null }
+        $many = @($model.Inflect("$($copula.Lemma)", 'AUX', 'Mood=Ind|Number=Plur|Tense=Pres|VerbForm=Fin') | Where-Object { $_ })
+        if ($many.Count -eq 0) { return $null }
+        $plural = @($model.Read([string[]] @("$($many[0])", $words[0])))
+        if ($plural.Count -ne 2 -or "|$($plural[1].Feats)|" -notmatch '\|Number=Plur\|') { return $null }
+        $taken = $plural[1]
+        if ($Kind -and (ConvertTo-LambekNormalizedText -Text "$($taken.Lemma)") -ne (ConvertTo-LambekNormalizedText -Text $Kind)) { return $null }
+        if ("$($taken.Upos)" -eq 'ADJ') {
+            $wanted = @(@("$($taken.Feats)" -split '\|' | Where-Object { $_ -match '^Gender=' }) + @('Number=Sing'))
+            $forms = @($model.Inflect("$($taken.Lemma)", 'ADJ', (($wanted | Sort-Object) -join '|')) | Where-Object { $_ })
+            if ($forms.Count -eq 0 -or "$($forms[0])".ToLowerInvariant() -eq $words[0].ToLowerInvariant()) { return $null }
+            return "$($forms[0])"
+        }
+        if ("$($taken.Upos)" -ne 'NOUN') { return $null }
+        $entries = $null
+        if ($model.Lexicon -and $model.Lexicon.TryGet($words[0], [ref] $entries) -and
+            @($entries | Where-Object { "$($_.Upos)" -eq 'ADJ' -and (ConvertTo-LambekNormalizedText -Text "$($_.Lemma)") -eq (ConvertTo-LambekNormalizedText -Text "$($taken.Lemma)") }).Count -gt 0) { return $null }
+        $read = @($taken)
+    }
+    $readings = @(@($read[$at]) + @(if ($alone.Count -eq 1) { $alone[0] }) | Where-Object { "$($_.Upos)" -eq 'NOUN' })
+    if ($readings.Count -eq 0) { return $null }
+    $lemma = "$($readings[-1].Lemma)"
+    if ($Kind -and (ConvertTo-LambekNormalizedText -Text $lemma) -ne (ConvertTo-LambekNormalizedText -Text $Kind)) { return $null }
+    $base = @($model.Read([string[]] @($lemma)))
+    # (a noun alone, capitalized as some languages write every noun, may be read as a name)
+    $baseNoun = $lemma -and $base.Count -eq 1 -and "$($base[0].Upos)" -in 'NOUN', 'PROPN' -and "|$($base[0].Feats)|" -notmatch '\|Number=Plur\|' -and "$($base[0].Lemma)" -ceq $lemma
+    $many = @($readings | Where-Object { "|$($_.Feats)|" -match '\|Number=Plur\|' }).Count -gt 0
+    if (-not $many -and $baseNoun -and $lemma.ToLowerInvariant() -ne $words[$at].ToLowerInvariant()) {
+        $aloneOne = $alone.Count -eq 1 -and "$($alone[0].Upos)" -eq 'NOUN' -and "|$($alone[0].Feats)|" -match '\|Number=Sing\|'
+        $pluralForm = @($model.Inflect($lemma, 'NOUN', 'Number=Plur') | Where-Object { "$_".ToLowerInvariant() -eq $words[$at].ToLowerInvariant() }).Count -gt 0
+        $many = -not $aloneOne -and $pluralForm
+    }
+    if (-not $many) { return $null }
+    # (the noun for one: its lemma when that is read as one noun of the same lemma, else its form for one; its gender
+    # the one most of these readings give)
+    $votes = @(@(if ($baseNoun) { $base[0] }) + $readings | ForEach-Object { if ("|$($_.Feats)|" -match '\|Gender=(\w+)\|') { $Matches[1] } })
+    $gender = $(if ($votes.Count -gt 0) { @($votes | Group-Object | Sort-Object { -$_.Count }, { [array]::IndexOf($votes, $_.Name) })[0].Name } else { '' })
+    $case = $(if ("|$($read[$at].Feats)|" -match '\|Case=(\w+)\|') { $Matches[1] } else { '' })
+    $single = $(if ($baseNoun) { $lemma } else { $null })
+    if (-not $single) {
+        $wanted = @(@(if ($gender) { "Gender=$gender" }) + @(if ($case) { "Case=$case" }) + @('Number=Sing'))
+        $forms = @($model.Inflect($lemma, 'NOUN', (($wanted | Sort-Object) -join '|')) | Where-Object { $_ })
+        if ($forms.Count -eq 0) { return $null }
+        $single = "$($forms[0])"
+    }
+    if ($words[$at] -cmatch '^\p{Lu}') { $single = $single.Substring(0, 1).ToUpperInvariant() + $single.Substring(1) }
+    # (the article of one of a kind: one the language reads so before the noun, said in the form for its gender, its
+    # case and one, the form the treebanks saw most; as it is when they saw no other form of it)
+    $known = @($data['Articles'] | Where-Object { $_ } | ForEach-Object { "$_".ToLowerInvariant() } | Sort-Object -Unique)
+    $best = $null
+    foreach ($article in $known) {
+        $pair = @($model.Read([string[]] @($article, $single)))
+        if ($pair.Count -ne 2 -or "$($pair[0].Upos)" -ne 'DET' -or "|$($pair[0].Feats)|" -notmatch '\|Definite=Ind\|' -or "|$($pair[0].Feats)|" -match '\|Number=Plur\|') { continue }
+        $wanted = @('Definite=Ind', 'Number=Sing', 'PronType=Art') + @(if ($gender) { "Gender=$gender" }) + @(if ($case) { "Case=$case" })
+        $said = @($model.Inflect("$($pair[0].Lemma)", 'DET', (($wanted | Sort-Object) -join '|')) | Where-Object { "$_".ToLowerInvariant() -in $known })
+        if ($said.Count -gt 0) { $best = "$($said[0])".ToLowerInvariant(); break }
+        if (-not ($gender -and "|$($pair[0].Feats)|" -match '\|Gender=(\w+)\|' -and $Matches[1] -ne $gender)) { $best = $article; break }
+    }
+    if (-not $best) { return $null }
+    return "$best $single"
+}
+
 function Get-LambekCategorySentence {
     param(
         [pscustomobject] $Item,
@@ -2177,7 +2317,17 @@ function Get-LambekCategorySentence {
     $object = "$($Item.Written.Object)"
     # (what is not done to takes the article the language puts after a negation, learned: "n'a pas de poils")
     if ($Item.Verb -and $key -match 'not' -and $object.Trim()) { $object = ConvertTo-LambekNegatedObject -Object $object -Language $Language }
-    $built = $template -f $who, $Item.Written.Predicate, $object
+    # (one asked about with a kind said in the plural, "Rex est-il des chiens ?", "is Rex dogs?": said of one, "Rex est
+    # un chien", "Rex is a dog")
+    $predicate = "$($Item.Written.Predicate)"
+    # (never of several joined: "Rex et Max")
+    $joined = @(Get-LambekConjunctionWord -Language $Language | Where-Object { "$_" -and " $who ".ToLowerInvariant().Contains(" $("$_".ToLowerInvariant()) ") }).Count -gt 0
+    if (-not $Item.Verb -and $key -in 'is', 'isnot' -and $Item.PSObject.Properties['Individual'] -and $Item.Individual -and -not $speaker -and -not $joined) {
+        $kinds = @($(if ($Item.PSObject.Properties['Predicate'] -and $Item.Predicate) { @($Item.Predicate.Atoms) | Where-Object { "$_" -and "$_" -notmatch ':' } }))
+        $one = $(if ($kinds.Count -eq 1) { ConvertTo-LambekCategoryOne -Text $predicate -Language $Language -Sentence ($template -f $who, $predicate, $object) -Kind "$($kinds[0])" })
+        if ($one) { $predicate = $one }
+    }
+    $built = $template -f $who, $predicate, $object
     foreach ($rule in @($data['Elide'])) { $built = [regex]::Replace($built, $rule[0], $rule[1]) }
     if ($Plain) { return $built }
     $turned = ConvertTo-LambekOtherSide -Text $built -Language $Language -Register 'vous'

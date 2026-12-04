@@ -2176,6 +2176,47 @@ Describe 'General rules told in words' {
             $proof = & (Get-Module Lambek) { Get-LambekLastProof }
             $proof.Conclusion | Should -Be @('category(is|name:max|v:aboyer)')
         }
+
+        It 'says of one what was told of several, asked with the kind in the plural: <Asked>' -ForEach @(
+            @{ Told = 'Rex et Max sont des chiens'; Asked = 'Rex est-il des chiens ?'; Said = 'Oui : Rex est un chien.*' }
+            @{ Told = 'Rex et Max sont des chiens'; Asked = 'Est-ce que Rex est des chiens ?'; Said = 'Oui : Rex est un chien.*' }
+            @{ Told = 'Rex and Max are dogs'; Asked = 'Is Rex dogs?'; Said = 'Yes: Rex is a dog.*' }
+            @{ Told = 'Rex und Max sind Hunde'; Asked = 'Ist Rex Hunde?'; Said = 'Ja. Rex ist ein Hund.*' }
+            @{ Told = 'Minou und Tom sind Katzen'; Asked = 'Ist Minou Katzen?'; Said = 'Ja. Minou ist eine Katze.*' }
+            @{ Told = 'Rex e Max sono cani'; Asked = 'Rex è cani?'; Said = 'Sì. Rex è un cane.*' }
+            @{ Told = 'Rex e Max são cães'; Asked = 'Rex é cães?'; Said = 'Sim. Rex é um cão.*' }
+            @{ Told = 'Rex en Max zijn honden'; Asked = 'Is Rex honden?'; Said = 'Ja. Rex is een hond.*' }
+            @{ Told = 'Mimi y Lola son gatas'; Asked = '¿Es Mimi gatas?'; Said = 'Sí. Mimi es una gata.*' }
+            @{ Told = 'Minou et Lisa sont noires'; Asked = 'Minou est-elle noires ?'; Said = 'Oui : Minou est noire.*' }
+            @{ Told = 'Rex e Max sono neri'; Asked = 'Rex è neri?'; Said = 'Sì. Rex è nero.*' }
+        ) {
+            Tell $Told
+            (Ask $Asked) -join "`n" | Should -BeLike $Said
+        }
+
+        It 'leaves as it was said a word that may be a kind or what something is like: <Asked>' -ForEach @(
+            @{ Told = 'Rex y Max son perros'; Asked = '¿Es Rex perros?'; Said = 'Sí. Rex es perros.*' }
+            @{ Told = 'Rex e Max são pretos'; Asked = 'Rex é pretos?'; Said = 'Sim. Rex é pretos.*' }
+        ) {
+            Tell $Told
+            (Ask $Asked) -join "`n" | Should -BeLike $Said
+        }
+
+        It 'never says one of a kind is said of one already: <Asked>' -ForEach @(
+            @{ Told = 'Rex est un chien'; Asked = 'Rex est-il un chien ?'; Said = 'Oui : Rex est un chien.*' }
+            @{ Told = 'Rex è un cane'; Asked = 'Rex è un cane?'; Said = 'Sì. Rex è un cane.*' }
+            @{ Told = 'Rex ist ein Hund'; Asked = 'Ist Rex ein Hund?'; Said = 'Ja. Rex ist ein Hund.*' }
+        ) {
+            Tell $Told
+            (Ask $Asked) -join "`n" | Should -BeLike $Said
+        }
+
+        It 'answers each of two asked together with the kind said of one, never "Rex et Max est"' {
+            Tell 'Rex et Max sont des chiens'
+            $said = (Ask 'Rex et Max sont-ils des chiens ?') -join "`n"
+            $said | Should -BeLike 'Oui : Rex est un chien.*Oui : Max est un chien.*'
+            $said | Should -Not -BeLike '*Rex et Max est*'
+        }
     }
 
     Context 'The one a sentence is about left unsaid, in the languages that leave it out' {
