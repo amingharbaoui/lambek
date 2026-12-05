@@ -162,6 +162,26 @@ function Process({ items }) {
 
 // The status of Lambek, on one line: the proof writes itself, the mark works at its end,
 // and the arrow opens every other step and stage
+// How the reading is written as a comment: in the comment of the language of the code the request makes, when it makes
+// code (the six languages of the engine), else as a line comment
+const COMMENTS = [
+  [/^(powershell|pwsh|ps1?|python3?|py|bash|shell|sh)$/i, ["#", ""]],
+  [/^(javascript|js|node(js)?|c#|csharp|cs|dotnet|rust|rs)$/i, ["//", ""]],
+];
+function commentOf(message) {
+  const said = (message.plan?.steps ?? []).flatMap((step) => Object.entries(step.parameters ?? {}).filter(([name]) => /language/i.test(name)).map(([, value]) => String(value?.value ?? value ?? "")));
+  for (const value of said) {
+    const found = COMMENTS.find(([pattern]) => pattern.test(value.trim()));
+    if (found) return found[1];
+  }
+  return ["//", ""];
+}
+
+// Whether the status stays once Lambek is done: something is missing (it asks for it), or a step could not be read
+export function needsProof(message) {
+  return (message.plan?.steps ?? []).some((step) => step.questions?.length > 0) || readings(message, true).some((step) => step.failed);
+}
+
 export default function Reading({ message, onOpenStep }) {
   const busy = Boolean(message.busy);
   const fresh = useRef(busy || Date.now() - (message.at ?? 0) < 8000).current;
@@ -182,7 +202,7 @@ export default function Reading({ message, onOpenStep }) {
 
   return (
     <div className="reading">
-      <div className="reading-line" role="status" aria-live="polite">
+      <div className="reading-line" role="status" aria-live="polite" data-open={commentOf(message)[0]} data-close={commentOf(message)[1]}>
         {main ? (
           <ProofLine
             key={key}

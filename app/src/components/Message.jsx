@@ -1,17 +1,43 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { FileText, Folder, Info } from "lucide-react";
-import { TbEdit, TbReload } from "react-icons/tb";
+import { ChevronDown, ChevronRight, FileText, Folder, Info, Play } from "lucide-react";
+import { TbEdit } from "react-icons/tb";
 import { CheckArc, CopySlot } from "./Icons.jsx";
 import { Working } from "./Status.jsx";
-import Reading from "./Reading.jsx";
+import Reading, { needsProof } from "./Reading.jsx";
 import PlanActions from "./PlanActions.jsx";
 import { language, t, typeset } from "../i18n.js";
 import { openUrl } from "../lambek.js";
 
 const REPLY = /(replied:|a répondu :)$/;
 
+// A line is marked by its shape alone, the same in every language, as an editor marks code: the short word before a
+// colon that opens an answer ("Oui :") is its verdict; a line that ends on a colon leads what follows; the numbers;
+// what is quoted
+const TOKENS = /(«[^»]*»|"[^"]*"|“[^”]*”|„[^“”]*[“”]|\b\d+(?:[.,]\d+)?\b)/;
+function tokens(text) {
+  return text.split(TOKENS).map((part, index) => {
+    if (index % 2 === 0) return part;
+    return <span key={index} className={/^\d/.test(part) ? "tk-number" : "tk-quote"}>{part}</span>;
+  });
+}
+
+function highlight(text) {
+  if (/\S\s?:\s*$/.test(text) && text.length > 2) return <span className="tk-lead">{text}</span>;
+  const label = text.match(/^([^:.!?\d"«“„]{1,24}?)(\s?:)(\s.*)$/);
+  if (label) {
+    return (
+      <>
+        <b className="tk-verdict">{label[1]}</b>
+        {label[2]}
+        {tokens(label[3])}
+      </>
+    );
+  }
+  return tokens(text);
+}
+
 // Plain text from the engine: numbered steps, bullets, and server replies
-function AnswerText({ text, said }) {
+function AnswerText({ text, said, after = null }) {
   const lines = text.split("\n");
   const blocks = [];
 
@@ -38,12 +64,15 @@ function AnswerText({ text, said }) {
   return (
     <div className="answer-text">
       {blocks.map((block, index) => {
-        if (block.kind === "ol") return <ol key={index}>{block.lines.map((item, i) => <li key={i}><span className="words">{typeset(item, said)}</span></li>)}</ol>;
-        if (block.kind === "ul") return <ul key={index}>{block.lines.map((item, i) => <li key={i}><span className="words">{typeset(item, said)}</span></li>)}</ul>;
+        // (the actions of the answer come just after its first line, where the pointer is)
+        const first = (i) => index === 0 && i === 0 && after;
+        if (block.kind === "ol") return <ol key={index}>{block.lines.map((item, i) => <li key={i}><span className="words">{highlight(typeset(item, said))}</span>{first(i)}</li>)}</ol>;
+        if (block.kind === "ul") return <ul key={index}>{block.lines.map((item, i) => <li key={i}><span className="words">{highlight(typeset(item, said))}</span>{first(i)}</li>)}</ul>;
         if (block.kind === "reply") return <div key={index} className="reply">{block.lines.join("\n")}</div>;
         return (
           <p key={index}>
-            <span className="words">{typeset(block.lines[0], said)}</span>
+            <span className="words">{highlight(typeset(block.lines[0], said))}</span>
+            {first(0)}
           </p>
         );
       })}
@@ -76,7 +105,8 @@ function useNow() {
 }
 
 // Edit in place, in the bubble itself: Enter sends the new words, Escape keeps the old ones
-function EditBox({ text, width, onSend, onCancel, busy }) {
+// The request edited in place: its words where they were, a number for each of its lines, as the lines of the page
+function EditBox({ text, onSend, onCancel, busy }) {
   const [value, setValue] = useState(text);
   const box = useRef(null);
 
@@ -98,7 +128,15 @@ function EditBox({ text, width, onSend, onCancel, busy }) {
 
   return (
     <>
-      <div className="bubble editing" style={{ width }}>
+      <div className="bubble editing">
+        {/* The same words under the field, unseen, wrapped as the field wraps them: their lines carry the numbers */}
+        <div className="edit-lines" aria-hidden="true">
+          {value.split("\n").map((line, index) => (
+            <span key={index} className="line">
+              {line}
+            </span>
+          ))}
+        </div>
         <textarea
           ref={box}
           value={value}
@@ -131,8 +169,6 @@ function EditBox({ text, width, onSend, onCancel, busy }) {
 
 export function Request({ message, busy, onEdit }) {
   const [editing, setEditing] = useState(false);
-  const [width, setWidth] = useState(null);
-  const bubble = useRef(null);
   const [copied, setCopied] = useState(false);
   const timer = useRef(null);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -155,6 +191,18 @@ export function Request({ message, busy, onEdit }) {
     <div className={`request ${editing ? "is-editing" : ""}`}>
       {/* Only the message itself reacts to the pointer, not the empty width beside it */}
       <div className="request-body">
+        {/* A mark in the margin of the line: a click asks it again */}
+        {message.text && !editing && (
+          <button
+            className="gutter-run"
+            disabled={busy}
+            onClick={() => onEdit?.(message.text, message.attachments ?? [])}
+            data-tip={t("Ask again")}
+            aria-label={t("Ask again")}
+          >
+            <Play size={16} strokeWidth={2} />
+          </button>
+        )}
         {message.attachments?.length > 0 && (
           <div className="request-files">
             {message.attachments.map((file) =>
@@ -174,7 +222,6 @@ export function Request({ message, busy, onEdit }) {
           (editing ? (
             <EditBox
               text={message.text}
-              width={width}
               busy={busy}
               onCancel={() => setEditing(false)}
               onSend={(text) => {
@@ -183,8 +230,13 @@ export function Request({ message, busy, onEdit }) {
               }}
             />
           ) : (
-            <div className="bubble" ref={bubble}>
-              {message.text}
+            // (one line of the page for each line of the request, each with its number)
+            <div className="bubble">
+              {message.text.split("\n").map((line, index) => (
+                <span key={index} className="line">
+                  {line}
+                </span>
+              ))}
             </div>
           ))}
 
@@ -197,11 +249,7 @@ export function Request({ message, busy, onEdit }) {
             {message.text && (
               <>
                 <button
-                  onClick={() => {
-                    // The edit box keeps the size of the bubble, a little wider for the caret
-                    setWidth(bubble.current ? bubble.current.offsetWidth + 24 : null);
-                    setEditing(true);
-                  }}
+                  onClick={() => setEditing(true)}
                   data-tip={t("Edit")}
                   aria-label={t("Edit")}
                 >
@@ -255,9 +303,17 @@ function Sources({ sources, read }) {
   );
 }
 
-export function Answer({ message, onOpenStep, onRetry, canRetry }) {
+// The lines of an answer that carry a number in the margin
+const NUMBERED = ".answer-text p, .answer-text li, .reply, .error, .note, .reading";
+
+export function Answer({ message, onOpenStep }) {
   const now = useNow();
   const [copied, copy] = useCopy();
+  // An answer folds to its first line, as a block of code folds; the lines it hides keep their
+  // numbers, so the lines after it keep theirs
+  const [folded, setFolded] = useState(0);
+  const [lines, setLines] = useState(0);
+  const box = useRef(null);
   const { plan, simulation, execution } = message;
   // After an error, the plan's own words, not an invitation to go on
   const text = message.error ? (plan?.answer ?? message.answer) : (execution?.answer ?? simulation?.answer ?? plan?.answer ?? message.answer);
@@ -271,38 +327,57 @@ export function Answer({ message, onOpenStep, onRetry, canRetry }) {
       .map((row) => (row && typeof row === "object" ? (row.FullName ?? row.Path ?? row.Name ?? Object.values(row).join("\t")) : String(row)))
       .join("\n");
 
+  useLayoutEffect(() => {
+    if (!folded) setLines(box.current?.querySelectorAll(NUMBERED).length ?? 0);
+  });
+
+  // On hover: when it answered, then copy (asking again is in the margin of the request); just after the first line of
+  // the answer, where the pointer is, or after its error, or else at the top right of what it shows
+  const actions = busy ? null : (
+    <div className="answer-actions">
+      <time dateTime={new Date(message.at).toISOString()} title={new Date(message.at).toLocaleString(language, { dateStyle: "full", timeStyle: "short" })}>
+        {sentAgo(message.at, now)}
+      </time>
+      {copyText && (
+        <button onClick={() => copy(copyText)} data-tip={copied ? t("Copied") : t("Copy")} aria-label={t("Copy")}>
+          {copied ? <CheckArc size={15} /> : <CopySlot size={15} />}
+        </button>
+      )}
+    </div>
+  );
+  const actionsAt = text ? "text" : message.error ? "error" : "top";
+
   return (
-    <div className="answer">
-      {text && <AnswerText text={text} said={plan?.language} />}
+    <div className={`answer ${folded ? "folded" : ""}`} ref={box} style={folded ? { "--hidden": folded } : undefined}>
+      {!busy && (lines > 1 || folded > 0) && (
+        <button
+          className="gutter-fold"
+          onClick={() => setFolded(folded ? 0 : lines - 1)}
+          aria-expanded={!folded}
+          data-tip={folded ? t("Unfold") : t("Fold")}
+          aria-label={folded ? t("Unfold") : t("Fold")}
+        >
+          {folded ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
+        </button>
+      )}
+      {actionsAt === "top" && actions}
+      {text && <AnswerText text={text} said={plan?.language} after={actions} />}
       {!busy && plan?.sources?.length > 0 && <Sources sources={plan.sources} read={plan.read} />}
-      {message.error && <p className="error">{message.error}</p>}
+      {message.error && (
+        <p className="error">
+          {message.error}
+          {actionsAt === "error" && actions}
+        </p>
+      )}
       {message.note && <p className="note">{message.note}</p>}
       {!busy && <PlanActions message={message} />}
 
-      {/* The status: one line that writes itself while Lambek works, then stays as the reading of the request */}
+      {/* The status: one line that writes itself while Lambek works; once it is done, it stays only when something is
+          missing (Lambek asks for it, or a step could not be read), closed, its steps under its arrow */}
       {busy && message.busy.progress ? (
         <Working word={message.busy.word} percent={message.busy.percent} progress />
       ) : (
-        <Reading message={message} onOpenStep={onOpenStep} />
-      )}
-
-      {/* On hover: when it answered, then copy and retry */}
-      {!busy && (
-        <div className="answer-actions">
-          <time dateTime={new Date(message.at).toISOString()} title={new Date(message.at).toLocaleString(language, { dateStyle: "full", timeStyle: "short" })}>
-            {sentAgo(message.at, now)}
-          </time>
-          {copyText && (
-            <button onClick={() => copy(copyText)} data-tip={copied ? t("Copied") : t("Copy")} aria-label={t("Copy")}>
-              {copied ? <CheckArc size={15} /> : <CopySlot size={15} />}
-            </button>
-          )}
-          {onRetry && (
-            <button onClick={onRetry} disabled={!canRetry} data-tip={t("Retry")} aria-label={t("Retry")}>
-              <TbReload size={15} />
-            </button>
-          )}
-        </div>
+        (busy || needsProof(message)) && <Reading message={message} onOpenStep={onOpenStep} />
       )}
     </div>
   );

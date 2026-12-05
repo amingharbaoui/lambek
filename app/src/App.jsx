@@ -1,5 +1,5 @@
 import { Fragment, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, PanelLeft, Upload, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Minus, PanelLeft, Plus, Upload, X } from "lucide-react";
 import { ReductionMark } from "./components/Status.jsx";
 import { GhostNodes } from "./components/Icons.jsx";
 import AppMenu from "./components/AppMenu.jsx";
@@ -17,6 +17,7 @@ import Home from "./components/Home.jsx";
 import Composer from "./components/Composer.jsx";
 import Tools from "./components/Tools.jsx";
 import { Answer, Request } from "./components/Message.jsx";
+import Selection from "./components/Selection.jsx";
 import { language as uiLanguage, t } from "./i18n.js";
 
 const loadGraph = () => import("./components/Graph3D.jsx");
@@ -39,6 +40,9 @@ const SHORTCUTS = [
 ];
 
 const ZOOMS = [0.8, 0.9, 1, 1.1, 1.25, 1.5];
+// The sizes of the text of the chat, in px (15 by default); the rest of the window keeps its size
+const TEXT_SIZES = [12, 13, 14, 15, 16, 17, 18, 20, 22, 24];
+const TEXT_SIZE = 15;
 const BACK_KEYS = keyLabel(platform === "mac" ? "Ctrl+[" : "Alt+Left");
 const FORWARD_KEYS = keyLabel(platform === "mac" ? "Ctrl+]" : "Alt+Right");
 
@@ -101,6 +105,7 @@ function namesChat(message) {
 }
 
 // What the status under a message says for each stage the engine reports
+
 const STAGE_WORDS = {
   Split: () => t("Reading your request"),
   Read: (step) => t("Reading step {0}", step),
@@ -137,6 +142,7 @@ export default function App() {
   const [dialog, setDialog] = useState(null);
   const [update, setUpdate] = useState(null);
   const [zoom, setZoom] = useState(() => load("lambek.zoom", 1));
+  const [textSize, setTextSize] = useState(() => (TEXT_SIZES.includes(load("lambek.chatText", TEXT_SIZE)) ? load("lambek.chatText", TEXT_SIZE) : TEXT_SIZE));
   const history = useRef({ stack: [{ chatId: null, view: "chat" }], index: 0 });
   const [canGo, setCanGo] = useState({ back: false, forward: false });
   const bottom = useRef(null);
@@ -211,6 +217,18 @@ export default function App() {
     document.documentElement.style.zoom = String(zoom);
     save("lambek.zoom", zoom);
   }, [zoom]);
+
+  // The text of the chat alone takes its size, and its lines their height with it (23 px for 15 px)
+  useEffect(() => {
+    const root = document.documentElement.style;
+    root.setProperty("--code", `${textSize}px`);
+    root.setProperty("--code-line", `${Math.round(textSize * 1.5)}px`);
+    save("lambek.chatText", textSize);
+  }, [textSize]);
+
+  function textBy(direction) {
+    setTextSize((current) => TEXT_SIZES[Math.min(TEXT_SIZES.length - 1, Math.max(0, TEXT_SIZES.indexOf(current) + direction))]);
+  }
 
   // A selected node only matters while the nodes are shown
   useEffect(() => {
@@ -602,14 +620,6 @@ export default function App() {
     ask(text, files, before);
   }
 
-  // Retry an answer: its request is asked again in the same place, what followed goes
-  function retryFor(answerId) {
-    const index = messages.findIndex((message) => message.id === answerId);
-    const request = [...messages.slice(0, index)].reverse().find((message) => message.role === "user");
-    if (!request) return null;
-    return () => editRequest(request.id, request.text ?? "", request.attachments ?? []);
-  }
-
   async function edit(step, name, value) {
     const message = graphMessage;
     const startedAt = performance.now();
@@ -655,6 +665,58 @@ export default function App() {
   );
 
   const isHome = view === "chat" && messages.length === 0;
+
+  // What the status bar reads of the chat: how long the last answer took (reading, then simulating and running if it
+  // did), how much the chat weighs as it is kept, and the language Lambek read in the last message
+  const numbers = useMemo(() => new Intl.NumberFormat(uiLanguage, { maximumFractionDigits: 1 }), []);
+  const lastTook = useMemo(() => {
+    const answer = [...messages].reverse().find((message) => message.role !== "user" && !message.busy && message.elapsed != null);
+    if (!answer) return null;
+    const ms = answer.elapsed + (answer.events ?? []).reduce((sum, event) => sum + (event.ms ?? 0), 0);
+    return ms < 1000 ? t("{0} ms", Math.round(ms)) : t("{0} s", numbers.format(ms / 1000));
+  }, [messages, numbers]);
+  const weight = useMemo(() => {
+    const bytes = chats.current ? new TextEncoder().encode(JSON.stringify(chats.current)).length : 0;
+    return bytes < 1024 * 1024 ? t("{0} KB", numbers.format(bytes / 1024)) : t("{0} MB", numbers.format(bytes / (1024 * 1024)));
+  }, [chats.current, numbers]);
+  const spoken = useMemo(() => chats.current?.language ?? messages.map((message) => message.plan?.language).filter(Boolean).at(-1) ?? null, [messages, chats.current]);
+
+  // What the status bar reads: how many lines the page has, and where the caret is while one
+  // writes (line and column of the composer)
+  const [lines, setLines] = useState(0);
+  const [caret, setCaret] = useState(null);
+  useEffect(() => {
+    const page = conversation.current;
+    if (!page) return setLines(0);
+    // (counted again whenever the page changes: a message, a fold, a proof shown or hidden)
+    const count = () =>
+      setLines(
+        page.querySelectorAll(".request .line, .answer-text p, .answer-text li, .answer .error, .answer .note, .answer .reply, .answer .reading").length +
+          Math.max(0, page.querySelectorAll(".request").length - 1),
+      );
+    count();
+    const watch = new MutationObserver(count);
+    watch.observe(page, { childList: true, subtree: true });
+    return () => watch.disconnect();
+  }, [view, isHome, chats.current?.id]);
+  useEffect(() => {
+    const read = () => {
+      const field = document.activeElement;
+      if (!field || field.tagName !== "TEXTAREA" || !field.closest(".composer")) return setCaret(null);
+      const before = field.value.slice(0, field.selectionStart ?? 0);
+      setCaret({ line: before.split("\n").length, column: before.length - before.lastIndexOf("\n") });
+    };
+    document.addEventListener("selectionchange", read);
+    document.addEventListener("input", read);
+    document.addEventListener("focusin", read);
+    document.addEventListener("focusout", read);
+    return () => {
+      document.removeEventListener("selectionchange", read);
+      document.removeEventListener("input", read);
+      document.removeEventListener("focusin", read);
+      document.removeEventListener("focusout", read);
+    };
+  }, []);
   const pinned = !incognito && sidebarOpen;
   const peeking = !incognito && !sidebarOpen && peek;
 
@@ -802,8 +864,41 @@ export default function App() {
       )}
 
       <main className="main">
-        {view === "chat" && !isHome && !incognito && chats.current && (
-          <ChatHeading chat={chats.current} onUpdate={chats.updateChat} onRemove={chats.removeChat} />
+        {/* The status bar of a chat, over its page: where one is (the chat, its name renamed by a click, its menu under
+            the arrow), then what the editor reads (the lines or the caret, the messages, how long the last answer took,
+            how much the chat weighs, the language Lambek read, the size of the text) */}
+        {view === "chat" && !isHome && (
+          <div className="statusbar">
+            <span className="status-path">
+              <span className="status-root">lambek</span>
+              {!incognito && chats.current && (
+                <>
+                  <span className="crumb-sep" aria-hidden="true">›</span>
+                  <ChatHeading chat={chats.current} onUpdate={chats.updateChat} onRemove={chats.removeChat} />
+                </>
+              )}
+            </span>
+            <span className="spacer" />
+            <span className="status-facts">
+              <span aria-hidden="true">{caret ? t("Ln {0}, Col {1}", caret.line, caret.column) : t(lines === 1 ? "{0} line" : "{0} lines", lines)}</span>
+              <span aria-hidden="true">{t("{0} messages", messages.length)}</span>
+              {lastTook != null && <span aria-hidden="true">{lastTook}</span>}
+              <span aria-hidden="true">{weight}</span>
+              {spoken && <span aria-hidden="true">{spoken}</span>}
+              {/* The size of the text of the chat, and of it only: smaller, back to 15 px by a click on it, larger */}
+              <span className="status-zoom">
+                <button onClick={() => textBy(-1)} disabled={textSize <= TEXT_SIZES[0]} data-tip={t("Smaller text")} aria-label={t("Smaller text")}>
+                  <Minus size={12} />
+                </button>
+                <button className="status-size" onClick={() => setTextSize(TEXT_SIZE)} data-tip={t("Default text size")} aria-label={t("Default text size")}>
+                  {textSize} px
+                </button>
+                <button onClick={() => textBy(1)} disabled={textSize >= TEXT_SIZES.at(-1)} data-tip={t("Larger text")} aria-label={t("Larger text")}>
+                  <Plus size={12} />
+                </button>
+              </span>
+            </span>
+          </div>
         )}
         {view === "tools" && <Tools onChanged={loadCategories} />}
 
@@ -835,6 +930,7 @@ export default function App() {
             </Home>
           ) : (
             <section className="conversation" ref={conversation} onScroll={followScroll}>
+              <Selection page={conversation} />
               <div className="turns">
                 {messages.map((message) => {
                   if (message.role === "user") {
@@ -844,8 +940,6 @@ export default function App() {
                     <Answer
                       key={message.id}
                       message={message}
-                      canRetry={!busy}
-                      onRetry={retryFor(message.id)}
                       onOpenStep={(step) => {
                         setGraphMessageId(message.id);
                         setView("graph");

@@ -1,0 +1,848 @@
+/* The editor: a conversation with Lambek written as the numbered lines of an editor, under a status bar. These rules
+   lay the editor over the base rules of styles.css, whose colors, faces and name stay as they are; each holds under
+   [data-style="editor"], set once on the page (index.html), so that it wins over the base rule it replaces.
+
+   - the lines are written in Fira Code (OFL), 15 px on lines of 23 px, their numbers in the margin; the signs of
+     logic (the turnstiles) come from STIX Two Math, which has them;
+   - an answer is marked by the shape of its lines, in the colors of code: the verdict, the line that leads to the
+     premises, the numbers, what is quoted, the reading as a comment, an error waved under;
+   - one grid of 4 px for every space */
+
+/* The signs of logic from STIX Two Math, the whole font, not only its Latin part (the turnstiles, the arrows) */
+@font-face {
+  font-family: "Lambek Signs";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../node_modules/@fontsource/stix-two-math/files/stix-two-math-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+2190-21FF, U+2200-22FF, U+27C0-27EF, U+2A00-2AFF;
+}
+
+/* Tokens: the face and the measures of the lines, then the colors of code on the light and the dark page */
+[data-style="editor"] {
+  --font-code: "Fira Code Variable", "Fira Code", "Lambek Signs", ui-monospace, monospace;
+  --code: 15px;
+  --code-line: 23px;
+  /* (the margin grows with the text: 80 px, the numbers in 39, the marks at 46 and 64, for 16 px) */
+  --gutter: calc(var(--code) * 80 / 16);
+  --gutter-numbers: calc(var(--code) * 39 / 16);
+  --gutter-marks: calc(var(--code) * 46 / 16);
+  --gutter-folds: calc(var(--code) * 64 / 16);
+  /* the numbers and the run mark a little larger than the text: 16 px and 17 px beside 15 px */
+  --gutter-number-size: calc(var(--code) * 16 / 15);
+  --gutter-run-size: calc(var(--code) * 17 / 15);
+  --text-start: calc(var(--gutter) + var(--space-3));
+  --editor-column: 920px;
+}
+
+[data-style="editor"][data-theme="light"],
+[data-style="editor"]:not([data-theme]) {
+  --chosen: rgba(38, 132, 255, 0.32);
+  --chosen-solid: #b9d8ff;
+  --code-text: #1f1f1f;
+  --asked: #5a5a5a;
+  --gutter-ink: #aeb3c2;
+  --gutter-ink-on: #393b40;
+  --row: rgba(0, 0, 0, 0.035);
+  --prompt: #067d17;
+  --keyword: #0033b3;
+  --function: #00627a;
+  --string: #067d17;
+  --number: #1750eb;
+  --comment: #7c7c7c;
+}
+
+[data-style="editor"][data-theme="dark"] {
+  --chosen: rgba(53, 116, 240, 0.38);
+  --chosen-solid: #253d6d;
+  --code-text: #d4d4d4;
+  --asked: #a3a3a3;
+  --gutter-ink: #5a5d63;
+  --gutter-ink-on: #a1a3ab;
+  --row: rgba(255, 255, 255, 0.04);
+  --prompt: #5fb865;
+  --keyword: #cf8e6d;
+  --function: #56a8f5;
+  --string: #6aab73;
+  --number: #2aacb8;
+  --comment: #858585;
+}
+
+/* The status bar, over the page: the place (lambek, the chat with its name and its menu), then what the editor reads */
+[data-style="editor"] .main > .statusbar {
+  grid-row: 1;
+}
+
+[data-style="editor"] .statusbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  height: 36px;
+  padding: 0 var(--space-3) 0 var(--space-4);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--text-s);
+  white-space: nowrap;
+}
+
+[data-style="editor"] .status-path {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+[data-style="editor"] .status-root {
+  flex: none;
+  padding: 0 var(--space-1);
+}
+
+[data-style="editor"] .statusbar .crumb-sep {
+  flex: none;
+  padding: 0 2px;
+  color: var(--muted);
+}
+
+[data-style="editor"] .status-path b {
+  overflow: hidden;
+  padding: 0 var(--space-1);
+  color: var(--text);
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+[data-style="editor"] .statusbar .spacer {
+  flex: 1;
+}
+
+[data-style="editor"] .status-facts {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-4);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The size of the text: smaller, back to its size, larger */
+[data-style="editor"] .status-zoom {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+[data-style="editor"] .status-zoom button {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 22px;
+  padding: 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--muted);
+  font-size: var(--text-s);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-style="editor"] .status-zoom button:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--text);
+}
+
+[data-style="editor"] .status-zoom button:disabled {
+  opacity: 0.4;
+}
+
+/* (their tooltips open to the left, inside the window) */
+[data-style="editor"] .status-zoom [data-tip]:hover::after,
+[data-style="editor"] .status-zoom [data-tip]:focus-visible::after {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+/* The name of the chat in the bar: a click renames it, the arrow opens its menu */
+[data-style="editor"] .statusbar .chat-heading {
+  min-width: 0;
+  max-width: none;
+  padding: 0;
+}
+
+[data-style="editor"] .statusbar .chat-heading-name,
+[data-style="editor"] .statusbar .chat-heading-input {
+  height: 24px;
+  padding: 0 var(--space-1);
+  color: var(--text);
+  font-size: var(--text-s);
+  font-weight: 500;
+}
+
+[data-style="editor"] .statusbar .chat-heading-edit::after {
+  padding: 0 var(--space-1);
+  font-size: var(--text-s);
+  font-weight: 500;
+}
+
+[data-style="editor"] .statusbar .chat-heading-more {
+  width: 22px;
+  height: 22px;
+}
+
+/* The page: every line 22 px high, its number in the margin, the line under the pointer lit to both edges */
+[data-style="editor"] .conversation {
+  position: relative;
+  padding: var(--space-3) var(--space-5) var(--space-7) 0;
+}
+
+[data-style="editor"] .turns {
+  position: relative;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding-inline-start: var(--text-start);
+  counter-reset: line;
+  color: var(--code-text);
+  font-family: var(--font-code);
+  font-size: var(--code);
+  line-height: var(--code-line);
+  font-variant-ligatures: contextual;
+}
+
+/* What carries a number: each line of a request (and of a request being edited), each line of an answer, its
+   reading */
+[data-style="editor"] .request .line,
+[data-style="editor"] .answer-text p,
+[data-style="editor"] .answer-text li,
+[data-style="editor"] .answer .error,
+[data-style="editor"] .answer .note,
+[data-style="editor"] .answer .reply,
+[data-style="editor"] .answer .reading {
+  counter-increment: line;
+}
+
+[data-style="editor"] .request .line::before,
+[data-style="editor"] .answer-text p::before,
+[data-style="editor"] .answer-text li::before,
+[data-style="editor"] .answer .error::before,
+[data-style="editor"] .answer .note::before,
+[data-style="editor"] .answer .reply::before,
+[data-style="editor"] .answer .reading::before,
+[data-style="editor"] .request:not(:first-child)::before {
+  content: counter(line);
+  position: absolute;
+  left: 0;
+  width: var(--gutter-numbers);
+  color: var(--gutter-ink);
+  font-family: var(--font-code);
+  font-size: var(--gutter-number-size);
+  font-style: normal;
+  font-weight: 400;
+  line-height: var(--code-line);
+  text-align: right;
+  text-decoration: none;
+  text-indent: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* One empty line, numbered too, before every request but the first */
+[data-style="editor"] .request:not(:first-child)::before {
+  counter-increment: line;
+  position: static;
+  display: block;
+  height: var(--code-line);
+  margin-inline-start: calc(-1 * var(--text-start));
+}
+
+/* The line under the pointer: lit from the left edge of the page to its right edge, and its number with it */
+[data-style="editor"] .request-body:hover,
+[data-style="editor"] .answer-text p:hover,
+[data-style="editor"] .answer-text li:hover,
+[data-style="editor"] .answer .reading-line:hover,
+[data-style="editor"] .answer .error:hover,
+[data-style="editor"] .answer .note:hover,
+[data-style="editor"] .answer .reply:hover {
+  border-image: linear-gradient(var(--row), var(--row)) 0 fill / 0 / 0 2000px 0 var(--text-start);
+}
+
+[data-style="editor"] .request-body:hover .line::before,
+[data-style="editor"] .answer-text p:hover::before,
+[data-style="editor"] .answer-text li:hover::before,
+[data-style="editor"] .answer .error:hover::before,
+[data-style="editor"] .answer .note:hover::before,
+[data-style="editor"] .answer .reply:hover::before,
+[data-style="editor"] .answer .reading:has(.reading-line:hover)::before {
+  color: var(--gutter-ink-on);
+}
+
+/* The marks of the margin: ask again (the only way to; always there, as the run mark of an editor), fold an answer
+   (under the pointer) */
+[data-style="editor"] .gutter-run,
+[data-style="editor"] .gutter-fold {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--code);
+  height: var(--code-line);
+  padding: 0;
+  border: 0;
+  background: none;
+  opacity: 0;
+  transition: opacity var(--fast) var(--ease);
+}
+
+[data-style="editor"] .gutter-run {
+  left: var(--gutter-marks);
+  width: var(--gutter-run-size);
+  color: var(--prompt);
+  opacity: 1;
+}
+
+/* (the marks take the size of the text, as an editor draws its run mark) */
+[data-style="editor"] .gutter-run svg,
+[data-style="editor"] .gutter-fold svg {
+  width: var(--code);
+  height: var(--code);
+  stroke-linejoin: round;
+}
+
+[data-style="editor"] .gutter-run svg {
+  width: var(--gutter-run-size);
+  height: var(--gutter-run-size);
+}
+
+[data-style="editor"] .gutter-fold svg {
+  width: calc(var(--code) * 0.875);
+  height: calc(var(--code) * 0.875);
+}
+
+[data-style="editor"] .gutter-run:hover:not(:disabled) svg {
+  fill: currentColor;
+}
+
+[data-style="editor"] .gutter-fold {
+  left: var(--gutter-folds);
+  color: var(--muted);
+}
+
+[data-style="editor"] .request-body:hover .gutter-run,
+[data-style="editor"] .answer:hover .gutter-fold,
+[data-style="editor"] .answer.folded .gutter-fold,
+[data-style="editor"] .gutter-run:focus-visible,
+[data-style="editor"] .gutter-fold:focus-visible {
+  opacity: 1;
+}
+
+[data-style="editor"] .gutter-fold:hover {
+  color: var(--text);
+}
+
+[data-style="editor"] .gutter-run:disabled {
+  color: var(--gutter-ink);
+}
+
+/* (the tooltips of the marks of the margin open to the right, inside the window) */
+[data-style="editor"] .gutter-run[data-tip]:hover::after,
+[data-style="editor"] .gutter-fold[data-tip]:hover::after {
+  left: 0;
+  right: auto;
+  transform: none;
+}
+
+/* A folded answer: its first line and a mark for the rest; the lines it hides keep their numbers */
+[data-style="editor"] .answer.folded .answer-text > :not(:first-child),
+[data-style="editor"] .answer.folded .answer-text > :first-child > li:not(:first-child),
+[data-style="editor"] .answer.folded > :not(.answer-text, .gutter-fold, .answer-actions) {
+  display: none;
+}
+
+[data-style="editor"] .answer.folded .answer-text > :first-child .words::after {
+  content: "…";
+  counter-increment: line var(--hidden, 0);
+  display: inline-block;
+  margin-inline-start: var(--space-2);
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--hover);
+  color: var(--muted);
+  line-height: 18px;
+  text-indent: 0;
+}
+
+/* A request: the words of the user on their own line, held by a stroke in the margin, as a hypothesis in a proof;
+   quieter than the answer, which is what one reads, with a little space before it */
+[data-style="editor"] .request {
+  align-items: stretch;
+  margin: 0;
+}
+
+[data-style="editor"] .request-body {
+  align-items: stretch;
+  max-width: 100%;
+}
+
+[data-style="editor"] .request + .answer {
+  margin-top: 6px;
+}
+
+[data-style="editor"] .request .bubble {
+  max-width: var(--editor-column);
+  margin-inline-start: -12px;
+  padding: 0 0 0 10px;
+  border-inline-start: 2px solid var(--prompt);
+  border-radius: 0;
+  background: none;
+  color: var(--asked);
+  font-size: inherit;
+  font-weight: 500;
+  line-height: inherit;
+}
+
+[data-style="editor"] .request .line {
+  display: block;
+  min-height: var(--code-line);
+}
+
+/* A request edited in place: its words stay where they were, on the same lines with the same numbers; the stroke in
+   the margin takes the color of the focus, the line its light; Cancel and Send under it, where its words start */
+[data-style="editor"] .request .bubble.editing {
+  display: grid;
+  max-width: none;
+  min-width: 0;
+  padding: 0 0 0 10px;
+  border-inline-start-color: var(--focus-ring);
+  background: var(--row);
+  box-shadow: none;
+  color: var(--text);
+}
+
+/* The field and, under it, the same words unseen, in the same cell, wrapped alike: a long line goes on to the next,
+   with no bar to scroll, and each of its lines keeps its number */
+[data-style="editor"] .request .bubble.editing > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+[data-style="editor"] .edit-lines .line {
+  visibility: hidden;
+}
+
+[data-style="editor"] .edit-lines .line::before {
+  visibility: visible;
+}
+
+[data-style="editor"] .request .line,
+[data-style="editor"] .request .bubble.editing textarea {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+[data-style="editor"] .request .bubble.editing textarea {
+  display: block;
+  width: 100%;
+  max-height: none;
+  overflow: hidden;
+  color: var(--text);
+  font-family: var(--font-code);
+  font-size: var(--code);
+  font-weight: 500;
+  line-height: var(--code-line);
+  caret-color: var(--focus-ring);
+}
+
+[data-style="editor"] .edit-actions {
+  flex: 1 0 100%;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 var(--space-1);
+  font-family: var(--font-ui);
+}
+
+/* (the tooltip of the sign before Cancel opens to the right, inside the window) */
+[data-style="editor"] .edit-actions [data-tip]:hover::after,
+[data-style="editor"] .edit-actions [data-tip]:focus-visible::after {
+  left: 0;
+  transform: none;
+}
+
+[data-style="editor"] .request-files {
+  margin: var(--space-1) 0;
+}
+
+/* An answer: Lambek's lines under the request, its tokens in the colors of code */
+[data-style="editor"] .answer {
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* (the lines keep their measure; the page is wider, so that the time and the actions sit at its right edge) */
+[data-style="editor"] .answer > :not(.answer-actions, .gutter-run, .gutter-fold) {
+  max-width: var(--editor-column);
+}
+
+[data-style="editor"] .answer-text {
+  max-inline-size: none;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+[data-style="editor"] .answer-text p,
+[data-style="editor"] .answer-text li {
+  margin: 0;
+  color: var(--code-text);
+}
+
+[data-style="editor"] .tk-verdict {
+  color: var(--keyword);
+  font-weight: 700;
+}
+
+[data-style="editor"] .tk-lead {
+  color: var(--function);
+}
+
+[data-style="editor"] .tk-number {
+  color: var(--number);
+}
+
+[data-style="editor"] .tk-quote {
+  color: var(--string);
+}
+
+/* What the user wrote, quoted under the line that leads to it: indented under a guide */
+[data-style="editor"] .answer-text ol,
+[data-style="editor"] .answer-text ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-style="editor"] .answer-text li .words {
+  display: inline-block;
+  padding-inline-start: 4ch;
+  background: linear-gradient(var(--line-strong), var(--line-strong)) no-repeat 1ch 0 / 1px 100%;
+}
+
+[data-style="editor"] .answer-text ol {
+  counter-reset: item;
+}
+
+[data-style="editor"] .answer-text ol li {
+  counter-increment: line item;
+}
+
+[data-style="editor"] .answer-text ol li .words::before {
+  content: counter(item) ". ";
+  color: var(--number);
+}
+
+[data-style="editor"] .answer .reply {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--string);
+  font-family: var(--font-code);
+  font-size: inherit;
+  line-height: inherit;
+}
+
+[data-style="editor"] .answer .error,
+[data-style="editor"] .answer .note {
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+  text-align: start;
+}
+
+/* What cannot be shown: red, waved under, and the turnstile struck through in the margin (a shape, not only a color) */
+[data-style="editor"] .answer .error {
+  color: var(--danger);
+  text-decoration: underline wavy color-mix(in srgb, var(--danger) 60%, transparent);
+  text-decoration-thickness: 1px;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 4px;
+}
+
+[data-style="editor"] .answer .error::after {
+  content: "⊬";
+  position: absolute;
+  left: var(--gutter-marks);
+  width: var(--code);
+  color: var(--danger);
+  font-family: "Lambek Signs", var(--font-code);
+  line-height: var(--code-line);
+  text-align: center;
+  text-decoration: none;
+}
+
+[data-style="editor"] .answer .note {
+  color: var(--comment);
+  font-style: normal;
+}
+
+[data-style="editor"] .answer .note::after {
+  content: none;
+}
+
+/* The reading of the request, as a comment under the answer: its types after two slashes, the arcs just under */
+[data-style="editor"] .answer .reading {
+  margin: 0;
+}
+
+[data-style="editor"] .reading-line {
+  align-items: flex-start;
+  gap: var(--space-2);
+  height: var(--code-line);
+  overflow: visible;
+}
+
+/* (written as a comment of the language of the code the request makes: # for PowerShell, Python, Bash; // otherwise) */
+[data-style="editor"] .reading-line::before,
+[data-style="editor"] .reading-line::after {
+  content: attr(data-open);
+  flex: none;
+  color: var(--comment);
+  line-height: var(--code-line);
+}
+
+[data-style="editor"] .reading-line::after {
+  content: attr(data-close);
+  order: 9;
+}
+
+[data-style="editor"] .reading .proof,
+[data-style="editor"] .reading-goal {
+  height: var(--code-line);
+  padding: 0;
+  color: var(--comment);
+  font-family: var(--font-code);
+  font-size: var(--code);
+  font-style: normal;
+  line-height: var(--code-line);
+}
+
+[data-style="editor"] .reading .proof-types {
+  padding-bottom: 0;
+}
+
+[data-style="editor"] .reading .proof-arcs {
+  top: 1.3em;
+}
+
+[data-style="editor"] .reading .proof-step {
+  padding: 0;
+  line-height: var(--code-line);
+}
+
+[data-style="editor"] .reading-more {
+  height: var(--code-line);
+  margin: 0;
+}
+
+/* The steps of the proof, opened: one line each, close together */
+[data-style="editor"] .process {
+  margin: var(--space-1) 0 var(--space-2);
+  font-size: var(--code);
+  line-height: var(--code-line);
+}
+
+[data-style="editor"] .process .stage-title {
+  padding: 3px var(--space-3);
+  line-height: var(--code-line);
+}
+
+[data-style="editor"] .process .stage-body {
+  padding: 0 var(--space-3) var(--space-2);
+}
+
+[data-style="editor"] .process .stage-code {
+  font-family: var(--font-code);
+}
+
+/* Sources and tables of an answer keep the face of the window; what is code is written as the lines */
+[data-style="editor"] .sources {
+  min-height: var(--code-line);
+  margin: 0;
+}
+
+[data-style="editor"] .table-wrap {
+  margin: var(--space-1) 0;
+}
+
+[data-style="editor"] code,
+[data-style="editor"] pre {
+  font-family: var(--font-code);
+}
+
+/* The actions of a message come under the pointer just after its words, where one is looking: on the line of a
+   request, after the first line of an answer (or its error); for an answer that shows only a table or code, at its top
+   right. Asking again is in the margin, so not here; the time first */
+[data-style="editor"] .answer-actions,
+[data-style="editor"] .request-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  width: auto;
+  height: var(--code-line);
+  margin: 0 0 0 var(--space-4);
+  padding: 0;
+  vertical-align: top;
+  background: none;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: var(--text-s);
+  font-weight: 400;
+  text-indent: 0;
+}
+
+[data-style="editor"] .answer > .answer-actions {
+  float: right;
+}
+
+[data-style="editor"] .answer-actions button,
+[data-style="editor"] .request-actions button {
+  width: 24px;
+  height: 24px;
+}
+
+[data-style="editor"] .answer-actions time,
+[data-style="editor"] .request-actions time {
+  order: -1;
+  margin: 0 var(--space-1) 0 0;
+}
+
+/* A request is one row: its words, then its actions just after them */
+[data-style="editor"] .request-body {
+  flex-flow: row nowrap;
+  align-items: flex-start;
+}
+
+/* (a long request keeps its actions beside it, at the top; files above it, Cancel and Send under it, take their own
+   row) */
+[data-style="editor"] .request-body:has(.request-files),
+[data-style="editor"] .request.is-editing .request-body {
+  flex-wrap: wrap;
+}
+
+[data-style="editor"] .request-actions {
+  flex: none;
+}
+
+[data-style="editor"] .request-files,
+[data-style="editor"] .request-body > .bubble.editing {
+  flex: 1 0 100%;
+}
+
+[data-style="editor"] .request .bubble {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* The composer: in a chat, the line under the page, under a hairline. It keeps its size when the text of the chat
+   is made larger or smaller (15 px on 23 px, its words 87 px in, where the lines of the page start at that size).
+   What is typed there has the weight of a request on the page (500) */
+[data-style="editor"] .composer textarea {
+  font-family: var(--font-code);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 23px;
+}
+
+[data-style="editor"] .dock {
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+[data-style="editor"] .dock .composer,
+[data-style="editor"] .dock .composer-wrap {
+  width: auto;
+  max-width: none;
+  margin: 0;
+}
+
+[data-style="editor"] .dock .composer,
+[data-style="editor"] .dock .composer:hover,
+[data-style="editor"] .dock .composer:focus-within {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+[data-style="editor"] .dock .composer textarea {
+  min-height: 35px;
+  padding: var(--space-3) var(--space-5) 0 87px;
+}
+
+[data-style="editor"] .dock .composer-foot {
+  padding: 0 var(--space-3) var(--space-1) 79px;
+}
+
+/* (the tooltips of the buttons at the right edge of the composer open to the left, inside the window) */
+[data-style="editor"] .composer-foot > :last-child[data-tip]:hover::after,
+[data-style="editor"] .composer-foot > :last-child [data-tip]:hover::after,
+[data-style="editor"] .composer .send[data-tip]:hover::after,
+[data-style="editor"] .composer .stop[data-tip]:hover::after {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+/* The window keeps its height when the text is zoomed: 100vh would grow with the zoom and push the composer out */
+[data-style="editor"] .app {
+  height: 100%;
+}
+
+/* The scrollbar of the page: thin, and seen only when the pointer is over the page */
+[data-style="editor"] .conversation {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+[data-style="editor"] .conversation:hover {
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+/* (tooltips over the page keep the face of the window) */
+[data-style="editor"] .turns [data-tip]:hover::after,
+[data-style="editor"] .turns [data-tip]:focus-visible::after {
+  font-family: var(--font-ui);
+  font-style: normal;
+  text-decoration: none;
+}
+
+/* The selection, as an editor draws it: on the page, one block per line, the full height of the line, a little
+   rounded, light enough to read through (drawn by components/Selection.jsx, the browser's own made clear there); where
+   one writes, the same blue, as the browser draws it */
+[data-style="editor"] .answer-actions,
+[data-style="editor"] .request-actions {
+  user-select: none;
+}
+
+[data-style="editor"] .selection span {
+  position: absolute;
+  z-index: 3;
+  border-radius: 4px;
+  background: var(--chosen);
+  pointer-events: none;
+}
+
+[data-style="editor"] .turns ::selection {
+  background: transparent;
+}
+
+[data-style="editor"] textarea::selection,
+[data-style="editor"] input::selection,
+[data-style="editor"] .turns textarea::selection {
+  background: var(--chosen-solid);
+}
+
+/* (a word longer than the page goes on to the next line, in an answer too) */
+[data-style="editor"] .answer-text {
+  overflow-wrap: anywhere;
+}

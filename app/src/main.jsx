@@ -2,11 +2,13 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import "@fontsource-variable/stix-two-text";
 import "@fontsource-variable/stix-two-text/wght-italic.css";
+import "@fontsource-variable/fira-code";
 import App from "./App.jsx";
 import { isDesktop } from "./lambek.js";
 import { platform } from "./platform.js";
 import { direction, language } from "./i18n.js";
 import "./styles.css";
+import "./editor.css";
 
 // The system decides the fonts and the window buttons
 document.documentElement.dataset.platform = platform;
