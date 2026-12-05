@@ -217,6 +217,17 @@ function ConvertTo-LambekCategorySingular {
         $nounAt = $place
         $found = @($entries[$place] | Where-Object { $_.Pos -eq 'n' -and "$($_.Tag)" -match '^[mf]' } | Select-Object -First 1)
         if ($found.Count -gt 0) { $gender = "$($found[0].Tag)".Substring(0, 1) }
+        else {
+            # (a noun the dictionary gives no gender: the one the forms model of the language reads it with, when all
+            # its readings as a noun agree, "chevres" is feminine)
+            $model = Get-LambekFormModel -Language $Language
+            $read = @()
+            if ($model) {
+                $read = @(@($model.Analyze($head[$place])) + @($model.Read([string[]] @($head[$place]))) | Where-Object { "$($_.Upos)" -eq 'NOUN' } |
+                        ForEach-Object { if ("|$($_.Feats)|" -match '\|Gender=(Masc|Fem)\|') { $Matches[1] } } | Select-Object -Unique)
+            }
+            if ($read.Count -eq 1) { $gender = $(if ($read[0] -eq 'Fem') { 'f' } else { 'm' }) }
+        }
     }
     $indefinite = $data['Indefinite']
     $said = @(for ($i = 0; $i -lt $head.Count; $i++) {
@@ -225,8 +236,9 @@ function ConvertTo-LambekCategorySingular {
             if ($lemma.Count -eq 0) { return $null }
             $form = $null
             if ($data['VerbForms']['one']) {
-                # (a word that does not change with the number has its form for the gender alone: "souris")
-                foreach ($tag in "$($gender)s", $gender) {
+                # (a word that does not change with the number has its form for the gender alone: "souris"; one the
+                # dictionary gives no gender has its form for one alone: "chevre")
+                foreach ($tag in "$($gender)s", $gender, 's') {
                     $forms = @($dictionary.Forms("$($lemma[0].Lemma)", $Language, $pos, $tag))
                     if ($forms.Count -gt 0) { $form = "$($forms[0])"; break }
                 }

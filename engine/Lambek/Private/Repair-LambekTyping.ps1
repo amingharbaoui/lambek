@@ -424,10 +424,39 @@ function Repair-LambekCapital {
 
     $with = $null
     $first = $Index -eq 0 -or $Text.Substring(0, $Index) -match '(^|[.!?]\s+)[^\p{L}\p{N}]*$'
-    if ($first) {
+    # (a word joined to another written with a capital by a word that joins, as its treebanks tag it, is one of names
+    # said together, never a small word: "Pumi e Momo" is no "Puoi e Momo")
+    $forms = Get-LambekFormModel -Language $Language
+    $joined = $false
+    $after = [regex]::Match($Text.Substring($Index + $Word.Length), '^\s+(\p{Ll}+)\s+\p{Lu}\p{Ll}')
+    if ($forms -and $after.Success) {
+        $tags = $null
+        $joined = $forms.Tags.TryGetValue($after.Groups[1].Value, [ref] $tags) -and @($tags).Count -gt 0 -and "$(@($tags)[0])" -like 'CCONJ|*'
+    }
+    if ($first -and -not $joined) {
         $lower = $Word.ToLowerInvariant()
         $starts = @(if ($Lexicon.Dialogue -and $Lexicon.Dialogue['QuestionStarts']) { $Lexicon.Dialogue['QuestionStarts'] })
         $small = @(@($Lexicon.Interrogatives) + @($Lexicon.StopWords) + $starts | Where-Object { $_ -match '^\p{L}+$' -and [LambekDictionary]::Slip($_, $lower) } | Select-Object -Unique)
+        # (but no verb its treebanks only write conjugated before another conjugated verb: the word is then what the
+        # verb after it is said of, "Pumi e un coniglio" is no "Puoi e un coniglio")
+        $next = [regex]::Match($Text.Substring($Index + $Word.Length), '^\s+(\p{L}+)')
+        if ($small.Count -eq 1 -and $forms -and $next.Success) {
+            # (as its treebanks tag it; a word they never met, as the dictionary the language learned its words from
+            # gives it: a verb said of a person)
+            $finite = {
+                param([string] $one)
+                $tags = $null
+                if ($forms.Tags.TryGetValue($one.ToLowerInvariant(), [ref] $tags) -and @($tags).Count -gt 0) {
+                    return @(@($tags) | Where-Object { "$_" -notmatch '^(AUX|VERB)\|' -or "|$_|" -notmatch '\|VerbForm=Fin\|' }).Count -eq 0
+                }
+                $entries = $null
+                if ($forms.Lexicon -and $forms.Lexicon.TryGet($one, [ref] $entries) -and @($entries).Count -gt 0) {
+                    return @(@($entries) | Where-Object { "$($_.Upos)" -notin 'AUX', 'VERB' -or "|$($_.Feats)|" -notmatch '\|Person=' }).Count -eq 0
+                }
+                return $false
+            }
+            if ((& $finite $small[0]) -and (& $finite $next.Groups[1].Value)) { $small = @() }
+        }
         if ($small.Count -eq 1) { $with = $small[0].Substring(0, 1).ToUpperInvariant() + $small[0].Substring(1) }
     }
     if (-not $with) {
@@ -445,6 +474,16 @@ function Repair-LambekCapital {
     if (-not $with -and $facts) {
         $route = Get-LambekRoute -Text $Text -Language $Language
         if (-not $route -or $route.Act -ne 'World') { $facts = $null }
+        # (only in a question: what is told may name what Lambek does not know, "Fips e Momo sono conigli" is no
+        # "Fils", a river; a question is asked by its mark, or by a word the language asks with first)
+        $sentence = @([regex]::Split($Text, '(?<=[.!?])\s+') | Where-Object { $_ -match [regex]::Escape($Word) })
+        $asked = $sentence.Count -gt 0 -and $sentence[0].TrimEnd() -match '[?\u00BF\u061F\uFF1F]$'
+        if (-not $asked -and $sentence.Count -gt 0) {
+            $opening = ConvertTo-LambekNormalizedText -Text (@($sentence[0].Trim() -split '\s+')[0] -replace '^\p{P}+', '')
+            $starts = @(@($Lexicon.Interrogatives) + @(if ($Lexicon.Dialogue -and $Lexicon.Dialogue['QuestionStarts']) { $Lexicon.Dialogue['QuestionStarts'] }) | ForEach-Object { ConvertTo-LambekNormalizedText -Text "$_" })
+            $asked = $opening -in $starts
+        }
+        if (-not $asked) { $facts = $null }
     }
     if (-not $with -and $facts) {
         $near = @($facts.Near($plain))

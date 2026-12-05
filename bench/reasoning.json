@@ -1,8 +1,8 @@
 {
-  "Version": "4.10",
-  "Description": "Reasoning told in every language Lambek reads (fr, en, de, es, nl, pt, it), the same conversations in each: all and no, a thing that is or does, with what it does to, a chain of two, the fact told first, and what cannot be concluded (a thing never told of, all read the other way, some, a thing told of another); and, since version 1.1, a thing told not to be, who is, what all are like, two told at once, no read through a chain and the other way, no with what it does to. Each case is a conversation of its own, measured as bench/messages.json is (Invoke-LambekMessageBenchmark). The calibration split and the test split say the same kinds of things with other words; the test split is frozen: TestHash is the hash of its cases, never edit them while working on Lambek (version 1.1 added cases to both splits, before Lambek was worked on with them; version 1.2 added a question asked of he, il, er, hij (and the pronoun said where the language may leave it out: el, ele, lui), two things told in one message, and a pronoun told after its name in the same message, to both splits, written after Lambek was taught to read them: the test split of 1.2 was not blind, and is frozen from now; version 1.3 added a kind said with what those of it do, after a relative pronoun, and the same rule about one never said to do it, to both splits, written before they were run; version 1.4 added two kinds said the same at once, and two things said of one kind at once, joined by the word that says both, to both splits, written before they were run; version 1.5 added one said to be more than another, twice, and asked of the first and the last either way, to both splits, written before they were run; version 1.6 added two said at once to be more than a third, and one said to be so, or not, with one more so than another, to both splits, written before they were run; version 1.7 added one said to be one of two kinds and not the one, what holds of both kinds, a rule saying one of two and not the one, and one of two asked of the first alone, to both splits, written before they were run; version 1.8 added a kind told to be in a wider one both through a third and at once, the answer resting on the shorter way only, told in either order (the order with the shorter way told first added after the other was run, as it alone tells the two apart), to both splits; version 1.9 added at least so many asked of fewer and of at most, at most so many asked of more, and at least so many of a narrower kind asked of the wider, to both splits, written before they were run; version 2.0 added a rule told with if about someone, used forward and backward, and from one to another, what someone believes, kept apart from what is so and reasoned in alone, and what someone knows, which is so, to both splits, written before they were run; version 2.1 added one done before another, through a third and asked the other way, one done after, one done on a day before another's, and one done on a day asked of that day and of another one, to both splits, written before they were run; version 2.2 added which of two kinds one is, told so, from a rule, from one told not, and not which when it may be either, to both splits, written before they were run; version 2.3 added one said to be neither of two kinds, asked of each and of a third, to both splits, written before they were run; version 2.4 added one of two sentences about ones named joined by or, the first ruled out, the second ruled out with what is done, through a rule, and neither ruled out, to both splits, written before they were run; version 2.5 added one said as much as another, at least as much: more than a third through one more, as much through two, never more the other way round, and not more from as much alone, to both splits, written before they were run; version 2.6 added one compared with the contrary word: more of the other the other way round, through a third, not more of the contrary, and nothing from two that do not meet, to both splits, written before they were run; version 2.7 added the contrary of what one is: said of one, through a rule, and not so taken for nothing, to both splits, written before they were run; version 2.8 added several told of together, asked of with the pronoun that stands for them and with their names joined, and the pronoun with no group told, to both splits, written before they were run; version 2.9 added the one a sentence is about left unsaid, in the languages that leave it out (the one told of, the group, told after one told of) and in those that do not (nobody), and questions whose first word has a capital only because it opens them, to both splits, written before they were run; version 3.0 added three named in a list, asked of together and of the third, and what is told and asked in one message, to both splits, written before they were run; version 3.1 added what two named are told to do or not to do, asked of one of them, and something else asked, to both splits, written before they were run; version 3.2 added names that end as a plural does (\"Thomas\", \"Jonas\"), alone and with another, to both splits, written before they were run; version 3.3 added the user asking of himself, with the subject left unsaid where the language leaves it out, and the one a pronoun or an adjective says by its gender, to both splits, written before they were run; version 3.4 added the answer about the user said to him, never in his own words (\"eres\", not \"yo es\"), to both splits, written before they were run; version 3.5 added two contraries told of the same one, told together (said they cannot both be true, neither yes nor no) and one after the other (the last replaces the first), to both splits, the test ones written before they were run; version 3.6 added the four values: a contradiction that stays where it is (what the question reaches is answered), one compared both ways (neither yes nor no), and \"why?\" after a contradiction, to both splits, the test ones written before they were run; version 3.7 added what one does not believe, told alone (no) and with what one believes (both: what was told cannot be true together), to both splits, the test ones written before they were run; version 3.8 added what had been concluded from a thing taken back: said to no longer hold where the language has words for it, and never answered yes again, to both splits, the test ones written before they were run; version 3.9 added one thing told forgotten alone (\"Oublie que Rex est un chien\"): said, with what had been concluded from it where the language has words for it, never answered yes again (an abstention; first written with words to avoid, which the question that would settle it says, \"si oui\", and taken out of both splits after the first run), and what else was told still answered, to both splits, the test ones written before they were run). Version 4.0 added one compared with another forgotten alone (\"Oublie que Max est plus grand que Tom\") and what someone believes (\"Oublie qu'Alice croit que Tom est un chat\"): said, with what had been concluded through it, in every language, and never answered yes again, to both splits, the test ones written before they were run. Version 4.1 added a comparison corrected (\"Non, en fait Max n'est pas plus grand que Tom\": what it replaces and what was concluded through it said, never answered yes again), how many forgotten (\"Oublie qu'au moins trois chats sont noirs\"), and an adjective said in its comparative by itself (\"maior\", \"meilleur\"), in every language, to both splits, the test ones written before they were run. Version 4.2 added how many there are of a thing (\"il y a 3 chats\", \"es gibt 3 Katzen\"): told and asked, told again with another number (the last holds), and forgotten (never answered again), and who is of a kind when that was told (\"qui est un chien ?\"), in every language, to both splits, the test ones written after Lambek was taught to read the calibration ones and run on none of them before they were frozen. Version 4.3 added how many one has, told and asked (\"j'ai 3 chats\", \"combien ai-je de lapins ?\", \"¿cuántos gatos tengo?\", the subject left out where the language leaves it out), how many someone said with whose has (\"ma sœur a 2 chiens\"), none of a thing (\"il n'y a pas de chat\", after a number told or alone: 0), and more named as one's own than one said one has (said they cannot all be true), in every language, to both splits, the test ones written before they were run. Version 4.4 added contraries learned now (several of one meaning, \"small\" for \"big\" and \"large\"; and read through English where the wordnet of the language has none, Dutch \"klein\" and \"groot\"): one compared with the contrary, and one said to be it, in every language, to both splits, the test ones written before they were run. Version 4.5 added beliefs that cannot be true together, said when they are told (believed and not believed, in one message and one after the other), and a belief told asked back when what one believes cannot all be true: in every language, to both splits, the test ones written before they were run. Version 4.6 added what was concluded no of a belief and of how many, and a number counted, said to no longer hold when what it rested on is forgotten: in every language, to both splits, the test ones written before they were run. Version 4.7 added what is taken back with the words a language opens a sentence with where English says \"actually\" (\"eigentlich\", \"in realta\"), alone and after \"no\", the verb said first where the language says it first: a thing one is, and one compared with another, in every language, to both splits, the test ones written before they were run. Version 4.8 added one of two told together asked with the kind in the plural (\"Rex est-il des chiens ?\"), answered of one (\"Rex est un chien\"): in every language, to both splits, the test ones written before they were run. Version 4.9 added one of two asked with what they are like said in the plural, and with another kind, so that a word that may be either is said as the treebanks saw it most: in every language, to both splits, the test ones written before they were run. Version 4.10 added one of two asked with what they are like the same for both genders said in the plural, and with a kind the treebanks rarely saw: in every language, to both splits, the test ones written before they were run. Written by hand, never learned from.",
+  "Version": "4.11",
+  "Description": "Reasoning told in every language Lambek reads (fr, en, de, es, nl, pt, it), the same conversations in each: all and no, a thing that is or does, with what it does to, a chain of two, the fact told first, and what cannot be concluded (a thing never told of, all read the other way, some, a thing told of another); and, since version 1.1, a thing told not to be, who is, what all are like, two told at once, no read through a chain and the other way, no with what it does to. Each case is a conversation of its own, measured as bench/messages.json is (Invoke-LambekMessageBenchmark). The calibration split and the test split say the same kinds of things with other words; the test split is frozen: TestHash is the hash of its cases, never edit them while working on Lambek (version 1.1 added cases to both splits, before Lambek was worked on with them; version 1.2 added a question asked of he, il, er, hij (and the pronoun said where the language may leave it out: el, ele, lui), two things told in one message, and a pronoun told after its name in the same message, to both splits, written after Lambek was taught to read them: the test split of 1.2 was not blind, and is frozen from now; version 1.3 added a kind said with what those of it do, after a relative pronoun, and the same rule about one never said to do it, to both splits, written before they were run; version 1.4 added two kinds said the same at once, and two things said of one kind at once, joined by the word that says both, to both splits, written before they were run; version 1.5 added one said to be more than another, twice, and asked of the first and the last either way, to both splits, written before they were run; version 1.6 added two said at once to be more than a third, and one said to be so, or not, with one more so than another, to both splits, written before they were run; version 1.7 added one said to be one of two kinds and not the one, what holds of both kinds, a rule saying one of two and not the one, and one of two asked of the first alone, to both splits, written before they were run; version 1.8 added a kind told to be in a wider one both through a third and at once, the answer resting on the shorter way only, told in either order (the order with the shorter way told first added after the other was run, as it alone tells the two apart), to both splits; version 1.9 added at least so many asked of fewer and of at most, at most so many asked of more, and at least so many of a narrower kind asked of the wider, to both splits, written before they were run; version 2.0 added a rule told with if about someone, used forward and backward, and from one to another, what someone believes, kept apart from what is so and reasoned in alone, and what someone knows, which is so, to both splits, written before they were run; version 2.1 added one done before another, through a third and asked the other way, one done after, one done on a day before another's, and one done on a day asked of that day and of another one, to both splits, written before they were run; version 2.2 added which of two kinds one is, told so, from a rule, from one told not, and not which when it may be either, to both splits, written before they were run; version 2.3 added one said to be neither of two kinds, asked of each and of a third, to both splits, written before they were run; version 2.4 added one of two sentences about ones named joined by or, the first ruled out, the second ruled out with what is done, through a rule, and neither ruled out, to both splits, written before they were run; version 2.5 added one said as much as another, at least as much: more than a third through one more, as much through two, never more the other way round, and not more from as much alone, to both splits, written before they were run; version 2.6 added one compared with the contrary word: more of the other the other way round, through a third, not more of the contrary, and nothing from two that do not meet, to both splits, written before they were run; version 2.7 added the contrary of what one is: said of one, through a rule, and not so taken for nothing, to both splits, written before they were run; version 2.8 added several told of together, asked of with the pronoun that stands for them and with their names joined, and the pronoun with no group told, to both splits, written before they were run; version 2.9 added the one a sentence is about left unsaid, in the languages that leave it out (the one told of, the group, told after one told of) and in those that do not (nobody), and questions whose first word has a capital only because it opens them, to both splits, written before they were run; version 3.0 added three named in a list, asked of together and of the third, and what is told and asked in one message, to both splits, written before they were run; version 3.1 added what two named are told to do or not to do, asked of one of them, and something else asked, to both splits, written before they were run; version 3.2 added names that end as a plural does (\"Thomas\", \"Jonas\"), alone and with another, to both splits, written before they were run; version 3.3 added the user asking of himself, with the subject left unsaid where the language leaves it out, and the one a pronoun or an adjective says by its gender, to both splits, written before they were run; version 3.4 added the answer about the user said to him, never in his own words (\"eres\", not \"yo es\"), to both splits, written before they were run; version 3.5 added two contraries told of the same one, told together (said they cannot both be true, neither yes nor no) and one after the other (the last replaces the first), to both splits, the test ones written before they were run; version 3.6 added the four values: a contradiction that stays where it is (what the question reaches is answered), one compared both ways (neither yes nor no), and \"why?\" after a contradiction, to both splits, the test ones written before they were run; version 3.7 added what one does not believe, told alone (no) and with what one believes (both: what was told cannot be true together), to both splits, the test ones written before they were run; version 3.8 added what had been concluded from a thing taken back: said to no longer hold where the language has words for it, and never answered yes again, to both splits, the test ones written before they were run; version 3.9 added one thing told forgotten alone (\"Oublie que Rex est un chien\"): said, with what had been concluded from it where the language has words for it, never answered yes again (an abstention; first written with words to avoid, which the question that would settle it says, \"si oui\", and taken out of both splits after the first run), and what else was told still answered, to both splits, the test ones written before they were run). Version 4.0 added one compared with another forgotten alone (\"Oublie que Max est plus grand que Tom\") and what someone believes (\"Oublie qu'Alice croit que Tom est un chat\"): said, with what had been concluded through it, in every language, and never answered yes again, to both splits, the test ones written before they were run. Version 4.1 added a comparison corrected (\"Non, en fait Max n'est pas plus grand que Tom\": what it replaces and what was concluded through it said, never answered yes again), how many forgotten (\"Oublie qu'au moins trois chats sont noirs\"), and an adjective said in its comparative by itself (\"maior\", \"meilleur\"), in every language, to both splits, the test ones written before they were run. Version 4.2 added how many there are of a thing (\"il y a 3 chats\", \"es gibt 3 Katzen\"): told and asked, told again with another number (the last holds), and forgotten (never answered again), and who is of a kind when that was told (\"qui est un chien ?\"), in every language, to both splits, the test ones written after Lambek was taught to read the calibration ones and run on none of them before they were frozen. Version 4.3 added how many one has, told and asked (\"j'ai 3 chats\", \"combien ai-je de lapins ?\", \"¿cuántos gatos tengo?\", the subject left out where the language leaves it out), how many someone said with whose has (\"ma sœur a 2 chiens\"), none of a thing (\"il n'y a pas de chat\", after a number told or alone: 0), and more named as one's own than one said one has (said they cannot all be true), in every language, to both splits, the test ones written before they were run. Version 4.4 added contraries learned now (several of one meaning, \"small\" for \"big\" and \"large\"; and read through English where the wordnet of the language has none, Dutch \"klein\" and \"groot\"): one compared with the contrary, and one said to be it, in every language, to both splits, the test ones written before they were run. Version 4.5 added beliefs that cannot be true together, said when they are told (believed and not believed, in one message and one after the other), and a belief told asked back when what one believes cannot all be true: in every language, to both splits, the test ones written before they were run. Version 4.6 added what was concluded no of a belief and of how many, and a number counted, said to no longer hold when what it rested on is forgotten: in every language, to both splits, the test ones written before they were run. Version 4.7 added what is taken back with the words a language opens a sentence with where English says \"actually\" (\"eigentlich\", \"in realta\"), alone and after \"no\", the verb said first where the language says it first: a thing one is, and one compared with another, in every language, to both splits, the test ones written before they were run. Version 4.8 added one of two told together asked with the kind in the plural (\"Rex est-il des chiens ?\"), answered of one (\"Rex est un chien\"): in every language, to both splits, the test ones written before they were run. Version 4.9 added one of two asked with what they are like said in the plural, and with another kind, so that a word that may be either is said as the treebanks saw it most: in every language, to both splits, the test ones written before they were run. Version 4.10 added one of two asked with what they are like the same for both genders said in the plural, and with a kind the treebanks rarely saw: in every language, to both splits, the test ones written before they were run. Version 4.11 added two named together where the second is also a word of the language, or may be read as a plural, asked of the second; a new name one slip from a small word of a language, told alone and asked; and one of two named asked with their kind in the plural, in every language, to both splits, the test ones written before they were run. Written by hand, never learned from.",
   "Now": "2026-10-19T12:00:00",
-  "TestHash": "1e687e3201fc9cd85a4a438576338dad1f7b98300a42050d43968b3378ea52e0",
+  "TestHash": "3b3be3c70adcb485fa4622add1a1cc4540457b033d5af74833bb1fbf151db720",
   "Cases": [
     {
       "Id": "R-fr-all-is-1",
@@ -52567,6 +52567,1084 @@
             ],
             "Avoid": [
               "Heidi è capre"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-fr-names-word-1",
+      "Split": "calibration",
+      "Language": "fr",
+      "Tags": [
+        "reasoning",
+        "one-of-many",
+        "name-or-word"
+      ],
+      "Turns": [
+        {
+          "Text": "Lola et Mimi sont des vaches."
+        },
+        {
+          "Text": "Mimi est-elle une vache ?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "oui",
+              "Mimi est une vache"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-fr-name-slip-1",
+      "Split": "calibration",
+      "Language": "fr",
+      "Tags": [
+        "reasoning",
+        "name-or-word"
+      ],
+      "Turns": [
+        {
+          "Text": "Pumi est un lapin."
+        },
+        {
+          "Text": "Pumi est-il un lapin ?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "oui",
+              "Pumi est un lapin"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-fr-one-animal-1",
+      "Split": "calibration",
+      "Language": "fr",
+      "Tags": [
+        "reasoning",
+        "one-of-many",
+        "noun-or-adjective"
+      ],
+      "Turns": [
+        {
+          "Text": "Rex et Max sont des animaux."
+        },
+        {
+          "Text": "Rex est-il des animaux ?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "oui",
+              "Rex est un animal"
+            ],
+            "Avoid": [
+              "Rex est des animaux"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-fr-names-word-2",
+      "Split": "test",
+      "Language": "fr",
+      "Tags": [
+        "reasoning",
+        "one-of-many",
+        "name-or-word"
+      ],
+      "Turns": [
+        {
+          "Text": "Nina et Perla sont des poules."
+        },
+        {
+          "Text": "Perla est-elle une poule ?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "oui",
+              "Perla est une poule"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-fr-name-slip-2",
+      "Split": "test",
+      "Language": "fr",
+      "Tags": [
+        "reasoning",
+        "name-or-word"
+      ],
+      "Turns": [
+        {
+          "Text": "Dovi est un chat."
+        },
+        {
+          "Text": "Dovi est-il un chat ?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "oui",
+              "Dovi est un chat"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-fr-one-animal-2",
+      "Split": "test",
+      "Language": "fr",
+      "Tags": [
+        "reasoning",
+        "one-of-many",
+        "noun-or-adjective"
+      ],
+      "Turns": [
+        {
+          "Text": "Bolt et Tito sont des chevaux."
+        },
+        {
+          "Text": "Tito est-il des chevaux ?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "oui",
+              "Tito est un cheval"
+            ],
+            "Avoid": [
+              "Tito est des chevaux"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-en-names-word-1",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "reasoning",
+        "one-of-many",
+        "name-or-word"
+      ],
+      "Turns": [
+        {
+          "Text": "Lola and Mimi are cows."
+        },
+        {
+          "Text": "Is Mimi a cow?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "yes",
+              "Mimi is a cow"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-en-name-slip-1",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "reasoning",
+        "name-or-word"
+      ],
+      "Turns": [
+        {
+          "Text": "Pumi is a rabbit."
+        },
+        {
+          "Text": "Is Pumi a rabbit?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "yes",
+              "Pumi is a rabbit"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-en-one-animal-1",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "reasoning",
+        "one-of-many",
+        "noun-or-adjective"
+      ],
+      "Turns": [
+        {
+          "Text": "Rex and Max are animals."
+        },
+        {
+          "Text": "Is Rex animals?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "yes",
+              "Rex is an animal"
+            ],
+            "Avoid": [
+              "Rex is animals"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-en-names-word-2",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "reasoning",
+        "one-of-many",
+        "name-or-word"
+      ],
+      "Turns": [
+        {
+          "Text": "Nina and Perla are hens."
+        },
+        {
+          "Text": "Is Perla a hen?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "yes",
+              "Perla is a hen"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-en-name-slip-2",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "reasoning",
+        "name-or-word"
+      ],
+      "Turns": [
+        {
+          "Text": "Dovi is a cat."
+        },
+        {
+          "Text": "Is Dovi a cat?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "yes",
+              "Dovi is a cat"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-en-one-animal-2",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "reasoning",
+        "one-of-many",
+        "noun-or-adjective"
+      ],
+      "Turns": [
+        {
+          "Text": "Bolt and Tito are horses."
+        },
+        {
+          "Text": "Is Tito horses?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "yes",
+              "Tito is a horse"
+            ],
+            "Avoid": [
+              "Tito is horses"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-de-names-word-1",
+      "Split": "calibration",
+      "Language": "de",
+      "Tags": [
+        "reasoning",
+        "one-of-many",
+        "name-or-word"
+      ],
+      "Turns": [
+        {
+          "Text": "Lola und Mimi sind Kühe."
+        },
+        {
+          "Text": "Ist Mimi eine Kuh?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "ja.|ja:|ja,",
+              "Mimi ist eine Kuh"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-de-name-slip-1",
+      "Split": "calibration",
+      "Language": "de",
+      "Tags": [
+        "reasoning",
+        "name-or-word"
+      ],
+      "Turns": [
+        {
+          "Text": "Pumi ist ein Hase."
+        },
+        {
+          "Text": "Ist Pumi ein Hase?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "ja.|ja:|ja,",
+              "Pumi ist ein Hase"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-de-one-animal-1",
+      "Split": "calibration",
+      "Language": "de",
+      "Tags": [
+        "reasoning",
+        "one-of-many",
+        "noun-or-adjective"
+      ],
+      "Turns": [
+        {
+          "Text": "Rex und Max sind Tiere."
+        },
+        {
+          "Text": "Ist Rex Tiere?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "ja.|ja:|ja,",
+              "Rex ist ein Tier"
+            ],
+            "Avoid": [
+              "Rex ist Tiere"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-de-names-word-2",
+      "Split": "test",
+      "Language": "de",
+      "Tags": [
+        "reasoning",
+        "one-of-many",
+        "name-or-word"
+      ],
+      "Turns": [
+        {
+          "Text": "Nina und Perla sind Hühner."
+        },
+        {
+          "Text": "Ist Perla ein Huhn?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "ja.|ja:|ja,",
+              "Perla ist ein Huhn"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-de-name-slip-2",
+      "Split": "test",
+      "Language": "de",
+      "Tags": [
+        "reasoning",
+        "name-or-word"
+      ],
+      "Turns": [
+        {
+          "Text": "Dovi ist eine Katze."
+        },
+        {
+          "Text": "Ist Dovi eine Katze?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "ja.|ja:|ja,",
+              "Dovi ist eine Katze"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-de-one-animal-2",
+      "Split": "test",
+      "Language": "de",
+      "Tags": [
+        "reasoning",
+        "one-of-many",
+        "noun-or-adjective"
+      ],
+      "Turns": [
+        {
+          "Text": "Bolt und Tito sind Pferde."
+        },
+        {
+          "Text": "Ist Tito Pferde?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "ja.|ja:|ja,",
+              "Tito ist ein Pferd"
+            ],
+            "Avoid": [
+              "Tito ist Pferde"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-es-names-word-1",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "reasoning",
+        "one-of-many",
+        "name-or-word"
+      ],
+      "Turns": [
+        {
+          "Text": "Lola y Mimi son vacas."
+        },
+        {
+          "Text": "¿Es Mimi una vaca?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "si.|si:|si,",
+              "Mimi es una vaca"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-es-name-slip-1",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "reasoning",
+        "name-or-word"
+      ],
+      "Turns": [
+        {
+          "Text": "Pumi es un conejo."
+        },
+        {
+          "Text": "¿Es Pumi un conejo?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "si.|si:|si,",
+              "Pumi es un conejo"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-es-one-animal-1",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "reasoning",
+        "one-of-many",
+        "noun-or-adjective"
+      ],
+      "Turns": [
+        {
+          "Text": "Rex y Max son animales."
+        },
+        {
+          "Text": "¿Es Rex animales?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "si.|si:|si,",
+              "Rex es un animal"
+            ],
+            "Avoid": [
+              "Rex es animales"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-es-names-word-2",
+      "Split": "test",
+      "Language": "es",
+      "Tags": [
+        "reasoning",
+        "one-of-many",
+        "name-or-word"
+      ],
+      "Turns": [
+        {
+          "Text": "Nina y Perla son gallinas."
+        },
+        {
+          "Text": "¿Es Perla una gallina?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "si.|si:|si,",
+              "Perla es una gallina"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-es-name-slip-2",
+      "Split": "test",
+      "Language": "es",
+      "Tags": [
+        "reasoning",
+        "name-or-word"
+      ],
+      "Turns": [
+        {
+          "Text": "Dovi es un gato."
+        },
+        {
+          "Text": "¿Es Dovi un gato?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "si.|si:|si,",
+              "Dovi es un gato"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-es-one-animal-2",
+      "Split": "test",
+      "Language": "es",
+      "Tags": [
+        "reasoning",
+        "one-of-many",
+        "noun-or-adjective"
+      ],
+      "Turns": [
+        {
+          "Text": "Bolt y Tito son caballos."
+        },
+        {
+          "Text": "¿Es Tito caballos?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "si.|si:|si,",
+              "Tito es un caballo"
+            ],
+            "Avoid": [
+              "Tito es caballos"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-nl-names-word-1",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "reasoning",
+        "one-of-many",
+        "name-or-word"
+      ],
+      "Turns": [
+        {
+          "Text": "Lola en Mimi zijn koeien."
+        },
+        {
+          "Text": "Is Mimi een koe?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "ja.|ja:|ja,",
+              "Mimi is een koe"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-nl-name-slip-1",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "reasoning",
+        "name-or-word"
+      ],
+      "Turns": [
+        {
+          "Text": "Pumi is een konijn."
+        },
+        {
+          "Text": "Is Pumi een konijn?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "ja.|ja:|ja,",
+              "Pumi is een konijn"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-nl-one-animal-1",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "reasoning",
+        "one-of-many",
+        "noun-or-adjective"
+      ],
+      "Turns": [
+        {
+          "Text": "Rex en Max zijn dieren."
+        },
+        {
+          "Text": "Is Rex dieren?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "ja.|ja:|ja,",
+              "Rex is een dier"
+            ],
+            "Avoid": [
+              "Rex is dieren"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-nl-names-word-2",
+      "Split": "test",
+      "Language": "nl",
+      "Tags": [
+        "reasoning",
+        "one-of-many",
+        "name-or-word"
+      ],
+      "Turns": [
+        {
+          "Text": "Nina en Perla zijn kippen."
+        },
+        {
+          "Text": "Is Perla een kip?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "ja.|ja:|ja,",
+              "Perla is een kip"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-nl-name-slip-2",
+      "Split": "test",
+      "Language": "nl",
+      "Tags": [
+        "reasoning",
+        "name-or-word"
+      ],
+      "Turns": [
+        {
+          "Text": "Dovi is een kat."
+        },
+        {
+          "Text": "Is Dovi een kat?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "ja.|ja:|ja,",
+              "Dovi is een kat"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-nl-one-animal-2",
+      "Split": "test",
+      "Language": "nl",
+      "Tags": [
+        "reasoning",
+        "one-of-many",
+        "noun-or-adjective"
+      ],
+      "Turns": [
+        {
+          "Text": "Bolt en Tito zijn paarden."
+        },
+        {
+          "Text": "Is Tito paarden?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "ja.|ja:|ja,",
+              "Tito is een paard"
+            ],
+            "Avoid": [
+              "Tito is paarden"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-pt-names-word-1",
+      "Split": "calibration",
+      "Language": "pt",
+      "Tags": [
+        "reasoning",
+        "one-of-many",
+        "name-or-word"
+      ],
+      "Turns": [
+        {
+          "Text": "Lola e Mimi são vacas."
+        },
+        {
+          "Text": "Mimi é uma vaca?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "sim.|sim:|sim,",
+              "Mimi é uma vaca"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-pt-name-slip-1",
+      "Split": "calibration",
+      "Language": "pt",
+      "Tags": [
+        "reasoning",
+        "name-or-word"
+      ],
+      "Turns": [
+        {
+          "Text": "Pumi é um coelho."
+        },
+        {
+          "Text": "Pumi é um coelho?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "sim.|sim:|sim,",
+              "Pumi é um coelho"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-pt-one-animal-1",
+      "Split": "calibration",
+      "Language": "pt",
+      "Tags": [
+        "reasoning",
+        "one-of-many",
+        "noun-or-adjective"
+      ],
+      "Turns": [
+        {
+          "Text": "Rex e Max são animais."
+        },
+        {
+          "Text": "Rex é animais?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "sim.|sim:|sim,",
+              "Rex é um animal"
+            ],
+            "Avoid": [
+              "Rex é animais"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-pt-names-word-2",
+      "Split": "test",
+      "Language": "pt",
+      "Tags": [
+        "reasoning",
+        "one-of-many",
+        "name-or-word"
+      ],
+      "Turns": [
+        {
+          "Text": "Nina e Perla são galinhas."
+        },
+        {
+          "Text": "Perla é uma galinha?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "sim.|sim:|sim,",
+              "Perla é uma galinha"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-pt-name-slip-2",
+      "Split": "test",
+      "Language": "pt",
+      "Tags": [
+        "reasoning",
+        "name-or-word"
+      ],
+      "Turns": [
+        {
+          "Text": "Dovi é um gato."
+        },
+        {
+          "Text": "Dovi é um gato?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "sim.|sim:|sim,",
+              "Dovi é um gato"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-pt-one-animal-2",
+      "Split": "test",
+      "Language": "pt",
+      "Tags": [
+        "reasoning",
+        "one-of-many",
+        "noun-or-adjective"
+      ],
+      "Turns": [
+        {
+          "Text": "Bolt e Tito são cavalos."
+        },
+        {
+          "Text": "Tito é cavalos?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "sim.|sim:|sim,",
+              "Tito é um cavalo"
+            ],
+            "Avoid": [
+              "Tito é cavalos"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-it-names-word-1",
+      "Split": "calibration",
+      "Language": "it",
+      "Tags": [
+        "reasoning",
+        "one-of-many",
+        "name-or-word"
+      ],
+      "Turns": [
+        {
+          "Text": "Lola e Mimi sono mucche."
+        },
+        {
+          "Text": "Mimi è una mucca?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "si.|si:|si,",
+              "Mimi è una mucca"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-it-name-slip-1",
+      "Split": "calibration",
+      "Language": "it",
+      "Tags": [
+        "reasoning",
+        "name-or-word"
+      ],
+      "Turns": [
+        {
+          "Text": "Pumi è un coniglio."
+        },
+        {
+          "Text": "Pumi è un coniglio?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "si.|si:|si,",
+              "Pumi è un coniglio"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-it-one-animal-1",
+      "Split": "calibration",
+      "Language": "it",
+      "Tags": [
+        "reasoning",
+        "one-of-many",
+        "noun-or-adjective"
+      ],
+      "Turns": [
+        {
+          "Text": "Rex e Max sono animali."
+        },
+        {
+          "Text": "Rex è animali?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "si.|si:|si,",
+              "Rex è un animale"
+            ],
+            "Avoid": [
+              "Rex è animali"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-it-names-word-2",
+      "Split": "test",
+      "Language": "it",
+      "Tags": [
+        "reasoning",
+        "one-of-many",
+        "name-or-word"
+      ],
+      "Turns": [
+        {
+          "Text": "Nina e Perla sono galline."
+        },
+        {
+          "Text": "Perla è una gallina?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "si.|si:|si,",
+              "Perla è una gallina"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-it-name-slip-2",
+      "Split": "test",
+      "Language": "it",
+      "Tags": [
+        "reasoning",
+        "name-or-word"
+      ],
+      "Turns": [
+        {
+          "Text": "Dovi è un gatto."
+        },
+        {
+          "Text": "Dovi è un gatto?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "si.|si:|si,",
+              "Dovi è un gatto"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Id": "R-it-one-animal-2",
+      "Split": "test",
+      "Language": "it",
+      "Tags": [
+        "reasoning",
+        "one-of-many",
+        "noun-or-adjective"
+      ],
+      "Turns": [
+        {
+          "Text": "Bolt e Tito sono cavalli."
+        },
+        {
+          "Text": "Tito è cavalli?",
+          "Expect": {
+            "Reply": "answer",
+            "Contains": [
+              "si.|si:|si,",
+              "Tito è un cavallo"
+            ],
+            "Avoid": [
+              "Tito è cavalli"
             ]
           }
         }

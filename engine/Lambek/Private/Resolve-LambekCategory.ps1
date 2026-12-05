@@ -12,6 +12,8 @@ function Resolve-LambekCategory {
     # Every sentence of the message must read as one of these, or nothing is taken. What is told is kept as told; what
     # is asked is answered yes, no, or that it cannot be known, never guessed (see Category.cs)
     if ($Text -notmatch '\p{L}') { return $null }
+    # (the names said together in this message, none yet: Split-LambekCategoryCoordination)
+    $script:JoinedNames = $null
     # The answer to the question Lambek asked when it could not conclude: "oui" tells what the question asked,
     # and the question that could not be answered is answered again. Anything else said, the question is dropped
     $pending = Get-LambekCategoryPending
@@ -337,6 +339,10 @@ function Split-LambekCategoryCoordination {
         # (only a sentence told, with a word that joins, that does not read as it is, its shape aside)
         if ($sentence.Question -or $joins.Count -eq 0 -or $sentence.Text -notmatch "(?i)(^|\s)($($joins -join '|'))(\s|$)" -or
             (Read-LambekCategorySentence -Sentence $sentence.Text -Language $Language)) { $sentence; continue }
+        # (names said together are names in each part too: "Mimi" of "Lola e Mimi sono mucche" is no plural of "mimo"
+        # in "Mimi sono mucche")
+        # (kept for the rest of the message, whose facts are read again from these parts)
+        $script:JoinedNames = @(@(if ((Test-Path -Path 'variable:script:JoinedNames') -and $script:JoinedNames) { $script:JoinedNames }) + @(Get-LambekJoinedName -Text $sentence.Text -Language $Language) | Select-Object -Unique)
         [string[]] $parts = Split-LambekCoordination -Text $sentence.Original -Language $Language
         # (two named, joined, which the reader of plain sentences does not split, "Rex e Max non abbaiano": each name
         # with what follows them, as it was said, when the reader here reads each part about that name)
@@ -2222,6 +2228,23 @@ function ConvertTo-LambekCategoryOne {
             if ($count -gt $most) { $best = $other; $most = $count }
         }
         if ($best) { $taken = [pscustomobject]@{ Upos = "$($best.Upos)"; Lemma = "$($best.Lemma)"; Feats = "$($best.Feats)" } }
+        # (and the dictionary the language learned its words from, over guesses: read with a lemma the sentences of the
+        # language never write, when it gives the word as the plural of a kind or of what something is like, of a lemma
+        # they write, it is of that lemma, "tristi" of "triste", not of "tristo", never written, nor of "trista", a
+        # guess; the one the treebanks saw most when it gives several)
+        $entries = $null
+        $own = $null
+        if ($model.Lexicon -and -not $model.Lexicon.TryGet("$($taken.Lemma)", [ref] $own) -and $model.Lexicon.TryGet($words[0], [ref] $entries)) {
+            $given = @($entries | Where-Object {
+                    "$($_.Upos)" -in 'NOUN', 'ADJ' -and "|$($_.Feats)|" -match '\|Number=Plur\|' -and
+                    (-not $Kind -or (ConvertTo-LambekNormalizedText -Text "$($_.Lemma)") -eq (ConvertTo-LambekNormalizedText -Text $Kind))
+                } | Where-Object { $lemmaEntries = $null; $model.Lexicon.TryGet("$($_.Lemma)", [ref] $lemmaEntries) })
+            $same = @($given | Where-Object { "$($_.Upos)" -eq "$($taken.Upos)" -and (ConvertTo-LambekNormalizedText -Text "$($_.Lemma)") -eq (ConvertTo-LambekNormalizedText -Text "$($taken.Lemma)") })
+            if ($given.Count -gt 0 -and $same.Count -eq 0) {
+                $pick = @($given | Sort-Object -Stable { -$model.Seen("$($_.Lemma)", "$($_.Upos)") })[0]
+                $taken = [pscustomobject]@{ Upos = "$($pick.Upos)"; Lemma = "$($pick.Lemma)"; Feats = "$($pick.Feats)" }
+            }
+        }
         if ($Kind -and (ConvertTo-LambekNormalizedText -Text "$($taken.Lemma)") -ne (ConvertTo-LambekNormalizedText -Text $Kind)) { return $null }
         $asNoun = $model.Seen("$($taken.Lemma)", 'NOUN')
         $asAdjective = $model.Seen("$($taken.Lemma)", 'ADJ')
@@ -2234,6 +2257,9 @@ function ConvertTo-LambekCategoryOne {
         }
         if ("$($taken.Upos)" -eq 'ADJ') { $taken = [pscustomobject]@{ Upos = 'NOUN'; Lemma = $taken.Lemma; Feats = $taken.Feats } }
         $read = @($taken)
+        # (the word read alone only says more of the same noun: "Ziegen" read alone as a noun for one of its own is no
+        # other lemma of "Ziege")
+        $alone = @($alone | Where-Object { (ConvertTo-LambekNormalizedText -Text "$($_.Lemma)") -eq (ConvertTo-LambekNormalizedText -Text "$($taken.Lemma)") })
     }
     $readings = @(@($read[$at]) + @(if ($alone.Count -eq 1) { $alone[0] }) | Where-Object { "$($_.Upos)" -eq 'NOUN' })
     if ($readings.Count -eq 0) { return $null }

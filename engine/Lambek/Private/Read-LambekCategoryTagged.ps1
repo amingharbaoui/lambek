@@ -48,25 +48,70 @@ function Get-LambekLogicWord {
     return $found
 }
 
+function Select-LambekSeenReading {
+    param([string] $Form, [object] $Model, [string] $Lemma = '')
+
+    # The way a word may be read as a kind or as what something is like that its treebanks saw most (its lemma seen as
+    # that part of speech), of the readings the forms model guesses. When the lemma it was read with is one the
+    # sentences of the language never write, and the dictionary the language learned its words from gives the word a
+    # lemma they write, one of those first: "tristi" is of "triste", not "tristo", seen once by a treebank but never
+    # written in the sentences of the language, nor "trista", a guess; "gatta", written, stays as it was read. Nothing
+    # when none was seen and the dictionary gives none
+    $candidates = [System.Collections.Generic.List[object]]::new()
+    foreach ($other in @($Model.Analyze($Form))) {
+        if ("$($other.Upos)" -in 'NOUN', 'ADJ') { $candidates.Add([pscustomobject]@{ Upos = "$($other.Upos)"; Lemma = "$($other.Lemma)"; Feats = "$($other.Feats)"; Written = $false }) }
+    }
+    $entries = $null
+    $own = $null
+    $guessed = $Model.Lexicon -and -not ($Lemma -and $Model.Lexicon.TryGet($Lemma, [ref] $own))
+    if ($guessed -and $Model.Lexicon.TryGet($Form, [ref] $entries)) {
+        foreach ($entry in @($entries)) {
+            if ("$($entry.Upos)" -notin 'NOUN', 'ADJ' -or -not $Model.Lexicon.TryGet("$($entry.Lemma)", [ref] $own)) { continue }
+            $candidates.Add([pscustomobject]@{ Upos = "$($entry.Upos)"; Lemma = "$($entry.Lemma)"; Feats = "$($entry.Feats)"; Written = $true })
+        }
+    }
+    $written = @($candidates | Where-Object Written)
+    if ($written.Count -gt 0) {
+        return @($written | Sort-Object -Stable { -$Model.Seen($_.Lemma, $_.Upos) }, { -@("$($_.Feats)" -split '\|' | Where-Object { $_ -and $_ -ne '_' }).Count })[0]
+    }
+    $best = $null
+    $most = 0
+    foreach ($other in $candidates) {
+        $count = $Model.Seen($other.Lemma, $other.Upos)
+        if ($count -gt $most) { $best = $other; $most = $count }
+    }
+    return $best
+}
+
 function Repair-LambekUnseenReading {
     param([object[]] $Readings, [object] $Model)
 
     # A word the tagger reads as its treebanks never saw it, when they saw it another way, is read the way they saw it
-    # most: "rossi" read as a name, or as a verb never seen, is "rosso", what something is like; "Kuehe" read as a name is
-    # the plural of "Kuh". A word written with a capital stays a name unless it is read as a kind in the plural
-    # ("Kuehe"), as a name is not ("Max", "Rosa")
+    # most (Select-LambekSeenReading): "rossi" read as a name, or as a verb never seen, is "rosso", what something is
+    # like; "Kuehe" read as a name is the plural of "Kuh". A word written with a capital stays a name unless it is read
+    # as a kind in the plural ("Kuehe"), as a name is not ("Max", "Rosa"). A pronoun is a word of few: one read as a
+    # pronoun its treebanks never saw as one is read the same way, "animais" is the plural of "animal"; and one written
+    # with a capital, that is no kind either, is a name ("Rex", read as a pronoun that asks)
     foreach ($reading in $Readings) {
+        if ("$($reading.Upos)" -eq 'PRON' -and $Model.Seen("$($reading.Lemma)", 'PRON') -eq 0 -and "$($reading.Form)" -cmatch '^\p{L}') {
+            $best = Select-LambekSeenReading -Form "$($reading.Form)" -Model $Model -Lemma "$($reading.Lemma)"
+            if ($best) {
+                $reading.Lemma = "$($best.Lemma)"
+                $reading.Upos = "$($best.Upos)"
+                $reading.Feats = "$($best.Feats)"
+            }
+            elseif ("$($reading.Form)" -cmatch '^\p{Lu}\p{Ll}') {
+                $reading.Lemma = "$($reading.Form)"
+                $reading.Upos = 'PROPN'
+                $reading.Feats = ''
+            }
+            continue
+        }
         if ("$($reading.Upos)" -notin 'NOUN', 'PROPN', 'ADJ', 'VERB') { continue }
         # (a name is written with a capital: one written small, "rossi", is read again even when a name like it was seen)
         $small = "$($reading.Form)" -cmatch '^\p{Ll}'
         if ($Model.Seen("$($reading.Lemma)", "$($reading.Upos)") -gt 0 -and -not ($small -and "$($reading.Upos)" -eq 'PROPN')) { continue }
-        $best = $null
-        $most = 0
-        foreach ($other in @($Model.Analyze("$($reading.Form)"))) {
-            if ("$($other.Upos)" -notin 'NOUN', 'ADJ') { continue }
-            $count = $Model.Seen("$($other.Lemma)", "$($other.Upos)")
-            if ($count -gt $most) { $best = $other; $most = $count }
-        }
+        $best = Select-LambekSeenReading -Form "$($reading.Form)" -Model $Model -Lemma "$($reading.Lemma)"
         if (-not $best) { continue }
         $kinds = "$($best.Upos)" -eq 'NOUN' -and "|$($best.Feats)|" -match '\|Number=Plur\|'
         if ("$($reading.Upos)" -eq 'PROPN' -and -not $small -and -not $kinds) { continue }
@@ -185,6 +230,8 @@ function Read-LambekCategoryTagged {
     # "comer" of "comen" told before, not "comar"; in either part of a rule told with "si" too, kind~who~what)
     $names = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     $said = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    # (and the names said together in the message these words come from, "Lola e Mimi sono mucche": Get-LambekJoinedName)
+    if ((Test-Path -Path 'variable:script:JoinedNames') -and $script:JoinedNames) { foreach ($name in $script:JoinedNames) { [void] $names.Add($name) } }
     foreach ($thing in @($script:Told)) {
         if (-not $thing -or -not $thing.PSObject.Properties['Core']) { continue }
         foreach ($match in [regex]::Matches("$($thing.Core)", 'name:([\p{L}-]+)(?=[|+)>~])')) { [void] $names.Add($match.Groups[1].Value) }
@@ -227,7 +274,10 @@ function Read-LambekCategoryTagged {
         # (a word that says whose before a noun goes with it as an article does, whether its treebanks tag it so or as a
         # pronoun: Dutch "mijn kat")
         if ($upos[$r] -eq 'PRON' -and "|$($readings[$r].Feats)|" -match '\|Poss=Yes\|' -and $r + 1 -lt $readings.Count -and "$($readings[$r + 1].Upos)" -in 'NOUN', 'ADJ') { $upos[$r] = 'DET'; $readings[$r].Upos = 'DET' }
-        if ($form.Length -gt 0 -and [char]::IsUpper($form[0]) -and $names.Contains((ConvertTo-LambekNormalizedText -Text $form))) { $upos[$r] = 'PROPN'; $readings[$r].Upos = 'PROPN' }
+        if ($form.Length -gt 0 -and [char]::IsUpper($form[0]) -and $names.Contains((ConvertTo-LambekNormalizedText -Text $form))) {
+            # (a name, whatever the tagger said of it: no pronoun that asks, "Rex e um cao?")
+            $upos[$r] = 'PROPN'; $readings[$r].Upos = 'PROPN'; $readings[$r].Lemma = $form; $readings[$r].Feats = ''
+        }
         # (a word the dictionary of the language has is one of its words too: "abbaiano", "fressen")
         $known = $model.Knows($form.ToLowerInvariant()) -or $model.Learned.ContainsKey($form.ToLowerInvariant()) -or ($model.Lexicon -and $model.Lexicon.Forms.ContainsKey($form.ToLowerInvariant()))
         $capital = $form.Length -gt 0 -and [char]::IsUpper($form[0])
@@ -235,6 +285,18 @@ function Read-LambekCategoryTagged {
         if (-not $known -and $capital -and ($r -gt 0 -or $upos[$r] -in 'VERB', 'AUX', 'X' -or ($r + 1 -lt $readings.Count -and "$($readings[$r + 1].Upos)" -in 'VERB', 'AUX'))) { $upos[$r] = 'PROPN' }
         elseif (-not $known -and $upos[$r] -notin 'NOUN', 'ADJ', 'PROPN') { return $null }
         if (-not ($who -and $r -eq 0) -and "|$($readings[$r].Feats)|" -match '\|PronType=(?:[A-Za-z]+,)*Int(?:,[A-Za-z]+)*\|') { return $null }
+    }
+    # (a word written with a capital, joined to a name by a word that joins, is a name too, whatever the tagger read:
+    # "Heidi e Lotte", not the plural of "lotta"; "Lola e Mimi", not of "mimo")
+    for ($r = 1; $r + 1 -lt $readings.Count; $r++) {
+        if ("$($readings[$r].Upos)" -ne 'CCONJ') { continue }
+        foreach ($pair in @(@(($r - 1), ($r + 1)), @(($r + 1), ($r - 1)))) {
+            $other = $pair[1]
+            $one = $pair[0]
+            $form = "$($readings[$one].Form)"
+            if ($upos[$other] -ne 'PROPN' -or $upos[$one] -eq 'PROPN' -or $form -cnotmatch '^\p{Lu}\p{Ll}') { continue }
+            $upos[$one] = 'PROPN'; $readings[$one].Upos = 'PROPN'; $readings[$one].Lemma = $form; $readings[$one].Feats = ''
+        }
     }
     # (the words learned to say how many before a number are no verb, whatever the tagger guessed: "au moins trois",
     # where "au" was read a verb at the head of a sentence)
@@ -766,4 +828,27 @@ function Get-LambekCategoryCount {
         }
     }
     return $null
+}
+
+function Get-LambekJoinedName {
+    # The names said together in a sentence: a word written with a capital joined by a word that joins (as the treebanks
+    # tag it) to a word read as a name, whatever the tagger read it as ("Lola e Mimi", "Heidi und Lotte"); each written
+    # as the conversation keeps names, without accents and in small letters. Nothing when there are none
+    param([string] $Text, [string] $Language)
+
+    $model = Get-LambekFormModel -Language $Language
+    if (-not $model -or -not $Text) { return @() }
+    $readings = @($model.ReadText($Text))
+    Repair-LambekUnseenReading -Readings $readings -Model $model
+    $found = [System.Collections.Generic.List[string]]::new()
+    for ($r = 1; $r + 1 -lt $readings.Count; $r++) {
+        if ("$($readings[$r].Upos)" -ne 'CCONJ') { continue }
+        $left = $readings[$r - 1]
+        $right = $readings[$r + 1]
+        $capital = { param($reading) "$($reading.Form)" -cmatch '^\p{Lu}\p{Ll}' }
+        if (-not (& $capital $left) -or -not (& $capital $right)) { continue }
+        if ("$($left.Upos)" -ne 'PROPN' -and "$($right.Upos)" -ne 'PROPN') { continue }
+        foreach ($reading in $left, $right) { $found.Add((ConvertTo-LambekNormalizedText -Text "$($reading.Form)")) }
+    }
+    return $found.ToArray()
 }
