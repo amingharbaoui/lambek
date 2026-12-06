@@ -61,6 +61,16 @@ function Get-LambekTalk {
         $other++
     }
     if ($other -gt 1) { return $null }
+    # Nor a sentence that counts with the words of small talk: a number written in figures ("Tengo 3 gracias": counted
+    # things, not thanks), or the words the language asks how many with ("Quante grazie ho?")
+    if ($Text -match '\d') { return $null }
+    if ($lexicon.Dialogue -and $lexicon.Dialogue['General']) {
+        $line = " $($words -join ' ') "
+        foreach ($phrase in @($lexicon.Dialogue['General']['HowMany'] | Where-Object { $_ })) {
+            $plainPhrase = ((ConvertTo-LambekNormalizedText -Text "$phrase") -replace '[^\p{L}\p{N}\s]', ' ' -replace '\s+', ' ').Trim()
+            if ($plainPhrase -and $line.Contains(" $plainPhrase ")) { return $null }
+        }
+    }
 
     # Some answers depend on the chat: incognito or saved
     $talk = $lexicon.Talk[$found[0]]

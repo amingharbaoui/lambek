@@ -424,6 +424,9 @@ public static class LambekSpeech
             if (gender == null) wanted = itsGender + number;
             string[] forms = dictionary.Forms(lemma.Shown, "fr", pos, wanted);
             if (forms.Length == 0 && gender == null) forms = dictionary.Forms(lemma.Shown, "fr", pos, number);
+            // The word itself when it is already so: the form the user wrote, not another the dictionary lists first
+            // ("problemes", not "pbs"; "matchs", not "matches")
+            foreach (string form in forms) { if (string.Equals(form, word, StringComparison.Ordinal)) return form; }
             if (small) { foreach (string form in forms) { if (form == form.ToLowerInvariant()) return form; } }
             if (forms.Length > 0) return forms[0];
         }

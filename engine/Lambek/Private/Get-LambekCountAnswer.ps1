@@ -212,6 +212,29 @@ function Get-LambekCountQuestion {
     }
 }
 
+function Get-LambekNounLemmaSet {
+    # A noun and the lemmas it is a form of, normalized: as the dictionary has it, and as the treebanks and the forms of
+    # the language read it where the dictionary does not ("konijnen" is "konijn", "honden" is "hond"). One thing for all
+    # its forms: "1 konijn" and "3 konijnen" are counted together
+    param([string] $Word, [string] $Language, $Dictionary, $Model)
+    $plain = ConvertTo-LambekNormalizedText -Text $Word
+    $set = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    [void] $set.Add($plain)
+    if ($Dictionary) { foreach ($lemma in @($Dictionary.Lemmas($plain, $Language) | Where-Object { $_.Pos -eq 'n' })) { [void] $set.Add((ConvertTo-LambekNormalizedText -Text "$($lemma.Lemma)")) } }
+    if ($Model) {
+        $form = $Word.ToLowerInvariant()
+        $tags = $null
+        if ($Model.Tags.TryGetValue($form, [ref] $tags)) {
+            foreach ($tag in @($tags | Where-Object { "$_" -like 'NOUN|*' })) { $lemma = $Model.LemmaFor($form, $tag); if ($lemma) { [void] $set.Add((ConvertTo-LambekNormalizedText -Text "$lemma")) } }
+        }
+        $entries = $null
+        if ($Model.Lexicon -and $Model.Lexicon.TryGet($form, [ref] $entries)) {
+            foreach ($entry in @($entries | Where-Object { "$($_.Upos)" -eq 'NOUN' -and $_.Lemma })) { [void] $set.Add((ConvertTo-LambekNormalizedText -Text "$($entry.Lemma)")) }
+        }
+    }
+    return , $set
+}
+
 function Get-LambekCountAnswer {
     [CmdletBinding()]
     param(
@@ -239,14 +262,8 @@ function Get-LambekCountAnswer {
     $say = $lexicon.Dialogue.Say
     $general = $lexicon.Dialogue['General']
     $dictionary = Get-LambekDictionary -Language $Language
-    $lemmas = {
-        param([string] $word)
-        $plain = ConvertTo-LambekNormalizedText -Text $word
-        $set = [System.Collections.Generic.HashSet[string]]::new()
-        [void] $set.Add($plain)
-        if ($dictionary) { foreach ($lemma in @($dictionary.Lemmas($plain, $Language) | Where-Object { $_.Pos -eq 'n' })) { [void] $set.Add((ConvertTo-LambekNormalizedText -Text "$($lemma.Lemma)")) } }
-        return , $set
-    }
+    $nounModel = Get-LambekFormModel -Language $Language
+    $lemmas = { param([string] $word) Get-LambekNounLemmaSet -Word $word -Language $Language -Dictionary $dictionary -Model $nounModel }
     $wanted = & $lemmas $Asked.Noun
     $owner = { param($text) (((ConvertTo-LambekNormalizedText -Text "$text") -split '[^\p{L}\p{N}]+' | Where-Object { $_ }) | ForEach-Object { if ($_ -in @($general['Owners'])) { '@' } else { $_ } }) -join ' ' }
     $key = {
@@ -296,6 +313,14 @@ function Get-LambekCountAnswer {
         if (-not $singular) { return $Asked.Noun }
         $one = @($dictionary.Lemmas((ConvertTo-LambekNormalizedText -Text $Asked.Noun), $Language) | Where-Object { $_.Pos -eq 'n' } | Select-Object -First 1)
         if ($one.Count -gt 0) { return "$($one[0].Lemma)" }
+        # (or as the forms of the language read it: "konijnen" is "konijn")
+        $tags = $null
+        if ($nounModel -and $nounModel.Tags.TryGetValue("$($Asked.Noun)".ToLowerInvariant(), [ref] $tags)) {
+            foreach ($tag in @($tags | Where-Object { "$_" -like 'NOUN|*Number=Plur*' })) {
+                $lemma = $nounModel.LemmaFor("$($Asked.Noun)".ToLowerInvariant(), $tag)
+                if ($lemma) { return "$lemma" }
+            }
+        }
         return $Asked.Noun
     }
     $used = [System.Collections.Generic.List[object]]::new()
@@ -419,24 +444,7 @@ function Get-LambekCountClash {
     $logic = Get-LambekLogicWord -Language $Language
     $copulas = @(@($logic.Copulas) | Where-Object { $_ } | ForEach-Object { ConvertTo-LambekNormalizedText -Text "$_" })
     $dictionary = Get-LambekDictionary -Language $Language
-    $lemmaOf = {
-        param([string] $word)
-        $plain = ConvertTo-LambekNormalizedText -Text $word
-        $set = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-        [void] $set.Add($plain)
-        if ($dictionary) { foreach ($lemma in @($dictionary.Lemmas($plain, $Language) | Where-Object { $_.Pos -eq 'n' })) { [void] $set.Add((ConvertTo-LambekNormalizedText -Text "$($lemma.Lemma)")) } }
-        # (and as its treebanks and its forms read it, where the dictionary does not have it: "honden" is "hond")
-        $form = $word.ToLowerInvariant()
-        $tags = $null
-        if ($model.Tags.TryGetValue($form, [ref] $tags)) {
-            foreach ($tag in @($tags | Where-Object { "$_" -like 'NOUN|*' })) { $lemma = $model.LemmaFor($form, $tag); if ($lemma) { [void] $set.Add((ConvertTo-LambekNormalizedText -Text "$lemma")) } }
-        }
-        $entries = $null
-        if ($model.Lexicon -and $model.Lexicon.TryGet($form, [ref] $entries)) {
-            foreach ($entry in @($entries | Where-Object { "$($_.Upos)" -eq 'NOUN' -and $_.Lemma })) { [void] $set.Add((ConvertTo-LambekNormalizedText -Text "$($entry.Lemma)")) }
-        }
-        return , $set
-    }
+    $lemmaOf = { param([string] $word) Get-LambekNounLemmaSet -Word $word -Language $Language -Dictionary $dictionary -Model $model }
     # (a word that says the one who speaks has it: "mes", "my", "meine"; learned where English says "my" too
     # (Dialogue.General.Mine), where the treebanks do not tag its person, "mio")
     $mineWords = @(@($general['Mine']) | Where-Object { $_ } | ForEach-Object { ConvertTo-LambekNormalizedText -Text "$_" })

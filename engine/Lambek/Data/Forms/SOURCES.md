@@ -263,6 +263,13 @@ with (`tools/Learn-LambekDialogue.ps1`, Native/DialogueWords.cs), nothing in it 
   General.Mine): the forms of the one met the most often where English says "my", among the owners, with the same lemma;
   those that say the one spoken to has it ("deinen", "tuo": General.Yours), the same where English says "your" (added
   on 5 December 2026 with that one step of tools/Learn-LambekDialogue.ps1, the rest of the files unchanged).
+- The verbs said to the one spoken to and by the one who speaks, with the word they are said after ("je hebt", "voce
+  tem": General.Addressed; "ik heb", "eu tenho": General.Speaking): in the translated sentences where English opens
+  with "you" (with "I"), the first word one of the words learned for him (for the speaker), read as a subject and of
+  one, and the next a verb its forms model reads as conjugated and not of several; for each verb and tense
+  ("hebben|Pres"), the pair met the most often, at least twice. What Lambek says back to the user with a verb its
+  treebanks never tagged for the person (Dutch) or never saw for him ("voce tem"), and reads back as said by him
+  (added on 6 December 2026 with that one step of tools/Learn-LambekDialogue.ps1, the rest of the files unchanged).
 - The verb that says one has something ("haben", "tener", "avere", "ter", "hebben": Problems.Have): the one met the
   most often where English says "have", among the words its treebanks tag as verbs or as verbs that help, kept as its
   lemma.

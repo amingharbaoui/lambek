@@ -20,7 +20,9 @@ function Split-LambekCoordination {
     # (the words that say both, never those that say one of them: "or", "oder", "o")
     $joining = @(Get-LambekConjunctionWord -Language $request.Language)
     if (-not $general -or $joining.Count -eq 0) { return , [string[]] @($Text) }
-    if (@($request.Entities | Where-Object { $_.Type -ne 'number' }).Count -gt 0) { return , [string[]] @($Text) }
+    # (a quantity is no thing of theirs: "j'ai 2 jours et mon frere a 3 jours" is two things told)
+    $quantities = @(Get-LambekQuantityType)
+    if (@($request.Entities | Where-Object { "$($_.Type)" -notin $quantities }).Count -gt 0) { return , [string[]] @($Text) }
     # "...because she works in Lyon": the second side is the reason of the first. It is marked, so the plan can link them
     $causes = (@($general['Causes']) | Where-Object { $_ } | ForEach-Object { if ($_ -match "'$") { [regex]::Escape($_) } else { [regex]::Escape($_) + '\s+' } }) -join '|'
     if ($causes) {

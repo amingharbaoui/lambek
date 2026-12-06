@@ -68,7 +68,9 @@ function New-LambekIntentCard {
     # A sentence that is no order the packs know, and names nothing of theirs (no place, no file), may be about
     # anything at all: it is read with the words of the dictionary, as something told or something asked
     $general = $null
-    $theirs = @($request.Entities | Where-Object { $_.Type -ne 'number' }).Count
+    # (a quantity is no thing of theirs: "3 days", "2 km" are told like "3 cats", "j'ai 3 jours")
+    $quantities = @(Get-LambekQuantityType)
+    $theirs = @($request.Entities | Where-Object { "$($_.Type)" -notin $quantities }).Count
     # ("does the school close?" is no order, even when "close" is the verb of one: a sentence that opens with the verb
     # that asks whether is read with the dictionary too, and stays an order unless it reads as that question)
     $polar = @(); if ($lexicon.Dialogue -and $lexicon.Dialogue['General']) { $polar = @($lexicon.Dialogue['General']['Polar']) }

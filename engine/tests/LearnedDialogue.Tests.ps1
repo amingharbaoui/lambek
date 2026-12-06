@@ -128,6 +128,12 @@ Describe 'A dialogue learned, not written' {
         @{ Language = 'pt'; Told = 'a minha mãe mora no Porto'; Said = '*tua mãe mora no Porto.*' }
         @{ Language = 'it'; Told = 'mia madre vive a Porto'; Said = '*madre vive a Porto.*' }
         @{ Language = 'es'; Told = 'mi madre vive en Oporto'; Said = '*madre vive en Oporto.*' }
+        # (a verb its treebanks never tag for the person, or never saw for him: said as the language says it after the
+        # word for the one spoken to, learned from its own sentences, General.Addressed)
+        @{ Language = 'nl'; Told = 'Ik heb 3 katten.'; Said = '*Je hebt 3 katten.*' }
+        @{ Language = 'nl'; Told = 'Ik ben een student.'; Said = '*Je bent een student.*' }
+        @{ Language = 'pt'; Told = 'Tenho 3 gatos.'; Said = '*Você tem 3 gatos.*' }
+        @{ Language = 'pt'; Told = 'Eu sou um estudante.'; Said = '*Você é um estudante.*' }
     ) {
         InModuleScope Lambek -Parameters @{ Told = $Told; Language = $Language } {
             param($Told, $Language)
@@ -162,5 +168,29 @@ Describe 'A dialogue learned, not written' {
         $data = InModuleScope Lambek -Parameters @{ Language = $Language } { param($Language) (Get-LambekCategoryVocabulary -Language $Language).Data }
         @($data['Actually']) | Should -Contain $Word
         @($data['Corrections']) | Should -Contain $Word
+    }
+
+    It 'counts in <Language> what was told with one thing, with a quantity, and not as thanks: <Question>' -ForEach @(
+        # (one of a thing and several of it are one thing counted: "1 konijn" and "4 konijnen")
+        @{ Language = 'nl'; Told = 'Ik heb 4 konijnen.', 'Mijn broer heeft 1 konijn.'; Question = 'Hoeveel konijnen hebben we?'; Said = '5 konijnen*' }
+        @{ Language = 'it'; Told = 'Ho 2 gatti.', 'Mio fratello ha 1 gatto.'; Question = 'Quanti gatti abbiamo?'; Said = '3 gatti*' }
+        # (a quantity read as a duration is told like any number of things)
+        @{ Language = 'fr'; Told = "J'ai 2 jours et mon frère a 3 jours."; Question = 'Combien de jours avons-nous ?'; Said = '5 jours*' }
+        @{ Language = 'en'; Told = 'I have 3 days.'; Question = 'How many days do I have?'; Said = '3 days*' }
+        # (a number or a question with the word of a thanks is no thanks)
+        @{ Language = 'es'; Told = 'Tengo 3 gracias.'; Question = '¿Cuántas gracias tengo?'; Said = '3 gracias*' }
+        @{ Language = 'it'; Told = 'Ho 3 grazie.'; Question = 'Quante grazie ho?'; Said = '3 grazie*' }
+        # (the noun said as it was written, not as a dictionary lists it first: "problèmes", not "pbs")
+        @{ Language = 'fr'; Told = "J'ai 6 problèmes."; Question = 'Combien de problèmes ai-je ?'; Said = '6 problèmes*' }
+    ) {
+        InModuleScope Lambek -Parameters @{ Told = $Told; Question = $Question; Language = $Language } {
+            param($Told, $Question, $Language)
+            $script:LanguageHint = $Language
+            try {
+                foreach ($sentence in $Told) { $null = New-LambekPlan -Text $sentence | ConvertTo-LambekAnswer }
+                (New-LambekPlan -Text $Question | ConvertTo-LambekAnswer) -join ' '
+            }
+            finally { $script:LanguageHint = $null }
+        } | Should -BeLike $Said
     }
 }

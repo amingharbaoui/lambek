@@ -148,7 +148,42 @@ function ConvertTo-LambekOtherSideLearned {
     $changes = [System.Collections.Generic.List[object]]::new()
     $waits = $false
     $number = ''
+    # (the verbs as the language says them right after the one spoken to, learned from its own sentences where English
+    # says "you": "je hebt", "voce tem" (General.Addressed); for the verbs its treebanks do not tag for the person, or
+    # never saw for him; and where the subject turned is, to say the word they were learned after)
+    $addressed = $null
+    $learned = (Get-LambekLexicon -Language $Language).Dialogue['General']
+    if (-not $Back -and $learned -and $learned['Addressed']) { $addressed = $learned['Addressed'] }
+    $subjectAt = -1
+    $subjectWord = ''
+    $speakers = @($data['Speaker'] | Where-Object { $_ } | ForEach-Object { ConvertTo-LambekNormalizedText -Text "$_" })
+    # (turned back, the one spoken to and his verb as they were learned together, "je bent", "voce e": the speaker and
+    # his verb as they were learned together for the same verb and tense, "ik ben", "eu sou")
+    $done = @{}
+    if ($Back -and $learned -and $learned['Addressed'] -and $learned['Speaking']) {
+        $byPair = @{}
+        foreach ($key in @($learned['Addressed'].Keys)) { if ($learned['Speaking'].Contains($key)) { $byPair["$($learned['Addressed'][$key])"] = "$($learned['Speaking'][$key])" } }
+        for ($i = 0; $i + 1 -lt $words.Count; $i++) {
+            $pairSaid = "$($words[$i].Value.ToLowerInvariant()) $($words[$i + 1].Value.ToLowerInvariant())"
+            if (-not $byPair.ContainsKey($pairSaid)) { continue }
+            $mine = @($byPair[$pairSaid] -split ' ')
+            if ($mine.Count -ne 2) { continue }
+            $changes.Add(@($i, $mine[0])); $changes.Add(@(($i + 1), $mine[1]))
+            $done[$i] = $true; $done[$i + 1] = $true
+            $i++
+        }
+    }
+    $byAddressed = {
+        param([string] $verbLemma, [string] $verbFeats)
+        if (-not $addressed) { return $null }
+        $key = "$("$verbLemma".ToLowerInvariant())|$(if ($verbFeats -match '\|Tense=(\w+)\|') { $Matches[1] })"
+        if (-not $addressed.Contains($key)) { return $null }
+        $pair = @("$($addressed[$key])" -split ' ')
+        if ($pair.Count -ne 2) { return $null }
+        return , $pair
+    }
     for ($i = 0; $i -lt $words.Count; $i++) {
+        if ($done.ContainsKey($i)) { continue }
         $upos = "$($tags[$i].Upos)"
         $feats = "|$($tags[$i].Feats)|"
         # (a word that says the speaker has it, learned where English says "my" (General.Mine), in a language whose
@@ -170,6 +205,7 @@ function ConvertTo-LambekOtherSideLearned {
                 # (the number the subject says, which its verb agrees with: "io", one)
                 $number = $(if ($feats -match '\|Number=(\w+)\|') { $Matches[1] } else { '' })
             }
+            if ($subject) { $subjectAt = $changes.Count; $subjectWord = ConvertTo-LambekNormalizedText -Text $words[$i].Value }
             if ($subject -and $dropped) { $changes.Add(@($i, '')); continue }
             # (the same tags but for the other one, among the words learned for him, tagged most like this one)
             $wanted = "$upos$($feats.TrimEnd('|') -replace "Person=$from", "Person=$to")"
@@ -258,7 +294,20 @@ function ConvertTo-LambekOtherSideLearned {
         if ($upos -in 'VERB', 'AUX' -and ($waits -or $feats -match "\|Person=$from\|")) {
             # (the verb of the one turned as the subject agrees with him: "yo es" made from a sentence said of anyone
             # is "eres"; one that does not say its person is not turned)
-            if ($feats -notmatch '\|Person=\d\|') { if ($waits) { return $null } else { continue } }
+            # (only for a verb said by the speaker: one that says so itself, or after a word learned for him, "ik"; never
+            # after a name read as him, "Mimi")
+            $learnedPair = $null
+            if ($feats -match "\|Person=$from\|" -or ($subjectAt -ge 0 -and $subjectWord -in $speakers)) { $learnedPair = & $byAddressed $lemma $feats }
+            $sayLearned = {
+                # (the subject said as the verb was learned after it, in place of the one turned, or put before the verb
+                # where the user left it out: "voce tem", never "tem" alone)
+                if ($subjectAt -ge 0) { $changes[$subjectAt] = @($changes[$subjectAt][0], $learnedPair[0]); $changes.Add(@($i, $learnedPair[1])) }
+                else { $changes.Add(@($i, "$($learnedPair[0]) $($learnedPair[1])")) }
+            }
+            if ($feats -notmatch '\|Person=\d\|') {
+                if ($waits -and $learnedPair) { & $sayLearned; $waits = $false; $subjectAt = -1; continue }
+                if ($waits) { return $null } else { continue }
+            }
             # (said of the one turned, the reading of it its treebanks saw for him, when there is one: "io sono", read
             # as "they are", is "I am")
             if ($waits -and $feats -notmatch "\|Person=$from\|") {
@@ -275,7 +324,10 @@ function ConvertTo-LambekOtherSideLearned {
             # "es", and is not said)
             $how = ''
             $forms = @($model.Inflect($lemma, $upos, $target, [ref] $how) | Where-Object { $_ })
-            if ($forms.Count -eq 0 -or $how -ne 'seen') { return $null }
+            if ($forms.Count -eq 0 -or $how -ne 'seen') {
+                if ($learnedPair) { & $sayLearned; $waits = $false; $subjectAt = -1; continue }
+                return $null
+            }
             # (among them, the one its treebanks saw tagged so, when there is one: "eres", not "eras")
             $attested = @($forms | Where-Object { @(& $seen $_ | Where-Object { $_ -ceq "$upos|$target" }).Count -gt 0 })
             $said = "$(@($(if ($attested.Count -gt 0) { $attested } else { $forms }))[0])"
@@ -296,7 +348,7 @@ function ConvertTo-LambekOtherSideLearned {
     if ($changes.Count -eq 0 -and $Back) { return $Text }
     $result = [System.Text.StringBuilder]::new()
     $at = 0
-    foreach ($change in $changes) {
+    foreach ($change in @($changes | Sort-Object { [int] $_[0] })) {
         $match = $words[$change[0]]
         $with = "$($change[1])"
         if ($match.Value -cmatch '^\p{Lu}' -and $with) { $with = $with.Substring(0, 1).ToUpperInvariant() + $with.Substring(1) }

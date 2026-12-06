@@ -500,6 +500,155 @@
         "ustedes",
         "vosotros"
       ],
+      "Addressed": {
+        "deber|": "usted debería",
+        "deber|Past": "tú debiste",
+        "deber|Pres": "usted debe",
+        "decir|Past": "tú dijiste",
+        "estar|Pres": "tú estás",
+        "haber|Pres": "usted ha",
+        "hablar|Pres": "usted habla",
+        "hacer|Past": "tú hiciste",
+        "ir|Past": "tú fuiste",
+        "necesitar|Pres": "usted necesita",
+        "parecer|Pres": "usted parece",
+        "poder|": "usted podría",
+        "poder|Pres": "tú puedes",
+        "saber|Pres": "tú sabes",
+        "sembrar|Past": "tú sembraste",
+        "ser|Past": "usted fue",
+        "ser|Pres": "tú eres",
+        "tener|Pres": "tú tienes",
+        "ver|Fut": "tú verás"
+      },
+      "Speaking": {
+        "admirar|Imp": "yo admiraba",
+        "adorar|Pres": "yo adoro",
+        "amar|Pres": "yo amo",
+        "asistir|Fut": "yo asistiré",
+        "atravesar|Past": "yo atravesé",
+        "beber|Past": "yo bebí",
+        "cantar|Fut": "yo cantaré",
+        "cantar|Pres": "yo canto",
+        "comir|Past": "yo comí",
+        "comprar|Past": "yo compré",
+        "confiar|Imp": "yo confiaba",
+        "confiar|Pres": "yo confío",
+        "conocer|Pres": "yo conozco",
+        "considerar|Pres": "yo considero",
+        "convencer|Past": "yo convencí",
+        "correr|": "yo corría",
+        "correr|Past": "yo corrí",
+        "crecer|Past": "yo crecí",
+        "creer|Imp": "yo creía",
+        "creer|Pres": "yo creo",
+        "culpar|Pres": "yo culpo",
+        "dar|Past": "yo di",
+        "deber|": "yo debería",
+        "deber|Pres": "yo debo",
+        "decir|Past": "yo dije",
+        "decir|Pres": "yo digo",
+        "dejar|Past": "yo dejé",
+        "dejar|Pres": "yo dejo",
+        "disfrutar|Pres": "yo disfruto",
+        "dormir|Past": "yo dormí",
+        "dormir|Pres": "yo duermo",
+        "dudar|Pres": "yo dudo",
+        "encontrar|Past": "yo encontré",
+        "encontrar|Pres": "yo encuentro",
+        "entender|Pres": "yo entiendo",
+        "escribir|Past": "yo escribí",
+        "escuchar|Pres": "yo escucho",
+        "esperar|Imp": "yo esperaba",
+        "esperar|Pres": "yo espero",
+        "estar|Fut": "yo estaré",
+        "estar|Imp": "yo estaba",
+        "estar|Past": "yo estuve",
+        "estar|Pres": "yo estoy",
+        "fumar|Imp": "yo fumaba",
+        "guardar|Pres": "yo guardo",
+        "haber|": "yo habría",
+        "haber|Imp": "yo había",
+        "haber|Pres": "yo he",
+        "hablar|Past": "yo hablé",
+        "hablar|Pres": "yo hablo",
+        "hacer|Past": "yo hice",
+        "hacer|Pres": "yo hago",
+        "intentar|Imp": "yo intentaba",
+        "ir|Imp": "yo iba",
+        "ir|Pres": "yo voy",
+        "jugar|Imp": "yo jugaba",
+        "jugar|Past": "yo jugué",
+        "lavar|Pres": "yo lavo",
+        "lear|Pres": "yo leo",
+        "leer|Past": "yo leí",
+        "llamar|Past": "yo llamé",
+        "llegar|Past": "yo llegué",
+        "llevar|Pres": "yo llevo",
+        "llorar|Fut": "yo lloré",
+        "merecer|Pres": "yo merezco",
+        "mir|Fut": "yo miré",
+        "nacer|Past": "yo nací",
+        "necesitar|Imp": "yo necesitaba",
+        "necesitar|Past": "yo necesité",
+        "necesitar|Pres": "yo necesito",
+        "obtener|Past": "yo obtuve",
+        "oír|Past": "yo oí",
+        "oler|Pres": "yo huelo",
+        "olvidar|Past": "yo olvidé",
+        "pasar|Past": "yo pasé",
+        "pensar|Imp": "yo pensaba",
+        "pensar|Past": "yo pensé",
+        "pensar|Pres": "yo pienso",
+        "perder|Past": "yo perdí",
+        "plantar|Past": "yo planté",
+        "poder|": "yo podría",
+        "poder|Imp": "yo podía",
+        "poder|Pres": "yo puedo",
+        "preferir|": "yo preferiría",
+        "preferir|Pres": "yo prefiero",
+        "proponer|Past": "yo propuse",
+        "querer|Imp": "yo quería",
+        "querer|Pres": "yo quiero",
+        "recordar|Pres": "yo recuerdo",
+        "repetir|Past": "yo repetí",
+        "respetar|Pres": "yo respeto",
+        "saber|Imp": "yo sabía",
+        "saber|Pres": "yo sé",
+        "salir|Past": "yo salí",
+        "seguir|Past": "yo seguí",
+        "sentir|Past": "yo sentí",
+        "sentir|Pres": "yo siento",
+        "ser|": "yo sería",
+        "ser|Imp": "yo era",
+        "ser|Past": "yo fui",
+        "ser|Pres": "yo soy",
+        "soler|Imp": "yo solía",
+        "sospechar|Pres": "yo sospecho",
+        "subir|Past": "yo subí",
+        "suponer|Pres": "yo supongo",
+        "tener|Fut": "yo tendré",
+        "tener|Imp": "yo tenía",
+        "tener|Past": "yo tuve",
+        "tener|Pres": "yo tengo",
+        "tocar|Imp": "yo tocaba",
+        "tocar|Pres": "yo toco",
+        "tomar|Past": "yo tomé",
+        "tomar|Pres": "yo tomo",
+        "trabajar|Past": "yo trabajé",
+        "trabajar|Pres": "yo trabajo",
+        "tratar|Past": "yo traté",
+        "trotar|Pres": "yo troto",
+        "vengar|Pres": "yo vengo",
+        "venir|Past": "yo vine",
+        "ver|Past": "yo vi",
+        "ver|Pres": "yo veo",
+        "viajar|Past": "yo viajé",
+        "visitar|Past": "yo visité",
+        "vivir|Pres": "yo vivo",
+        "volver|Past": "yo volví",
+        "votar|Past": "yo voté"
+      },
       "Pronouns": [
         "el",
         "ella",
@@ -694,20 +843,77 @@
       "Not": [
         "no"
       ],
-      "Or": ["o"],
-      "Neither": ["ni"],
-      "Nor": ["ni"],
-      "Counting": { "AtLeast": ["al menos"], "AtMost": ["a lo sumo"], "Exactly": ["exactamente"] },
-      "Exist": ["hay"],
-      "Attitudes": { "Believing": ["creer", "pensar"], "Forgetting": ["olvidar"], "Knowing": ["saber"], "That": ["que"] },
-      "Time": { "Before": ["antes"], "After": ["despues de", "tras"] },
+      "Or": [
+        "o"
+      ],
+      "Neither": [
+        "ni"
+      ],
+      "Nor": [
+        "ni"
+      ],
+      "Counting": {
+        "AtLeast": [
+          "al menos"
+        ],
+        "AtMost": [
+          "a lo sumo"
+        ],
+        "Exactly": [
+          "exactamente"
+        ]
+      },
+      "Exist": [
+        "hay"
+      ],
+      "Attitudes": {
+        "Believing": [
+          "creer",
+          "pensar"
+        ],
+        "Forgetting": [
+          "olvidar"
+        ],
+        "Knowing": [
+          "saber"
+        ],
+        "That": [
+          "que"
+        ]
+      },
+      "Time": {
+        "Before": [
+          "antes"
+        ],
+        "After": [
+          "despues de",
+          "tras"
+        ]
+      },
       "Comparing": {
-        "More": ["mas"],
-        "Less": ["menos"],
-        "Than": ["que"],
-        "As": ["tan"],
-        "Like": ["como"],
-        "Comparatives": ["mayor", "mayores", "mejor", "mejores", "menor", "peor"]
+        "More": [
+          "mas"
+        ],
+        "Less": [
+          "menos"
+        ],
+        "Than": [
+          "que"
+        ],
+        "As": [
+          "tan"
+        ],
+        "Like": [
+          "como"
+        ],
+        "Comparatives": [
+          "mayor",
+          "mayores",
+          "mejor",
+          "mejores",
+          "menor",
+          "peor"
+        ]
       },
       "Causes": [],
       "Impersonal": [],
@@ -715,12 +921,17 @@
       "WhyAlone": [
         "por que"
       ],
-      "Conditions": ["si"],
+      "Conditions": [
+        "si"
+      ],
       "Then": [],
       "Elide": {},
       "Doing": [],
       "One": [],
-      "HowMany": ["cuantas", "cuantos"],
+      "HowMany": [
+        "cuantas",
+        "cuantos"
+      ],
       "CountOf": [],
       "Total": [],
       "Together": [],

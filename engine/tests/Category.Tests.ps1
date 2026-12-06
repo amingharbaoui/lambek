@@ -2428,14 +2428,16 @@ Describe 'General rules told in words' {
             @{ Told = @('Soy un estudiante'); Asked = '¿Soy un estudiante?'; Said = 'Sí. eres un estudiante.*' }
             @{ Told = @('Sono uno studente'); Asked = 'Sono uno studente?'; Said = 'Sì. sei uno studente.*' }
             @{ Told = @('Ich bin ein Student'); Asked = 'Bin ich ein Student?'; Said = 'Ja. du bist ein Student.*' }
+            # (a verb its treebanks never tag for the person, or never saw for him: as the language says it after the word
+            # for the one spoken to, learned from its own sentences, General.Addressed)
+            @{ Told = @('Ik ben een student', 'alle studenten werken'); Asked = 'Werk ik?'; Said = 'Ja. Je werkt.*' }
+            @{ Told = @('Sou um estudante'); Asked = 'Sou um estudante?'; Said = 'Sim. Você é um estudante.*' }
         ) {
             Tell $Told
             (Ask $Asked) -join ' ' | Should -BeLike $Said
         }
 
         It 'says only yes when it cannot say it from his side: <Asked>' -ForEach @(
-            @{ Told = @('Ik ben een student', 'alle studenten werken'); Asked = 'Werk ik?'; Said = 'Ja.' }
-            @{ Told = @('Sou um estudante'); Asked = 'Sou um estudante?'; Said = 'Sim.' }
             @{ Told = @('Soy un estudiante', 'todos los estudiantes trabajan'); Asked = '¿Trabajo?'; Said = 'Sí.' }
         ) {
             Tell $Told
@@ -2446,6 +2448,8 @@ Describe 'General rules told in words' {
             @{ Language = 'es'; Text = 'yo soy un estudiante'; Said = 'Eres un estudiante.'; Back = 'Yo soy un estudiante.' }
             @{ Language = 'it'; Text = 'io sono uno studente'; Said = 'Sei uno studente.'; Back = 'Io sono uno studente.' }
             @{ Language = 'de'; Text = 'ich bin ein Student'; Said = 'Du bist ein Student.'; Back = 'Ich bin ein Student.' }
+            @{ Language = 'nl'; Text = 'ik ben een student'; Said = 'Je bent een student.'; Back = 'Ik ben een student.' }
+            @{ Language = 'pt'; Text = 'eu sou um estudante'; Said = 'Você é um estudante.'; Back = 'Eu sou um estudante.' }
         ) {
             $said = & (Get-Module Lambek) { param($t, $l) ConvertTo-LambekOtherSideLearned -Text $t -Language $l } $Text $Language
             $said | Should -Be $Said
@@ -2453,7 +2457,6 @@ Describe 'General rules told in words' {
         }
 
         It 'never says a form its treebanks never saw with the verb: "<Text>"' -ForEach @(
-            @{ Language = 'pt'; Text = 'eu sou um estudante' }
             @{ Language = 'de'; Text = 'ich arbeite' }
             @{ Language = 'it'; Text = 'io leggo' }
         ) {

@@ -172,6 +172,43 @@ if ($your) {
 }
 $general['Speakers'] = & $plain $lists['Speakers']
 $general['Addressee'] = & $plain $lists['Addressee']
+# (the verbs as the language says them right after the one spoken to, "je hebt", "voce tem", and right after the one
+# who speaks, "ik heb", "eu tenho": in the translated sentences where English opens with "you" (with "I"), the first
+# word one of those learned for him (for the speaker) and the next a verb its forms model reads as conjugated; for
+# each verb and tense ("hebben|Pres"), the pair met the most often, at least twice. What Lambek says back to the user,
+# and reads back, with a verb its treebanks never tagged for the person, or never saw for him)
+function Get-LambekLearnedPerson {
+    param([string[]] $English, [string[]] $Other, [object] $Model, [string] $Opens, [string[]] $Subjects)
+    $met = @{}
+    $them = @($Subjects | ForEach-Object { "$_".ToLowerInvariant() })
+    for ($k = 0; $k -lt [math]::Min($English.Count, $Other.Count); $k++) {
+        if ($English[$k] -notmatch "^\s*(?i:$Opens)\s") { continue }
+        $pair = [regex]::Match($Other[$k], '^\s*(\p{L}+)\s+(\p{L}+)')
+        if (-not $pair.Success -or $pair.Groups[1].Value.ToLowerInvariant() -notin $them) { continue }
+        $read = @($Model.Read([string[]] @($pair.Groups[1].Value, $pair.Groups[2].Value)))
+        if ($read.Count -ne 2 -or "$($read[1].Upos)" -notin 'VERB', 'AUX' -or "|$($read[1].Feats)|" -match '\|VerbForm=(Inf|Part|Ger|Conv)\|') { continue }
+        # (said by one of one: the word read as a subject, one, never a word for him as an object or for several,
+        # "te", "voi", "ustedes"; and the verb not said of several)
+        $who = "|$($read[0].Feats)|"
+        if ("$($read[0].Upos)" -ne 'PRON' -or $who -match '\|(Clitic=Yes|Reflex=Yes|Poss=Yes|Number=Plur)\|' -or ($who -match '\|Case=' -and $who -notmatch '\|Case=([\w,]*\b)?Nom\b')) { continue }
+        if ("|$($read[1].Feats)|" -match '\|Number=Plur\|') { continue }
+        $verbLemma = "$($read[1].Lemma)".ToLowerInvariant()
+        if (-not $verbLemma) { continue }
+        # (kept with its tense: "je hebt" for now, "je had" for before)
+        $verbLemma += "|$(if ("|$($read[1].Feats)|" -match '\|Tense=(\w+)\|') { $Matches[1] })"
+        $said = "$($pair.Groups[1].Value.ToLowerInvariant()) $($pair.Groups[2].Value.ToLowerInvariant())"
+        if (-not $met.ContainsKey($verbLemma)) { $met[$verbLemma] = @{} }
+        $met[$verbLemma][$said] = 1 + $(if ($met[$verbLemma].ContainsKey($said)) { $met[$verbLemma][$said] } else { 0 })
+    }
+    $learned = [ordered]@{}
+    foreach ($verbLemma in @($met.Keys | Sort-Object)) {
+        $best = @($met[$verbLemma].GetEnumerator() | Sort-Object { -$_.Value }, { $_.Key })[0]
+        if ($best.Value -ge 2) { $learned[$verbLemma] = $best.Key }
+    }
+    return $learned
+}
+$general['Addressed'] = Get-LambekLearnedPerson -English $englishSide -Other $otherSide -Model $model -Opens 'you' -Subjects $lists['Addressee']
+$general['Speaking'] = Get-LambekLearnedPerson -English $englishSide -Other $otherSide -Model $model -Opens 'i' -Subjects $lists['Speaker']
 $general['Pronouns'] = & $plain $lists['Pronouns']
 # (the words that say whose are said before a noun as the others are, Dutch "mijn" too)
 $general['Determiners'] = & $plain (@($lists['Determiners']) + @($lists['Owners']))

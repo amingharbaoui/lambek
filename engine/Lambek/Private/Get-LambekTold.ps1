@@ -644,8 +644,16 @@ function Get-LambekWritten {
         if ($span.Count -gt 0) { $numbers += ($span -join ' '); $span = @() }
     }
     $values = @($Request.Entities | Where-Object { $_.Type -eq 'number' } | ForEach-Object { "$($_.Raw)" })
+    # (and any other thing read as one, as it was written: "_duration_" is "3 days", the first of its kind not said yet)
+    $others = @{}
     $said = @(foreach ($word in $Words) {
             if ($word -eq '_number_') { if ($numbers.Count -eq 1) { $numbers[0] } elseif ($values.Count -gt 0) { $values[0] } else { $word } }
+            elseif ($word -match '^_([a-z]+)_$' -and $Request.PSObject.Properties['Entities']) {
+                $type = $Matches[1]
+                $these = @($Request.Entities | Where-Object { "$($_.Type)" -eq $type -and $_.Raw })
+                $at = $(if ($others.ContainsKey($type)) { $others[$type] } else { 0 })
+                if ($at -lt $these.Count) { $others[$type] = $at + 1; "$($these[$at].Raw)" } else { $word }
+            }
             elseif ($written.ContainsKey($word)) { $written[$word] }
             else { $word }
         })
