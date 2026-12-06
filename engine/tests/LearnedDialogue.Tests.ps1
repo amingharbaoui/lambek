@@ -124,7 +124,8 @@ Describe 'A dialogue learned, not written' {
 
     It 'reads a thing told with its own words and says it back in <Language>' -ForEach @(
         # ("no" of Portuguese is "em o", "in the", not the "no" of English: it says nothing against acting)
-        @{ Language = 'pt'; Told = 'a minha mãe mora no Porto'; Said = '*minha mãe mora no Porto.*' }
+        # (said back from the other side: "minha" is "tua", the word learned where English says "your")
+        @{ Language = 'pt'; Told = 'a minha mãe mora no Porto'; Said = '*tua mãe mora no Porto.*' }
         @{ Language = 'it'; Told = 'mia madre vive a Porto'; Said = '*madre vive a Porto.*' }
         @{ Language = 'es'; Told = 'mi madre vive en Oporto'; Said = '*madre vive en Oporto.*' }
     ) {

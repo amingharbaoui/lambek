@@ -141,17 +141,63 @@ function Get-LambekCountQuestion {
     if (-not $reading -and @(@($general['What']) + @($general['WhatObject']) | Where-Object { $_ }).Count -eq 0 -and $rest.Count -ge 1) {
         $counted = Get-LambekWritten -Request $Request -Words @($tokens[$noun])
         $subject = @($rest | Select-Object -Skip 1)
-        $said = "$(if ($subject.Count -gt 0) { "$(Get-LambekWritten -Request $Request -Words $subject) " })$(Get-LambekWritten -Request $Request -Words @($rest[0])) $counted"
-        try { $asked = ConvertTo-LambekRequest -Text $said -Language $Request.Language } catch { $asked = $null }
-        if ($asked) {
-            $reading = Get-LambekGeneralReading -Request $asked
-            if (-not ($reading -and $reading.Kind -eq 'statement' -and $reading.Agent -in 'speaker', 'other' -and -not ($reading.PSObject.Properties['Negated'] -and $reading.Negated))) { $reading = $null }
+        # (and, when that does not read, the subject without what its treebanks read after it as an adverb or from a
+        # preposition on: "wir insgesamt" is "wir", "en total" nothing)
+        $subjects = [System.Collections.Generic.List[object]]::new()
+        $subjects.Add($subject)
+        $model = Get-LambekFormModel -Language $Request.Language
+        if ($model -and $subject.Count -gt 0) {
+            $tagged = @($model.Read([string[]] @($rest)))
+            if ($tagged.Count -eq $rest.Count) {
+                $cut = 1
+                while ($cut -lt $tagged.Count -and "$($tagged[$cut].Upos)" -notin 'ADV', 'ADP') { $cut++ }
+                if ($cut -lt $tagged.Count) { $subjects.Add(@($rest | Select-Object -Skip 1 -First ($cut - 1))) }
+            }
+        }
+        foreach ($one in $subjects) {
+            $said = "$(if (@($one).Count -gt 0) { "$(Get-LambekWritten -Request $Request -Words @($one)) " })$(Get-LambekWritten -Request $Request -Words @($rest[0])) $counted"
+            try { $asked = ConvertTo-LambekRequest -Text $said -Language $Request.Language } catch { $asked = $null }
+            if ($asked) {
+                $reading = Get-LambekGeneralReading -Request $asked
+                if (-not ($reading -and $reading.Kind -eq 'statement' -and $reading.Agent -in 'speaker', 'other' -and -not ($reading.PSObject.Properties['Negated'] -and $reading.Negated))) { $reading = $null }
+            }
+            if ($reading) { break }
+        }
+    }
+    # (a verb said of us, "tenemos", "abbiamo": read as said of me, "tengo", and asked of everyone told about, added up;
+    # the forms model of the language tags it so, Person=1 and Number=Plur, and makes its form for one)
+    $ours = $false
+    if (-not $reading -and @(@($general['What']) + @($general['WhatObject']) | Where-Object { $_ }).Count -eq 0 -and $rest.Count -ge 1) {
+        $model = Get-LambekFormModel -Language $Request.Language
+        $verb = @(if ($model) { $model.Read([string[]] @($rest[0])) })
+        if ($verb.Count -eq 1 -and "$($verb[0].Upos)" -in 'VERB', 'AUX' -and "|$($verb[0].Feats)|" -match '\|Person=1\|' -and "|$($verb[0].Feats)|" -match '\|Number=Plur\|') {
+            $how = ''
+            $mine = @($model.Inflect("$($verb[0].Lemma)", "$($verb[0].Upos)", ("$($verb[0].Feats)" -replace 'Number=Plur', 'Number=Sing'), [ref] $how) | Where-Object { $_ })
+            if ($mine.Count -gt 0 -and $how -eq 'seen') {
+                try { $asked = ConvertTo-LambekRequest -Text "$($mine[0]) $(Get-LambekWritten -Request $Request -Words @($tokens[$noun]))" -Language $Request.Language } catch { $asked = $null }
+                if ($asked) {
+                    $reading = Get-LambekGeneralReading -Request $asked
+                    if ($reading -and $reading.Kind -eq 'statement' -and $reading.Agent -eq 'speaker' -and -not ($reading.PSObject.Properties['Negated'] -and $reading.Negated)) { $ours = $true }
+                    else { $reading = $null }
+                }
+            }
         }
     }
     if (-not $reading) { return $null }
+    # (us said by a pronoun its treebanks tag so, "wir", "noi": everyone told about too)
+    if (-not $ours -and @(@($general['What']) + @($general['WhatObject']) | Where-Object { $_ }).Count -eq 0) {
+        $model = Get-LambekFormModel -Language $Request.Language
+        if ($model) { $ours = @(@($model.Read([string[]] @($rest))) | Where-Object { "$($_.Upos)" -eq 'PRON' -and "|$($_.Feats)|" -match '\|Person=1\|' -and "|$($_.Feats)|" -match '\|Number=Plur\|' -and "|$($_.Feats)|" -notmatch '\|Poss=Yes\|' }).Count -gt 0 }
+        # (or one of the words learned for the one who speaks that is none of those learned for him alone, as treebanks
+        # that do not tag the number of "we" have it)
+        if (-not $ours) {
+            $alone = @((Get-LambekCategoryVocabulary -Language $Request.Language).Data['Speaker'] | Where-Object { $_ } | ForEach-Object { ConvertTo-LambekNormalizedText -Text "$_" })
+            $ours = $alone.Count -gt 0 -and @($rest | Where-Object { (ConvertTo-LambekNormalizedText -Text "$_") -in @($general['Speakers']) -and (ConvertTo-LambekNormalizedText -Text "$_") -notin $alone }).Count -gt 0
+        }
+    }
     # "nous", "we": everyone told about, added up
     $holder = $reading.Agent
-    if ($holder -eq 'speaker' -and @($rest | Where-Object { $_ -in @($general['Together']) }).Count -gt 0) { $holder = 'all'; $sum = $true }
+    if ($holder -eq 'speaker' -and ($ours -or @($rest | Where-Object { $_ -in @($general['Together']) }).Count -gt 0)) { $holder = 'all'; $sum = $true }
     [pscustomobject]@{
         Kind      = 'count'
         All       = $false

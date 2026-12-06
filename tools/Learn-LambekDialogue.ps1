@@ -162,6 +162,14 @@ if ($my) {
     $myLemma = $model.LemmaFor($my, @($model.Tags[$my])[0])
     $general['Mine'] = & $plain @($lists['Owners'] | Where-Object { $model.LemmaFor($_, @($model.Tags[$_])[0]) -eq $myLemma })
 }
+# (and the words that say the one spoken to has it, "dein", "tuo": the forms of the one met the most often where English
+# says "your", among the words that say whose; some treebanks do not tag their person either)
+$your = [LambekDialogueWords]::Aligned($englishSide, $otherSide, 'your', [string[]] $lists['Owners'], 20, 12)
+$general['Yours'] = @()
+if ($your) {
+    $yourLemma = $model.LemmaFor($your, @($model.Tags[$your])[0])
+    $general['Yours'] = & $plain @($lists['Owners'] | Where-Object { $model.LemmaFor($_, @($model.Tags[$_])[0]) -eq $yourLemma })
+}
 $general['Speakers'] = & $plain $lists['Speakers']
 $general['Addressee'] = & $plain $lists['Addressee']
 $general['Pronouns'] = & $plain $lists['Pronouns']

@@ -151,6 +151,18 @@ function ConvertTo-LambekOtherSideLearned {
     for ($i = 0; $i -lt $words.Count; $i++) {
         $upos = "$($tags[$i].Upos)"
         $feats = "|$($tags[$i].Feats)|"
+        # (a word that says the speaker has it, learned where English says "my" (General.Mine), in a language whose
+        # treebanks do not tag its person, "mio", "meu": the word learned where it says "your" (General.Yours), or the
+        # form of its lemma the dictionary of the language gives, of the same gender and number: "minha" is "tua")
+        if (-not $Back -and $upos -eq 'DET' -and $feats -notmatch '\|Person=') {
+            $general = (Get-LambekLexicon -Language $Language).Dialogue['General']
+            if ($general -and (ConvertTo-LambekNormalizedText -Text $words[$i].Value) -in @($general['Mine'] | Where-Object { $_ } | ForEach-Object { ConvertTo-LambekNormalizedText -Text "$_" })) {
+                $made = Select-LambekOtherOwner -Model $model -Language $Language -Yours @($general['Yours'] | Where-Object { $_ }) -Feats $feats
+                if (-not $made) { return $null }
+                $changes.Add(@($i, $made))
+                continue
+            }
+        }
         if ($upos -in 'PRON', 'DET' -and $feats -match "\|Person=$from\|") {
             $subject = $upos -eq 'PRON' -and ($feats -match '\|Case=([\w,]*\b)?Nom\b' -or $feats -notmatch '\|Case=') -and $feats -notmatch '\|(Poss=Yes|Clitic=Yes|Reflex=Yes)\|'
             if ($subject) {
@@ -177,6 +189,34 @@ function ConvertTo-LambekOtherSideLearned {
                 $either = @(@($tagged) + @($mine) | Select-Object -Unique).Count
                 $like = $(if ($either -gt 0) { $both / $either } else { 0 })
                 if ($like -gt $score -or ($like -eq $score -and [string]::CompareOrdinal($candidate, $best) -lt 0)) { $best = $candidate; $score = $like }
+            }
+            # (none its treebanks saw so, as they seldom speak to anyone: the form so of the lemma of one of those words
+            # that is of the same kind for him, as the lemmas like it make it, "dein" of "deinen", as "mein" of "meinen")
+            if (-not $best) {
+                $want = $wanted.Substring($upos.Length + 1)
+                foreach ($candidate in $candidates) {
+                    foreach ($tag in @(& $seen $candidate)) {
+                        if ($tag -notlike "$upos|*" -or "|$tag|" -notmatch "\|Person=$to\|" -or (("|$tag|" -match '\|Poss=Yes\|') -ne ($feats -match '\|Poss=Yes\|'))) { continue }
+                        $how = ''
+                        $made = @($model.Inflect($model.LemmaFor($candidate, $tag), $upos, $want, [ref] $how) | Where-Object { $_ })
+                        if ($made.Count -gt 0 -and $how -in 'seen', 'like', 'bridged') { $best = "$($made[0])"; break }
+                    }
+                    if ($best) { break }
+                }
+            }
+            # (nor one made so: the ending this word has after its own lemma, put after the lemma of the other's, "meine"
+            # is "mein" and "e", so "deine")
+            if (-not $best -and $feats -match '\|Poss=Yes\|') {
+                $own = "$($tags[$i].Lemma)".ToLowerInvariant()
+                $form = $words[$i].Value.ToLowerInvariant()
+                if ($own -and $form.StartsWith($own)) {
+                    foreach ($candidate in $candidates) {
+                        $tag = @(& $seen $candidate | Where-Object { "$_" -like "$upos|*" -and "|$_|" -match "\|Person=$to\|" -and "|$_|" -match '\|Poss=Yes\|' } | Select-Object -First 1)
+                        if ($tag.Count -eq 0) { continue }
+                        $theirLemma = "$($model.LemmaFor($candidate, $tag[0]))".ToLowerInvariant()
+                        if ($theirLemma -and $theirLemma -ne $own) { $best = $theirLemma + $form.Substring($own.Length); break }
+                    }
+                }
             }
             if (-not $best) { return $null }
             # (written as the treebanks write it, with its accent: "tu" learned is "tu" written)
@@ -309,11 +349,42 @@ function Test-LambekSaidBack {
     $plain = { param($text) ((ConvertTo-LambekNormalizedText -Text "$text") -replace '[^\p{L}\p{N}\\/:._-]+', ' ').Trim() }
     $general = (Get-LambekLexicon -Language $language).Dialogue['General']
     # "your sister" said back is "my sister" told: whose it is changes side, the rest must not
-    $owner = { param($text) (((& $plain $text) -split ' ') | ForEach-Object { if ($_ -in @($general['Owners'])) { '@' } else { $_ } }) -join ' ' }
+    # (a word that says whose is one its language learned, or a form of the same lemma, as its forms model or its
+    # dictionary reads it: "deine" of "deinen", "tua" of "teu")
+    $forms = Get-LambekFormModel -Language $language
+    $ownerLemmas = @(if ($forms) {
+            foreach ($word in @($general['Owners'])) { $tags = $null; if ($word -and $forms.Tags.TryGetValue("$word", [ref] $tags) -and @($tags).Count -gt 0) { ([string] $forms.LemmaFor("$word", @($tags)[0])).ToLowerInvariant() } }
+        })
+    $isOwner = {
+        param($word)
+        if ($word -in @($general['Owners'])) { return $true }
+        if (-not $forms -or $ownerLemmas.Count -eq 0) { return $false }
+        $entries = $null
+        if ($forms.Lexicon -and $forms.Lexicon.TryGet($word, [ref] $entries)) {
+            if (@(@($entries) | Where-Object { "$($_.Upos)" -eq 'DET' -and ([string] $_.Lemma).ToLowerInvariant() -in $ownerLemmas }).Count -gt 0) { return $true }
+        }
+        return $false
+    }
+    $owner = { param($text) (((& $plain $text) -split ' ') | ForEach-Object { if (& $isOwner $_) { '@' } else { $_ } }) -join ' ' }
     try { $request = ConvertTo-LambekRequest -Text $Sentence -Language $language } catch { return $false }
 
     if ("$($Fact.Action)".StartsWith('verb:')) {
         $reading = Get-LambekGeneralReading -Request $request -Listener
+        # (a word that says whose that the grammar of the language never met, "deine": read with the one told in its
+        # place, as whose it is is compared apart)
+        if (-not $reading) {
+            $told = @([regex]::Matches("$($Fact.Text)", '\p{L}+') | ForEach-Object Value | Where-Object { & $isOwner (& $plain $_) })
+            $said = @([regex]::Matches($Sentence, '\p{L}+') | Where-Object { & $isOwner (& $plain $_.Value) })
+            if ($told.Count -gt 0 -and $told.Count -eq $said.Count) {
+                $swapped = $Sentence
+                for ($k = $said.Count - 1; $k -ge 0; $k--) {
+                    $with = $told[$k]
+                    if ($said[$k].Value -cmatch '^\p{Lu}') { $with = $with.Substring(0, 1).ToUpperInvariant() + $with.Substring(1) } else { $with = $with.ToLowerInvariant() }
+                    $swapped = $swapped.Substring(0, $said[$k].Index) + $with + $swapped.Substring($said[$k].Index + $said[$k].Length)
+                }
+                try { $reading = Get-LambekGeneralReading -Request (ConvertTo-LambekRequest -Text $swapped -Language $language) -Listener } catch { $reading = $null }
+            }
+        }
         if (-not $reading -or $reading.Kind -ne 'statement') { return $false }
         if ("verb:$(& $plain $reading.Verb)" -ne (& $plain $Fact.Action)) { return $false }
         if ($reading.Agent -ne $Fact.Agent) { return $false }
@@ -335,4 +406,36 @@ function Test-LambekSaidBack {
     if (-not (Test-LambekSameEntity -Before $told -After $request) -or -not (Test-LambekSameEntity -Before $request -After $told)) { return $false }
     $verbs = @((Get-LambekAction -Id $Fact.Action).Action.Verbs)
     return @($request.Words | Where-Object { $_ -in $verbs }).Count -gt 0
+}
+
+function Select-LambekOtherOwner {
+    param([object] $Model, [string] $Language, [string[]] $Yours, [string] $Feats)
+
+    # The word that says the one spoken to has it, of the gender and number of the one it replaces: one learned for it
+    # its treebanks saw so, else a form of the same lemma the dictionary of the language gives so (read once). Nothing
+    # when there is none
+    $gender = $(if ($Feats -match '\|Gender=(\w+)\|') { $Matches[1] } else { '' })
+    $number = $(if ($Feats -match '\|Number=(\w+)\|') { $Matches[1] } else { '' })
+    $fits = { param($with) (-not $gender -or "|$with|" -match "\|Gender=$gender\|") -and (-not $number -or "|$with|" -match "\|Number=$number\|") }
+    $lemmas = [System.Collections.Generic.List[string]]::new()
+    foreach ($word in $Yours) {
+        $tags = $null
+        if (-not $Model.Tags.TryGetValue($word, [ref] $tags) -or @($tags).Count -eq 0) { continue }
+        if (@(@($tags) | Where-Object { "$_" -like 'DET|*' -and (& $fits $_) }).Count -gt 0) { return $word }
+        $lemmas.Add(([string] $Model.LemmaFor($word, @($tags)[0])).ToLowerInvariant())
+    }
+    if (-not $Model.Lexicon -or $lemmas.Count -eq 0) { return $null }
+    if ($null -eq $script:OtherOwners) { $script:OtherOwners = @{} }
+    $key = "$Language|$($lemmas -join ',')|$gender|$number"
+    if (-not $script:OtherOwners.ContainsKey($key)) {
+        $found = $null
+        foreach ($pair in $Model.Lexicon.Forms.GetEnumerator()) {
+            foreach ($entry in @($pair.Value)) {
+                if ("$($entry.Lemma)".ToLowerInvariant() -in $lemmas -and "$($entry.Upos)" -in 'DET', 'PRON' -and "|$($entry.Feats)|" -match '\|Gender=' -and (& $fits "$($entry.Feats)")) { $found = $pair.Key; break }
+            }
+            if ($found) { break }
+        }
+        $script:OtherOwners[$key] = $found
+    }
+    return $script:OtherOwners[$key]
 }

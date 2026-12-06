@@ -260,7 +260,9 @@ with (`tools/Learn-LambekDialogue.ps1`, Native/DialogueWords.cs), nothing in it 
 - The words that say whose (General.Owners): the words its treebanks tag most often as determiners that say whose
   (Poss=Yes); where none is tagged so, the pronouns that say whose (Dutch "mijn", "jouw"), which are said before a noun
   as the others are (added to General.Determiners). Those that say the one who speaks has it ("mein", "mio":
-  General.Mine): the forms of the one met the most often where English says "my", among the owners, with the same lemma.
+  General.Mine): the forms of the one met the most often where English says "my", among the owners, with the same lemma;
+  those that say the one spoken to has it ("deinen", "tuo": General.Yours), the same where English says "your" (added
+  on 5 December 2026 with that one step of tools/Learn-LambekDialogue.ps1, the rest of the files unchanged).
 - The verb that says one has something ("haben", "tener", "avere", "ter", "hebben": Problems.Have): the one met the
   most often where English says "have", among the words its treebanks tag as verbs or as verbs that help, kept as its
   lemma.

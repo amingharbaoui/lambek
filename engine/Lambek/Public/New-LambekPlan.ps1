@@ -328,6 +328,20 @@ function New-LambekPlan {
                 return $reply
             }
 
+            # Nothing read, but a question the language asks of one ("Es Heidi una cabra?", "Heidi ist eine Ziege?"), as its
+            # treebanks read it, about what nobody told: it is not known, and it is said so, never "I did not understand"
+            # (a question about what was told is answered from it where the language has the words to: Get-LambekToldAnswer)
+            $recalls = $plan.Steps.Count -eq 1 -and $plan.Steps[0].Asked -and (Get-LambekLexicon -Language $plan.Steps[0].Language).Dialogue.Say['Recalled']
+            if (-not $NoRecall -and $clauses.Count -eq 1 -and $plan.Steps.Count -eq 1 -and -not ($plan.Steps[0].Action -or $plan.Steps[0].Guess -or $plan.Steps[0].Statement -or $recalls)) {
+                # (small talk keeps its own answer: "je suis incognito la ?")
+                $asking = $(if (-not (Get-LambekTalk -Text $Text -Language $plan.Steps[0].Language)) { Get-LambekCategoryAsking -Text $Text -Language $plan.Steps[0].Language })
+                if ($asking) {
+                    $reply = ConvertTo-LambekReplyPlan -Text $Text -Language $plan.Steps[0].Language -Reply $asking -Spoken
+                    $reply.Trace = $trace.ToArray()
+                    return $reply
+                }
+            }
+
             # What the user told stays with the conversation
             if (-not $NoRecall) { Add-LambekTold -Plan $plan }
 
@@ -433,4 +447,19 @@ function Test-LambekFileObject {
         }
     }
     return $false
+}
+
+function Get-LambekCategoryAsking {
+    param([string] $Text, [string] $Language)
+
+    # "I do not know", in the language, for a single sentence its reader of rules reads as a question of whether one is
+    # or does something (askis, askdoes...); nothing for any other
+    if (-not $Language -or -not (Get-LambekCategoryVocabulary -Language $Language)) { return $null }
+    $sentences = @(Split-LambekCategorySentence -Text $Text -Language $Language)
+    if ($sentences.Count -ne 1 -or -not $sentences[0].Question) { return $null }
+    $read = Read-LambekCategorySentence -Sentence $sentences[0].Text -Language $Language -Question
+    if (-not $read -or "$($read.Kind)" -notlike 'ask*') { return $null }
+    $say = (Get-LambekLexicon -Language $Language).Dialogue.Say
+    if (-not $say -or -not $say['NotKnown']) { return $null }
+    return "$($say['NotKnown'])"
 }

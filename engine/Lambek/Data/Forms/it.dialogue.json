@@ -475,6 +475,11 @@
         "miei",
         "mio"
       ],
+      "Yours": [
+        "tua",
+        "tuo",
+        "tuoi"
+      ],
       "Logic": {
         "static": [],
         "copula": [],

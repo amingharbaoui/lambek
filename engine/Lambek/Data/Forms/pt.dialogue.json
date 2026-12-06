@@ -443,6 +443,9 @@
         "minha",
         "minhas"
       ],
+      "Yours": [
+        "teu"
+      ],
       "Logic": {
         "static": [],
         "copula": [],

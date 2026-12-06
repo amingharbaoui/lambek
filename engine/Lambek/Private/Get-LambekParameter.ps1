@@ -108,6 +108,23 @@ function Get-LambekParameter {
         foreach ($place in $places) { $place.Used = $true }
     }
 
+    # A path to one file names its folder and the file, for an action that takes a file name: "C:\Temp\notes.txt" is
+    # the file notes.txt in C:\Temp (a last part that ends with an extension the machine knows), never a folder
+    $named = @($Action.Parameters | Where-Object { $_.ContainsKey('Entities') -and 'filename' -in @($_.Entities) } | Select-Object -First 1)
+    if ($named.Count -eq 1 -and -not $values.Contains($named[0].Name)) {
+        foreach ($name in @($usedBy.Keys)) {
+            if ($usedBy[$name].Type -ne 'path' -or $values[$name] -isnot [string]) { continue }
+            $parts = [regex]::Match([string] $values[$name], '^(?<parent>.*?[\\/]?)[\\/](?<leaf>[^\\/]+\.(?<extension>[A-Za-z0-9]{1,8}))$')
+            if (-not $parts.Success -or -not $parts.Groups['parent'].Value -or -not (Test-LambekKnownExtension -Extension ".$($parts.Groups['extension'].Value)")) { continue }
+            $parent = $parts.Groups['parent'].Value
+            # (a root keeps its separator: "C:\")
+            if ($parent -match '^[A-Za-z]:$') { $parent += '\' }
+            $values[$name] = $parent
+            $values[$named[0].Name] = $parts.Groups['leaf'].Value
+            break
+        }
+    }
+
     # Free text: words the grammar does not know fill a text parameter ("search notes for budget")
     $freeParameters = @($Action.Parameters | Where-Object { $_.ContainsKey('Free') -and $_.Free -and -not $values.Contains($_.Name) })
     if ($freeParameters.Count -gt 0) {

@@ -2953,7 +2953,20 @@ function Resolve-LambekCategoryMessage {
             & $proof $support $concluded $verdict
             return [pscustomobject]@{ Language = $Language; Reply = ($lines -join "`n"); Facts = $facts; Settled = $true }
         }
-        if ($sentence) { $lines.Add(($data[$answer] -f $sentence)) }
+        if ($sentence) {
+            # (a sentence of its own after the word that answers, "Ja. Dein Hund ist schwarz.", opens with a capital)
+            # (and after a colon, a word that is no name, as its treebanks write it, small: "Oui : votre chien est un berger")
+            $opening = "$(("$($data[$answer])" -split '\{0\}')[0])"
+            if ($opening -match '[.!?]\s*$') { $sentence = $sentence.Substring(0, 1).ToUpperInvariant() + $sentence.Substring(1) }
+            elseif ($opening -match ':\s*$' -and $sentence -cmatch '^\p{Lu}\p{Ll}') {
+                $model = Get-LambekFormModel -Language $Language
+                $tags = $null
+                $first = @($sentence -split '\s+')[0].ToLowerInvariant()
+                if ($model -and $model.Tags.TryGetValue($first, [ref] $tags) -and @(@($tags) | Where-Object { "$_" -like 'PROPN|*' }).Count -eq 0 -and
+                    @(@($tags) | Where-Object { "$_" -like 'DET|*' -or "$_" -like 'PRON|*' }).Count -gt 0) { $sentence = $sentence.Substring(0, 1).ToLowerInvariant() + $sentence.Substring(1) }
+            }
+            $lines.Add(($data[$answer] -f $sentence))
+        }
         elseif ($answer -eq 'No' -and $ask.Kind -eq 'asksome') { $lines.Add($data['NoneThere']) }
         else { $lines.Add($data["$($answer)Short"]) }
         & $because $support

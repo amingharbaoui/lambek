@@ -121,6 +121,9 @@ function New-LambekIntentCard {
         if ($statement -and ("$($request.Original)".TrimEnd() -match '\?$' -or $opens)) {
             $statement = $null
             $act = [pscustomobject]@{ Kind = 'Question'; Rule = 'mark'; Say = $lexicon.Dialogue.Say['Question']; Subject = $null }
+            # (what it tells is what it asks, asked of what was told: "Heidi est une chevre ?" is "est-ce que Heidi est
+            # une chevre ?", answered yes, no, or that nobody told it)
+            if ($general -and $general.Kind -eq 'statement' -and "$($request.Original)".TrimEnd() -match '\?$') { $recall = ConvertTo-LambekGeneralAsked -Reading $general -Request $request }
         }
         $selection = [pscustomobject]@{ Status = 'Unknown'; Best = $null; Ranked = @(); Integrity = $null }
         $best = $null

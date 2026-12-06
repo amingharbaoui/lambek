@@ -385,6 +385,9 @@
       "Mine": [
         "mijn"
       ],
+      "Yours": [
+        "uw"
+      ],
       "Logic": {
         "static": [],
         "copula": [],

@@ -24,6 +24,17 @@ function Get-LambekLanguage {
     # less than a word of evidence, as the chat weighs it; without them, a word some language holds)
     $evidence = $(if ($Forms) { $best -gt ($scores.Values | Measure-Object -Minimum).Minimum } else { $best -gt 0 })
     $winners = @($scores.Keys | Where-Object { $scores[$_] -gt $best - 1 })
+    # (a winner by no more than a small word over the language the chat is in wins only if the forms of its language,
+    # learned from its treebanks, hold at least as many words of the sentence: "Cuantos gatos tenemos en total ?" in a
+    # chat in Spanish is not French for "en" and "total")
+    if ($evidence -and $winners.Count -eq 1 -and $script:LanguageHint -and $script:LanguageHint -ne $winners[0] -and $scores.Contains($script:LanguageHint) -and
+        $scores[$script:LanguageHint] -ge $best - 2) {
+        $written = @($(if ($Text) { "$Text" -split '[^\p{L}]+' } else { $Tokens }) | Where-Object { $_ } | ForEach-Object { $_.ToLowerInvariant() })
+        $hinted = Get-LambekFormModel -Language $script:LanguageHint
+        $won = Get-LambekFormModel -Language $winners[0]
+        if ($hinted -and $won -and $written.Count -gt 0 -and
+            @($written | Where-Object { $hinted.Knows($_) }).Count -gt @($written | Where-Object { $won.Knows($_) }).Count) { return $script:LanguageHint }
+    }
     if ($evidence -and $winners.Count -eq 1) { return $winners[0] }
     # A tie with the language the chat is in: the chat's ("ma tante a 9 poules", in a chat in French, is not Italian
     # because "tante" is also an Italian word)

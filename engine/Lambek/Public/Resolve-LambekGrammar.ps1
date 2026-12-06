@@ -39,8 +39,24 @@ function Resolve-LambekGrammar {
         $typedWords = [System.Collections.Generic.List[object]]::new()
         $unknown = [System.Collections.Generic.List[string]]::new()
 
+        # (a word the treebanks of the language read here as a particle before a verb is no word of the packs: the
+        # "to" of "I want to delete", not the "to" of "copy them to D:\")
+        $particles = [System.Collections.Generic.HashSet[int]]::new()
+        $forms = Get-LambekFormModel -Language $language
+        if ($forms -and $Request.Words.Count -gt 1) {
+            $read = @($forms.Read([string[]] @($Request.Words)))
+            if ($read.Count -eq $Request.Words.Count) {
+                for ($i = 0; $i + 1 -lt $read.Count; $i++) {
+                    # (a value taken out of the sentence, "_path_", is no verb, whatever the tagger reads it as)
+                    if ($Request.Words[$i + 1] -match '^_[a-z]+_$') { continue }
+                    if ("$($read[$i].Upos)" -eq 'PART' -and "$($read[$i + 1].Upos)" -in 'VERB', 'AUX' -and "|$($read[$i + 1].Feats)|" -match '\|VerbForm=Inf\|') { [void] $particles.Add($i) }
+                }
+            }
+        }
+
         for ($position = 0; $position -lt $Request.Words.Count; $position++) {
             $word = $Request.Words[$position]
+            if ($particles.Contains($position)) { continue }
             if ($grammar.Words.ContainsKey($word)) {
                 $typedWords.Add([pscustomobject]@{ Word = $word; Position = $position; Candidates = $grammar.Words[$word].ToArray() })
             }

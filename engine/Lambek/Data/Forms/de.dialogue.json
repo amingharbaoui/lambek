@@ -507,6 +507,9 @@
         "meiner",
         "meines"
       ],
+      "Yours": [
+        "deinen"
+      ],
       "Logic": {
         "static": [],
         "copula": [],

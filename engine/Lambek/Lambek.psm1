@@ -138,6 +138,8 @@ $script:CategoryWords = $null
 $script:LogicWords = $null
 $script:DialogueWords = $null
 $script:PlainForms = $null
+# The word for the one spoken to having something, by language, lemma, gender and number (Select-LambekOtherOwner)
+$script:OtherOwners = $null
 $script:CategorySupport = $null
 $script:CategoryResolving = $false
 $script:CategoryMessage = $null

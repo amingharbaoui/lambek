@@ -1,8 +1,8 @@
 {
-  "Version": "1.0",
-  "Description": "Free messages for evaluating Lambek as a conversational system, sent as the app sends them. Each case is a conversation of its own. Expect.Reply is answer (Contains: every item must appear, alternatives split by |; Avoid: none may appear), abstain (Lambek must say it does not understand or does not know, or say one of Accept), or action (a ready plan with that action). The test split is frozen: TestHash is the hash of its cases, never edit them while working on Lambek. The fresh split holds messages written for one step and never looked at while working on it: measured once at the end of the step, they then join the calibration split, and new fresh messages are written for the next step.",
+  "Version": "1.1",
+  "Description": "Free messages for evaluating Lambek as a conversational system, sent as the app sends them. Each case is a conversation of its own. Expect.Reply is answer (Contains: every item must appear, alternatives split by |; Avoid: none may appear), abstain (Lambek must say it does not understand or does not know, or say one of Accept), or action (a ready plan with that action). The test split is frozen: TestHash is the hash of its cases, never edit them while working on Lambek. The fresh split holds messages written for one step and never looked at while working on it: measured once at the end of the step, they then join the calibration split, and new fresh messages are written for the next step. Version 1.1 added a file named with its whole path, to delete or move, and an order said after \"I want to\", to both splits, the test ones written before they were run.",
   "Now": "2026-10-19T12:00:00",
-  "TestHash": "e4029ddad8748556de63bcceadbca8497b9edef33bf0c77119e515d8f3ec3702",
+  "TestHash": "09dc450f5b3cc2618434090b30102cf8ccedc58682f69d599cbfe4a0e7d342b6",
   "Cases": [
     {
       "Id": "M001",
@@ -5013,6 +5013,94 @@
         "Reply": "answer",
         "Contains": [
           "pacific"
+        ]
+      }
+    },
+    {
+      "Id": "P001",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "order",
+        "file-path"
+      ],
+      "Text": "I want to delete the file C:\\Temp\\notes.txt.",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete"
+      }
+    },
+    {
+      "Id": "P002",
+      "Split": "calibration",
+      "Language": "fr",
+      "Tags": [
+        "order",
+        "file-path"
+      ],
+      "Text": "Supprime le fichier C:\\Temp\\notes.txt",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete"
+      }
+    },
+    {
+      "Id": "P003",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "order",
+        "want-to"
+      ],
+      "Text": "Actually I want to delete the file notes.txt.",
+      "Expect": {
+        "Reply": "abstain",
+        "Avoid": [
+          "copy"
+        ]
+      }
+    },
+    {
+      "Id": "P004",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "order",
+        "file-path"
+      ],
+      "Text": "I want to move the file D:\\Docs\\plan.pdf to E:\\Backup",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.move"
+      }
+    },
+    {
+      "Id": "P005",
+      "Split": "test",
+      "Language": "fr",
+      "Tags": [
+        "order",
+        "file-path"
+      ],
+      "Text": "Je veux supprimer le fichier D:\\Docs\\vieux.docx",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete"
+      }
+    },
+    {
+      "Id": "P006",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "order",
+        "want-to"
+      ],
+      "Text": "I want to delete the file report.pdf",
+      "Expect": {
+        "Reply": "abstain",
+        "Avoid": [
+          "copy"
         ]
       }
     }
