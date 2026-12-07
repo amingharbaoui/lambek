@@ -828,7 +828,9 @@ function Find-LambekCategoryTakenBack {
             if (-not $script:CategoryCircles.ContainsKey($circle)) {
                 $script:CategoryCircles[$circle] = $dictionary.Under($pair[0], $pair[1], $Language, 'n', $script:CategoryCircleSenses, $script:CategoryCircleHops)
             }
-            if ($script:CategoryCircles[$circle] -gt 0) { return $true }
+            # (a kind near the other, as the dictionary ranks kinds: "chien" is an "animal" two steps up; a "chat" is
+            # no "groupe", five steps up through a sense of each that nobody means here)
+            if ($script:CategoryCircles[$circle] -gt 0 -and $script:CategoryCircles[$circle] -le $script:CategoryCorrectionHops) { return $true }
         }
         return $false
     }
@@ -915,7 +917,8 @@ function ConvertTo-LambekCategoryList {
     if ($list.Index -eq 0) {
         $model = Get-LambekFormModel -Language $Language
         if (-not $model) { return $Text }
-        $tags = @($model.Read([string[]] @(($Text -replace ',', ' ').Trim() -split '\s+')))
+        # (read with its commas, as it was written: "Rex Rudi" without its comma reads as a noun before a name)
+        $tags = @($model.ReadText($Text))
         if ($tags.Count -eq 0 -or "$($tags[0].Upos)" -ne 'PROPN') { return $Text }
     }
     $names = [regex]::Replace($list.Groups['names'].Value, '\s*,\s*', " $($list.Groups['join'].Value) ")
@@ -1820,7 +1823,9 @@ function Get-LambekCategoryLemma {
     $dictionary = Get-LambekDictionary -Language $Language
     if ($dictionary -and $Word -match '^\p{L}+(?:-\p{L}+)*$') {
         $known = @($dictionary.Lemmas($Word, $Language))
-        $plain = { param($entry) ConvertTo-LambekNormalizedText -Text "$($entry.Lemma)" }
+        # (its joined letters written apart, as the dictionary may write a lemma: "oeil" for "oeil" written joined and
+        # for "yeux", one kind)
+        $plain = { param($entry) (ConvertTo-LambekNormalizedText -Text "$($entry.Lemma)").Replace([string] [char] 0x0153, 'oe').Replace([string] [char] 0x00E6, 'ae') }
         if ($Verb) {
             $not = @((Get-LambekCategoryVocabulary -Language $Language).Data['NotVerbs'])
             $found = @($known | Where-Object { $_.Pos -eq 'v' -and (& $plain $_) -notin $not } | Select-Object -First 1)

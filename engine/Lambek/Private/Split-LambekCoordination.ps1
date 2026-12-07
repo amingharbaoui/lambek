@@ -44,6 +44,9 @@ function Split-LambekCoordination {
             return , [string[]] @($Text)
         }
     }
+    # (a list of names, "Rex, Rudi e Bello": its commas say the word that joins the last two, before anything is cut,
+    # so "Rex, Rudi" is never read as one)
+    if ($request.Language -in @(Get-LambekAvailableLanguage)) { $Text = ConvertTo-LambekCategoryList -Text $Text -Language $request.Language }
     $words = (@($joining) | ForEach-Object { [regex]::Escape($_) }) -join '|'
     $match = [regex]::Match($Text, "(?i)\s*,?\s+(?:$words)\s+")
     if (-not $match.Success) { return , [string[]] @($Text) }

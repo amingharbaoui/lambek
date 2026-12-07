@@ -211,8 +211,9 @@ function ConvertTo-LambekOtherSideLearned {
             }
         }
         # (turned back, a form of the word learned where English says "your" that its treebanks never met, "Dein",
-        # "Deine": the word learned where it says "my", of the same gender and number, "Mein", "Meine")
-        if ($Back -and $feats -notmatch '\|Person=' -and $upos -notin 'VERB', 'AUX', 'PUNCT') {
+        # "Deine", or read as of someone else, "Deine" as "seine": the word learned where it says "my", of the same
+        # gender and number, "Mein", "Meine")
+        if ($Back -and $feats -notmatch "\|Person=$from\|" -and $upos -notin 'VERB', 'AUX', 'PUNCT') {
             $general = (Get-LambekLexicon -Language $Language).Dialogue['General']
             $yours = @($general['Yours'] | Where-Object { $_ })
             if ($general -and $yours.Count -gt 0 -and @($general['Mine'] | Where-Object { $_ }).Count -gt 0) {
@@ -224,9 +225,11 @@ function ConvertTo-LambekOtherSideLearned {
                     $as = $feats
                     if ($as -notmatch '\|Gender=' -and $i + 1 -lt $tags.Count) { $as = "|$($tags[$i + 1].Feats)|" }
                     $made = Select-LambekOtherOwner -Model $model -Language $Language -Yours @($general['Mine'] | Where-Object { $_ }) -Feats $as
-                    if (-not $made) { return $null }
-                    $changes.Add(@($i, $made))
-                    continue
+                    # (none found: the word is left to what follows, which may know it otherwise)
+                    if ($made) {
+                        $changes.Add(@($i, $made))
+                        continue
+                    }
                 }
             }
         }

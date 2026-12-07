@@ -1650,14 +1650,18 @@ public class LambekForms
         if (form.Length < 2 || !char.IsUpper(form[0]) || reading.Upos == "PROPN" || reading.Upos == "NUM" || reading.Upos == "PUNCT") return;
         if (form.Skip(1).Any(char.IsUpper) || !form.All(char.IsLetter)) return;
         string lower = form.ToLowerInvariant();
+        // (or a word its treebanks wrote as a name more often than as anything else: "Nils", "Sara", though English
+        // has "nils" and Portuguese "sara"; never "Will", far more often a verb)
+        long[] written = NameCounts(lower);
+        bool mostlyName = written != null && written[0] > written[1];
         string[] tags;
-        if (Tags.TryGetValue(lower, out tags) && tags.Any(t => !t.StartsWith("PROPN|", StringComparison.Ordinal))) return;
+        if (!mostlyName && Tags.TryGetValue(lower, out tags) && tags.Any(t => !t.StartsWith("PROPN|", StringComparison.Ordinal))) return;
         LambekLexiconEntry[] entries;
-        if (Lexicon != null && ((Lexicon.TryGet(form, out entries) && entries.Any(e => e.Upos != "PROPN")) || (Lexicon.TryGet(lower, out entries) && entries.Any(e => e.Upos != "PROPN")))) return;
-        if (Learned.ContainsKey(lower)) return;
+        if (!mostlyName && Lexicon != null && ((Lexicon.TryGet(form, out entries) && entries.Any(e => e.Upos != "PROPN")) || (Lexicon.TryGet(lower, out entries) && entries.Any(e => e.Upos != "PROPN")))) return;
+        if (!mostlyName && Learned.ContainsKey(lower)) return;
         // (nor a word of the dictionary of the language, written with a capital at the head of a sentence or of a
         // title: "Disclaimer", "Jordanian")
-        if (Dictionary != null)
+        if (!mostlyName && Dictionary != null)
         {
             try { if (Dictionary.Lemmas(Bare(form), Language).Length > 0) return; } catch (Exception) { return; }
         }
@@ -1668,6 +1672,31 @@ public class LambekForms
         reading.Lemma = form;
         reading.Analogous = false;
         reading.Doubt = false;
+    }
+
+    // How often the treebanks wrote a word (in small letters) as a name, and as anything else; null when never
+    Dictionary<string, long[]> nameCounts;
+    long[] NameCounts(string lower)
+    {
+        if (nameCounts == null)
+        {
+            Dictionary<string, long[]> counts = new Dictionary<string, long[]>(StringComparer.Ordinal);
+            foreach (KeyValuePair<string, SortedDictionary<string, int>> paradigm in Paradigms)
+            {
+                string upos = paradigm.Key.Split('\t')[0];
+                if (upos == "PUNCT" || upos == "NUM" || upos == "SYM" || upos == "X") continue;
+                foreach (KeyValuePair<string, int> seen in paradigm.Value)
+                {
+                    string key = seen.Key.ToLowerInvariant();
+                    long[] n;
+                    if (!counts.TryGetValue(key, out n)) counts[key] = n = new long[2];
+                    n[upos == "PROPN" ? 0 : 1] += seen.Value;
+                }
+            }
+            nameCounts = counts;
+        }
+        long[] found;
+        return nameCounts.TryGetValue(lower, out found) ? found : null;
     }
 
     // Whether the language writes its nouns with a capital: most of the nouns of its dictionary have a lemma that starts

@@ -213,6 +213,18 @@ Describe 'A dialogue learned, not written' {
         @{ Language = 'en'; Told = 'Felix is a way.'; Question = 'Is Felix a way?'; Said = 'Yes*Felix is a way*' }
         # (one of a thing said as the lemma, not another word the dictionary lists: "un travail", not "un taf")
         @{ Language = 'fr'; Told = 'Bunny et Nils sont des travaux.'; Question = 'Bunny est-il des travaux ?'; Said = '*un travail*' }
+        # (a correction takes back the kind told before, unless the two are near kinds in the dictionary)
+        @{ Language = 'fr'; Told = 'Tweety est un avion.', 'En fait Tweety est un groupe.'; Question = 'Tweety est-il un avion ?'; Said = 'Je ne peux pas le conclure*' }
+        # ("Deine" read as someone else's is still said back "Meine")
+        @{ Language = 'de'; Told = 'Meine Krankheit ist klein.'; Question = 'Ist meine Krankheit klein?'; Said = 'Ja. Deine Krankheit ist klein.*- Deine Krankheit ist klein*' }
+        # (a name says nothing of the language)
+        @{ Language = 'nl'; Told = 'Ivan is relevant'; Question = 'is Ivan irrelevant?'; Said = 'Nee.*' }
+        # ("yeux" and "oeil" are one kind)
+        @{ Language = 'fr'; Told = 'tous les yeux qui miaulent sont contents', 'Nils est un œil', 'Nils miaule'; Question = 'Nils est-il content ?'; Said = 'Oui*' }
+        # (the name in the middle of a list is one of them)
+        @{ Language = 'pt'; Told = 'Rex, Rudi e Bello são cães', 'todos os cães latem'; Question = 'Rudi late?'; Said = 'Sim. Rudi late.*' }
+        # (a word written as a name more often than as anything else: "Sara")
+        @{ Language = 'pt'; Told = 'Sara acredita que Enzo é preto.'; Question = 'Sara acredita que Enzo é preto?'; Said = 'Sim.*' }
     ) {
         InModuleScope Lambek -Parameters @{ Told = $Told; Question = $Question; Language = $Language } {
             param($Told, $Question, $Language)

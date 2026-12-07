@@ -152,6 +152,9 @@ $script:TimeWords = $null
 # How many meanings of a word the dictionary is asked about, and how far up its kinds are followed
 $script:CategoryCircleSenses = 6
 $script:CategoryCircleHops = 12
+# How far up a kind may be from another for a correction to leave the first told ("en fait Tom est un animal" keeps
+# "Tom est un chien": two steps up; a "chat" is no "groupe", five steps up)
+$script:CategoryCorrectionHops = 4
 $script:CategoryCircles = $null
 # The question Lambek asked in each conversation when it could not conclude, waiting for its answer
 $script:CategoryPending = $null

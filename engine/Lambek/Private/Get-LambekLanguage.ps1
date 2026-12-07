@@ -165,7 +165,19 @@ function Get-LambekLanguageScore {
         }
     }
     if ($known.Count -gt 1) {
+        # (a name says nothing of the language: a word typed with a capital that the texts of some language write as a
+        # name, "Ivan", known to English as a name and not to Dutch, is no English)
+        $names = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        if ($Text) {
+            foreach ($typed in @([regex]::Matches($Text, '\p{Lu}[\p{L}]*') | ForEach-Object Value)) {
+                foreach ($language in $known.Keys) {
+                    $written = $known[$language].PSObject.Properties['Letters']
+                    if ($written -and $written.Value -and $written.Value.IsName($typed)) { [void] $names.Add((ConvertTo-LambekNormalizedText -Text $typed).ToLowerInvariant()); break }
+                }
+            }
+        }
         foreach ($token in $lower) {
+            if ($names.Contains($token)) { continue }
             # (a word the small words of some language hold has said its language above: each word speaks once)
             if (@($languages | Where-Object { & $speaks $_ $token }).Count -gt 0) { continue }
             $likely = @{}
