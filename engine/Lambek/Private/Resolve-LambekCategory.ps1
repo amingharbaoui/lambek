@@ -1529,7 +1529,15 @@ function Find-LambekCategoryReferent {
         if (-not $item -or -not $item.PSObject.Properties['Individual'] -or -not $item.Individual -or "$($item.Individual.Key)" -eq 'speaker') { continue }
         # (the gender and number of what is said of the one: its article, adjective or noun)
         $said = "$($item.Written.Predicate) $($item.Written.Object)".Trim()
-        $theirs = "|" + (@($(if ($said) { $model.ReadText($said) }) | ForEach-Object { "$($_.Feats)" }) -join '|') + "|"
+        # (a noun with the gender its dictionary gives it, when the tagger guessed another: "Passagier" is masculine)
+        $theirs = "|" + (@($(if ($said) { $model.ReadText($said) }) | ForEach-Object {
+                    $feats = "$($_.Feats)"
+                    if ("$($_.Upos)" -eq 'NOUN') {
+                        $given = Get-LambekNounGender -Word "$($_.Form)" -Lemma "$($_.Lemma)" -Language $Language
+                        if ($given) { $feats = $(if ($feats -match 'Gender=\w+') { $feats -replace 'Gender=\w+', "Gender=$given" } else { "$feats|Gender=$given" }) }
+                    }
+                    $feats
+                }) -join '|') + "|"
         $other = @([regex]::Matches($theirs, '\|Gender=(\w+)\|') | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique)
         $plural = @([regex]::Matches($theirs, '\|Number=(\w+)\|') | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique)
         if ($Gender -and $other.Count -eq 1 -and $other[0] -ne $Gender) { continue }
@@ -1819,8 +1827,10 @@ function Get-LambekCategoryLemma {
             if ($found.Count -gt 0) { $lemma = & $plain $found[0] }
         }
         else {
-            $adjectives = @($known | Where-Object { $_.Pos -eq 'a' })
             $nouns = @($known | Where-Object { $_.Pos -eq 'n' })
+            # (a participle is no adjective of a word that is a noun: "peuples" is "peuple", not "peuples" of "peupler",
+            # met here only because accents are left out)
+            $adjectives = @($known | Where-Object { $_.Pos -eq 'a' -and -not ($nouns.Count -gt 0 -and "$($_.Tag)".StartsWith('K')) })
             if ($adjectives.Count -gt 0) {
                 # (the shortest: "grise" is a form of "gris" before it is a word of its own)
                 $lemma = & $plain (@($adjectives | Sort-Object -Stable { "$($_.Lemma)".Length })[0])
@@ -3002,4 +3012,21 @@ function Resolve-LambekCategoryMessage {
     }
     Set-LambekLastProof
     return [pscustomobject]@{ Language = $Language; Reply = ($lines -join "`n"); Facts = $facts }
+}
+
+function Get-LambekNounGender {
+    param([string] $Word, [string] $Lemma, [string] $Language)
+
+    # The gender the dictionary of the language gives a noun (Wiktionary: "Passagier" is masculine), one only; nothing
+    # when it gives none or several
+    $dictionary = Get-LambekDictionary -Language $Language
+    if (-not $dictionary) { return $null }
+    # (as its keys are written, without accents, or in small letters only where they keep a letter: the German word for foot with its sharp s)
+    $found = @($dictionary.Lemmas((ConvertTo-LambekNormalizedText -Text $Word), $Language))
+    if ($found.Count -eq 0) { $found = @($dictionary.Lemmas($Word.ToLowerInvariant(), $Language)) }
+    $genders = @($found |
+            Where-Object { $_.Pos -eq 'n' -and (-not $Lemma -or (ConvertTo-LambekNormalizedText -Text "$($_.Lemma)") -eq (ConvertTo-LambekNormalizedText -Text $Lemma)) } |
+            ForEach-Object { switch -Regex ("$($_.Tag)") { '(^|\.)MASC(\.|$)' { 'Masc' } '(^|\.)FEM(\.|$)' { 'Fem' } '(^|\.)NEUT(\.|$)' { 'Neut' } } } | Select-Object -Unique)
+    if ($genders.Count -eq 1) { return $genders[0] }
+    return $null
 }

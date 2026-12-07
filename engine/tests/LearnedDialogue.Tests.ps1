@@ -193,4 +193,36 @@ Describe 'A dialogue learned, not written' {
             finally { $script:LanguageHint = $null }
         } | Should -BeLike $Said
     }
+
+    It 'reasons the same whatever names and nouns it is told, in <Language>: <Question>' -ForEach @(
+        # (a word with a capital that nothing of the language knows otherwise is a name: "Omar", not the verb "amar")
+        @{ Language = 'pt'; Told = 'Omar é baixo'; Question = 'Omar é alto?'; Said = 'Não.*' }
+        # (a side with no verb is no sentence: "Rex, Rudi" is two names)
+        @{ Language = 'pt'; Told = 'Rex, Rudi e Bello são cães', 'todos os cães latem'; Question = 'Latem?'; Said = 'Sim.*' }
+        # ("zijn" after a name the tagger never met is the verb)
+        @{ Language = 'nl'; Told = 'Rex, Max en Omar zijn honden', 'alle honden blaffen'; Question = 'blaft Omar?'; Said = 'Ja.*' }
+        # ("peuples" is "peuple", not "peupler")
+        @{ Language = 'fr'; Told = 'Rudi est un peuple. Tous les peuples aboient.'; Question = 'Rudi aboie-t-il ?'; Said = 'Oui*' }
+        # (the gender of a noun as its dictionary gives it: "er" is Kurt)
+        @{ Language = 'de'; Told = 'Kurt ist ein Passagier. Er ist groß.'; Question = 'ist Kurt groß?'; Said = 'Ja.*' }
+        # (an adjective before "als" is a comparative, however the tagger read it)
+        @{ Language = 'de'; Told = 'Rex ist dünner als Nils.'; Question = 'Ist Nils dicker als Rex?'; Said = 'Ja.*' }
+        # ("Mein Baum" said back as "Dein Baum", in the proof too)
+        @{ Language = 'de'; Told = 'Mein Baum ist schwarz.'; Question = 'Ist mein Baum schwarz?'; Said = 'Ja. Dein Baum ist schwarz.*- Dein Baum ist schwarz*' }
+        # (an article and the word after it are never one word typed apart: "a way" is not "away")
+        @{ Language = 'en'; Told = 'Felix is a way.'; Question = 'Is Felix a way?'; Said = 'Yes*Felix is a way*' }
+        # (one of a thing said as the lemma, not another word the dictionary lists: "un travail", not "un taf")
+        @{ Language = 'fr'; Told = 'Bunny et Nils sont des travaux.'; Question = 'Bunny est-il des travaux ?'; Said = '*un travail*' }
+    ) {
+        InModuleScope Lambek -Parameters @{ Told = $Told; Question = $Question; Language = $Language } {
+            param($Told, $Question, $Language)
+            Clear-LambekTold; $script:Told = $null
+            $script:LanguageHint = $Language
+            try {
+                foreach ($sentence in $Told) { $null = New-LambekPlan -Text $sentence | ConvertTo-LambekAnswer }
+                (New-LambekPlan -Text $Question | ConvertTo-LambekAnswer) -join ' '
+            }
+            finally { $script:LanguageHint = $null }
+        } | Should -BeLike $Said
+    }
 }

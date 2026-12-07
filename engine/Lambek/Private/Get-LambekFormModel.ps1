@@ -20,6 +20,12 @@ function Get-LambekFormModel {
         if (Test-Path -LiteralPath $lexicon -PathType Leaf) { $model.Lexicon = [LambekLexicon]::Load([IO.Path]::GetFullPath($lexicon)) }
     }
     $script:FormModels[$Language] = $model
+    # (and the dictionary of the language, once the model is kept: a word it knows is never read as a name only
+    # because it is written with a capital)
+    if ($model -and -not $model.Dictionary) {
+        $dictionary = Get-LambekDictionary -Language $Language
+        if ($dictionary) { $model.Dictionary = $dictionary }
+    }
     return $model
 }
 

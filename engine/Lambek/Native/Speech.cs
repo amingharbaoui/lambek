@@ -427,6 +427,15 @@ public static class LambekSpeech
             // The word itself when it is already so: the form the user wrote, not another the dictionary lists first
             // ("problemes", not "pbs"; "matchs", not "matches")
             foreach (string form in forms) { if (string.Equals(form, word, StringComparison.Ordinal)) return form; }
+            // (else the lemma itself when it is one of them, else the form nearest the word written, by how many letters
+            // they start with: "travail" for "travaux", never "taf", another word the dictionary lists for it)
+            foreach (string form in forms) { if (string.Equals(form, lemma.Shown, StringComparison.Ordinal) && (!small || form == form.ToLowerInvariant())) return form; }
+            if (forms.Length > 1)
+            {
+                Func<string, int> shared = f => { int n = 0; while (n < f.Length && n < word.Length && char.ToLowerInvariant(f[n]) == char.ToLowerInvariant(word[n])) n++; return n; };
+                string[] near = forms.Where(f => !small || f == f.ToLowerInvariant()).OrderByDescending(shared).ToArray();
+                if (near.Length > 0 && shared(near[0]) > 0) return near[0];
+            }
             if (small) { foreach (string form in forms) { if (form == form.ToLowerInvariant()) return form; } }
             if (forms.Length > 0) return forms[0];
         }

@@ -51,12 +51,27 @@ function Split-LambekCoordination {
     $right = $Text.Substring($match.Index + $match.Length).Trim()
     if (-not $left -or -not $right) { return , [string[]] @($Text) }
 
+    # (a side that tells something has a verb, as the forms of the language read it: "Rex, Rudi" is two names, not a
+    # sentence, whatever a dictionary makes of "Rudi")
+    $forms = Get-LambekFormModel -Language $request.Language
     $read = {
         param([string] $clause)
         try { $asked = ConvertTo-LambekRequest -Text $clause -Language $request.Language } catch { return $null }
         $reading = Get-LambekGeneralReading -Request $asked
-        if ($reading -and $reading.Kind -in 'statement', 'unresolved') { return $reading }
-        return $null
+        if (-not ($reading -and $reading.Kind -in 'statement', 'unresolved')) { return $null }
+        if ($forms) {
+            $plain = @([regex]::Matches($clause, '[\p{L}\p{N}]+') | ForEach-Object Value)
+            # (read so in the sentence, or seen so by its treebanks: "works" after "Paul" is a verb, whatever the tagger read)
+            $verbal = @($forms.Read([string[]] $plain) | Where-Object { "$($_.Upos)" -in 'VERB', 'AUX' }).Count -gt 0
+            if (-not $verbal) {
+                foreach ($word in $plain) {
+                    $tags = $null
+                    if ($forms.Tags.TryGetValue($word.ToLowerInvariant(), [ref] $tags) -and @($tags | Where-Object { "$_" -like 'VERB|*' -or "$_" -like 'AUX|*' }).Count -gt 0) { $verbal = $true; break }
+                }
+            }
+            if ($plain.Count -gt 0 -and -not $verbal) { return $null }
+        }
+        return $reading
     }
     $first = & $read $left
     $second = & $read $right
@@ -205,9 +220,24 @@ function Get-LambekSingular {
         if ($model) {
             $reading = @(@($model.ReadText("$Before $Text".Trim())) | Where-Object { "$($_.Form)" -ieq $verb } | Select-Object -First 1)
             $reading = $(if ($reading.Count -gt 0) { $reading[0] } else { $null })
+            $upos = $(if ($reading) { "$($reading.Upos)" } else { '' })
             $feats = $(if ($reading) { "$($reading.Feats)" } else { '' })
-            if ($reading -and "$($reading.Upos)" -in 'AUX', 'VERB' -and $feats -match '(^|\|)Number=Plur(\||$)') {
-                $said = @($model.Inflect("$($reading.Lemma)", "$($reading.Upos)", ($feats -replace 'Number=Plur', 'Number=Sing')))
+            $lemma = $(if ($reading) { "$($reading.Lemma)" } else { '' })
+            # (read otherwise after a name the tagger never met, "Omar zijn" as "Omar's": the reading its treebanks saw
+            # most for it as a verb of several, when there is one)
+            if ($reading -and $upos -notin 'AUX', 'VERB') {
+                $tags = $null
+                if ($model.Tags.TryGetValue($verb.ToLowerInvariant(), [ref] $tags)) {
+                    $verbal = @($tags | Where-Object { ("$_" -like 'AUX|*' -or "$_" -like 'VERB|*') -and "|$_|" -match '\|Number=Plur\|' } | Select-Object -First 1)
+                    if ($verbal.Count -gt 0) {
+                        $upos = $verbal[0].Substring(0, $verbal[0].IndexOf('|'))
+                        $feats = $verbal[0].Substring($verbal[0].IndexOf('|') + 1)
+                        $lemma = $model.LemmaFor($verb.ToLowerInvariant(), $verbal[0])
+                    }
+                }
+            }
+            if ($reading -and $upos -in 'AUX', 'VERB' -and $feats -match '(^|\|)Number=Plur(\||$)') {
+                $said = @($model.Inflect("$lemma", "$upos", ($feats -replace 'Number=Plur', 'Number=Sing')))
                 if ($said.Count -gt 0 -and $said[0]) { $singular = "$($said[0])" }
             }
         }

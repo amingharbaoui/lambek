@@ -240,6 +240,13 @@ function ConvertTo-LambekCategorySingular {
                 # dictionary gives no gender has its form for one alone: "chevre")
                 foreach ($tag in "$($gender)s", $gender, 's') {
                     $forms = @($dictionary.Forms("$($lemma[0].Lemma)", $Language, $pos, $tag))
+                    # (the lemma itself when it is one of them, else the form nearest the word written: "travail" for
+                    # "travaux", never "taf", another word the dictionary lists for it)
+                    if ($forms.Count -gt 1) {
+                        $written = "$($head[$i])".ToLowerInvariant()
+                        $shared = { param($f) $n = 0; while ($n -lt $f.Length -and $n -lt $written.Length -and [char]::ToLowerInvariant($f[$n]) -eq $written[$n]) { $n++ }; $n }
+                        $forms = @(@($forms | Where-Object { "$_" -ceq "$($lemma[0].Lemma)" }) + @($forms | Sort-Object -Stable { -(& $shared "$_") }) | Select-Object -Unique)
+                    }
                     if ($forms.Count -gt 0) { $form = "$($forms[0])"; break }
                 }
             }

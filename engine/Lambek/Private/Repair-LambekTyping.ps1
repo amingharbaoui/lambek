@@ -296,7 +296,15 @@ function Repair-LambekSpacing {
                 }
                 else {
                     # (two words both known are one only as a word Lambek is spoken with or the language says often)
-                    if ($(if ($both) { & $often $whole } else { & $piece $whole })) { $readings.Add($letters) }
+                    # (never an article and the word after it, as the treebanks of the language tag it most: "a way" is
+                    # no slip of "away")
+                    $article = $false
+                    if ($both) {
+                        $forms = Get-LambekFormModel -Language $Language
+                        $tags = $null
+                        if ($forms -and $forms.Tags.TryGetValue($lower, [ref] $tags) -and @($tags).Count -gt 0 -and "$(@($tags)[0])" -like 'DET|*') { $article = $true }
+                    }
+                    if (-not $article -and $(if ($both) { & $often $whole } else { & $piece $whole })) { $readings.Add($letters) }
                     if (-not $both) { foreach ($cut in @(& $cuts $letters $here.Length)) { $readings.Add($cut) } }
                 }
                 if ($readings.Count -gt 0) {

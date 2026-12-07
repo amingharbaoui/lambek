@@ -186,6 +186,18 @@ function ConvertTo-LambekOtherSideLearned {
         if ($done.ContainsKey($i)) { continue }
         $upos = "$($tags[$i].Upos)"
         $feats = "|$($tags[$i].Feats)|"
+        # (a word its treebanks only ever tagged as saying whose, for the one turned from, read otherwise here by the
+        # tagger: "Dein Baum", "Dein" read as a name at the head of the sentence; "Deine" read with no person)
+        if ($feats -notmatch '\|Poss=Yes\|') {
+            $own = @(& $seen $words[$i].Value)
+            if ($own.Count -gt 0 -and @($own | Where-Object { "|$_|" -notmatch '\|Poss=Yes\|' }).Count -eq 0) {
+                $whose = @($own | Where-Object { "|$_|" -match "\|Person=$from\|" -and ("$_" -like 'DET|*' -or "$_" -like 'PRON|*') } | Select-Object -First 1)
+                if ($whose.Count -gt 0) {
+                    $upos = $whose[0].Substring(0, $whose[0].IndexOf('|'))
+                    $feats = "|$($whose[0].Substring($whose[0].IndexOf('|') + 1))|"
+                }
+            }
+        }
         # (a word that says the speaker has it, learned where English says "my" (General.Mine), in a language whose
         # treebanks do not tag its person, "mio", "meu": the word learned where it says "your" (General.Yours), or the
         # form of its lemma the dictionary of the language gives, of the same gender and number: "minha" is "tua")
@@ -196,6 +208,26 @@ function ConvertTo-LambekOtherSideLearned {
                 if (-not $made) { return $null }
                 $changes.Add(@($i, $made))
                 continue
+            }
+        }
+        # (turned back, a form of the word learned where English says "your" that its treebanks never met, "Dein",
+        # "Deine": the word learned where it says "my", of the same gender and number, "Mein", "Meine")
+        if ($Back -and $feats -notmatch '\|Person=' -and $upos -notin 'VERB', 'AUX', 'PUNCT') {
+            $general = (Get-LambekLexicon -Language $Language).Dialogue['General']
+            $yours = @($general['Yours'] | Where-Object { $_ })
+            if ($general -and $yours.Count -gt 0 -and @($general['Mine'] | Where-Object { $_ }).Count -gt 0) {
+                $yourLemmas = @(foreach ($word in $yours) { $found = $null; if ($model.Tags.TryGetValue("$word", [ref] $found) -and @($found).Count -gt 0) { "$($model.LemmaFor("$word", @($found)[0]))".ToLowerInvariant() } })
+                $form = $words[$i].Value.ToLowerInvariant()
+                $itsLemmas = @($form) + @($(if ($model.Lexicon) { $entries = $null; if ($model.Lexicon.TryGet($form, [ref] $entries)) { @($entries | Where-Object { "$($_.Upos)" -in 'DET', 'PRON' } | ForEach-Object { "$($_.Lemma)".ToLowerInvariant() }) } }))
+                if (@($itsLemmas | Where-Object { $_ -in $yourLemmas }).Count -gt 0) {
+                    # (of the gender and number of the noun after it, when it was read without them: "dein" read as an adverb)
+                    $as = $feats
+                    if ($as -notmatch '\|Gender=' -and $i + 1 -lt $tags.Count) { $as = "|$($tags[$i + 1].Feats)|" }
+                    $made = Select-LambekOtherOwner -Model $model -Language $Language -Yours @($general['Mine'] | Where-Object { $_ }) -Feats $as
+                    if (-not $made) { return $null }
+                    $changes.Add(@($i, $made))
+                    continue
+                }
             }
         }
         if ($upos -in 'PRON', 'DET' -and $feats -match "\|Person=$from\|") {

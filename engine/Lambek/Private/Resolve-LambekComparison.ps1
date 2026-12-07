@@ -245,6 +245,18 @@ function Read-LambekComparison {
     elseif ($plain[$adjective - 1] -in $words.Less) { $more = $false; $start = $adjective - 1 }
     elseif ("|$feats|" -match '\|Degree=Cmp\|') { $more = $true }
     elseif ($plain[$adjective] -in $words.Comparatives) { $more = $true }
+    # (or read as one more in other sentences: an adjective right before "than" that its treebanks saw, or its letters
+    # make, in the comparative, read here without it, "Nils dicker als Rex")
+    if ($null -eq $more -and "$($readings[$adjective].Upos)" -eq 'ADJ') {
+        $form = $tokens[$adjective].ToLowerInvariant()
+        $known = $null
+        $compared = @(@($(if ($model.Tags.TryGetValue($form, [ref] $known)) { $known | Where-Object { "$_".StartsWith('ADJ|') -and "|$_|" -match '\|Degree=Cmp\|' } })) | Select-Object -First 1)
+        if ($compared.Count -gt 0) { $more = $true; $lemma = $model.LemmaFor($form, "$($compared[0])") }
+        else {
+            $made = @(@($model.Analyze($form)) | Where-Object { "$($_.Upos)" -eq 'ADJ' -and "|$($_.Feats)|" -match '\|Degree=Cmp\|' -and "$($_.Lemma)" -eq "$($readings[$adjective].Lemma)" } | Select-Object -First 1)
+            if ($made.Count -gt 0) { $more = $true }
+        }
+    }
     if ($null -eq $more) { return $null }
     $lemma = ConvertTo-LambekNormalizedText -Text "$(if ($lemma) { $lemma } else { $tokens[$adjective] })"
     if (-not $lemma) { return $null }

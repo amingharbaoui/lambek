@@ -399,6 +399,9 @@ public class LambekForms
     // have, its lemma for each
     public LambekLexicon Lexicon;
 
+    // The dictionary of the language (Data/Dictionaries), when it has one: what it knows is no name (AsName)
+    public ILambekWords Dictionary;
+
     // A word read as the dictionary allows: read as one of its parts of speech, it takes the lemma the dictionary
     // gives for it ("come" read a verb is "comer", not "comar" guessed by its ends); a word never seen in the treebanks,
     // read as none of them, is read as the dictionary's reading nearest to the tagger's ("pesce" is a noun, not a
@@ -1633,8 +1636,61 @@ public class LambekForms
                 }
             }
             if (Lexicon != null) FromLexicon(readings[i], form);
+            AsName(readings[i], form);
         }
         return readings;
+    }
+
+    // A word written with a capital that nothing of the language knows in any other way is a name: its treebanks never
+    // tagged it but as a name, its dictionary has it as nothing else, and no plain text taught it ("Omar", read by its
+    // ending as the verb "amar"; "Jens", read as a plural like "jovens"). In a language that writes its nouns with a
+    // capital (German), one read as a noun stays a noun: "Kopfschmerztablette"
+    void AsName(LambekFormReading reading, string form)
+    {
+        if (form.Length < 2 || !char.IsUpper(form[0]) || reading.Upos == "PROPN" || reading.Upos == "NUM" || reading.Upos == "PUNCT") return;
+        if (form.Skip(1).Any(char.IsUpper) || !form.All(char.IsLetter)) return;
+        string lower = form.ToLowerInvariant();
+        string[] tags;
+        if (Tags.TryGetValue(lower, out tags) && tags.Any(t => !t.StartsWith("PROPN|", StringComparison.Ordinal))) return;
+        LambekLexiconEntry[] entries;
+        if (Lexicon != null && ((Lexicon.TryGet(form, out entries) && entries.Any(e => e.Upos != "PROPN")) || (Lexicon.TryGet(lower, out entries) && entries.Any(e => e.Upos != "PROPN")))) return;
+        if (Learned.ContainsKey(lower)) return;
+        // (nor a word of the dictionary of the language, written with a capital at the head of a sentence or of a
+        // title: "Disclaimer", "Jordanian")
+        if (Dictionary != null)
+        {
+            try { if (Dictionary.Lemmas(Bare(form), Language).Length > 0) return; } catch (Exception) { return; }
+        }
+        if (reading.Upos == "NOUN" && CapitalNouns()) return;
+        reading.Alternative = reading.Upos + "|" + reading.Feats;
+        reading.Upos = "PROPN";
+        reading.Feats = "Number=Sing";
+        reading.Lemma = form;
+        reading.Analogous = false;
+        reading.Doubt = false;
+    }
+
+    // Whether the language writes its nouns with a capital: most of the nouns of its dictionary have a lemma that starts
+    // with one (German "Hund"), read once
+    bool? capitalNouns;
+    bool CapitalNouns()
+    {
+        if (capitalNouns.HasValue) return capitalNouns.Value;
+        int upper = 0, all = 0;
+        if (Lexicon != null)
+        {
+            foreach (LambekLexiconEntry[] entries in Lexicon.Forms.Values)
+            {
+                foreach (LambekLexiconEntry entry in entries)
+                {
+                    if (entry.Upos != "NOUN" || string.IsNullOrEmpty(entry.Lemma)) continue;
+                    all++;
+                    if (char.IsUpper(entry.Lemma[0])) upper++;
+                }
+            }
+        }
+        capitalNouns = all > 0 && upper * 2 > all;
+        return capitalNouns.Value;
     }
 
     public void Save(string path)
