@@ -1132,6 +1132,18 @@ function Read-LambekCategorySentence {
                 }
                 return $null
             }
+            # (asked what, by the word learned where English says "what", first, then a verb: "wat eet Rex", "cosa
+            # mangia Rex"; what was told done with that verb is looked for, askwhat. "Was ist ein Hund" reads on as
+            # it did)
+            $whatWords = @((Get-LambekLexicon -Language $Language).Dialogue['AskWhat'] | Where-Object { $_ })
+            if ($whatWords.Count -gt 0 -and $parts.Count -gt 2 -and (ConvertTo-LambekNormalizedText -Text ($parts[0] -replace '^\p{P}+', '')) -in $whatWords) {
+                $whether = Read-LambekCategoryTagged -Sentence ($parts[1..($parts.Count - 1)] -join ' ') -Language $Language -Question
+                if ($whether -and $whether.Kind -eq 'askdoes' -and $whether.Individual -and $whether.Verb -and @($whether.Predicate.Atoms).Count -eq 1 -and "$(@($whether.Predicate.Atoms)[0])" -notmatch '>') {
+                    if ($Shape) { return [pscustomobject]@{ Kind = 'askwhat' } }
+                    $whether.Kind = 'askwhat'
+                    return $whether
+                }
+            }
         }
         # (a sentence with another inside it first: "si Rex est un chien, Rex aboie", "Alice croit que Rex est un chat")
         $embedded = Read-LambekCategoryEmbedded -Sentence $Sentence -Language $Language -Question:$Question -Shape:$Shape
@@ -1597,7 +1609,10 @@ function ConvertTo-LambekCategoryIndividual {
     }
     if ($tokens.Count -lt 2 -or $tokens.Count -gt 4) { return $null }
     if ($tokens[0] -notin @($general['Owners']) -and $tokens[0] -notin @($data['Definite'])) { return $null }
-    foreach ($token in @($tokens | Select-Object -Skip 1)) { if (-not (Get-LambekCategoryLemma -Word $token -Language $Language) -and -not ($Lemmas -and $Lemmas.ContainsKey($token))) { return $null } }
+    # (an article may come before whose it is: "il mio cane", "o meu cao")
+    $rest = @($tokens | Select-Object -Skip 1)
+    if ($tokens[0] -in @($data['Definite']) -and $rest.Count -gt 1 -and $rest[0] -in @($general['Owners'])) { $rest = @($rest | Select-Object -Skip 1) }
+    foreach ($token in $rest) { if (-not (Get-LambekCategoryLemma -Word $token -Language $Language) -and -not ($Lemmas -and $Lemmas.ContainsKey($token))) { return $null } }
     $key = @(foreach ($token in $tokens) { if ($token -in @($general['Owners'])) { '@' } elseif ($token -notin @($data['Definite'])) { $token } })
     return [pscustomobject]@{ Key = "the:$($key -join ' ')"; Written = $written }
 }
@@ -1615,7 +1630,9 @@ function Get-LambekCategoryImplied {
         if (-not $one -or -not "$($one.Key)".StartsWith('the:') -or -not $seen.Add("$($one.Key)")) { continue }
         $tokens = @(Get-LambekCategoryToken -Text $one.Written)
         if ($tokens.Count -lt 2 -or ($tokens[0] -notin @($data['Definite']) -and $tokens[0] -notin @($general['Owners']))) { continue }
-        $term = ConvertTo-LambekCategoryTerm -Text (@($tokens | Select-Object -Skip 1) -join ' ') -Language $Language -Bare
+        $rest = @($tokens | Select-Object -Skip 1)
+        if ($tokens[0] -in @($data['Definite']) -and $rest.Count -gt 1 -and $rest[0] -in @($general['Owners'])) { $rest = @($rest | Select-Object -Skip 1) }
+        $term = ConvertTo-LambekCategoryTerm -Text ($rest -join ' ') -Language $Language -Bare
         if (-not $term -or @($term.Atoms).Count -eq 0) { continue }
         [pscustomobject]@{
             Kind = 'is'; Quantifier = ''; Subject = $null; Individual = $one; Predicate = $term; Verb = $false; Member = $false; Default = $false
@@ -2908,7 +2925,9 @@ function Resolve-LambekCategoryMessage {
     # "waar slaapt Rex ?": every place told of what is asked done (the verb, with what it is done in opening with a word
     # its treebanks tag as a preposition, "in de tuin"), told of the one asked or of any kind, that follows for the one
     # asked, each with what it rests on; said with the words of the question ("Rex slaapt in de tuin.")
-    if ($ask.Kind -eq 'askwhere') {
+    # "wat eet Rex ?": the same, of what is done that is not a place ("vlees", not "in de tuin")
+    if ($ask.Kind -in 'askwhere', 'askwhat') {
+        $wantPlace = $ask.Kind -eq 'askwhere'
         $verb = "$(@($ask.Predicate.Atoms)[0])"
         $model = Get-LambekFormModel -Language $Language
         $placed = {
@@ -2927,7 +2946,7 @@ function Resolve-LambekCategoryMessage {
             $item = $premise.Item
             if (-not $item.Verb -or -not $item.Predicate -or @($item.Predicate.Atoms).Count -ne 1) { continue }
             $atom = "$(@($item.Predicate.Atoms)[0])"
-            if (-not $atom.StartsWith("$verb>") -or -not $tried.Add($atom) -or -not (& $placed $item)) { continue }
+            if (-not $atom.StartsWith("$verb>") -or -not $tried.Add($atom) -or (& $placed $item) -ne $wantPlace) { continue }
             $probe = $ask.PSObject.Copy()
             $probe.Kind = 'askdoes'
             $probe.Predicate = $item.Predicate

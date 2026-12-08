@@ -16,7 +16,8 @@
       and the verb that asks to forget ("vergessen"), from the dictionaries: the one sharing the most senses with "forget";
       and the words of time ("vor", "nach", "gestern"), where it says "before", "after", "yesterday", "today", "tomorrow";
       and the two words that say not of both ("weder ... noch"), where it says "neither ... nor"; and the two that say
-      as much ("so ... wie"), where it says "as ... as"; and the word that asks where ("wo"), where it says "where".
+      as much ("so ... wie"), where it says "as ... as"; and the words that ask where ("wo") and what ("was"), where
+      it says "where" and "what".
       The verbs that are not what a sentence says (its copulas and auxiliaries), from the same tags and from its words
       of logic (<language>.logic).
     - What it answers, from the sentences translated from English (Tatoeba): "Yes." is "Ja.", "No." is "Nein.",
@@ -351,6 +352,9 @@ $dialogue['QuestionStarts'] = & $plain $lists['Interrogatives']
 # (and the word that asks where, met the most often where English says "where", among the words its treebanks tag as
 # adverbs or pronouns: "waar", "wo", "donde"; a question it opens asks what place was told with the rest of it)
 $dialogue['AskWhere'] = & $plain @([LambekDialogueWords]::Aligned($englishSide, $otherSide, 'where', [string[]] (& $tagged '^(ADV|PRON)\|'), 20, 12) | Where-Object { $_ })
+# (and the word that asks what, met the most often where English says "what", among the words its treebanks tag as
+# pronouns: "wat", "was", "que"; a question it opens with a verb asks what was told done with the rest of it)
+$dialogue['AskWhat'] = & $plain @([LambekDialogueWords]::Aligned($englishSide, $otherSide, 'what', [string[]] (& $tagged '^PRON\|'), 20, 12) | Where-Object { $_ })
 
 # What it answers: the sentences the language says for the English ones
 $phrase = { param([string] $Asked) [LambekDialogueWords]::Phrase($englishSide, $otherSide, $Asked) }

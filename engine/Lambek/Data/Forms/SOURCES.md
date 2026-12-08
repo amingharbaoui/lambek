@@ -274,6 +274,9 @@ with (`tools/Learn-LambekDialogue.ps1`, Native/DialogueWords.cs), nothing in it 
   says "where", among the words its treebanks tag as adverbs or pronouns (LambekDialogueWords.Aligned, at least 20
   pairs of at most 12 words) (added on 7 December 2026 with that one step of tools/Learn-LambekDialogue.ps1, the rest
   of the files unchanged).
+- The word that asks what ("wat", "was", "que", "cosa": AskWhat): the one met the most often where English says
+  "what", among the words its treebanks tag as pronouns, the same way (added on 8 December 2026 with that one step of
+  tools/Learn-LambekDialogue.ps1, the rest of the files unchanged).
 - The verb that says one has something ("haben", "tener", "avere", "ter", "hebben": Problems.Have): the one met the
   most often where English says "have", among the words its treebanks tag as verbs or as verbs that help, kept as its
   lemma.

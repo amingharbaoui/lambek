@@ -331,6 +331,9 @@
     "AskWhere": [
       "donde"
     ],
+    "AskWhat": [
+      "que"
+    ],
     "Speakers": [
       "conmigo",
       "me",

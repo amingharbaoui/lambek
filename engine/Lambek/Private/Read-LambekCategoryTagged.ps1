@@ -268,9 +268,15 @@ function Read-LambekCategoryTagged {
         $readings[1].Upos = 'AUX'
     }
     $upos = [string[]]::new($readings.Count)
+    $ownerDialogue = (Get-LambekLexicon -Language $Language).Dialogue
+    $owners = @($(if ($ownerDialogue -and $ownerDialogue['General']) { $ownerDialogue['General']['Owners'] }) | Where-Object { $_ })
     for ($r = 0; $r -lt $readings.Count; $r++) {
         $form = "$($readings[$r].Form)"
         $upos[$r] = "$($readings[$r].Upos)"
+        # (and one the language learned as saying whose, after an article and before a noun, whatever the tagger
+        # guessed of a form its treebanks seldom wrote: "o teu cao", "teu" read as a verb)
+        if ($r -gt 0 -and $r + 1 -lt $readings.Count -and $upos[$r] -ne 'DET' -and "$($readings[$r - 1].Upos)" -eq 'DET' -and
+            "$($readings[$r + 1].Upos)" -in 'NOUN', 'ADJ' -and (ConvertTo-LambekNormalizedText -Text $form) -in $owners) { $upos[$r] = 'DET'; $readings[$r].Upos = 'DET' }
         # (a word that says whose before a noun goes with it as an article does, whether its treebanks tag it so or as a
         # pronoun: Dutch "mijn kat")
         if ($upos[$r] -eq 'PRON' -and "|$($readings[$r].Feats)|" -match '\|Poss=Yes\|' -and $r + 1 -lt $readings.Count -and "$($readings[$r + 1].Upos)" -in 'NOUN', 'ADJ') { $upos[$r] = 'DET'; $readings[$r].Upos = 'DET' }
@@ -734,11 +740,22 @@ function Read-LambekCategoryTagged {
     elseif ($front) {
         # (asked first with the copula: where the one ends and what it is begins is not said; the first cut that reads,
         # from the left)
+        # (never after a word that says which or whose, which comes before its noun: "es mi perro negro" is "mi perro"
+        # and "negro", not "mi" and "perro negro")
         $rest = @(for ($r = $from; $r -lt $readings.Count; $r++) { if (-not $negative[$r]) { $r } })
         for ($j = 1; $j -lt $rest.Count; $j++) {
+            if ($upos[$rest[$j] - 1] -eq 'DET') { continue }
             $cut = $values.Clone()
             $cut[$name] = & $text $rest[0] $rest[$j]
             $cut['p'] = & $text $rest[$j] $readings.Count
+            if ($cut[$name] -and $cut['p']) { $cuts.Add($cut) }
+        }
+        # (or what it is first, said with adjectives only, and the one after: "es negro mi perro", "e nero il mio cane")
+        for ($j = 1; $j -lt $rest.Count; $j++) {
+            if (@($rest[0..($j - 1)] | Where-Object { $upos[$_] -ne 'ADJ' }).Count -gt 0) { break }
+            $cut = $values.Clone()
+            $cut['p'] = & $text $rest[0] $rest[$j]
+            $cut[$name] = & $text $rest[$j] $readings.Count
             if ($cut[$name] -and $cut['p']) { $cuts.Add($cut) }
         }
     }

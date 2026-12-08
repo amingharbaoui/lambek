@@ -231,6 +231,17 @@ Describe 'A dialogue learned, not written' {
         @{ Language = 'es'; Told = 'Rex duerme en el jardín.'; Question = '¿Dónde duerme Rex?'; Said = 'Rex duerme en el jardín.*' }
         @{ Language = 'it'; Told = 'Rex dorme in giardino.'; Question = 'Dove dorme Rex?'; Said = 'Rex dorme in giardino.*' }
         @{ Language = 'pt'; Told = 'O Rex dorme no jardim.'; Question = 'Onde dorme o Rex?'; Said = 'O Rex dorme no jardim.*' }
+        # (what: the word that asks it learned where English says "what", what was told done with the verb asked)
+        @{ Language = 'nl'; Told = 'Rex eet vlees.'; Question = 'Wat eet Rex?'; Said = 'Rex eet vlees.*- Rex eet vlees*' }
+        @{ Language = 'es'; Told = 'Rex come carne.'; Question = '¿Qué come Rex?'; Said = 'Rex come carne.*' }
+        @{ Language = 'it'; Told = 'Rex mangia carne.'; Question = 'Cosa mangia Rex?'; Said = 'Rex mangia carne.*' }
+        @{ Language = 'nl'; Told = 'Rex slaapt in de tuin.'; Question = 'Wat eet Rex?'; Said = 'Ik weet het niet.' }
+        # (asked of what is mine, in the order each language may ask it)
+        @{ Language = 'es'; Told = 'Mi perro es negro.'; Question = '¿Es negro mi perro?'; Said = 'Sí. Tu perro es negro.*' }
+        @{ Language = 'es'; Told = 'Mi perro es negro.'; Question = '¿Es mi perro negro?'; Said = 'Sí. Tu perro es negro.*' }
+        @{ Language = 'it'; Told = 'Il mio cane è nero.'; Question = 'Il mio cane è nero?'; Said = 'Sì. Il tuo cane è nero.*' }
+        @{ Language = 'it'; Told = 'Il mio cane è nero.'; Question = 'È nero il mio cane?'; Said = 'Sì. Il tuo cane è nero.*' }
+        @{ Language = 'pt'; Told = 'O meu cão é preto.'; Question = 'O meu cão é preto?'; Said = 'Sim. O teu cão é preto.*- O teu cão é preto*' }
         # (a place never told is not made up)
         @{ Language = 'nl'; Told = 'Rex is een hond.'; Question = 'Waar slaapt Rex?'; Said = 'Ik weet het niet.' }
         # (a chat in Italian stays Italian: "dorme" is in its dictionary, not only in the texts of Portuguese)

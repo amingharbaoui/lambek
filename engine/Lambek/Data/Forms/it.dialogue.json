@@ -330,6 +330,9 @@
     "AskWhere": [
       "dove"
     ],
+    "AskWhat": [
+      "cosa"
+    ],
     "Speakers": [
       "ce",
       "ci",
