@@ -1665,7 +1665,7 @@ public class LambekForms
         {
             try { if (Dictionary.Lemmas(Bare(form), Language).Length > 0) return; } catch (Exception) { return; }
         }
-        if (reading.Upos == "NOUN" && CapitalNouns()) return;
+        if (reading.Upos == "NOUN" && CapitalNouns() && !mostlyName) return;
         reading.Alternative = reading.Upos + "|" + reading.Feats;
         reading.Upos = "PROPN";
         reading.Feats = "Number=Sing";

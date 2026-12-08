@@ -120,9 +120,9 @@ function Find-LambekForgotten {
         $signature = Get-LambekCategorySignature -Item $item
         @($known | Where-Object { (Get-LambekCategorySignature -Item $_.Item) -ceq $signature } | ForEach-Object { $_.Fact })
     }
-    # (what someone believes, or does not)
+    # (what someone believes, or does not; a rule told with "si", or one of two things told with "ou")
     $whole = Read-LambekCategorySentence -Sentence $sentence -Language $Language
-    if ($whole -and $whole.Kind -in 'believe', 'notbelieve') {
+    if ($whole -and $whole.Kind -in 'believe', 'notbelieve', 'if', 'or') {
         $read = $true
         $gone = @(& $match $whole)
         if ($gone.Count -gt 0) { return [pscustomobject]@{ Gone = $gone; Said = $sentence } }

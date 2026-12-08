@@ -225,6 +225,30 @@ Describe 'A dialogue learned, not written' {
         @{ Language = 'pt'; Told = 'Rex, Rudi e Bello são cães', 'todos os cães latem'; Question = 'Rudi late?'; Said = 'Sim. Rudi late.*' }
         # (a word written as a name more often than as anything else: "Sara")
         @{ Language = 'pt'; Told = 'Sara acredita que Enzo é preto.'; Question = 'Sara acredita que Enzo é preto?'; Said = 'Sim.*' }
+        # (where: the word that asks it learned where English says "where", the place told with the verb asked)
+        @{ Language = 'nl'; Told = 'Rex slaapt in de tuin.'; Question = 'Waar slaapt Rex?'; Said = 'Rex slaapt in de tuin.*- Rex slaapt in de tuin*' }
+        @{ Language = 'de'; Told = 'Rex schläft im Garten.'; Question = 'Wo schläft Rex?'; Said = 'Rex schläft im Garten.*' }
+        @{ Language = 'es'; Told = 'Rex duerme en el jardín.'; Question = '¿Dónde duerme Rex?'; Said = 'Rex duerme en el jardín.*' }
+        @{ Language = 'it'; Told = 'Rex dorme in giardino.'; Question = 'Dove dorme Rex?'; Said = 'Rex dorme in giardino.*' }
+        @{ Language = 'pt'; Told = 'O Rex dorme no jardim.'; Question = 'Onde dorme o Rex?'; Said = 'O Rex dorme no jardim.*' }
+        # (a place never told is not made up)
+        @{ Language = 'nl'; Told = 'Rex is een hond.'; Question = 'Waar slaapt Rex?'; Said = 'Ik weet het niet.' }
+        # (a chat in Italian stays Italian: "dorme" is in its dictionary, not only in the texts of Portuguese)
+        @{ Language = 'it'; Told = 'Rex dorme.'; Question = 'Rex dorme?'; Said = 'Sì.*' }
+        # (how one is, told in the place of how that one was said to be, takes it back)
+        @{ Language = 'fr'; Told = 'Rex est noir.', 'Non, Rex est blanc.'; Question = 'Rex est-il noir ?'; Said = 'Je ne peux pas le conclure*' }
+        @{ Language = 'en'; Told = 'Rex is black.', 'Actually, Rex is white.'; Question = 'Is Rex black?'; Said = 'No*' }
+        # (and what someone believes, told in the place of what that one was told to believe)
+        @{ Language = 'fr'; Told = 'Alice croit que Rex est noir.', 'En fait, Alice croit que Rex est blanc.'; Question = 'Alice croit-elle que Rex est noir ?'; Said = 'Je ne peux pas le conclure*' }
+        @{ Language = 'fr'; Told = 'Alice croit que Rex est noir.', 'En fait, Alice croit que Rex est blanc.'; Question = 'Alice croit-elle que Rex est blanc ?'; Said = 'Oui*' }
+        @{ Language = 'de'; Told = 'Alice glaubt, dass Rex schwarz ist.', 'Nein, Alice glaubt, dass Rex weiß ist.'; Question = 'Glaubt Alice, dass Rex schwarz ist?'; Said = 'Ich weiß nicht.' }
+        # (and anything told, read with the dictionary: "habite a Paris" takes back "habite a Lyon")
+        @{ Language = 'fr'; Told = 'Ma sœur habite à Lyon.', 'Non, ma sœur habite à Paris.'; Question = 'Où habite ma sœur ?'; Said = "D'après ce qui m'a été dit dans cette conversation :*Votre sœur habite à Paris." }
+        # (a rule told with "wenn", its verb before the one it is about after the comma)
+        @{ Language = 'de'; Told = 'Wenn Rex bellt, ist Max wach.', 'Rex bellt.'; Question = 'Ist Max wach?'; Said = 'Ja. Max ist wach.*' }
+        # (a rule told with "si" is forgotten when asked)
+        @{ Language = 'fr'; Told = 'Si Rex aboie, Max est réveillé.', 'Oublie que si Rex aboie, Max est réveillé.', 'Rex aboie.'; Question = 'Max est-il réveillé ?'; Said = 'Je ne sais pas*' }
+        @{ Language = 'de'; Told = 'Wenn Rex bellt, ist Max wach.', 'Vergiss, dass wenn Rex bellt, Max wach ist.', 'Rex bellt.'; Question = 'Ist Max wach?'; Said = 'Ich weiß nicht.' }
     ) {
         InModuleScope Lambek -Parameters @{ Told = $Told; Question = $Question; Language = $Language } {
             param($Told, $Question, $Language)

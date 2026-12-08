@@ -109,7 +109,9 @@ function Read-LambekCategoryEmbedded {
             $pairs = [System.Collections.Generic.List[object]]::new()
             if ($i -eq 0) {
                 $comma = @(for ($j = 1; $j -lt $tokens.Count - 1; $j++) { if ($tokens[$j].EndsWith(',')) { $j } })
-                $cuts = $(if ($comma.Count -gt 0) { @($comma[0] + 1) } else { @(($tokens.Count - 1)..2) })
+                # (with no comma, as a sentence told reaches here: the condition ends where the rest first reads as a
+                # sentence of its own, "wenn Rex bellt | ist Max wach", never further, "wenn Rex bellt ist | Max wach")
+                $cuts = $(if ($comma.Count -gt 0) { @($comma[0] + 1) } else { @(2..($tokens.Count - 1)) })
                 foreach ($cut in $cuts) {
                     $rest = @($tokens[$cut..($tokens.Count - 1)])
                     if ($rest.Count -gt 1 -and $words.Then.Contains((ConvertTo-LambekNormalizedText -Text $rest[0]))) { $rest = @($rest | Select-Object -Skip 1) }

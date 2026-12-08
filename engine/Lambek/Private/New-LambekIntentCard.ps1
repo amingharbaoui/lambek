@@ -108,7 +108,16 @@ function New-LambekIntentCard {
         }
         if (-not $statement -and $general) {
             $recall = $null
-            if ($general.Kind -eq 'statement') { $statement = ConvertTo-LambekGeneralFact -Reading $general -Request $request }
+            if ($general.Kind -eq 'statement') {
+                $statement = ConvertTo-LambekGeneralFact -Reading $general -Request $request
+                # (told in the place of what was told, "non, ma soeur habite a Paris": kept without the words that take
+                # it back, and what it takes back is found when it is kept, Add-LambekTold)
+                $corrected = Get-LambekTakenBackText -Text "$($request.Original)" -Language $language
+                if ($corrected) {
+                    $statement.Text = $corrected
+                    $statement | Add-Member -NotePropertyName Correcting -NotePropertyValue $true -Force
+                }
+            }
             else { $recall = ConvertTo-LambekGeneralAsked -Reading $general -Request $request }
             $act = [pscustomobject]@{ Kind = $(if ($statement) { 'Report' } else { 'Question' }); Rule = 'general'; Say = $act.Say; Subject = $null }
         }

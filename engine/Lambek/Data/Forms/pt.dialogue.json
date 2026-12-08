@@ -314,6 +314,9 @@
     },
     "Questions": [],
     "QuestionStarts": "que",
+    "AskWhere": [
+      "onde"
+    ],
     "Speakers": [
       "eu",
       "me",

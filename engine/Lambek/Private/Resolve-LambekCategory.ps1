@@ -851,13 +851,16 @@ function Find-LambekCategoryTakenBack {
             continue
         }
         foreach ($yes in $told) {
+            # (a kind takes back a kind; how one is, said with no article, takes back how that one was last said to be:
+            # "Rex est noir", then "non, Rex est blanc")
+            $isKind = @("$($yes.Item.Written.Predicate)".Trim() -split '\s+')[0] -in $articles
             $kinds = @($before | Where-Object {
                     $_.Who -eq $one -and $_.What -cne (& $key $yes.Item) -and
-                    @("$($_.Item.Written.Predicate)".Trim() -split '\s+')[0] -in $articles
+                    (@("$($_.Item.Written.Predicate)".Trim() -split '\s+')[0] -in $articles) -eq $isKind
                 })
             for ($j = $kinds.Count - 1; $j -ge 0; $j--) {
                 $old = $kinds[$j]
-                if (& $related $old.What (& $key $yes.Item)) { continue }
+                if ($isKind -and (& $related $old.What (& $key $yes.Item))) { continue }
                 if ($taken.Add($old.Index)) { $found.Add([pscustomobject]@{ Index = $old.Index; By = $yes.Fact }) }
                 break
             }
@@ -978,6 +981,9 @@ function Split-LambekCategorySentence {
                 foreach ($said in $parts) { $sentences.Add([pscustomobject]@{ Text = $said; Original = $said; Question = $false; Correcting = $true }) }
                 continue
             }
+            # (what is told in the place of what was told is kept without the words that took it back: "Alice croit que
+            # Rex est blanc", not "en fait, Alice croit...")
+            $original = $plain
         }
         # (a list of names, "Rex, Max et Tom": its commas say what the word joining the last two says, "Rex et Max et
         # Tom"; its first word opening the sentence only when the forms model reads it a name, never "Normalement, Rex
@@ -1113,6 +1119,20 @@ function Read-LambekCategorySentence {
     # Read first by the tags of its words and the words of logic learned, the same in every language that has them
     # ("tous les appareils ont un capteur", "mon telephone a-t-il un capteur"); then by the patterns of the language
     if (-not $Listener -and -not $Imagined) {
+        # (asked where, by the word learned where English says "where", first: "waar slaapt Rex", "dove dorme Rex". The
+        # rest is read as asked whether it is done, "slaapt Rex", and the places told of it are looked for, askwhere)
+        if ($Question) {
+            $whereWords = @((Get-LambekLexicon -Language $Language).Dialogue['AskWhere'] | Where-Object { $_ })
+            $parts = @($Sentence.Trim() -split '\s+' | Where-Object { $_ })
+            if ($whereWords.Count -gt 0 -and $parts.Count -gt 2 -and (ConvertTo-LambekNormalizedText -Text ($parts[0] -replace '^\p{P}+', '')) -in $whereWords) {
+                $whether = Read-LambekCategoryTagged -Sentence ($parts[1..($parts.Count - 1)] -join ' ') -Language $Language -Question -Shape:$Shape
+                if ($whether -and $whether.Kind -eq 'askdoes' -and ($Shape -or ($whether.Individual -and $whether.Verb -and @($whether.Predicate.Atoms).Count -eq 1 -and "$(@($whether.Predicate.Atoms)[0])" -notmatch '>'))) {
+                    $whether.Kind = 'askwhere'
+                    return $whether
+                }
+                return $null
+            }
+        }
         # (a sentence with another inside it first: "si Rex est un chien, Rex aboie", "Alice croit que Rex est un chat")
         $embedded = Read-LambekCategoryEmbedded -Sentence $Sentence -Language $Language -Question:$Question -Shape:$Shape
         if ($embedded) { return $embedded }
@@ -2685,6 +2705,35 @@ function Resolve-LambekCategoryMessage {
             foreach ($taken in @($gone | Sort-Object Index)) { $takenBack.Add("- $(Format-LambekFact -Fact $premises[$taken.Index].Fact -Language $Language -Register 'vous' -Bare)") }
             foreach ($taken in @($gone | Sort-Object Index -Descending)) { $premises.RemoveAt($taken.Index) }
         }
+        # (what someone believes, told in the place of what that one was told to believe of the same one: "en fait, Alice
+        # croit que Rex est blanc" takes back "Alice croit que Rex est noir", the last such belief told; a kind takes
+        # back a kind, how one is how one is, and believing takes back not believing the same)
+        $articles = @($data['Articles'] | Where-Object { $_ })
+        $holderOf = { param($item) $(if ($item.Holder.Individual) { "$($item.Holder.Individual.Key)" } else { ConvertTo-LambekNormalizedText -Text "$($item.Holder.Written)" }) }
+        $shapeOf = { param($content) "$([bool] $content.Verb)/$(@("$($content.Written.Predicate)".Trim() -split '\s+')[0] -in $articles)" }
+        $whatOf = { param($item) "$($item.Kind)|$($item.Content.Kind)|$(@($item.Content.Predicate.Atoms) -join ' ')" }
+        $k = 0
+        foreach ($entry in $items) {
+            if ($entry.Item.Kind.StartsWith('ask')) { continue }
+            $fact = $facts[$k]
+            $k++
+            if (-not ($entry.Sentence.PSObject.Properties['Correcting'] -and $entry.Sentence.Correcting)) { continue }
+            $new = $entry.Item
+            if ($new.Kind -notin 'believe', 'notbelieve' -or -not $new.Content -or -not $new.Content.Individual -or -not $new.Content.Predicate) { continue }
+            $older = @($known | Where-Object {
+                    $old = $_.Item
+                    $_.Fact -and $old.Kind -in 'believe', 'notbelieve' -and $old.Content -and $old.Content.Individual -and $old.Content.Predicate -and
+                    "$($old.Attitude)" -eq "$($new.Attitude)" -and (& $holderOf $old) -eq (& $holderOf $new) -and
+                    "$($old.Content.Individual.Key)" -eq "$($new.Content.Individual.Key)" -and (& $shapeOf $old.Content) -eq (& $shapeOf $new.Content) -and
+                    (& $whatOf $old) -cne (& $whatOf $new) -and -not $goneFacts.Contains($_.Fact)
+                })
+            if ($older.Count -eq 0) { continue }
+            $last = $older[-1]
+            Set-LambekToldReplaced -Fact $last.Fact -By $fact
+            $goneFacts.Add($last.Fact)
+            if ($takenBack.Count -eq 0 -and $data['Replaced']) { $takenBack.Add($data['Replaced']) }
+            $takenBack.Add("- $(Format-LambekFact -Fact $last.Fact -Language $Language -Register 'vous' -Bare)")
+        }
     }
     $set = Get-LambekCategoryStatementSet -Premises $premises
     $atoms = $set.Atoms
@@ -2854,6 +2903,48 @@ function Resolve-LambekCategoryMessage {
         foreach ($line in & $listed $indices) { $lines.Add($line) }
         foreach ($line in & $read $indices) { $lines.Add($line) }
         & $proof $indices @()
+    }
+
+    # "waar slaapt Rex ?": every place told of what is asked done (the verb, with what it is done in opening with a word
+    # its treebanks tag as a preposition, "in de tuin"), told of the one asked or of any kind, that follows for the one
+    # asked, each with what it rests on; said with the words of the question ("Rex slaapt in de tuin.")
+    if ($ask.Kind -eq 'askwhere') {
+        $verb = "$(@($ask.Predicate.Atoms)[0])"
+        $model = Get-LambekFormModel -Language $Language
+        $placed = {
+            param($item)
+            $opening = @("$($item.Written.Object)".Trim() -split '\s+')[0].ToLowerInvariant()
+            # (a word written as two, as its treebanks cut it: "im" is "in dem", "no" is "em o")
+            $whole = $null
+            if ($opening -and $model -and $model.Contractions -and $model.Contractions.TryGetValue($opening, [ref] $whole)) { $opening = @("$whole" -split '\s+')[0] }
+            $tags = $null
+            [bool] ($opening -and $model -and $model.Tags.TryGetValue($opening, [ref] $tags) -and @($tags | Where-Object { "$_" -like 'ADP|*' }).Count -gt 0)
+        }
+        $places = [System.Collections.Generic.List[object]]::new()
+        $used = [System.Collections.Generic.SortedSet[int]]::new()
+        $tried = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        foreach ($premise in $premises) {
+            $item = $premise.Item
+            if (-not $item.Verb -or -not $item.Predicate -or @($item.Predicate.Atoms).Count -ne 1) { continue }
+            $atom = "$(@($item.Predicate.Atoms)[0])"
+            if (-not $atom.StartsWith("$verb>") -or -not $tried.Add($atom) -or -not (& $placed $item)) { continue }
+            $probe = $ask.PSObject.Copy()
+            $probe.Kind = 'askdoes'
+            $probe.Predicate = $item.Predicate
+            $probe.Written = [pscustomobject]@{ Subject = $ask.Written.Subject; Predicate = $ask.Written.Predicate; Object = $item.Written.Object }
+            $support = [LambekCategories]::Smallest($statements, (Get-LambekCategoryOpposite -Item $probe -Atoms $atoms -Individual $ask.Individual.Key))
+            if ($null -eq $support) { continue }
+            $places.Add($probe)
+            foreach ($i in $support) { [void] $used.Add($i) }
+        }
+        if ($places.Count -eq 0) { Set-LambekLastProof; return [pscustomobject]@{ Language = $Language; Reply = $data['WhoUnknown']; Facts = $facts } }
+        foreach ($place in $places) {
+            $said = Get-LambekCategorySentence -Item $place -Shape 'is' -Language $Language
+            if (-not $said) { Set-LambekLastProof; return [pscustomobject]@{ Language = $Language; Reply = $data['WhoUnknown']; Facts = $facts } }
+            $lines.Add("$($said.Substring(0, 1).ToUpperInvariant())$($said.Substring(1)).")
+        }
+        & $because ([int[]] @($used))
+        return [pscustomobject]@{ Language = $Language; Reply = ($lines -join "`n"); Facts = $facts; Settled = $true }
     }
 
     # "qui est noir ?": every one named that it follows of, each with what it rests on; "qui n'est pas noir ?", every

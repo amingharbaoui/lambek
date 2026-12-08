@@ -78,6 +78,13 @@ function ConvertTo-LambekAnswer {
                     $told_ = (@($facts | ForEach-Object { Format-LambekFact -Fact $_ -Language $language -Register $Register })) -join ' '
                     # (a language that learned no sentence to answer with says what it read, and nothing more)
                     $reply = $(if ("$($said.Say[$shape])") { $said.Say[$shape] -f $told_ } else { $told_ })
+                    # Told in the place of what was told: what it took back is said
+                    $replaced = @($facts | Where-Object { $_.PSObject.Properties['Replacing'] -and $_.Replacing } | ForEach-Object { $_.Replacing })
+                    if ($replaced.Count -gt 0) {
+                        $header = (Get-LambekCategoryVocabulary -Language $language).Data['Replaced']
+                        if ($header) { $reply += "`n$header" }
+                        foreach ($old in $replaced) { $reply += "`n- $(Format-LambekFact -Fact $old -Language $language -Register $Register)" }
+                    }
                     # Told the opposite before: both are kept, and it is said
                     $everything = @((Get-LambekTold).ToArray()) + @((Get-LambekToldJournal).ToArray())
                     foreach ($fact in $facts) {

@@ -50,6 +50,17 @@ function Add-LambekTold {
         # Said again: it is the most recent thing said once more (who "she" is depends on it), and written once
         $again = @($told | Where-Object { $_.Form -ceq $step.Statement.Form })
         if ($again.Count -gt 0) { [void] $told.Remove($again[0]); $told.Add($again[0]); continue }
+        # Told in the place of what was told ("non, ma soeur habite a Paris"): what it takes back no longer counts, and
+        # the journal says so
+        if ($step.Statement.PSObject.Properties['Correcting'] -and $step.Statement.Correcting) {
+            $all = @($told.ToArray()) + @((Get-LambekToldJournal).ToArray())
+            $old = Find-LambekToldCorrected -Fact $step.Statement -Facts $all
+            if ($old) {
+                # (a thing of this conversation is in the journal too, as another line: both are taken back)
+                foreach ($same in @($all | Where-Object { $_ -and "$($_.Core)" -ceq "$($old.Core)" -and -not ($_.PSObject.Properties['Replaced'] -and $_.Replaced) })) { Set-LambekToldReplaced -Fact $same -By $step.Statement }
+                $step.Statement | Add-Member -NotePropertyName Replacing -NotePropertyValue $old -Force
+            }
+        }
         $told.Add($step.Statement)
         Write-LambekToldJournal -Fact $step.Statement
         [void] (Add-LambekBoardFact -Fact $step.Statement -Status 'told' -Source 'user')
@@ -240,6 +251,49 @@ function Set-LambekToldReplaced {
             if ("$($line.Hash)" -eq $hash) { $line | Add-Member -NotePropertyName Replaced -NotePropertyValue $true -Force }
         }
     }
+}
+
+function Get-LambekTakenBackText {
+    param([string] $Text, [string] $Language)
+
+    # What follows the words that take back what was told, when the sentence opens with them ("non, ma soeur habite a
+    # Paris", "actually, my sister lives in Paris"): the words of each language for it, marked off by a comma or a colon,
+    # or those it says where English says "actually" (Get-LambekCategoryVocabulary). Nothing when it does not open so
+    $data = (Get-LambekCategoryVocabulary -Language $Language).Data
+    if (-not $data) { return $null }
+    $escape = { param($words) @($words | Where-Object { $_ } | Sort-Object { -"$_".Length }, { "$_" } | ForEach-Object { [regex]::Escape("$_") -replace '\\ ', '\s+' }) }
+    $taking = @(& $escape $data['Corrections'])
+    $opening = @(& $escape $data['Actually'])
+    $plain = "$Text".Trim()
+    $taken = $null
+    if ($taking.Count -gt 0) {
+        $match = [regex]::Match($plain, "(?i)^(?:(?:$($taking -join '|'))\s*[,:]\s*)+(?:(?:$($taking -join '|'))\s+)?")
+        if ($match.Success -and $match.Length -lt $plain.Length) { $taken = $plain.Substring($match.Length) }
+    }
+    if (-not $taken -and $opening.Count -gt 0) {
+        $match = [regex]::Match($plain, "(?i)^(?:$($opening -join '|'))(?:\s*[,:]\s*|\s+)")
+        if ($match.Success -and $match.Length -lt $plain.Length) { $taken = $plain.Substring($match.Length) }
+    }
+    if (-not $taken) { return $null }
+    return $taken.Substring(0, 1).ToUpperInvariant() + $taken.Substring(1)
+}
+
+function Find-LambekToldCorrected {
+    param([pscustomobject] $Fact, [object[]] $Facts)
+
+    # What a thing told in the place of what was told takes back: the last thing told before with the same verb, of the
+    # same one, with the same kinds of complements ("habite a Lyon" for "habite a Paris"), saying something else
+    if (-not "$($Fact.Action)".StartsWith('verb:') -or -not $Fact.PSObject.Properties['Parameters'] -or -not $Fact.Parameters) { return $null }
+    $keys = (@($Fact.Parameters.Keys | ForEach-Object { "$_" } | Sort-Object) -join '|')
+    if (-not $keys) { return $null }
+    $older = @($Facts | Where-Object {
+            $_ -and -not [object]::ReferenceEquals($_, $Fact) -and -not ($_.PSObject.Properties['Replaced'] -and $_.Replaced) -and
+            "$($_.Action)" -eq "$($Fact.Action)" -and "$($_.Agent)" -eq "$($Fact.Agent)" -and "$($_.Name)" -eq "$($Fact.Name)" -and
+            $_.PSObject.Properties['Parameters'] -and $_.Parameters -and (@($_.Parameters.Keys | ForEach-Object { "$_" } | Sort-Object) -join '|') -eq $keys -and
+            "$($_.Core)" -cne "$($Fact.Core)"
+        })
+    if ($older.Count -eq 0) { return $null }
+    return $older[-1]
 }
 
 function Remove-LambekToldFact {
@@ -527,9 +581,10 @@ function Get-LambekToldAnswer {
     # "pourquoi ?": what the last answer rested on
     if ($Asked.PSObject.Properties['Kind'] -and $Asked.Kind -eq 'why') { return Get-LambekWhyAnswer -Language $Language -Register $Register }
     $told = @((Get-LambekTold).ToArray())
-    # What was told before this conversation comes from the journal; what is in both is said once
+    # What was told before this conversation comes from the journal; what is in both is said once, and what a later
+    # thing told took back is not said ("non, ma soeur habite a Paris")
     $here = @($told | Where-Object { $_.PSObject.Properties['Hash'] -and $_.Hash } | ForEach-Object { $_.Hash })
-    $before = @((Get-LambekToldJournal).ToArray() | Where-Object { $_.Hash -notin $here })
+    $before = @((Get-LambekToldJournal).ToArray() | Where-Object { $_.Hash -notin $here -and -not ($_.PSObject.Properties['Replaced'] -and $_.Replaced) })
     # Lines of the journal changed outside Lambek are never used, and it is said
     $doubt = ''
     if ($script:ToldDoubt -gt 0) { $doubt = "`n$(Format-LambekPlural -Template $say['Doubt'] -Language $Language -Values @([int] $script:ToldDoubt))" }

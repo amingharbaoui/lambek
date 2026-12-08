@@ -117,7 +117,8 @@ function Get-LambekLanguageScore {
     # Matrix Language Frame (Myers-Scotton): the small words of grammar (articles, prepositions, pronouns) come from the
     # language that frames the sentence, the content words may come from another. A small word counts two, any other
     # word of the language one; words every language shares count for none of them
-    $key = "languages`n$([bool] $Forms)`n$([bool] $Letters)`n" + ($Tokens -join "`n") + "`n" + $Text
+    # (with the letters, the language the chat is in counts too: Get-LambekLanguageLikelihood)
+    $key = "languages`n$([bool] $Forms)`n$([bool] $Letters)`n$(if ($Letters) { $script:LanguageHint })`n" + ($Tokens -join "`n") + "`n" + $Text
     $kept = $null
     if ($script:ReadCache.TryGetValue($key, [ref] $kept)) { return $kept }
     # With the forms, the letters and the text as typed: how likely each language writes the words of the sentence, as
@@ -236,10 +237,14 @@ function Get-LambekLanguageLikelihood {
     $all = @([regex]::Matches($plain.Normalize([Text.NormalizationForm]::FormC), '\p{L}+') | ForEach-Object Value)
     $languages = @(Get-LambekAvailableLanguage)
     $letters = @{}
+    $lexicons = @{}
     foreach ($language in $languages) {
         $written = Get-LambekWrittenWord -Language $language
         if (-not $written -or -not $written.PSObject.Properties['Letters'] -or -not $written.Letters) { return $null }
         $letters[$language] = $written.Letters
+        # (the dictionary of forms of the language the chat is in, below)
+        $model = $(if ($language -eq $script:LanguageHint) { Get-LambekFormModel -Language $language })
+        $lexicons[$language] = $(if ($model -and $model.Lexicon) { $model.Lexicon.Forms } else { $null })
     }
     $words = @(for ($i = 0; $i -lt $all.Count; $i++) {
             $word = $all[$i]
@@ -258,7 +263,17 @@ function Get-LambekLanguageLikelihood {
     $scores = [ordered]@{}
     foreach ($language in $languages) {
         $sum = 0.0
-        foreach ($word in $words) { $sum += $letters[$language].Word($word, 1000) }
+        foreach ($word in $words) {
+            # (in the language the chat is in, a word its treebanks never wrote but its dictionary of forms holds as
+            # typed: as if written half a time, as the forms count it above. Italian learned few words from its
+            # treebanks, its dictionary knows "dorme": "Rex dorme" in a chat in Italian is not Portuguese)
+            $model = $letters[$language]
+            # (as typed, with its accents: "deplace" is no French form, the one with an accent is)
+            if ($model.Count($word) -eq 0 -and $lexicons[$language] -and $lexicons[$language].ContainsKey($word.ToLowerInvariant())) {
+                $sum += [math]::Log10((0.5 + 1000 * [math]::Pow(10, $model.Letters($word))) / ($model.Total + 1000))
+            }
+            else { $sum += $model.Word($word, 1000) }
+        }
         $scores[$language] = $sum
     }
     return $scores
