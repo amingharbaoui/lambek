@@ -240,10 +240,19 @@ Describe 'General rules told in words' {
                 ) -join "`n")
         }
 
+        # (what the dictionary says needs no question: "tous les chats sont-ils des animaux ?" is answered with it, below)
         It 'asks about every one of a kind when the question is about every one' {
             Tell 'tous les chats sont des mammifères'
-            @((Ask 'tous les chats sont-ils des animaux ?') -split "`n")[1] | Should -Be 'Une question trancherait : est-ce que tous les mammifères sont des animaux ?'
-            @((Ask 'oui') -split "`n")[0..1] | Should -Be @("C'est noté. Tous les mammifères sont des animaux. Je m'en souviendrai.", 'Oui, tous les chats sont des animaux, car tous les chats sont des mammifères et tous les mammifères sont des animaux.')
+            @((Ask 'tous les chats sont-ils des pirates ?') -split "`n")[1] | Should -Be 'Une question trancherait : est-ce que tous les mammifères sont des pirates ?'
+            @((Ask 'oui') -split "`n")[0..1] | Should -Be @("C'est noté. Tous les mammifères sont des pirates. Je m'en souviendrai.", 'Oui, tous les chats sont des pirates, car tous les chats sont des mammifères et tous les mammifères sont des pirates.')
+        }
+
+        It 'reaches a kind asked of through the rules told, then the dictionary: <Question>' -ForEach @(
+            @{ Told = 'tous les chats sont des mammifères'; Question = 'tous les chats sont-ils des animaux ?'; Said = 'Oui : tous les chats sont des animaux.*Tous les chats sont des mammifères.*« mammifere » est une sorte de « animal »*' }
+            @{ Told = 'All cats are mammals.'; Question = 'Are all cats animals?'; Said = 'Yes: all cats are animals.*All cats are mammals.*"mammal" is a kind of "animal"*' }
+        ) {
+            Tell $Told
+            (Ask $Question) -join ' ' | Should -BeLike $Said
         }
 
         It 'says one of a kind the way the language does: <Question>' -ForEach @(
@@ -252,7 +261,7 @@ Describe 'General rules told in words' {
             @{ Told = 'tous les oiseaux volent'; Question = 'est-ce que Tweety vole ?'; Asked = 'Une question trancherait : est-ce que Tweety est un oiseau ?' }
             @{ Told = 'tous les hommes sont mortels'; Question = 'suis-je mortel ?'; Asked = 'Une question trancherait : est-ce que vous êtes un homme ?' }
             @{ Told = 'All cats are black.'; Question = 'Is Tom black?'; Asked = 'One question would settle it: is Tom a cat?' }
-            @{ Told = 'All cats are mammals.'; Question = 'Are all cats animals?'; Asked = 'One question would settle it: are all mammals animals?' }
+            @{ Told = 'All cats are mammals.'; Question = 'Are all cats pirates?'; Asked = 'One question would settle it: are all mammals pirates?' }
         ) {
             Tell $Told
             @((Ask $Question) -split "`n")[1] | Should -Be $Asked

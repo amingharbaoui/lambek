@@ -77,9 +77,11 @@ Describe 'A dialogue learned, not written' {
         Ask $Question | Should -Be $Said
     }
 
+    # (what the dictionary says, "a dog is an animal", it knows and says so with its source, above; never what neither
+    # was told nor is in the dictionary)
     It 'does not know what it was not told: <Question>' -ForEach @(
-        @{ Told = 'Rex ist ein Hund'; Question = 'ist Rex ein Tier?'; Said = 'Ich weiß nicht.' }
-        @{ Told = 'Rex es un perro'; Question = '¿es Rex un animal?'; Said = 'No sé.' }
+        @{ Told = 'Rex ist ein Hund'; Question = 'ist Rex eine Katze?'; Said = 'Ich weiß nicht.' }
+        @{ Told = 'Rex es un perro'; Question = '¿es Rex un gato?'; Said = 'No sé.' }
     ) {
         Tell $Told
         Ask $Question | Should -Be $Said
@@ -242,6 +244,14 @@ Describe 'A dialogue learned, not written' {
         @{ Language = 'it'; Told = 'Il mio cane è nero.'; Question = 'Il mio cane è nero?'; Said = 'Sì. Il tuo cane è nero.*' }
         @{ Language = 'it'; Told = 'Il mio cane è nero.'; Question = 'È nero il mio cane?'; Said = 'Sì. Il tuo cane è nero.*' }
         @{ Language = 'pt'; Told = 'O meu cão é preto.'; Question = 'O meu cão é preto?'; Said = 'Sim. O teu cão é preto.*- O teu cão é preto*' }
+        # (general knowledge: a kind asked of, reached through the dictionary of the language, said with its source)
+        @{ Language = 'it'; Told = 'Rex è un cane.'; Question = 'Rex è un animale?'; Said = 'Sì. Rex è un animale.*- Rex è un cane.*cane -> animale (MultiWordNet*' }
+        @{ Language = 'de'; Told = 'Rex ist ein Hund.'; Question = 'Ist Rex ein Tier?'; Said = 'Ja. Rex ist ein Tier.*OdeNet*' }
+        @{ Language = 'nl'; Told = 'Rex is een hond.'; Question = 'Is Rex een dier?'; Said = 'Ja. Rex is een dier.*' }
+        @{ Language = 'fr'; Told = 'Rex est un chien.'; Question = 'Rex est-il un animal ?'; Said = 'Oui : Rex est un animal.*« chien » est une sorte de « animal »*' }
+        @{ Language = 'en'; Told = 'Rex is a dog.'; Question = 'Is Rex an animal?'; Said = 'Yes: Rex is an animal.*"dog" is a kind of "animal"*' }
+        # (and never the other way: a dog is not said to be a cat)
+        @{ Language = 'fr'; Told = 'Rex est un chien.'; Question = 'Rex est-il un chat ?'; Said = 'Je ne peux pas le conclure*' }
         # (a place never told is not made up)
         @{ Language = 'nl'; Told = 'Rex is een hond.'; Question = 'Waar slaapt Rex?'; Said = 'Ik weet het niet.' }
         # (a chat in Italian stays Italian: "dorme" is in its dictionary, not only in the texts of Portuguese)
