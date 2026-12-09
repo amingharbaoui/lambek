@@ -19,6 +19,8 @@
     ./tools/Get-LambekRealSentences.ps1
 .EXAMPLE
     ./tools/Get-LambekRealSentences.ps1 -Write -Force
+.EXAMPLE
+    ./tools/Get-LambekRealSentences.ps1 -Sources tools/mintaka.json -Bench bench/mintaka.json -Write
 #>
 param(
     # The folder the sources go into (outside the repository)
@@ -29,11 +31,15 @@ param(
 
     [switch] $Write,
 
-    [switch] $Force
+    [switch] $Force,
+
+    # Where the sources, the seed and the draws are written: tools/real.json for bench/real.json, tools/mintaka.json
+    # for bench/mintaka.json
+    [string] $Sources = (Join-Path $PSScriptRoot 'real.json')
 )
 
 $ErrorActionPreference = 'Stop'
-$manifest = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'real.json') -Raw -Encoding utf8 | ConvertFrom-Json
+$manifest = Get-Content -LiteralPath $Sources -Raw -Encoding utf8 | ConvertFrom-Json
 $folder = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
 New-Item -ItemType Directory -Path $folder -Force | Out-Null
 $benchPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Bench)
@@ -104,7 +110,9 @@ function Get-LambekMintakaExpect {
                 $wanted.Add($labels -join '|')
             }
             'numerical' {
-                $number = [double] $value
+                # (a number with a word after it, "29.5 terms", is kept as Mintaka writes it)
+                $number = 0.0
+                if (-not [double]::TryParse([string] $value, [Globalization.NumberStyles]::Float, $numbers, [ref] $number)) { $wanted.Add([string] $value); continue }
                 $plain = $number.ToString('0.##########', $numbers)
                 $forms = @($plain, $number.ToString('#,0.##########', $numbers), ($number.ToString('#,0.##########', $numbers) -replace ',', ' '))
                 $words = $manifest.NumberWords.$Language
@@ -113,7 +121,10 @@ function Get-LambekMintakaExpect {
             }
             'date' {
                 $text = [string] $value
-                if ($text -match '^(\d{4})-(\d{2})-(\d{2})$') {
+                # (a date known only to the year or the month, "1988-00-00", or no day of the calendar, "1963-25-01":
+                # the year)
+                if ($text -match '^(\d{4})-(\d{2})-(\d{2})$' -and ([int] $Matches[2] -notin 1..12 -or [int] $Matches[3] -lt 1 -or [int] $Matches[3] -gt [datetime]::DaysInMonth([int] $Matches[1], [math]::Max(1, [math]::Min(12, [int] $Matches[2]))))) { $wanted.Add("$text|$($Matches[1])") }
+                elseif ($text -match '^(\d{4})-(\d{2})-(\d{2})$') {
                     $day = [datetime]::new([int] $Matches[1], [int] $Matches[2], [int] $Matches[3])
                     $month = $manifest.Months.$Language[$day.Month - 1]
                     $first = $(if ($Language -eq 'fr' -and $day.Day -eq 1) { '1er' } else { "$($day.Day)" })
@@ -165,7 +176,7 @@ foreach ($draw in @($manifest.Draws)) {
             $number++
             $text = $(if ($draw.Language -eq 'en') { $question.question } else { $question.translations.($draw.Language) })
             $cases.Add([ordered]@{
-                    Id       = 'R{0:000}' -f $number
+                    Id       = $(if ($manifest.PSObject.Properties['Prefix']) { '{0}{1:0000}' -f $manifest.Prefix, $number } else { 'R{0:000}' -f $number })
                     Split    = & $splitOf $number
                     Language = $draw.Language
                     Tags     = @('mintaka', $question.complexityType)

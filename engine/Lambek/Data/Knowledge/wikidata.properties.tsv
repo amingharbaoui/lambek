@@ -1,0 +1,2883 @@
+# lambek-properties-1	Wikidata (CC0)	https://qlever.dev/api/wikidata	2026-12-09
+P6	de	label	Leiter der Regierung oder Verwaltung
+P6	de	alias	Bürgermeister
+P6	de	alias	Gemeindepräsident
+P6	de	alias	Landrat
+P6	de	alias	Ministerpräsident
+P6	de	alias	Oberbürgermeister
+P6	de	alias	Ortsbürgermeister
+P6	de	alias	Premierminister
+P6	de	alias	Ratsvorsitzender
+P6	de	alias	Regierungschef
+P6	de	alias	Regierungspräsident
+P6	en	label	head of government
+P6	en	alias	chancellor
+P6	en	alias	executive power headed by
+P6	en	alias	first minister
+P6	en	alias	government headed by
+P6	en	alias	governor
+P6	en	alias	head of national government
+P6	en	alias	mayor
+P6	en	alias	premier
+P6	en	alias	president
+P6	en	alias	prime minister
+P6	es	label	jefe de gobierno
+P6	es	alias	alcalde
+P6	es	alias	corregidor municipal
+P6	es	alias	gobernador
+P6	es	alias	jefe de gobierno local
+P6	es	alias	jefe de gobierno municipal
+P6	es	alias	jefe del gobierno municipal
+P6	es	alias	juez municipal
+P6	es	alias	magistrado municipal
+P6	es	alias	presidente del gobierno
+P6	es	alias	primer ministro
+P6	es	alias	regidor municipal
+P6	fr	label	chef de l'exécutif
+P6	fr	alias	bourgmestre
+P6	fr	alias	chef de l'exécutif
+P6	fr	alias	chef·fe de l'exécutif
+P6	fr	alias	cheffe de l'exécutif
+P6	fr	alias	maire
+P6	fr	alias	mairesse
+P6	fr	alias	Premier ministre
+P6	fr	alias	président de commune
+P6	fr	alias	président de la République
+P6	fr	alias	président du Conseil
+P6	fr	alias	président du gouvernement
+P6	fr	alias	syndic
+P6	fr	alias	syndique
+P6	it	label	capo del governo
+P6	it	alias	cancelliere
+P6	it	alias	premier
+P6	it	alias	presidente
+P6	it	alias	primo ministro
+P6	it	alias	sindaco
+P6	nl	label	bestuurshoofd
+P6	nl	alias	burgemeester
+P6	nl	alias	eerste minister
+P6	nl	alias	gouverneur
+P6	nl	alias	minister-president
+P6	nl	alias	premier
+P6	nl	alias	regeringsleider
+P6	pt	label	chefe de governo
+P6	pt	alias	chefe de estado
+P6	pt	alias	governador
+P6	pt	alias	prefeito
+P6	pt	alias	premiê
+P6	pt	alias	presidente
+P6	pt	alias	primeiro ministro
+P6	pt	alias	primeiro-ministro
+P6	pt-br	label	chefe do executivo
+P6	pt-br	alias	chanceler
+P6	pt-br	alias	governador
+P6	pt-br	alias	prefeito
+P6	pt-br	alias	presidente
+P6	pt-br	alias	primeiro-ministro
+P17	de	label	Staat
+P17	de	alias	Land
+P17	en	label	country
+P17	en	alias	host country
+P17	en	alias	land
+P17	en	alias	sovereign state
+P17	en	alias	state
+P17	es	label	país
+P17	es	alias	Estado
+P17	es	alias	Estado soberano
+P17	es	alias	país anfitrión
+P17	fr	label	pays
+P17	fr	alias	État
+P17	it	label	paese
+P17	it	alias	nazione
+P17	it	alias	Stato
+P17	nl	label	land
+P17	nl	alias	natie
+P17	nl	alias	soevereine staat
+P17	nl	alias	staat
+P17	pt	label	país
+P17	pt-br	label	país
+P17	pt-br	alias	Estado
+P17	pt-br	alias	estado soberano
+P17	pt-br	alias	nação
+P19	de	label	Geburtsort
+P19	de	alias	geb.
+P19	de	alias	geboren in
+P19	de	alias	Ort der Geburt
+P19	en	label	place of birth
+P19	en	alias	birth city
+P19	en	alias	birth location
+P19	en	alias	birth place
+P19	en	alias	birthplace
+P19	en	alias	born
+P19	en	alias	born at
+P19	en	alias	born in
+P19	en	alias	location born
+P19	en	alias	location of birth
+P19	en	alias	POB
+P19	es	label	lugar de nacimiento
+P19	es	alias	nacido en
+P19	es	alias	nació en
+P19	fr	label	lieu de naissance
+P19	fr	alias	natif de
+P19	fr	alias	native de
+P19	fr	alias	né à
+P19	fr	alias	née à
+P19	fr	alias	pays natal
+P19	fr	alias	ville de naissance
+P19	it	label	luogo di nascita
+P19	it	alias	città di nascita
+P19	it	alias	comune di nascita
+P19	it	alias	nascita
+P19	it	alias	nata a
+P19	it	alias	nato a
+P19	nl	label	geboorteplaats
+P19	nl	alias	geboren in
+P19	nl	alias	plaats van geboorte
+P19	pt	label	local de nascimento
+P19	pt	alias	lugar de nascimento
+P19	pt	alias	nasceu em
+P19	pt	alias	nascido em
+P19	pt-br	label	local de nascimento
+P20	de	label	Sterbeort
+P20	de	alias	gestorben in
+P20	de	alias	Todesort
+P20	de	alias	verstorben in
+P20	en	label	place of death
+P20	en	alias	death location
+P20	en	alias	death place
+P20	en	alias	deathplace
+P20	en	alias	died
+P20	en	alias	died in
+P20	en	alias	killed in
+P20	en	alias	location of death
+P20	en	alias	POD
+P20	es	label	lugar de fallecimiento
+P20	es	alias	lugar de defunción
+P20	es	alias	lugar de muerte
+P20	fr	label	lieu de mort
+P20	fr	alias	décédé à
+P20	fr	alias	décédé au
+P20	fr	alias	décédé en
+P20	fr	alias	décédée à
+P20	fr	alias	décédée au
+P20	fr	alias	décédée en
+P20	fr	alias	lieu de décès
+P20	fr	alias	lieu de la mort
+P20	fr	alias	lieu du décès
+P20	fr	alias	mort à
+P20	fr	alias	mort au
+P20	fr	alias	mort en
+P20	fr	alias	morte à
+P20	fr	alias	morte au
+P20	fr	alias	morte en
+P20	it	label	luogo di morte
+P20	it	alias	luogo del decesso
+P20	it	alias	luogo della morte
+P20	it	alias	morta a
+P20	it	alias	morto a
+P20	nl	label	overlijdensplaats
+P20	nl	alias	overleden in
+P20	nl	alias	overleden te
+P20	nl	alias	plaats van overlijden
+P20	nl	alias	sterfplaats
+P20	pt	label	local de morte
+P20	pt	alias	faleceu em
+P20	pt	alias	local da morte
+P20	pt	alias	local de falecimento
+P20	pt	alias	local de óbito
+P20	pt	alias	morreu em
+P20	pt-br	label	local de morte
+P20	pt-br	alias	local de falecimento
+P21	de	label	Geschlecht
+P21	en	label	sex or gender
+P21	en	alias	biological sex
+P21	en	alias	gender
+P21	en	alias	gender expression
+P21	en	alias	gender identity
+P21	en	alias	gender or sex
+P21	en	alias	sex
+P21	es	label	sexo o género
+P21	es	alias	genero
+P21	es	alias	género
+P21	es	alias	identidad de género
+P21	es	alias	sexo
+P21	fr	label	sexe ou genre
+P21	fr	alias	genre
+P21	fr	alias	genre ou sexe
+P21	fr	alias	sexe
+P21	it	label	sesso o genere
+P21	it	alias	genere
+P21	it	alias	genere o sesso
+P21	it	alias	sesso
+P21	nl	label	sekse of geslacht
+P21	nl	alias	gender
+P21	nl	alias	geslacht
+P21	nl	alias	geslacht of sekse
+P21	nl	alias	sekse
+P21	pt	label	sexo ou género
+P21	pt	alias	expressão de género
+P21	pt	alias	género
+P21	pt	alias	identidade de género
+P21	pt	alias	sexo
+P21	pt-br	label	sexo ou gênero
+P21	pt-br	alias	expressão de gênero
+P21	pt-br	alias	fêmea
+P21	pt-br	alias	feminino
+P21	pt-br	alias	gênero
+P21	pt-br	alias	homem
+P21	pt-br	alias	identidade de gênero
+P21	pt-br	alias	macho
+P21	pt-br	alias	masculino
+P21	pt-br	alias	mulher
+P21	pt-br	alias	sexo
+P21	pt-br	alias	sexo biológico
+P22	de	label	Vater
+P22	de	alias	Elternteil
+P22	de	alias	ist Kind von
+P22	de	alias	ist Sohn von
+P22	de	alias	ist Tochter von
+P22	de	alias	Papa
+P22	de	alias	Sohn von
+P22	de	alias	Tochter von
+P22	en	label	father
+P22	en	alias	child of
+P22	en	alias	dad
+P22	en	alias	daddy
+P22	en	alias	daughter of
+P22	en	alias	has father
+P22	en	alias	is child of
+P22	en	alias	is daughter of
+P22	en	alias	is son of
+P22	en	alias	parent
+P22	en	alias	sire
+P22	en	alias	son of
+P22	es	label	padre
+P22	es	alias	hija de
+P22	es	alias	hijo de
+P22	es	alias	papá
+P22	fr	label	père
+P22	fr	alias	enfant de
+P22	fr	alias	fille de
+P22	fr	alias	fils de
+P22	fr	alias	papa
+P22	fr	alias	parent
+P22	it	label	padre
+P22	it	alias	figlia di
+P22	it	alias	figlio di
+P22	it	alias	genitore
+P22	it	alias	papà
+P22	nl	label	vader
+P22	nl	alias	kind van
+P22	nl	alias	ouder
+P22	nl	alias	pa
+P22	nl	alias	pap
+P22	nl	alias	papa
+P22	nl	alias	pappa
+P22	pt	label	pai
+P22	pt	alias	filha de
+P22	pt	alias	filho de
+P22	pt	alias	progenitor
+P22	pt-br	label	pai
+P25	de	label	Mutter
+P25	de	alias	ist Sohn von
+P25	de	alias	ist Tochter von
+P25	de	alias	Mama
+P25	de	alias	Mami
+P25	de	alias	Mutti
+P25	de	alias	Sohn von
+P25	de	alias	Tochter von
+P25	en	label	mother
+P25	en	alias	child of
+P25	en	alias	dam
+P25	en	alias	daughter of
+P25	en	alias	has mother
+P25	en	alias	is child of
+P25	en	alias	is daughter of
+P25	en	alias	is son of
+P25	en	alias	mam
+P25	en	alias	mom
+P25	en	alias	mommy
+P25	en	alias	mum
+P25	en	alias	mummy
+P25	en	alias	parent
+P25	en	alias	son of
+P25	es	label	madre
+P25	es	alias	hija de
+P25	es	alias	hijo de
+P25	es	alias	mamá
+P25	fr	label	mère
+P25	fr	alias	est l'enfant de
+P25	fr	alias	fille de
+P25	fr	alias	fils de
+P25	fr	alias	Maman
+P25	fr	alias	mere
+P25	it	label	madre
+P25	it	alias	figlia di
+P25	it	alias	figlio di
+P25	it	alias	mamma
+P25	nl	label	moeder
+P25	nl	alias	is kind van
+P25	nl	alias	kind van
+P25	nl	alias	ma
+P25	nl	alias	mam
+P25	nl	alias	mama
+P25	nl	alias	mamma
+P25	nl	alias	ouder
+P25	pt	label	mãe
+P25	pt	alias	filha de
+P25	pt	alias	filho de
+P25	pt	alias	progenitora
+P25	pt-br	label	mãe
+P25	pt-br	alias	mamãe
+P26	de	label	Ehepartner(in)
+P26	de	alias	Ehefrau
+P26	de	alias	Ehegespons
+P26	de	alias	Ehemann
+P26	de	alias	Frau von …
+P26	de	alias	Gatte
+P26	de	alias	Gattin
+P26	de	alias	Gespons
+P26	de	alias	Mann von …
+P26	de	alias	verheiratet mit
+P26	de	alias	verheiratet mit …
+P26	en	label	spouse
+P26	en	alias	common-law husband
+P26	en	alias	common-law spouse
+P26	en	alias	common-law wife
+P26	en	alias	husband
+P26	en	alias	husbands
+P26	en	alias	marital partner
+P26	en	alias	marriage partner
+P26	en	alias	married
+P26	en	alias	married partner
+P26	en	alias	married to
+P26	en	alias	marry
+P26	en	alias	partner
+P26	en	alias	spouses
+P26	en	alias	wed
+P26	en	alias	wedded to
+P26	en	alias	wife
+P26	en	alias	wives
+P26	es	label	cónyuge
+P26	es	alias	casada con
+P26	es	alias	casado con
+P26	es	alias	esposa
+P26	es	alias	esposa de
+P26	es	alias	esposo
+P26	es	alias	esposo de
+P26	es	alias	marido
+P26	es	alias	marido de
+P26	es	alias	mujer
+P26	es	alias	mujer de
+P26	fr	label	conjoint ou conjointe
+P26	fr	alias	compagne
+P26	fr	alias	compagnon
+P26	fr	alias	conjoint
+P26	fr	alias	conjointe
+P26	fr	alias	épouse
+P26	fr	alias	époux
+P26	fr	alias	femme
+P26	fr	alias	mari
+P26	fr	alias	marié à
+P26	it	label	coniuge
+P26	it	alias	consorte
+P26	it	alias	marito
+P26	it	alias	moglie
+P26	nl	label	huwelijkspartner
+P26	nl	alias	echtgenoot
+P26	nl	alias	echtgenote
+P26	nl	alias	eega
+P26	nl	alias	gehuwd met
+P26	nl	alias	getrouwd met
+P26	nl	alias	man van
+P26	nl	alias	partner
+P26	nl	alias	vrouw van
+P26	pt	label	cônjuge
+P26	pt	alias	casada com
+P26	pt	alias	casado com
+P26	pt	alias	é casada com
+P26	pt	alias	é casado com
+P26	pt	alias	esposa
+P26	pt	alias	esposo
+P26	pt	alias	marido
+P26	pt	alias	mulher
+P26	pt-br	label	cônjuge
+P26	pt-br	alias	casada com
+P26	pt-br	alias	casado com
+P26	pt-br	alias	esposa
+P26	pt-br	alias	esposo
+P26	pt-br	alias	marido
+P26	pt-br	alias	mulher
+P27	de	label	Land der Staatsangehörigkeit
+P27	de	alias	Bürgerschaft
+P27	de	alias	Land der Staatsbürgerschaft
+P27	de	alias	Land des Bürgerrechts
+P27	de	alias	Nationalität
+P27	de	alias	Staatsangehörigkeit
+P27	de	alias	Staatsbürgerschaft
+P27	de	alias	Staatszugehörigkeit
+P27	en	label	country of citizenship
+P27	en	alias	(legal) nationality
+P27	en	alias	citizen of
+P27	en	alias	citizenship
+P27	en	alias	country
+P27	en	alias	nation
+P27	en	alias	nation of citizenship
+P27	en	alias	national of
+P27	en	alias	nationality
+P27	en	alias	subject of (country)
+P27	es	label	país de nacionalidad
+P27	es	alias	ciudadana de
+P27	es	alias	ciudadano de
+P27	es	alias	de nacionalidad
+P27	es	alias	nacionalidad de
+P27	es	alias	país de ciudadanía
+P27	fr	label	pays de nationalité
+P27	fr	alias	citoyenneté
+P27	fr	alias	nationalité
+P27	fr	alias	pays
+P27	fr	alias	pays de citoyenneté
+P27	fr	alias	ressortissant de
+P27	fr	alias	sujet de (pays)
+P27	it	label	paese di cittadinanza
+P27	it	alias	cittadinanza
+P27	it	alias	nazionalità
+P27	it	alias	nazione di cittadinanza
+P27	nl	label	land van nationaliteit
+P27	nl	alias	nationaliteit
+P27	nl	alias	staatsburgerschap
+P27	pt	label	país de nacionalidade
+P27	pt	alias	nacionalidade
+P27	pt-br	label	país de nacionalidade
+P27	pt-br	alias	Nacionalidade
+P30	de	label	Kontinent
+P30	de	alias	Kontinent ist
+P30	de	alias	Kontinente
+P30	en	label	continent
+P30	es	label	continente
+P30	fr	label	continent
+P30	it	label	continente
+P30	nl	label	continent
+P30	nl	alias	werelddeel
+P30	pt	label	continente
+P30	pt	alias	continentes
+P30	pt	alias	divisão geografica
+P30	pt	alias	grandes massas de terras
+P30	pt-br	label	continente
+P35	de	label	Staatsoberhaupt
+P35	de	alias	König
+P35	de	alias	Königin
+P35	de	alias	Präsident
+P35	de	alias	Präsidentin
+P35	en	label	head of state
+P35	en	alias	chief of state
+P35	en	alias	emperor
+P35	en	alias	governor
+P35	en	alias	king
+P35	en	alias	leader
+P35	en	alias	monarch
+P35	en	alias	president
+P35	en	alias	queen
+P35	en	alias	state headed by
+P35	es	label	jefe de Estado
+P35	es	alias	jefa de Estado
+P35	es	alias	jefe de estado
+P35	es	alias	presidente
+P35	fr	label	chef ou cheffe d'État
+P35	fr	alias	chef d'État
+P35	fr	alias	chef de l'État
+P35	fr	alias	chef·fe d'État
+P35	fr	alias	chef·fe de l'État
+P35	fr	alias	cheffe d'État
+P35	fr	alias	cheffe de l'État
+P35	fr	alias	empereur
+P35	fr	alias	monarque
+P35	fr	alias	président
+P35	fr	alias	reine
+P35	fr	alias	roi
+P35	it	label	capo di Stato
+P35	it	alias	imperatore
+P35	it	alias	presidente
+P35	it	alias	re
+P35	it	alias	regina
+P35	nl	label	staatshoofd
+P35	nl	alias	koning
+P35	pt	label	chefe de Estado
+P35	pt-br	label	chefe de estado
+P36	de	label	Hauptstadt
+P36	de	alias	Hauptort
+P36	de	alias	Hauptstadt ist
+P36	de	alias	Residenz
+P36	de	alias	Verwaltungssitz
+P36	en	label	capital
+P36	en	alias	administrative capital
+P36	en	alias	administrative center
+P36	en	alias	administrative centre
+P36	en	alias	administrative headquarters
+P36	en	alias	administrative seat
+P36	en	alias	capital city
+P36	en	alias	capital town
+P36	en	alias	chef-lieu
+P36	en	alias	county seat
+P36	en	alias	county town
+P36	en	alias	court residence
+P36	en	alias	government capital
+P36	en	alias	government seat
+P36	en	alias	has capital
+P36	en	alias	location of capital
+P36	en	alias	principal place
+P36	en	alias	seat
+P36	en	alias	seat of government
+P36	es	label	capital
+P36	es	alias	sede administrativa
+P36	fr	label	capitale
+P36	fr	alias	bureau centralisateur
+P36	fr	alias	centre administratif de la région
+P36	fr	alias	chef-lieu
+P36	fr	alias	siège
+P36	it	label	capitale
+P36	it	alias	capoluogo
+P36	nl	label	hoofdplaats
+P36	nl	alias	bestuurlijk centrum
+P36	nl	alias	hoofdstad
+P36	pt	label	capital
+P36	pt	alias	cidade capital
+P36	pt	alias	sede administrativa
+P36	pt-br	label	capital
+P37	de	label	Amtssprache
+P37	de	alias	Amtssprachen
+P37	de	alias	Landessprache
+P37	de	alias	Landessprachen
+P37	en	label	official language
+P37	en	alias	language official
+P37	en	alias	language spoken
+P37	en	alias	speaking
+P37	en	alias	spoken in
+P37	es	label	idioma oficial
+P37	fr	label	langue officielle
+P37	fr	alias	langue nationale
+P37	it	label	lingua ufficiale
+P37	it	alias	ufficiale lingua
+P37	nl	label	officiële taal
+P37	nl	alias	taal officieel in land
+P37	pt	label	língua oficial
+P37	pt-br	label	idioma oficial
+P38	de	label	Währung
+P38	de	alias	Zahlungsmittel
+P38	en	label	currency
+P38	en	alias	base currency
+P38	en	alias	used money
+P38	es	label	moneda
+P38	es	alias	divisa
+P38	es	alias	moneda de curso legal
+P38	es	alias	moneda oficial
+P38	fr	label	monnaie
+P38	fr	alias	devise
+P38	it	label	valuta
+P38	it	alias	si paga in
+P38	nl	label	valuta
+P38	nl	alias	munteenheid
+P38	pt	label	moeda
+P38	pt-br	label	moeda
+P39	de	label	öffentliches Amt oder Stellung
+P39	de	alias	Amt
+P39	de	alias	Ämter
+P39	de	alias	öffentliche Ämter
+P39	de	alias	Position
+P39	de	alias	Stellung
+P39	de	alias	übernommenes Amt
+P39	en	label	position held
+P39	en	alias	function
+P39	en	alias	held position
+P39	en	alias	holds position
+P39	en	alias	job
+P39	en	alias	office held
+P39	en	alias	political office held
+P39	en	alias	political seat
+P39	en	alias	position occupied
+P39	en	alias	public office
+P39	en	alias	role
+P39	es	label	cargo ocupado
+P39	es	alias	cargo político
+P39	es	alias	cargo público
+P39	es	alias	posición ocupada
+P39	fr	label	fonction
+P39	fr	alias	mandat
+P39	fr	alias	poste occupé
+P39	it	label	carica ricoperta
+P39	it	alias	carica
+P39	it	alias	incarico
+P39	it	alias	mandato
+P39	it	alias	posizione
+P39	it	alias	posizione ricoperta
+P39	it	alias	ruolo
+P39	nl	label	ambt
+P39	nl	alias	aanstelling
+P39	nl	alias	ambtsdrager
+P39	nl	alias	functie
+P39	nl	alias	gehouden functie
+P39	nl	alias	gehouden positie
+P39	nl	alias	mandaat
+P39	nl	alias	politieke functie
+P39	nl	alias	positie
+P39	pt	label	cargo ocupado
+P39	pt-br	label	cargo ocupado
+P50	de	label	Autor
+P50	de	alias	Autorin
+P50	de	alias	geschrieben von
+P50	de	alias	Verf.
+P50	de	alias	Verfasser
+P50	de	alias	Verfasserin
+P50	de	alias	verfasst von
+P50	en	label	author
+P50	en	alias	creator
+P50	en	alias	maker
+P50	en	alias	playwright
+P50	en	alias	poet
+P50	en	alias	writer
+P50	en	alias	written by
+P50	es	label	autor
+P50	es	alias	coautor
+P50	es	alias	creador
+P50	es	alias	escrito por
+P50	es	alias	escritor
+P50	es	alias	escritora
+P50	fr	label	auteur ou autrice
+P50	fr	alias	auteur
+P50	fr	alias	auteure
+P50	fr	alias	autrice
+P50	fr	alias	écrit par
+P50	fr	alias	écrivain
+P50	fr	alias	écrivaine
+P50	fr	alias	essayiste
+P50	fr	alias	nouvelliste
+P50	fr	alias	plume
+P50	fr	alias	prosateur
+P50	fr	alias	prosatrice
+P50	fr	alias	rédacteur
+P50	fr	alias	rédactrice
+P50	fr	alias	romancier
+P50	fr	alias	romancière
+P50	it	label	autore
+P50	it	alias	creatore
+P50	it	alias	scritto da
+P50	it	alias	scrittore
+P50	nl	label	auteur
+P50	nl	alias	auteur
+P50	nl	alias	gemaakt door
+P50	nl	alias	geschreven door
+P50	nl	alias	gezegd door
+P50	nl	alias	opgesteld door
+P50	nl	alias	opsteller
+P50	nl	alias	schrijver
+P50	pt	label	autor
+P50	pt	alias	autor(es)
+P50	pt	alias	autora(s)
+P50	pt	alias	criador
+P50	pt	alias	escrito por
+P50	pt	alias	por
+P50	pt-br	label	autor(a)
+P50	pt-br	alias	autora
+P54	de	label	Mitglied von Sportmannschaft oder -verein
+P54	de	alias	ist Mitglied von Sportmannschaft
+P54	de	alias	ist Mitglied von Sportteam
+P54	de	alias	ist Mitglied von Sportverein
+P54	de	alias	Mitglied von Sportmannschaft
+P54	de	alias	Mitglied von Sportteam
+P54	de	alias	Mitglied von Sportverein
+P54	de	alias	Sportmannschaft
+P54	de	alias	Sportteam
+P54	de	alias	Sportverein
+P54	en	label	member of sports team
+P54	en	alias	club played for
+P54	en	alias	member of team
+P54	en	alias	of team
+P54	en	alias	part of team
+P54	en	alias	played for
+P54	en	alias	player of
+P54	en	alias	plays for
+P54	en	alias	sport team
+P54	en	alias	team
+P54	en	alias	team played for
+P54	en	alias	teams played for
+P54	es	label	miembro del equipo deportivo
+P54	es	alias	Equipo deportivo
+P54	es	alias	juega por
+P54	fr	label	membre de l'équipe de sport
+P54	fr	alias	club sportif
+P54	fr	alias	équipe sportive
+P54	fr	alias	joueur de l'équipe de sport
+P54	it	label	membro della squadra sportiva
+P54	it	alias	compete per
+P54	it	alias	gareggia per
+P54	it	alias	gioca per
+P54	it	alias	ha militato in
+P54	it	alias	membro della società sportiva
+P54	it	alias	milita in
+P54	nl	label	lid van sportteam of club
+P54	nl	alias	club
+P54	nl	alias	lid van sportclub
+P54	nl	alias	ploeg
+P54	nl	alias	sportclub
+P54	nl	alias	sportteam
+P54	nl	alias	team
+P54	pt	label	membro da equipa desportiva
+P54	pt	alias	membro de clube desportivo
+P54	pt	alias	membro de equipa desportiva
+P54	pt	alias	membro do clube desportivo
+P54	pt-br	label	membro do time esportivo
+P57	de	label	Regisseur
+P57	de	alias	Regie
+P57	de	alias	Regisseurin
+P57	en	label	director
+P57	en	alias	directed by
+P57	en	alias	film director
+P57	en	alias	game director
+P57	en	alias	movie director
+P57	es	label	director
+P57	es	alias	dirección
+P57	es	alias	director de cine
+P57	es	alias	director de teatro
+P57	es	alias	directora
+P57	es	alias	dirigida por
+P57	es	alias	dirigido por
+P57	es	alias	realizador
+P57	fr	label	réalisé(e) ou mis(e) en scène par
+P57	fr	alias	metteur en scène
+P57	fr	alias	metteur·se en scène
+P57	fr	alias	metteuse en scène
+P57	fr	alias	mis en scène par
+P57	fr	alias	mise en scène par
+P57	fr	alias	réalisateur
+P57	fr	alias	réalisateur·rice
+P57	fr	alias	réalisatrice
+P57	fr	alias	réalisé par
+P57	fr	alias	réalisée par
+P57	it	label	regista
+P57	it	alias	diretto da
+P57	it	alias	regia di
+P57	nl	label	regisseur
+P57	nl	alias	geregisseerd door
+P57	nl	alias	regie
+P57	pt	label	realizador
+P57	pt	alias	realizado por
+P57	pt	alias	realizador de cinema
+P57	pt-br	label	diretor
+P57	pt-br	alias	dirigido por
+P58	de	label	Drehbuchautor
+P58	de	alias	Drehbuch
+P58	de	alias	Drehbuchautorin
+P58	en	label	screenwriter
+P58	en	alias	film script by
+P58	en	alias	game writer
+P58	en	alias	scenarist
+P58	en	alias	screenplay by
+P58	en	alias	script writer
+P58	en	alias	scriptwriter
+P58	en	alias	story by
+P58	en	alias	teleplay by
+P58	en	alias	video game writer
+P58	en	alias	writer (of screenplays)
+P58	en	alias	writing credits
+P58	en	alias	written by
+P58	es	label	guionista
+P58	es	alias	guion por
+P58	fr	label	scénariste
+P58	fr	alias	écrit par
+P58	fr	alias	scénario de
+P58	fr	alias	scénario, auteur du
+P58	fr	alias	Scénaristes
+P58	it	label	sceneggiatore
+P58	it	alias	sceneggiato da
+P58	it	alias	sceneggiatura
+P58	it	alias	sceneggiatura di
+P58	nl	label	scenarioschrijver
+P58	nl	alias	schrijver van scenario's
+P58	pt	label	argumentista
+P58	pt	alias	roteirista
+P58	pt-br	label	roteirista
+P106	de	label	Tätigkeit
+P106	de	alias	Beruf
+P106	de	alias	Beschäftigung
+P106	de	alias	Job
+P106	en	label	occupation
+P106	en	alias	avocation
+P106	en	alias	career
+P106	en	alias	craft
+P106	en	alias	employ
+P106	en	alias	employment
+P106	en	alias	job
+P106	en	alias	profession
+P106	en	alias	vocation
+P106	en	alias	work
+P106	es	label	ocupación
+P106	es	alias	oficio
+P106	es	alias	profesión
+P106	fr	label	occupation
+P106	fr	alias	activité
+P106	fr	alias	emploi
+P106	fr	alias	hobby
+P106	fr	alias	métier
+P106	fr	alias	profession
+P106	fr	alias	qualité
+P106	fr	alias	statut
+P106	fr	alias	travail
+P106	it	label	occupazione
+P106	it	alias	attività professionale
+P106	it	alias	hobby
+P106	it	alias	impiego
+P106	it	alias	lavoro
+P106	it	alias	mestiere
+P106	it	alias	professione
+P106	nl	label	beroep
+P106	nl	alias	bezigheid
+P106	nl	alias	doet aan
+P106	nl	alias	professie
+P106	nl	alias	vaardig in
+P106	nl	alias	vak
+P106	nl	alias	werk
+P106	pt	label	ocupação
+P106	pt	alias	profissão
+P106	pt-br	label	ocupação
+P106	pt-br	alias	carreira
+P106	pt-br	alias	construir
+P106	pt-br	alias	emprego
+P106	pt-br	alias	profissão
+P106	pt-br	alias	trabalho
+P106	pt-br	alias	trabalhos
+P118	de	label	Liga oder Wettbewerb
+P118	de	alias	Division
+P118	de	alias	Pokal
+P118	de	alias	Sport-Liga
+P118	de	alias	Turnier
+P118	de	alias	Wettbewerb
+P118	de	alias	Wettkampf
+P118	en	label	league or competition
+P118	en	alias	competition
+P118	en	alias	cup
+P118	en	alias	division
+P118	en	alias	sports league
+P118	en	alias	tournament
+P118	es	label	liga
+P118	es	alias	competencia deportiva
+P118	es	alias	división deportiva
+P118	es	alias	liga deportiva
+P118	fr	label	ligue ou coupe
+P118	it	label	lega
+P118	it	alias	campionato
+P118	it	alias	campionato sportivo
+P118	it	alias	divisione
+P118	it	alias	divisione sportiva
+P118	it	alias	serie
+P118	nl	label	competitie
+P118	nl	alias	sportcompetitie
+P118	nl	alias	toernooi
+P118	pt	label	divisão
+P118	pt-br	label	liga
+P131	de	label	liegt in der Verwaltungseinheit
+P131	de	alias	administrativ übergeordnet
+P131	de	alias	befindet sich in
+P131	de	alias	Bezirk
+P131	de	alias	Department
+P131	de	alias	findet statt in
+P131	de	alias	Gemeinde
+P131	de	alias	ist in
+P131	de	alias	ist in Verwaltungseinheit
+P131	de	alias	liegt in
+P131	de	alias	liegt in Verwaltungseinheit
+P131	de	alias	Provinz
+P131	de	alias	Region
+P131	de	alias	Stadt
+P131	de	alias	Teil von
+P131	de	alias	Teil von Verwaltungseinheit
+P131	en	label	located in the administrative territorial entity
+P131	en	alias	administrative territorial entity
+P131	en	alias	administrative territory
+P131	en	alias	city
+P131	en	alias	happens in
+P131	en	alias	in
+P131	en	alias	in administrative unit
+P131	en	alias	in the administrative unit
+P131	en	alias	Indian reservation
+P131	en	alias	is in administrative unit
+P131	en	alias	is in the administrative region of
+P131	en	alias	is in the administrative unit
+P131	en	alias	is in the arrondissement of
+P131	en	alias	is in the borough of
+P131	en	alias	is in the city of
+P131	en	alias	is in the commune of
+P131	en	alias	is in the county of
+P131	en	alias	is in the department of
+P131	en	alias	is in the district of
+P131	en	alias	is in the Indian reservation of
+P131	en	alias	is in the Indian reserve of
+P131	en	alias	is in the local government area of
+P131	en	alias	is in the municipality of
+P131	en	alias	is in the parish of
+P131	en	alias	is in the prefecture of
+P131	en	alias	is in the principal area of
+P131	en	alias	is in the province of
+P131	en	alias	is in the region of
+P131	en	alias	is in the rural city of
+P131	en	alias	is in the settlement of
+P131	en	alias	is in the shire of
+P131	en	alias	is in the state of
+P131	en	alias	is in the territory of
+P131	en	alias	is in the town of
+P131	en	alias	is in the village of
+P131	en	alias	is in the voivodeship of
+P131	en	alias	is in the ward of
+P131	en	alias	is located in
+P131	en	alias	locality
+P131	en	alias	located in administrative unit
+P131	en	alias	located in the administrative unit
+P131	en	alias	located in the territorial entity
+P131	en	alias	location (administrative territorial entity)
+P131	en	alias	region
+P131	en	alias	state
+P131	en	alias	territory
+P131	en	alias	town
+P131	es	label	situado en la entidad territorial administrativa
+P131	es	alias	en la zona principal de
+P131	es	alias	está en
+P131	es	alias	está en el departamento de
+P131	es	alias	está en el distrito de
+P131	es	alias	está en el estado de
+P131	es	alias	está en el municipio de
+P131	es	alias	está en el pueblo de
+P131	es	alias	está en el territorio de
+P131	es	alias	está en la ciudad de
+P131	es	alias	está en la prefectura de
+P131	es	alias	está en la provincia de
+P131	es	alias	está en la región administrativa de
+P131	es	alias	está en la región de
+P131	es	alias	localizada en
+P131	es	alias	localizada en la unidad administrativa
+P131	es	alias	localizado en
+P131	es	alias	localizado en la unidad administrativa
+P131	es	alias	se encuentra en
+P131	es	alias	situada en
+P131	es	alias	situada en la unidad administrativa
+P131	es	alias	situado en
+P131	es	alias	ubicada en la unidad administrativa
+P131	es	alias	ubicado en la unidad administrativa
+P131	fr	label	localisation administrative
+P131	fr	alias	commune
+P131	fr	alias	comté
+P131	fr	alias	département
+P131	fr	alias	district
+P131	fr	alias	état
+P131	fr	alias	localisation territoriale
+P131	fr	alias	localisé à
+P131	fr	alias	localisé dans
+P131	fr	alias	municipalité
+P131	fr	alias	préfecture
+P131	fr	alias	province
+P131	fr	alias	région
+P131	fr	alias	situation
+P131	fr	alias	situé à
+P131	fr	alias	situé dans
+P131	fr	alias	situé dans l'entité administrative de
+P131	fr	alias	situé dans le territoire de
+P131	fr	alias	subdivision territoriale de
+P131	fr	alias	territoire
+P131	fr	alias	ville
+P131	it	label	unità amministrativa in cui è situato
+P131	it	alias	città
+P131	it	alias	comune
+P131	it	alias	contea
+P131	it	alias	paese
+P131	it	alias	provincia
+P131	it	alias	regione
+P131	it	alias	stato
+P131	nl	label	gelegen in bestuurlijke eenheid
+P131	nl	alias	bestuurlijke eenheid
+P131	nl	alias	borough
+P131	nl	alias	county
+P131	nl	alias	deelstaat
+P131	nl	alias	departement
+P131	nl	alias	district
+P131	nl	alias	gemeente
+P131	nl	alias	is gelegen in
+P131	nl	alias	locatie (binnen bestuurlijke gebied)
+P131	nl	alias	onderdeel van de bestuurlijke eenheid
+P131	nl	alias	provincie
+P131	nl	alias	regio
+P131	nl	alias	staat (deel van land)
+P131	nl	alias	stad
+P131	pt	label	localizado na unidade administrativa
+P131	pt	alias	está na província de
+P131	pt	alias	está na região de
+P131	pt	alias	está na unidade federativa de
+P131	pt	alias	está no distrito de
+P131	pt	alias	está no estado de
+P131	pt-br	label	localizado na unidade administrativa
+P131	pt-br	alias	está na província de
+P131	pt-br	alias	está na região de
+P131	pt-br	alias	está na unidade federativa de
+P131	pt-br	alias	está no distrito de
+P131	pt-br	alias	está no estado de
+P155	de	label	Vorgänger
+P155	de	alias	folgt auf
+P155	de	alias	Nachfolger von
+P155	de	alias	vorher
+P155	de	alias	Vorläufer
+P155	en	label	follows
+P155	en	alias	before was
+P155	en	alias	comes after
+P155	en	alias	is after
+P155	en	alias	preceded by
+P155	en	alias	predecessor
+P155	en	alias	prequel is
+P155	en	alias	prev
+P155	en	alias	previous element
+P155	en	alias	previous is
+P155	en	alias	sequel of
+P155	en	alias	split from
+P155	en	alias	succeeds
+P155	en	alias	succeeds to
+P155	en	alias	successor of
+P155	en	alias	successor to
+P155	es	label	precedido por
+P155	es	alias	antecedida por
+P155	es	alias	antecedido por
+P155	es	alias	anterior es
+P155	es	alias	precedida por
+P155	es	alias	precuela
+P155	es	alias	previo es
+P155	es	alias	sigue a
+P155	es	alias	sucede a
+P155	fr	label	précédé par
+P155	fr	alias	édition précédente
+P155	fr	alias	est précédé de
+P155	fr	alias	précédée par
+P155	fr	alias	suite de
+P155	it	label	preceduto da
+P155	it	alias	avanti a
+P155	it	alias	il precedente è
+P155	it	alias	precedente
+P155	it	alias	predecessore
+P155	it	alias	prima era
+P155	it	alias	segue a
+P155	it	alias	sequel di
+P155	it	alias	sussegue a
+P155	nl	label	vorige
+P155	nl	alias	vervolg van
+P155	nl	alias	voorganger
+P155	nl	alias	voorloper in serie
+P155	pt	label	precedido por
+P155	pt	alias	antecedido por
+P155	pt-br	label	precedido por
+P155	pt-br	alias	antecedido por
+P156	de	label	Nachfolger
+P156	de	alias	gefolgt von
+P156	de	alias	nächstes/nächster
+P156	de	alias	Sequel
+P156	en	label	followed by
+P156	en	alias	comes before
+P156	en	alias	continued as
+P156	en	alias	next
+P156	en	alias	next element
+P156	en	alias	next is
+P156	en	alias	precedes
+P156	en	alias	prequel of
+P156	en	alias	sequel is
+P156	en	alias	succeeded by
+P156	en	alias	successor
+P156	en	alias	then
+P156	es	label	sucedido por
+P156	es	alias	antecede a
+P156	es	alias	precede a
+P156	es	alias	secuela
+P156	es	alias	seguida de
+P156	es	alias	seguida por
+P156	es	alias	seguido de
+P156	es	alias	seguido por
+P156	es	alias	siguiente es
+P156	es	alias	sucedida por
+P156	fr	label	suivi par
+P156	fr	alias	après
+P156	fr	alias	devient
+P156	fr	alias	édition suivante
+P156	fr	alias	précède
+P156	fr	alias	successeur
+P156	fr	alias	suite
+P156	fr	alias	suivant
+P156	fr	alias	suivie par
+P156	it	label	seguito da
+P156	it	alias	cambiata in
+P156	it	alias	cambiato in
+P156	it	alias	dopo diventa
+P156	it	alias	dopo sarà
+P156	it	alias	è seguita da
+P156	it	alias	è seguito da
+P156	it	alias	è stato rinominato in
+P156	it	alias	il successivo è
+P156	it	alias	in seguito diventa
+P156	it	alias	poi
+P156	it	alias	poster
+P156	it	alias	posteriormente
+P156	it	alias	prequel di
+P156	it	alias	rinominato in
+P156	it	alias	seguente
+P156	it	alias	seguita da
+P156	it	alias	succeduta da
+P156	it	alias	succeduto da
+P156	it	alias	successiva
+P156	it	alias	successivo
+P156	it	alias	successore
+P156	it	alias	trasformata in
+P156	it	alias	trasformato in
+P156	mul	alias	>
+P156	nl	label	volgende
+P156	nl	alias	opvolger
+P156	nl	alias	vervolg
+P156	nl	alias	volgend
+P156	pt	label	sucedido por
+P156	pt	alias	seguido por
+P156	pt-br	label	seguido por
+P156	pt-br	alias	sucedido por
+P161	de	label	Darsteller
+P161	de	alias	Besetzung
+P161	de	alias	Cast
+P161	de	alias	Darstellerin
+P161	de	alias	Schauspieler
+P161	de	alias	Schauspielerin
+P161	en	label	cast member
+P161	en	alias	actor
+P161	en	alias	actress
+P161	en	alias	contestant of a play
+P161	en	alias	feat.
+P161	en	alias	film starring
+P161	en	alias	starring
+P161	en	alias	starring (film/play)
+P161	es	label	miembro del reparto
+P161	es	alias	actor
+P161	es	alias	actores
+P161	es	alias	actrices
+P161	es	alias	actriz
+P161	es	alias	miembro de reparto
+P161	es	alias	miembros de reparto
+P161	es	alias	miembros del reparto
+P161	es	alias	protagonista
+P161	es	alias	protagonistas
+P161	es	alias	protagonizada por
+P161	es	alias	reparto
+P161	fr	label	distribution
+P161	fr	alias	à l'affiche
+P161	fr	alias	acteur
+P161	fr	alias	acteur du film ou de la pièce
+P161	fr	alias	acteur principal
+P161	fr	alias	actrice
+P161	fr	alias	avec
+P161	fr	alias	comédien
+P161	fr	alias	comédienne
+P161	fr	alias	en vedette
+P161	fr	alias	intervenant au sein d'une oeuvre audiovisuelle ou d'une production d'art scénique
+P161	fr	alias	interviewé
+P161	fr	alias	membre de la distribution
+P161	fr	alias	tête d'affiche
+P161	it	label	interpreti
+P161	it	alias	attore
+P161	it	alias	attori
+P161	it	alias	attrice
+P161	it	alias	ballerina
+P161	it	alias	ballerini
+P161	it	alias	ballerino
+P161	it	alias	cantante
+P161	it	alias	cantanti
+P161	it	alias	cast
+P161	it	alias	cast cinematografico
+P161	it	alias	con
+P161	it	alias	tete manifesto
+P161	nl	label	rolverdeling
+P161	nl	alias	acteur
+P161	nl	alias	actrice
+P161	nl	alias	hoofdrol
+P161	nl	alias	hoofdrolspelers
+P161	nl	alias	rollen
+P161	pt	label	protagonistas
+P161	pt-br	label	elenco
+P161	pt-br	alias	ator
+P161	pt-br	alias	atriz
+P161	pt-br	alias	protagonista
+P161	pt-br	alias	protagonistas
+P162	de	label	Produzent
+P162	de	alias	Filmproduzent
+P162	de	alias	Musikproduzent
+P162	de	alias	Plattenproduzent
+P162	de	alias	Produktion
+P162	de	alias	Produzentin
+P162	de	alias	Schallplattenproduzent
+P162	en	label	producer
+P162	en	alias	creative producer
+P162	en	alias	film producer
+P162	en	alias	music producer
+P162	en	alias	musical producer
+P162	en	alias	produced by
+P162	en	alias	record producer
+P162	es	label	productor
+P162	es	alias	productor cinematográfico
+P162	es	alias	productor discográfico
+P162	fr	label	producteur ou productrice
+P162	fr	alias	producteur
+P162	fr	alias	production
+P162	fr	alias	productrice
+P162	fr	alias	produit par
+P162	it	label	produttore
+P162	it	alias	film prodotto da
+P162	it	alias	prodotto da
+P162	it	alias	produttore del film
+P162	it	alias	produttore discografico
+P162	nl	label	producer
+P162	nl	alias	filmproducent
+P162	nl	alias	muziekproducent
+P162	pt	label	produtor
+P162	pt-br	label	produtor
+P166	de	label	Auszeichnung
+P166	de	alias	ausgezeichnet mit
+P166	de	alias	Auszeichnungen
+P166	de	alias	Berufstitel
+P166	de	alias	Ehrenauszeichnung
+P166	de	alias	Ehrung
+P166	de	alias	Ehrungen
+P166	de	alias	Medaillen
+P166	de	alias	Negativpreis
+P166	de	alias	Orden
+P166	de	alias	Preis
+P166	de	alias	Preise
+P166	de	alias	Schmähpreis
+P166	de	alias	Titel
+P166	de	alias	Verdienstauszeichnung
+P166	en	label	award received
+P166	en	alias	award
+P166	en	alias	award won
+P166	en	alias	awarded
+P166	en	alias	awards
+P166	en	alias	awards received
+P166	en	alias	honorary title
+P166	en	alias	honors
+P166	en	alias	honours
+P166	en	alias	medals
+P166	en	alias	prize awarded
+P166	en	alias	prize received
+P166	en	alias	received award
+P166	en	alias	recognition title
+P166	en	alias	win
+P166	en	alias	winner of
+P166	es	label	premio recibido
+P166	es	alias	distinción
+P166	es	alias	distinciones
+P166	es	alias	galardón
+P166	es	alias	homenaje
+P166	es	alias	medalla
+P166	es	alias	medallas
+P166	es	alias	premio
+P166	es	alias	premios
+P166	fr	label	distinction reçue
+P166	fr	alias	décoration
+P166	fr	alias	label
+P166	fr	alias	médaille
+P166	fr	alias	prix
+P166	fr	alias	récompense
+P166	fr	alias	titre honorifique
+P166	fr	alias	trophée
+P166	it	label	premio ricevuto
+P166	it	alias	insignito dell'onorificenza
+P166	it	alias	insignito della medaglia
+P166	it	alias	medaglia
+P166	it	alias	medaglie
+P166	it	alias	onorificenza
+P166	it	alias	onorificenze
+P166	it	alias	premi
+P166	it	alias	riconoscimenti
+P166	it	alias	riconoscimento
+P166	nl	label	onderscheiding
+P166	nl	alias	eretitel
+P166	nl	alias	gewonnen prijs
+P166	nl	alias	ontvangen prijs
+P166	nl	alias	ontvangen prijzen
+P166	nl	alias	prijs
+P166	nl	alias	prijzen
+P166	pt	label	distinção
+P166	pt	alias	condecoração
+P166	pt	alias	distinções
+P166	pt	alias	honras
+P166	pt	alias	premiações
+P166	pt	alias	prémio
+P166	pt	alias	prêmio
+P166	pt	alias	prêmios
+P166	pt-br	label	prêmios recebidos
+P166	pt-br	alias	distinção
+P166	pt-br	alias	medalhas
+P166	pt-br	alias	premiações
+P166	pt-br	alias	prêmio
+P166	pt-br	alias	prêmios
+P170	de	label	Urheber
+P170	de	alias	Bildhauer
+P170	de	alias	Designer
+P170	de	alias	erfunden von
+P170	de	alias	Erschaffer
+P170	de	alias	Erschafferin
+P170	de	alias	Gestalter
+P170	de	alias	Idee
+P170	de	alias	Initiator
+P170	de	alias	Initiatorin
+P170	de	alias	Konzept von
+P170	de	alias	konzipiert von
+P170	de	alias	Kreator
+P170	de	alias	Kreatorin
+P170	de	alias	Künstler
+P170	de	alias	Künstlerin
+P170	de	alias	Maler
+P170	de	alias	Malerin
+P170	de	alias	Schöpfer
+P170	de	alias	Schöpferin
+P170	de	alias	Urheberin
+P170	en	label	creator
+P170	en	alias	art by
+P170	en	alias	art work by
+P170	en	alias	artist (non-musical)
+P170	en	alias	artwork by
+P170	en	alias	by
+P170	en	alias	created by
+P170	en	alias	drawer
+P170	en	alias	drawn by
+P170	en	alias	made by
+P170	en	alias	original author
+P170	en	alias	painted by
+P170	en	alias	painter
+P170	en	alias	photographer
+P170	en	alias	realised by
+P170	en	alias	realized by
+P170	en	alias	sculpted by
+P170	en	alias	sculptor
+P170	en	alias	visual artist
+P170	es	label	creador
+P170	es	alias	artista
+P170	es	alias	autor
+P170	es	alias	creado por
+P170	es	alias	creadora
+P170	es	alias	escultor
+P170	es	alias	inventor
+P170	es	alias	pintor
+P170	fr	label	créé par
+P170	fr	alias	artiste
+P170	fr	alias	créateur
+P170	fr	alias	créateur ou créatrice
+P170	fr	alias	créateur·rice
+P170	fr	alias	créatrice
+P170	fr	alias	créé·e par
+P170	fr	alias	créée par
+P170	fr	alias	peintre
+P170	fr	alias	photographe
+P170	fr	alias	sculpteur
+P170	it	label	creatore
+P170	it	alias	artista
+P170	it	alias	autore
+P170	it	alias	creato da
+P170	it	alias	disegnatore
+P170	it	alias	disegni di
+P170	it	alias	esecutore
+P170	it	alias	ideatore
+P170	it	alias	pittore
+P170	it	alias	scultore
+P170	nl	label	maker
+P170	nl	alias	beeldhouwer
+P170	nl	alias	geestelijk vader
+P170	nl	alias	kunstenaar
+P170	nl	alias	schilder
+P170	pt	label	criador
+P170	pt	alias	criado por
+P170	pt	alias	criadora
+P170	pt	alias	escultor
+P170	pt	alias	escultora
+P170	pt	alias	fotógrafa
+P170	pt	alias	fotógrafo
+P170	pt	alias	inventor
+P170	pt	alias	inventora
+P170	pt	alias	pintor
+P170	pt	alias	pintora
+P170	pt-br	label	criador(a)
+P170	pt-br	alias	criado por
+P170	pt-br	alias	criador
+P170	pt-br	alias	criadora
+P170	pt-br	alias	escultor
+P170	pt-br	alias	escultora
+P170	pt-br	alias	fotógrafa
+P170	pt-br	alias	fotógrafo
+P170	pt-br	alias	inventor
+P170	pt-br	alias	inventora
+P170	pt-br	alias	pintor
+P170	pt-br	alias	pintora
+P175	de	label	Interpret
+P175	de	alias	Darsteller
+P175	de	alias	Darstellerin
+P175	de	alias	Interpretin
+P175	de	alias	Interpretinnen
+P175	en	label	performer
+P175	en	alias	actor
+P175	en	alias	actress
+P175	en	alias	artist
+P175	en	alias	dancer
+P175	en	alias	musical artist
+P175	en	alias	musician
+P175	en	alias	performed by
+P175	en	alias	played by
+P175	en	alias	portrayed by
+P175	en	alias	recorded by
+P175	en	alias	recording by
+P175	en	alias	singer
+P175	en	alias	sung by
+P175	es	label	intérprete
+P175	es	alias	actor
+P175	es	alias	actriz
+P175	es	alias	artista musical
+P175	es	alias	interpretada por
+P175	es	alias	interpretado por
+P175	es	alias	intérprete musical
+P175	fr	label	interprète
+P175	fr	alias	interprète musical
+P175	fr	alias	joué par
+P175	fr	alias	musicien
+P175	it	label	interprete
+P175	it	alias	artista
+P175	it	alias	artista musicale
+P175	it	alias	attore
+P175	it	alias	esecutore
+P175	it	alias	gruppo musicale
+P175	it	alias	interpretata da
+P175	it	alias	interpretato da
+P175	it	alias	musicista
+P175	nl	label	uitvoerend artiest
+P175	nl	alias	acteur
+P175	nl	alias	artiest
+P175	nl	alias	band
+P175	nl	alias	gespeeld door
+P175	nl	alias	gezongen door
+P175	nl	alias	musicus
+P175	nl	alias	muziekband
+P175	nl	alias	uitgevoerd door
+P175	nl	alias	uitvoerder/artiest (muziek)
+P175	nl	alias	uitvoerende artiest
+P175	nl	alias	vertolkt door
+P175	nl	alias	zanger
+P175	pt	label	intérprete
+P175	pt	alias	ator
+P175	pt	alias	grupo musical
+P175	pt	alias	intérprete musical
+P175	pt	alias	músico
+P175	pt-br	label	intérprete
+P175	pt-br	alias	artista musical
+P175	pt-br	alias	ator
+P175	pt-br	alias	banda
+P175	pt-br	alias	cantor
+P175	pt-br	alias	grupo
+P175	pt-br	alias	intérprete musical
+P175	pt-br	alias	músico
+P178	de	label	Entwickler
+P178	de	alias	entwickelt von
+P178	de	alias	Entwickler_in
+P178	de	alias	Entwickler-in
+P178	de	alias	Entwickler'in
+P178	de	alias	Entwickler*in
+P178	de	alias	EntwicklerIn
+P178	de	alias	konstruiert von
+P178	de	alias	Konstrukteur
+P178	de	alias	Software-Entwickler
+P178	de	alias	Software-Entwicklerin
+P178	de	alias	Softwareentwickler
+P178	de	alias	Softwareentwicklerin
+P178	de	alias	Spieleentwickler
+P178	de	alias	Spieleentwicklerin
+P178	de	alias	Spielentwickler
+P178	de	alias	Spielentwicklerin
+P178	en	label	developer
+P178	en	alias	created by
+P178	en	alias	dev
+P178	en	alias	developed by
+P178	en	alias	game dev
+P178	en	alias	game developer
+P178	en	alias	video game dev
+P178	en	alias	video game developer
+P178	en	alias	written by
+P178	es	label	desarrollador
+P178	fr	label	développé par
+P178	fr	alias	conçu par
+P178	fr	alias	développeur
+P178	fr	alias	développeur·se
+P178	fr	alias	développeuse
+P178	it	label	sviluppatore
+P178	it	alias	creatore
+P178	nl	label	ontwikkelaar
+P178	nl	alias	ontwerper
+P178	pt	label	desenvolvedor
+P178	pt	alias	desenvolvedora(s)
+P178	pt-br	label	desenvolvedor(a)
+P178	pt-br	alias	desenvolvedor
+P178	pt-br	alias	desenvolvedora
+P178	pt-br	alias	desenvolvido por
+P179	de	label	Teil der Reihe oder Serie
+P179	de	alias	Buchreihe
+P179	de	alias	Episode von
+P179	de	alias	Fernsehserie
+P179	de	alias	Filmreihe
+P179	de	alias	ist Teil der Reihe oder Serie
+P179	de	alias	Produktlinie
+P179	de	alias	Produktreihe
+P179	de	alias	Produktserie
+P179	de	alias	Reihe
+P179	de	alias	Serie
+P179	de	alias	Serienteil
+P179	de	alias	Teil der Serie
+P179	en	label	part of the series
+P179	en	alias	collection
+P179	en	alias	episode of
+P179	en	alias	in series
+P179	en	alias	issue of
+P179	en	alias	listed in
+P179	en	alias	part of series
+P179	en	alias	series
+P179	en	alias	subseries
+P179	en	alias	video game series
+P179	es	label	serie
+P179	es	alias	serie de obras
+P179	fr	label	série
+P179	fr	alias	cycle
+P179	fr	alias	dans la série
+P179	fr	alias	fait partie de la série
+P179	fr	alias	fait partie du cycle
+P179	fr	alias	série d'appartenance
+P179	it	label	serie
+P179	it	alias	parte della serie
+P179	nl	label	onderdeel van reeks
+P179	nl	alias	deel van reeks
+P179	nl	alias	deel van serie
+P179	nl	alias	onderdeel van serie
+P179	nl	alias	reeks
+P179	nl	alias	serie
+P179	pt	label	série
+P179	pt-br	label	série
+P400	de	label	Plattform
+P400	de	alias	Hardwareplattform
+P400	de	alias	Softwareplattform
+P400	en	label	platform
+P400	en	alias	computing platform
+P400	en	alias	environment
+P400	en	alias	game platform
+P400	en	alias	hardware
+P400	en	alias	platforms
+P400	en	alias	published on
+P400	en	alias	runtime
+P400	es	label	plataforma
+P400	es	alias	lanzado en
+P400	es	alias	plataformas
+P400	fr	label	plateforme
+P400	fr	alias	console
+P400	fr	alias	environnement
+P400	fr	alias	OS
+P400	fr	alias	plate-forme
+P400	it	label	piattaforma
+P400	it	alias	ambiente
+P400	it	alias	console
+P400	it	alias	piattaforma di computing
+P400	it	alias	piattaforma di gioco
+P400	it	alias	pubblicato su
+P400	it	alias	runtime
+P400	nl	label	platform
+P400	nl	alias	hardware en/of
+P400	nl	alias	operatiesysteem
+P400	nl	alias	softwareplatform
+P400	pt	label	plataforma
+P400	pt-br	label	plataforma
+P400	pt-br	alias	ambiente de execução
+P400	pt-br	alias	executado em
+P400	pt-br	alias	plataforma
+P400	pt-br	alias	plataforma de computação
+P400	pt-br	alias	plataforma de jogo
+P463	de	label	Mitglied von
+P463	de	alias	ist Mitglied von
+P463	de	alias	Mitgliedschaft
+P463	de	alias	war Mitglied von
+P463	en	label	member of
+P463	en	alias	band member of
+P463	en	alias	club
+P463	en	alias	in musical group
+P463	en	alias	is member of
+P463	en	alias	member of musical group
+P463	en	alias	membership
+P463	en	alias	of organization
+P463	es	label	miembro de
+P463	es	alias	es miembro de
+P463	fr	label	membre de
+P463	it	label	membro di
+P463	it	alias	socio di
+P463	nl	label	lid van
+P463	nl	alias	aangesloten bij
+P463	nl	alias	behoort tot
+P463	nl	alias	hoort bij
+P463	nl	alias	is aangesloten bij
+P463	nl	alias	is lid van
+P463	pt	label	membro de
+P463	pt-br	label	membro de
+P463	pt-br	alias	é membro de
+P463	pt-br	alias	faz parte de
+P463	pt-br	alias	participa de
+P495	de	label	Ursprungsland
+P495	de	alias	Herkunftsland
+P495	de	alias	Land der Herstellung
+P495	de	alias	Produktionsland
+P495	en	label	country of origin
+P495	en	alias	comes from
+P495	en	alias	CoO
+P495	en	alias	country
+P495	en	alias	homeland
+P495	en	alias	origin country
+P495	en	alias	originates from
+P495	en	alias	place of origin
+P495	es	label	país de origen
+P495	es	alias	lugar de origen
+P495	es	alias	país
+P495	es	alias	proviene de
+P495	es	alias	se origina en
+P495	fr	label	pays d'origine
+P495	fr	alias	lieu d'origine
+P495	fr	alias	origine
+P495	fr	alias	vient de
+P495	it	label	paese di origine
+P495	it	alias	luogo d'origine
+P495	it	alias	luogo di origine
+P495	it	alias	luogo di provenienza
+P495	it	alias	origine
+P495	it	alias	paese d'origine
+P495	it	alias	paese di provenienza
+P495	it	alias	provenienza
+P495	it	alias	proviene da
+P495	it	alias	viene da
+P495	nl	label	land van herkomst
+P495	nl	alias	land van oorsprong
+P495	nl	alias	productieland
+P495	pt	label	país de origem
+P495	pt	alias	local de origem
+P495	pt	alias	origem nacional
+P495	pt-br	label	país de origem
+P527	de	label	besteht aus
+P527	de	alias	Bestandteile
+P527	de	alias	Elemente
+P527	de	alias	enthält
+P527	de	alias	hat Bestandteil
+P527	de	alias	Holonym von
+P527	de	alias	setzt sich zusammen aus
+P527	de	alias	Teile
+P527	en	label	has part(s)
+P527	en	alias	amalgamation of
+P527	en	alias	assembled from
+P527	en	alias	assembled out of
+P527	en	alias	composed of
+P527	en	alias	comprised of
+P527	en	alias	consists of
+P527	en	alias	contain
+P527	en	alias	contains
+P527	en	alias	created from
+P527	en	alias	created out of
+P527	en	alias	divided by
+P527	en	alias	formed from
+P527	en	alias	formed out of
+P527	en	alias	had part
+P527	en	alias	has as part
+P527	en	alias	has branch
+P527	en	alias	has component
+P527	en	alias	has ingredient
+P527	en	alias	has ingredients
+P527	en	alias	has member
+P527	en	alias	has part
+P527	en	alias	has part or parts
+P527	en	alias	has parts
+P527	en	alias	has subclasses
+P527	en	alias	have part
+P527	en	alias	holonym of
+P527	en	alias	includes
+P527	en	alias	includes part
+P527	en	alias	incorporates
+P527	en	alias	ingredients
+P527	en	alias	made up of
+P527	en	alias	parts
+P527	en	alias	set of
+P527	es	label	compuesto por
+P527	es	alias	compuesta de
+P527	es	alias	compuesta por
+P527	es	alias	compuesto de
+P527	es	alias	conformada por
+P527	es	alias	conformado por
+P527	es	alias	consiste de
+P527	es	alias	consiste en
+P527	es	alias	consta de
+P527	es	alias	está compuesto por
+P527	es	alias	está conformado por
+P527	es	alias	formado por
+P527	es	alias	ingredientes
+P527	es	alias	se compone de
+P527	fr	label	comprend
+P527	fr	alias	a pour partie
+P527	fr	alias	comporte
+P527	fr	alias	composé de
+P527	fr	alias	constitué de
+P527	fr	alias	contient
+P527	fr	alias	en fait partie
+P527	fr	alias	ensemble de
+P527	fr	alias	formé de
+P527	fr	alias	holonyme de
+P527	fr	alias	inclut
+P527	fr	alias	ingrédient
+P527	fr	alias	ingrédients
+P527	fr	alias	membre
+P527	fr	alias	membres
+P527	fr	alias	parties
+P527	fr	alias	propriété contributrice
+P527	fr	alias	rassemble
+P527	it	label	consiste di
+P527	it	alias	componenti
+P527	it	alias	composto da
+P527	it	alias	contiene
+P527	it	alias	costituito da
+P527	it	alias	è composto da
+P527	it	alias	è costituito da
+P527	it	alias	è formato da
+P527	it	alias	elementi
+P527	it	alias	fatto di
+P527	it	alias	formato da
+P527	it	alias	ha come sua parte
+P527	it	alias	ha parte
+P527	it	alias	include
+P527	it	alias	include in parte
+P527	it	alias	insieme di
+P527	it	alias	membri
+P527	it	alias	ne fa parte
+P527	it	alias	olonimo di
+P527	it	alias	si compone di
+P527	it	alias	sono composti da
+P527	mul	alias	BFO:0000051
+P527	nl	label	omvat deel
+P527	nl	alias	bestaat uit
+P527	nl	alias	bevat
+P527	nl	alias	delen
+P527	nl	alias	heeft onderdeel
+P527	nl	alias	onderdelen
+P527	pt	label	composto de
+P527	pt	alias	consiste de
+P527	pt	alias	contém
+P527	pt	alias	integrado por
+P527	pt	alias	membros
+P527	pt-br	label	composto de
+P527	pt-br	alias	composto por
+P527	pt-br	alias	consiste de
+P527	pt-br	alias	consiste em
+P527	pt-br	alias	membro
+P527	pt-br	alias	membros
+P569	de	label	Geburtsdatum
+P569	de	alias	geb.
+P569	de	alias	geboren am
+P569	de	alias	Geburtsjahr
+P569	de	alias	Geburtstag
+P569	en	label	date of birth
+P569	en	alias	birth date
+P569	en	alias	birth year
+P569	en	alias	birthdate
+P569	en	alias	birthyear
+P569	en	alias	born
+P569	en	alias	born on
+P569	en	alias	DOB
+P569	en	alias	year of birth
+P569	es	label	fecha de nacimiento
+P569	es	alias	año de nacimiento
+P569	es	alias	nacimiento fecha
+P569	es	alias	nació en
+P569	fr	label	date de naissance
+P569	fr	alias	année de naissance
+P569	fr	alias	naissance
+P569	fr	alias	né en
+P569	fr	alias	né le
+P569	fr	alias	née en
+P569	fr	alias	née le
+P569	it	label	data di nascita
+P569	it	alias	anno di nascita
+P569	it	alias	nata il
+P569	it	alias	nato il
+P569	nl	label	geboortedatum
+P569	nl	alias	datum van geboorte
+P569	nl	alias	geboren op
+P569	pt	label	data de nascimento
+P569	pt	alias	nasceu a
+P569	pt	alias	nasceu em
+P569	pt-br	label	data de nascimento
+P569	pt-br	alias	ano de nascimento
+P569	pt-br	alias	nasceu em
+P570	de	label	Sterbedatum
+P570	de	alias	gestorben am
+P570	de	alias	starb am
+P570	de	alias	Sterbejahr
+P570	de	alias	Todesdatum
+P570	de	alias	Todesjahr
+P570	de	alias	Todestag
+P570	de	alias	Todeszeitpunkt
+P570	de	alias	verstorben am
+P570	en	label	date of death
+P570	en	alias	date of the end
+P570	en	alias	dead
+P570	en	alias	death
+P570	en	alias	death date
+P570	en	alias	deathdate
+P570	en	alias	died
+P570	en	alias	died on
+P570	en	alias	DOD
+P570	en	alias	year of death
+P570	es	label	fecha de fallecimiento
+P570	es	alias	fecha de defunción
+P570	es	alias	fecha de muerte
+P570	fr	label	date de mort
+P570	fr	alias	année de la mort
+P570	fr	alias	date de décès
+P570	fr	alias	date de la mort
+P570	fr	alias	decede
+P570	fr	alias	décédé le
+P570	fr	alias	décédée le
+P570	fr	alias	décès
+P570	fr	alias	disparu le
+P570	fr	alias	disparue le
+P570	fr	alias	mort le
+P570	fr	alias	morte le
+P570	it	label	data di morte
+P570	it	alias	anno della morte
+P570	it	alias	anno di morte
+P570	it	alias	data della morte
+P570	it	alias	data di decesso
+P570	it	alias	morta il
+P570	it	alias	morto il
+P570	mul	alias	†
+P570	nl	label	overlijdensdatum
+P570	nl	alias	datum overlijden
+P570	nl	alias	datum van overlijden
+P570	nl	alias	overleden op
+P570	nl	alias	sterfdatum
+P570	pt	label	data de morte
+P570	pt	alias	data da morte
+P570	pt	alias	data de falecimento
+P570	pt	alias	data de óbito
+P570	pt	alias	faleceu
+P570	pt	alias	falecimento
+P570	pt	alias	morreu
+P570	pt	alias	morte
+P570	pt	alias	óbito
+P571	de	label	Datum der Gründung, Entstehung, Erbauung
+P571	de	alias	angelegt
+P571	de	alias	Aufstellung
+P571	de	alias	Baujahr
+P571	de	alias	Begründung
+P571	de	alias	Datum der Erstellung
+P571	de	alias	Datum der Gründung
+P571	de	alias	Einführung
+P571	de	alias	entstanden
+P571	de	alias	Entstehung
+P571	de	alias	erbaut
+P571	de	alias	Erbauung
+P571	de	alias	errichtet
+P571	de	alias	Errichtung
+P571	de	alias	Erstdurchführung
+P571	de	alias	erste Durchführung
+P571	de	alias	erstellt
+P571	de	alias	Erstellung
+P571	de	alias	Erstellungsdatum
+P571	de	alias	Erstverleihung
+P571	de	alias	fertiggestellt
+P571	de	alias	Fertigstellung
+P571	de	alias	gegründet
+P571	de	alias	Gründungsdatum
+P571	de	alias	Markteinführung
+P571	de	alias	Premierenveranstaltung
+P571	de	alias	Stiftungsdatum
+P571	en	label	inception
+P571	en	alias	built
+P571	en	alias	commenced on date
+P571	en	alias	commencement date
+P571	en	alias	completed
+P571	en	alias	composed
+P571	en	alias	constructed
+P571	en	alias	construction end date
+P571	en	alias	created
+P571	en	alias	created in
+P571	en	alias	created in year
+P571	en	alias	created on
+P571	en	alias	created on date
+P571	en	alias	creation date
+P571	en	alias	creation year
+P571	en	alias	date commenced
+P571	en	alias	date constructed
+P571	en	alias	date created
+P571	en	alias	date first created
+P571	en	alias	date formed
+P571	en	alias	date founded
+P571	en	alias	date of commencement
+P571	en	alias	date of creation
+P571	en	alias	date of creation of work
+P571	en	alias	date of establishment
+P571	en	alias	date of foundation
+P571	en	alias	date of foundation or creation
+P571	en	alias	date of founding
+P571	en	alias	date of inception
+P571	en	alias	date of manufacture
+P571	en	alias	date of origin
+P571	en	alias	date of origin of work
+P571	en	alias	date of release
+P571	en	alias	date of work
+P571	en	alias	day of inception
+P571	en	alias	dedication date
+P571	en	alias	established
+P571	en	alias	established on date
+P571	en	alias	establishment date
+P571	en	alias	first created on
+P571	en	alias	first issue
+P571	en	alias	formation
+P571	en	alias	formation date
+P571	en	alias	formed at
+P571	en	alias	formed in
+P571	en	alias	formed in year
+P571	en	alias	formed on
+P571	en	alias	formed on date
+P571	en	alias	foundation
+P571	en	alias	foundation / creation date
+P571	en	alias	foundation date
+P571	en	alias	founded
+P571	en	alias	founded in
+P571	en	alias	founded on
+P571	en	alias	founded on date
+P571	en	alias	founding date
+P571	en	alias	inception date
+P571	en	alias	initial release date
+P571	en	alias	initiated
+P571	en	alias	installated in
+P571	en	alias	installated on
+P571	en	alias	installation date
+P571	en	alias	instantiation date
+P571	en	alias	introduced
+P571	en	alias	introduction
+P571	en	alias	launch date
+P571	en	alias	made in year
+P571	en	alias	made on
+P571	en	alias	manufactured on
+P571	en	alias	origin date
+P571	en	alias	release date
+P571	en	alias	released
+P571	en	alias	released in
+P571	en	alias	start date
+P571	en	alias	starting date
+P571	en	alias	time of foundation or creation
+P571	en	alias	time of inception
+P571	en	alias	work date
+P571	en	alias	written on date
+P571	en	alias	year commenced
+P571	en	alias	year created
+P571	en	alias	year established
+P571	en	alias	year founded
+P571	en	alias	year of creation
+P571	en	alias	year of inception
+P571	en	alias	year of manufacture
+P571	en	alias	year of mfg
+P571	en	alias	year of release
+P571	en	alias	year written
+P571	es	label	fecha de fundación o creación
+P571	es	alias	fecha de creación
+P571	es	alias	fecha de fundación
+P571	es	alias	fecha de fundación o creación
+P571	es	alias	fundación
+P571	fr	label	date de fondation ou de création
+P571	fr	alias	construit en
+P571	fr	alias	construit le
+P571	fr	alias	créé en
+P571	fr	alias	créé le
+P571	fr	alias	date de construction
+P571	fr	alias	date de création
+P571	fr	alias	date de formation
+P571	fr	alias	date de la création
+P571	fr	alias	date de la fondation
+P571	fr	alias	fondation
+P571	fr	alias	fondé en
+P571	fr	alias	fondé le
+P571	fr	alias	formation
+P571	fr	alias	formé en
+P571	fr	alias	formé le
+P571	it	label	data di fondazione o creazione
+P571	it	alias	anno di apertura
+P571	it	alias	anno di costruzione
+P571	it	alias	anno di fondazione
+P571	it	alias	concepita nel
+P571	it	alias	concepito nel
+P571	it	alias	coniato nel
+P571	it	alias	costruita il
+P571	it	alias	costruita nel
+P571	it	alias	costruito il
+P571	it	alias	costruito nel
+P571	it	alias	creata il
+P571	it	alias	creata nel
+P571	it	alias	creato il
+P571	it	alias	creato nel
+P571	it	alias	creazione
+P571	it	alias	data concepimento
+P571	it	alias	data creazione
+P571	it	alias	data della creazione
+P571	it	alias	data di collocazione
+P571	it	alias	data di concepimento
+P571	it	alias	data di costruzione
+P571	it	alias	data di creazione
+P571	it	alias	data di edificazione
+P571	it	alias	data di fondazione
+P571	it	alias	data di installazione
+P571	it	alias	data di istituzione
+P571	it	alias	data di realizzazione
+P571	it	alias	data fondazione
+P571	it	alias	dedicato in data
+P571	it	alias	edificata il
+P571	it	alias	edificata nel
+P571	it	alias	edificato il
+P571	it	alias	edificato nel
+P571	it	alias	fondata il
+P571	it	alias	fondata nel
+P571	it	alias	fondato il
+P571	it	alias	fondato nel
+P571	it	alias	fondazione
+P571	it	alias	formata il
+P571	it	alias	formato il
+P571	it	alias	formato nell'anno
+P571	it	alias	formatosi il
+P571	it	alias	formatosi nel
+P571	it	alias	ideato il
+P571	it	alias	ideato in data
+P571	it	alias	ideato nel
+P571	it	alias	installata il
+P571	it	alias	installata nel
+P571	it	alias	installato il
+P571	it	alias	installato nel
+P571	it	alias	istituito il
+P571	it	alias	istituito nel
+P571	it	alias	lavori iniziati
+P571	it	alias	realizzata il
+P571	it	alias	realizzata nel
+P571	it	alias	realizzato il
+P571	it	alias	realizzato nel
+P571	it	alias	scritto nel
+P571	it	alias	siglata nel
+P571	it	alias	siglato nel
+P571	it	alias	stabilito nel
+P571	nl	label	datum van oprichting of creatie
+P571	nl	alias	aangemaakt op
+P571	nl	alias	bouwdatum
+P571	nl	alias	bouwjaar
+P571	nl	alias	creatiedatum
+P571	nl	alias	datum van creatie
+P571	nl	alias	datum van stichting
+P571	nl	alias	gebouwd in jaar
+P571	nl	alias	opgericht
+P571	nl	alias	oprichtingsdatum
+P571	nl	alias	stichtingsdatum
+P571	pt	label	data de criação ou fundação
+P571	pt	alias	criação
+P571	pt	alias	data da criação
+P571	pt	alias	foi criada
+P571	pt	alias	foi fundada
+P571	pt	alias	fundação
+P571	pt-br	label	data de criação ou fundação
+P571	pt-br	alias	criado em
+P571	pt-br	alias	data de criação
+P571	pt-br	alias	data de fundação
+P571	pt-br	alias	fundado em
+P576	de	label	Auflösungsdatum
+P576	de	alias	abgerissen am
+P576	de	alias	Abriss am
+P576	de	alias	Abschaffungsdatum
+P576	de	alias	aufgehoben am
+P576	de	alias	aufgelöst am
+P576	de	alias	Aufhebung
+P576	de	alias	Datum der Aufhebung
+P576	de	alias	Datum der Auflösung
+P576	de	alias	Datum der Liquidation
+P576	de	alias	Datum der Stilllegung
+P576	de	alias	Datum der Zerstörung
+P576	de	alias	Datum des Abrisses
+P576	de	alias	liquidiert am
+P576	de	alias	stillgelegt am
+P576	de	alias	Stilllegung am
+P576	de	alias	zerstört am
+P576	en	label	dissolved, abolished or demolished
+P576	en	alias	abolished
+P576	en	alias	abolishment date
+P576	en	alias	ceased date
+P576	en	alias	ceased on
+P576	en	alias	ceased publication
+P576	en	alias	ceased to exist
+P576	en	alias	cessation date
+P576	en	alias	closed on
+P576	en	alias	closure date
+P576	en	alias	date disbanded
+P576	en	alias	date disestablished
+P576	en	alias	date dissolved
+P576	en	alias	date of cessation
+P576	en	alias	date of demolition
+P576	en	alias	date of dissolution
+P576	en	alias	date of termination
+P576	en	alias	date repealed
+P576	en	alias	decommissioned (as a highway)
+P576	en	alias	defunct
+P576	en	alias	defunct date
+P576	en	alias	demise date
+P576	en	alias	demolished
+P576	en	alias	demolition date
+P576	en	alias	destroyed in
+P576	en	alias	disbanded
+P576	en	alias	disbanded on
+P576	en	alias	disestablished
+P576	en	alias	disestablishment date
+P576	en	alias	dissolution date
+P576	en	alias	dissolved
+P576	en	alias	dissolved on date
+P576	en	alias	dissolved or abolished
+P576	en	alias	dissolved, abolished, or demolished
+P576	en	alias	end date
+P576	en	alias	ended
+P576	en	alias	final issue
+P576	en	alias	final year
+P576	en	alias	folded
+P576	en	alias	last issue
+P576	en	alias	publication end date
+P576	en	alias	publication terminal date
+P576	en	alias	razed in
+P576	en	alias	repealed date
+P576	en	alias	shutdown
+P576	en	alias	terminal date
+P576	en	alias	terminal issue
+P576	en	alias	terminated on
+P576	en	alias	termination date
+P576	en	alias	time abolished
+P576	en	alias	time dissolved
+P576	en	alias	time of abolishment
+P576	en	alias	time of dissolution
+P576	en	alias	wound up on date
+P576	es	label	fecha de disolución, retirada o demolición
+P576	es	alias	fecha de demolición
+P576	es	alias	fecha de disolución
+P576	es	alias	fecha de fin
+P576	es	alias	fecha de supresión
+P576	fr	label	date de dissolution, d'abolition ou de démolition
+P576	fr	alias	date d'abolition
+P576	fr	alias	date de démolition
+P576	fr	alias	date de destruction
+P576	fr	alias	date de disparition
+P576	fr	alias	date de fin
+P576	fr	alias	date de suppression
+P576	it	label	data di scioglimento, abolizione, chiusura o demolizione
+P576	it	alias	abrogato il
+P576	it	alias	abrogato nel
+P576	it	alias	anno di demolizione
+P576	it	alias	chiuso il
+P576	it	alias	chiuso nel
+P576	it	alias	data di abrogazione
+P576	it	alias	data di cessazione
+P576	it	alias	data di chiusura
+P576	it	alias	data di demolizione
+P576	it	alias	data di dissoluzione
+P576	it	alias	data di distruzione
+P576	it	alias	data di scioglimento
+P576	it	alias	demolito il
+P576	it	alias	demolito nel
+P576	it	alias	distrutto il
+P576	it	alias	distrutto nel
+P576	it	alias	scioltisi il
+P576	it	alias	scioltisi nel
+P576	it	alias	sciolto il
+P576	it	alias	sciolto nel
+P576	nl	label	opheffingsdatum
+P576	nl	alias	afbraak
+P576	nl	alias	afgebroken
+P576	nl	alias	datum opheffing
+P576	nl	alias	datum van afbraak
+P576	nl	alias	datum van opheffing
+P576	nl	alias	datum van stopzetting
+P576	nl	alias	datum van vereffening
+P576	nl	alias	einddatum
+P576	nl	alias	gesloopt op
+P576	nl	alias	opdoeking
+P576	nl	alias	opgeheven
+P576	nl	alias	sloopdatum
+P576	nl	alias	sluitingsdatum
+P576	pt	label	data de dissolução, encerramento ou fechamento
+P576	pt	alias	data de demolição
+P576	pt	alias	data de dissolução
+P576	pt	alias	data de dissolução ou encerramento
+P576	pt	alias	data de encerramento
+P576	pt	alias	data de extinção
+P576	pt	alias	data de fechamento
+P576	pt	alias	demolição
+P576	pt	alias	demolida em
+P576	pt	alias	demolido em
+P576	pt	alias	dissolução
+P576	pt	alias	dissolvida em
+P576	pt	alias	dissolvido em
+P576	pt	alias	encerrada em
+P576	pt	alias	encerrado em
+P576	pt	alias	encerramento
+P576	pt	alias	extinto em
+P576	pt	alias	fechado em
+P576	pt	alias	foi demolida
+P576	pt	alias	foi demolido
+P576	pt	alias	foi dissolvida
+P576	pt	alias	foi dissolvido
+P576	pt	alias	foi encerrada
+P576	pt	alias	foi encerrado
+P577	de	label	Veröffentlichungsdatum
+P577	de	alias	Datum der Erstausstrahlung
+P577	de	alias	Datum der Erstsendung
+P577	de	alias	Datum der Veröffentlichung
+P577	de	alias	Erscheinungsdatum
+P577	de	alias	Erscheinungsjahr
+P577	de	alias	erschien am
+P577	de	alias	erschien im Jahr
+P577	de	alias	erschienen am
+P577	de	alias	erschienen im Jahr
+P577	de	alias	Erstausstrahlung
+P577	de	alias	Erstausstrahlungsdatum
+P577	de	alias	Erstsendedatum
+P577	de	alias	Erstsendung
+P577	de	alias	Erstveröffentlichung
+P577	de	alias	Erstveröffentlichungsdatum
+P577	de	alias	Jahr
+P577	de	alias	Publikationsdatum
+P577	de	alias	veröffentlicht am
+P577	de	alias	veröffentlicht im Jahr
+P577	de	alias	Veröffentlichung am
+P577	de	alias	Veröffentlichung im Jahr
+P577	de	alias	VÖ-Datum
+P577	en	label	publication date
+P577	en	alias	air date
+P577	en	alias	airdate
+P577	en	alias	be published during
+P577	en	alias	be published in
+P577	en	alias	broadcast date
+P577	en	alias	date issued
+P577	en	alias	date of first airing
+P577	en	alias	date of first publication
+P577	en	alias	date of original airing
+P577	en	alias	date of publication
+P577	en	alias	date of release
+P577	en	alias	date published
+P577	en	alias	date released
+P577	en	alias	dop
+P577	en	alias	drop date
+P577	en	alias	first air date
+P577	en	alias	first publication
+P577	en	alias	first published
+P577	en	alias	first released
+P577	en	alias	initial release
+P577	en	alias	issued
+P577	en	alias	launch date
+P577	en	alias	launched
+P577	en	alias	official release date
+P577	en	alias	original air date
+P577	en	alias	pub date
+P577	en	alias	pubdate
+P577	en	alias	publication
+P577	en	alias	publication time
+P577	en	alias	published
+P577	en	alias	release date
+P577	en	alias	release to the public date
+P577	en	alias	released
+P577	en	alias	released in
+P577	en	alias	time of publication
+P577	en	alias	was published during
+P577	en	alias	was published in
+P577	en	alias	year of publication
+P577	es	label	fecha de publicación
+P577	es	alias	fecha de estreno
+P577	es	alias	fecha de lanzamiento
+P577	es	alias	lanzamiento
+P577	es	alias	publicada el
+P577	es	alias	publicado el
+P577	fr	label	date de publication
+P577	fr	alias	année
+P577	fr	alias	date de parution
+P577	fr	alias	date de sortie
+P577	fr	alias	daté du
+P577	fr	alias	paru le
+P577	fr	alias	première publication
+P577	fr	alias	publication
+P577	fr	alias	publié le
+P577	fr	alias	sortie le
+P577	it	label	data di pubblicazione
+P577	it	alias	anno di distribuzione
+P577	it	alias	anno di pubblicazione
+P577	it	alias	anno di rilascio
+P577	it	alias	anno di stampa
+P577	it	alias	data della pubblicazione
+P577	it	alias	data della release
+P577	it	alias	data di promulgazione
+P577	it	alias	data di uscita
+P577	it	alias	dato alle stampe
+P577	it	alias	distribuito il
+P577	it	alias	pubblicato il
+P577	it	alias	released
+P577	it	alias	rilasciato il
+P577	nl	label	datum van uitgave
+P577	nl	alias	aktedatum
+P577	nl	alias	datum van eerste publicatie
+P577	nl	alias	gepubliceerd op
+P577	nl	alias	publicatiedatum
+P577	nl	alias	uitgavedatum
+P577	nl	alias	uitgebracht
+P577	nl	alias	uitgegeven
+P577	pt	label	data de publicação
+P577	pt	alias	ano de estreia
+P577	pt	alias	ano de publicação
+P577	pt	alias	data da primeira publicação
+P577	pt	alias	data de estreia
+P577	pt	alias	data de lançamento
+P577	pt	alias	estreado em
+P577	pt	alias	lançado em
+P577	pt	alias	lançamento
+P577	pt	alias	publicado em
+P577	pt-br	label	data de publicação
+P577	pt-br	alias	data da publicação
+P577	pt-br	alias	data de lançamento
+P577	pt-br	alias	lançado em
+P577	pt-br	alias	lançamento
+P577	pt-br	alias	publicado em
+P800	de	label	bedeutendes Werk
+P800	de	alias	bedeutsames Werk
+P800	de	alias	bekannt für
+P800	de	alias	bemerkenswertes Werk
+P800	de	alias	Erfinder von
+P800	de	alias	herausragendes Werk
+P800	de	alias	ist bekannt für
+P800	de	alias	Meisterwerk
+P800	en	label	notable work
+P800	en	alias	artwork
+P800	en	alias	author of
+P800	en	alias	bibliography
+P800	en	alias	books by
+P800	en	alias	creator of
+P800	en	alias	famous books
+P800	en	alias	famous for
+P800	en	alias	famous works
+P800	en	alias	founded
+P800	en	alias	founder of
+P800	en	alias	known for
+P800	en	alias	literary works
+P800	en	alias	main work
+P800	en	alias	major works
+P800	en	alias	notable books
+P800	en	alias	principal works
+P800	en	alias	representative of artwork type
+P800	en	alias	representative work
+P800	en	alias	significance
+P800	en	alias	significant works
+P800	en	alias	they created
+P800	en	alias	they designed
+P800	en	alias	they discovered
+P800	en	alias	they invented
+P800	en	alias	they wrote
+P800	en	alias	work
+P800	en	alias	works
+P800	en	alias	writer of
+P800	en	alias	wrote
+P800	es	label	obra destacada
+P800	es	alias	autor de
+P800	es	alias	bibliografía
+P800	es	alias	conocida por
+P800	es	alias	conocido por
+P800	es	alias	creador de
+P800	es	alias	obra
+P800	es	alias	obra artística
+P800	es	alias	obra científica
+P800	es	alias	obra literaria
+P800	es	alias	obra principal
+P800	es	alias	obras destacadas
+P800	es	alias	obras famosas
+P800	es	alias	obras significantes
+P800	es	alias	trabajo literario
+P800	es	alias	trabajos
+P800	fr	label	œuvre notable
+P800	fr	alias	auteur de
+P800	fr	alias	autrice de
+P800	fr	alias	chef-d'œuvre
+P800	fr	alias	connu pour
+P800	fr	alias	connue pour
+P800	fr	alias	créateur de
+P800	fr	alias	créatrice de
+P800	fr	alias	oeuvre
+P800	fr	alias	œuvre
+P800	fr	alias	oeuvre notable
+P800	fr	alias	ouvrage
+P800	it	label	opere rilevanti
+P800	it	alias	bibliografia
+P800	it	alias	conosciuto per
+P800	it	alias	creatore di
+P800	it	alias	famoso per
+P800	it	alias	lavori
+P800	it	alias	lavori letterari
+P800	it	alias	lavori principali
+P800	it	alias	noto per
+P800	it	alias	opera magna
+P800	it	alias	opera principale
+P800	it	alias	opere
+P800	it	alias	opere notevoli
+P800	it	alias	opere principali
+P800	it	alias	pubblicazioni
+P800	it	alias	pubblicazioni principali
+P800	mul	label	magnum opus
+P800	mul	alias	opus magna
+P800	nl	label	relevant werk
+P800	nl	alias	auteur van
+P800	nl	alias	bekend van
+P800	nl	alias	bekend voor
+P800	nl	alias	bekend werk
+P800	nl	alias	bekende werken
+P800	nl	alias	belangrijk werk
+P800	nl	alias	creatie's
+P800	nl	alias	gekend van
+P800	nl	alias	gekend werk
+P800	nl	alias	maker van
+P800	nl	alias	ontwerpen
+P800	nl	alias	realisatie
+P800	nl	alias	werk
+P800	nl	alias	werken
+P800	pt	label	obra destacada
+P800	pt	alias	obra notável
+P800	pt-br	label	obra notável
+P800	pt-br	alias	bibliografia
+P800	pt-br	alias	conhecido por
+P800	pt-br	alias	famoso por
+P800	pt-br	alias	livros famosos
+P800	pt-br	alias	obra
+P800	pt-br	alias	obras
+P800	pt-br	alias	trabalho notável
+P800	pt-br	alias	trabalhos literários
+P1027	de	label	verliehen von
+P1027	de	alias	ausgelobt von
+P1027	de	alias	Auslober
+P1027	de	alias	geehrt durch
+P1027	de	alias	Preisverleiher
+P1027	de	alias	vergeben von
+P1027	de	alias	Verleiher
+P1027	de	alias	verliehen durch
+P1027	en	label	conferred by
+P1027	en	alias	awarded by
+P1027	en	alias	bestowed by
+P1027	en	alias	by
+P1027	en	alias	conceded by
+P1027	en	alias	degree awarded by
+P1027	en	alias	degree conferred by
+P1027	en	alias	degree from
+P1027	en	alias	from
+P1027	en	alias	given by
+P1027	en	alias	giver
+P1027	en	alias	granted by
+P1027	en	alias	issued by
+P1027	en	alias	officiated by
+P1027	en	alias	presented by
+P1027	es	label	conferido por
+P1027	es	alias	concedido por
+P1027	es	alias	convocado por
+P1027	es	alias	otorgado por
+P1027	fr	label	conféré par
+P1027	fr	alias	concédé par
+P1027	fr	alias	décerné par
+P1027	it	label	conferito da
+P1027	it	alias	assegnata da
+P1027	it	alias	assegnato da
+P1027	it	alias	concesso da
+P1027	it	alias	conferita da
+P1027	nl	label	verleend door
+P1027	nl	alias	toegekend door
+P1027	nl	alias	uitgereikt door
+P1027	nl	alias	voorgedragen door
+P1027	pt	label	concedido por
+P1027	pt	alias	atribuído por
+P1027	pt	alias	distinguido por
+P1027	pt	alias	galardoado por
+P1027	pt	alias	outorgado por
+P1027	pt	alias	premiado por
+P1027	pt-br	label	concedido por
+P1082	de	label	Einwohnerzahl
+P1082	de	alias	Bevölkerung
+P1082	de	alias	Bewohner
+P1082	de	alias	Einwohner
+P1082	de	alias	Population
+P1082	en	label	population
+P1082	en	alias	human population
+P1082	en	alias	inhabitants
+P1082	es	label	población
+P1082	es	alias	habitantes
+P1082	es	alias	número de habitantes
+P1082	es	alias	población humana
+P1082	fr	label	population
+P1082	fr	alias	nombre d'habitants
+P1082	fr	alias	nombre de personnes
+P1082	it	label	popolazione
+P1082	it	alias	abitanti
+P1082	it	alias	numero di abitanti
+P1082	nl	label	inwonertal
+P1082	nl	alias	bevolking
+P1082	nl	alias	inwoners
+P1082	nl	alias	inwonersaantal
+P1082	nl	alias	populatie
+P1082	pt	label	população
+P1082	pt	alias	habitantes
+P1082	pt	alias	população humana
+P1082	pt-br	label	população
+P1196	de	label	Todesart
+P1196	en	label	manner of death
+P1196	en	alias	circumstance of death
+P1196	en	alias	death manner
+P1196	en	alias	death type
+P1196	en	alias	nature of death
+P1196	en	alias	type of death
+P1196	es	label	circunstancias de la muerte
+P1196	es	alias	circunstancias de la muerte
+P1196	es	alias	circunstancias del deceso
+P1196	es	alias	circunstancias del fallecimiento
+P1196	es	alias	forma de muerte
+P1196	es	alias	tipo de muerte
+P1196	fr	label	circonstances de la mort
+P1196	fr	alias	circonstances du décès
+P1196	fr	alias	contexte du décès
+P1196	fr	alias	type de mort
+P1196	it	label	circostanze del decesso
+P1196	it	alias	circostanza della morte
+P1196	it	alias	circostanze della morte
+P1196	it	alias	circostanze di morte
+P1196	it	alias	modalità di morte
+P1196	nl	label	wijze van overlijden
+P1196	nl	alias	algemene doodsoorzaak
+P1196	nl	alias	doodswijze
+P1196	nl	alias	omstandigheden overlijden
+P1196	nl	alias	wijze van dood
+P1196	pt	label	circunstâncias da morte
+P1196	pt	alias	circunstâncias do falecimento
+P1196	pt	alias	forma de morte
+P1196	pt	alias	maneira da morte
+P1196	pt	alias	maneira do falecimento
+P1196	pt	alias	tipo de morte
+P1196	pt-br	label	circunstâncias da morte
+P1196	pt-br	alias	circunstâncias do falecimento
+P1196	pt-br	alias	forma de morte
+P1196	pt-br	alias	maneira da morte
+P1196	pt-br	alias	maneira do falecimento
+P1196	pt-br	alias	tipo de morte
+P1441	de	label	erwähnt in
+P1441	de	alias	kommt vor in
+P1441	de	alias	tritt auf in
+P1441	de	alias	vorkommen in
+P1441	en	label	present in work
+P1441	en	alias	appeared in
+P1441	en	alias	appears in
+P1441	en	alias	appears in work
+P1441	en	alias	character in
+P1441	en	alias	featured in work
+P1441	en	alias	from narrative
+P1441	en	alias	from work
+P1441	en	alias	in narrative
+P1441	en	alias	in work
+P1441	en	alias	is shown in
+P1441	es	label	presente en la obra
+P1441	es	alias	aparece en
+P1441	es	alias	aparece en la obra
+P1441	es	alias	en la obra
+P1441	es	alias	personaje de
+P1441	es	alias	presentado en
+P1441	es	alias	representado en
+P1441	fr	label	présent dans l'œuvre
+P1441	fr	alias	apparaît dans l'œuvre
+P1441	fr	alias	apparu dans
+P1441	fr	alias	personnage dans
+P1441	fr	alias	personnage de
+P1441	fr	alias	présent dans l'oeuvre
+P1441	fr	alias	présente dans l'œuvre
+P1441	fr	alias	se trouve dans l'œuvre
+P1441	it	label	presente nell'opera
+P1441	it	alias	appare nell'opera
+P1441	it	alias	parte dell'opera
+P1441	it	alias	personaggio de
+P1441	it	alias	personaggio di
+P1441	it	alias	personaggio in
+P1441	it	alias	presente nel film
+P1441	it	alias	presente nel romanzo
+P1441	it	alias	presente nel videogioco
+P1441	it	alias	presente nella favola
+P1441	it	alias	presente nella serie
+P1441	nl	label	komt voor in werk
+P1441	nl	alias	aanwezig in fictief werk
+P1441	pt	label	presente na obra
+P1441	pt-br	label	presente na obra
+P1441	pt-br	alias	citado em
+P1441	pt-br	alias	na obra
+P1441	pt-br	alias	personagem de
+P2043	de	label	Länge
+P2043	de	alias	Gesamtlänge
+P2043	de	alias	Straßenlänge
+P2043	de	alias	Streckenlänge
+P2043	de	alias	T
+P2043	de	alias	Tiefe
+P2043	en	label	length
+P2043	en	alias	dimension
+P2043	en	alias	distance
+P2043	en	alias	length overall
+P2043	en	alias	LOA
+P2043	en	alias	long
+P2043	en	alias	size
+P2043	es	label	longitud
+P2043	es	alias	eslora
+P2043	es	alias	largo
+P2043	fr	label	longueur
+P2043	fr	alias	distance
+P2043	fr	alias	est long de
+P2043	it	label	lunghezza
+P2043	nl	label	lengte
+P2043	nl	alias	afstand
+P2043	nl	alias	dimensie
+P2043	nl	alias	omtrek
+P2043	pt	label	comprimento
+P2043	pt-br	label	comprimento
+P2044	de	label	Höhe über dem Meeresspiegel
+P2044	de	alias	Höhe
+P2044	de	alias	Höhenlage
+P2044	de	alias	Meereshöhe
+P2044	de	alias	Mündungshöhe
+P2044	de	alias	Quellhöhe
+P2044	de	alias	Schwellenhöhe
+P2044	de	alias	Seehöhe
+P2044	de	alias	über Meereshöhe
+P2044	en	label	elevation above sea level
+P2044	en	alias	altitude
+P2044	en	alias	AMSL
+P2044	en	alias	EASL
+P2044	en	alias	elevation
+P2044	en	alias	elevation above mean sea level
+P2044	en	alias	height
+P2044	en	alias	MAMSL
+P2044	en	alias	MASL
+P2044	es	label	elevación sobre el nivel del mar
+P2044	es	alias	altitud
+P2044	es	alias	altura sobre el nivel del mar
+P2044	es	alias	m s. n. m.
+P2044	fr	label	altitude
+P2044	fr	alias	altitude terrestre
+P2044	fr	alias	élévation au-dessus du niveau de référence
+P2044	fr	alias	élévation au-dessus du niveau des mers
+P2044	it	label	altezza sul mare
+P2044	it	alias	altezza sul livello del mare
+P2044	it	alias	altitudine
+P2044	it	alias	m.s.l
+P2044	it	alias	metri sul livello del mare
+P2044	it	alias	msl
+P2044	it	alias	quota
+P2044	mul	alias	AMSL
+P2044	mul	alias	EASL
+P2044	mul	alias	MAMSL
+P2044	mul	alias	MASL
+P2044	nl	label	hoogte boven de zeespiegel
+P2044	nl	alias	elevatie
+P2044	nl	alias	hoogte boven zeeniveau
+P2044	pt	label	altitude
+P2044	pt	alias	cota
+P2044	pt	alias	elevação em relação ao nível do mar
+P2044	pt-br	label	elevação acima do nível do mar
+P2044	pt-br	alias	altitude
+P2046	de	label	Fläche
+P2046	de	alias	Flächeninhalt
+P2046	en	label	area
+P2046	en	alias	acreage
+P2046	en	alias	camera resolution
+P2046	en	alias	die area
+P2046	en	alias	die size
+P2046	en	alias	image resolution
+P2046	en	alias	photo resolution
+P2046	en	alias	resolution
+P2046	en	alias	size
+P2046	en	alias	surface
+P2046	en	alias	surface area
+P2046	en	alias	total area
+P2046	es	label	superficie
+P2046	es	alias	área
+P2046	es	alias	area total
+P2046	fr	label	superficie
+P2046	fr	alias	aire
+P2046	fr	alias	emprise foncière
+P2046	fr	alias	est vaste de
+P2046	fr	alias	étendue
+P2046	fr	alias	s'étend sur
+P2046	it	label	superficie
+P2046	it	alias	area
+P2046	it	alias	estensione
+P2046	it	alias	grandezza
+P2046	nl	label	oppervlakte
+P2046	pt	label	área
+P2046	pt	alias	superfície
+P2046	pt-br	label	área
+P2046	pt-br	alias	superfície
+P2120	de	label	Radius
+P2120	de	alias	Halbmesser
+P2120	en	label	radius
+P2120	es	label	radio
+P2120	es	alias	radio de una circunferencia
+P2120	fr	label	rayon
+P2120	it	label	raggio
+P2120	mul	label	radius
+P2120	nl	label	straal
+P2120	pt	label	raio
+P2120	pt-br	label	raio
+P2142	de	label	Einspielergebnis
+P2142	en	label	box office
+P2142	en	alias	earnings
+P2142	es	label	recaudación
+P2142	es	alias	taquilla
+P2142	fr	label	box office
+P2142	it	label	botteghino
+P2142	it	alias	box office
+P2142	it	alias	ricavi
+P2142	it	alias	ricavo
+P2142	nl	label	box office
+P2142	pt	label	bilheteria
+P2142	pt-br	label	bilheteria
+P2664	de	label	verkaufte Einheiten
+P2664	de	alias	Verkaufszahlen
+P2664	en	label	units sold
+P2664	en	alias	number of sales
+P2664	en	alias	sales
+P2664	en	alias	sales figures
+P2664	en	alias	total sales
+P2664	es	label	unidades vendidas
+P2664	es	alias	ejemplares vendidos
+P2664	es	alias	número de ejemplares vendidos
+P2664	es	alias	unidades comercializadas
+P2664	fr	label	nombre d'exemplaires vendus
+P2664	fr	alias	exemplaires vendus
+P2664	fr	alias	modèles vendus
+P2664	fr	alias	nombre d'unités vendues
+P2664	fr	alias	nombre de modèles vendus
+P2664	fr	alias	nombre de ventes
+P2664	fr	alias	unités vendues
+P2664	fr	alias	ventes
+P2664	it	label	unità vendute
+P2664	nl	label	aantal verkocht
+P2664	pt	label	unidades vendidas
+P3373	de	label	Geschwister
+P3373	de	alias	Bruder
+P3373	de	alias	Brüder
+P3373	de	alias	Bruder oder Schwester
+P3373	de	alias	Brüder oder Schwestern
+P3373	de	alias	Geschwister von
+P3373	de	alias	ist Bruder von
+P3373	de	alias	ist Schwester von
+P3373	de	alias	Schwester
+P3373	de	alias	Schwester oder Bruder
+P3373	de	alias	Schwestern
+P3373	de	alias	Schwestern oder Brüder
+P3373	en	label	sibling
+P3373	en	alias	bro
+P3373	en	alias	brother
+P3373	en	alias	brother of
+P3373	en	alias	brother or sister
+P3373	en	alias	brothers
+P3373	en	alias	brothers and sisters
+P3373	en	alias	half-brother
+P3373	en	alias	half-sibling
+P3373	en	alias	half-sister
+P3373	en	alias	has brother
+P3373	en	alias	has sibling
+P3373	en	alias	has sister
+P3373	en	alias	is brother of
+P3373	en	alias	is sibling of
+P3373	en	alias	is sister of
+P3373	en	alias	is the brother of
+P3373	en	alias	is the sibling of
+P3373	en	alias	is the sister of
+P3373	en	alias	sib
+P3373	en	alias	sibling of
+P3373	en	alias	siblings
+P3373	en	alias	sis
+P3373	en	alias	sister
+P3373	en	alias	sister of
+P3373	en	alias	sister or brother
+P3373	en	alias	sisters
+P3373	en	alias	sisters and brothers
+P3373	en	alias	twin
+P3373	es	label	hermano o hermana
+P3373	es	alias	hermana
+P3373	es	alias	hermana o hermano
+P3373	es	alias	hermanas
+P3373	es	alias	hermano
+P3373	es	alias	hermano / hermana
+P3373	es	alias	hermanos
+P3373	fr	label	frère ou sœur
+P3373	fr	alias	a pour frère
+P3373	fr	alias	a pour sœur
+P3373	fr	alias	adelphes
+P3373	fr	alias	aîné
+P3373	fr	alias	benjamin
+P3373	fr	alias	cadet
+P3373	fr	alias	est la sœur de
+P3373	fr	alias	est le frère de
+P3373	fr	alias	fratrie
+P3373	fr	alias	frere
+P3373	fr	alias	frère
+P3373	fr	alias	frère de
+P3373	fr	alias	soeur
+P3373	fr	alias	sœur
+P3373	fr	alias	sœur de
+P3373	it	label	fratello/sorella
+P3373	it	alias	fratelli
+P3373	it	alias	fratello
+P3373	it	alias	fratello di
+P3373	it	alias	fratello germano
+P3373	it	alias	fratello/sorella di
+P3373	it	alias	germana
+P3373	it	alias	germano
+P3373	it	alias	sorella
+P3373	it	alias	sorella di
+P3373	it	alias	sorella germana
+P3373	it	alias	sorelle
+P3373	nl	label	broer of zus
+P3373	nl	alias	broeder
+P3373	nl	alias	broer
+P3373	nl	alias	broer van
+P3373	nl	alias	sibbe
+P3373	nl	alias	zus
+P3373	nl	alias	zus of broer
+P3373	nl	alias	zuster
+P3373	nl	alias	zuster van
+P3373	pt	label	irmão ou irmã
+P3373	pt	alias	irmã
+P3373	pt	alias	irmão
+P3373	pt	alias	irmãos
+P3373	pt	alias	irmãs
+P3373	pt	alias	meio-irmã
+P3373	pt	alias	meio-irmão
+P3373	pt	alias	meio-irmãos
+P3373	pt	alias	meio-irmãs
+P3373	pt-br	label	irmão ou irmã
+P3373	pt-br	alias	irmã
+P3373	pt-br	alias	irmão
+P3373	pt-br	alias	irmãs
+P3373	pt-br	alias	meio-irmã
+P3373	pt-br	alias	meio-irmão
+P3373	pt-br	alias	meio-irmãos
+P3373	pt-br	alias	meio-irmãs
+P8345	de	label	Medien-Franchise
+P8345	en	label	media franchise
+P8345	en	alias	franchise
+P8345	en	alias	mass media franchise
+P8345	en	alias	media mix
+P8345	en	alias	presented in media franchise
+P8345	es	label	franquicia de medios
+P8345	fr	label	franchise médiatique
+P8345	it	label	media franchise
+P8345	it	alias	franchise
+P8345	nl	label	mediafranchise
+P8345	pt	label	franquia de mídia
+P8345	pt-br	label	franquia de mídia

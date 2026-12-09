@@ -7,6 +7,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.IO;
 using System.IO.Compression;
 using System.Text;
@@ -28,6 +29,8 @@ public sealed class LambekThing
     public readonly Dictionary<string, string> Labels = new Dictionary<string, string>(StringComparer.Ordinal);
     public readonly Dictionary<string, string> Descriptions = new Dictionary<string, string>(StringComparer.Ordinal);
     public readonly List<string> Aliases = new List<string>();
+    // The language of each other name, in the same order
+    public readonly List<string> AliasLanguages = new List<string>();
     public readonly List<LambekFact> Facts = new List<LambekFact>();
 
     public bool Is(string kind) { return Array.IndexOf(Kinds, kind) >= 0; }
@@ -84,6 +87,12 @@ public sealed class LambekFacts
 
     readonly Dictionary<string, LambekThing> things = new Dictionary<string, LambekThing>(StringComparer.Ordinal);
     readonly Dictionary<string, List<LambekThing>> names = new Dictionary<string, List<LambekThing>>(StringComparer.Ordinal);
+    // The names in the other languages (German, Spanish...), each language apart: a question is read with the names of
+    // its own language besides those of French, English and every language (mul), never with those of another one
+    readonly Dictionary<string, Dictionary<string, List<LambekThing>>> spoken = new Dictionary<string, Dictionary<string, List<LambekThing>>>(StringComparer.Ordinal);
+    static readonly HashSet<string> Base = new HashSet<string>(StringComparer.Ordinal) { "fr", "en", "mul" };
+    // The language of the question the names are looked for in; none, the names of French, English and mul only
+    public string Speaking;
     readonly Dictionary<string, List<LambekThing>> surnames = new Dictionary<string, List<LambekThing>>(StringComparer.Ordinal);
     readonly Dictionary<string, List<LambekThing>> givens = new Dictionary<string, List<LambekThing>>(StringComparer.Ordinal);
     readonly Dictionary<string, List<LambekThing>> pointing = new Dictionary<string, List<LambekThing>>(StringComparer.Ordinal);
@@ -101,6 +110,10 @@ public sealed class LambekFacts
         {
             string line;
             LambekThing thing = null;
+            // (the same short texts again and again: a property, a language, a thing a fact points at, a year; kept
+            // once each, a slice of a hundred thousand things fits in a third of the memory)
+            Dictionary<string, string> pool = new Dictionary<string, string>(StringComparer.Ordinal);
+            Func<string, string> once = text => { string kept; if (pool.TryGetValue(text, out kept)) { return kept; } pool[text] = text; return text; };
             while ((line = reader.ReadLine()) != null)
             {
                 if (line.Length == 0) { continue; }
@@ -124,20 +137,20 @@ public sealed class LambekFacts
                 switch (parts[0])
                 {
                     case "K":
-                        thing.Kinds = parts[2].Split(',');
+                        thing.Kinds = parts[2].Split(',').Select(once).ToArray();
                         if (parts.Length > 3) { int.TryParse(parts[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out thing.Links); }
                         break;
                     case "L":
-                        if (parts.Length > 3) { thing.Labels[parts[2]] = parts[3]; }
+                        if (parts.Length > 3) { thing.Labels[once(parts[2])] = once(parts[3]); }
                         break;
                     case "A":
-                        if (parts.Length > 3) { thing.Aliases.Add(parts[3]); }
+                        if (parts.Length > 3) { thing.Aliases.Add(once(parts[3])); thing.AliasLanguages.Add(once(parts[2])); }
                         break;
                     case "D":
-                        if (parts.Length > 3) { thing.Descriptions[parts[2]] = parts[3]; }
+                        if (parts.Length > 3) { thing.Descriptions[once(parts[2])] = parts[3]; }
                         break;
                     case "F":
-                        thing.Facts.Add(new LambekFact { Property = parts[2], Value = parts.Length > 3 ? parts[3] : "", Extra = parts.Length > 4 ? parts[4] : "" });
+                        thing.Facts.Add(new LambekFact { Property = once(parts[2]), Value = parts.Length > 3 ? once(parts[3]) : "", Extra = parts.Length > 4 ? once(parts[4]) : "" });
                         break;
                 }
             }
@@ -151,16 +164,18 @@ public sealed class LambekFacts
         foreach (LambekThing thing in things.Values)
         {
             HashSet<string> own = new HashSet<string>(StringComparer.Ordinal);
-            foreach (string label in thing.Labels.Values) { own.Add(Plain(label)); }
-            foreach (string alias in thing.Aliases) { own.Add(Plain(alias)); }
+            Dictionary<string, HashSet<string>> others = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+            foreach (KeyValuePair<string, string> label in thing.Labels) { Own(own, others, label.Key, label.Value); }
+            for (int a = 0; a < thing.Aliases.Count; a++) { Own(own, others, a < thing.AliasLanguages.Count ? thing.AliasLanguages[a] : "mul", thing.Aliases[a]); }
             // The first word of a person's name ("Tom" of "Tom Moore") names everyone given that name: kept apart, and
             // an alias that is only that word ("Tom") is no name of that one person
             HashSet<string> first = new HashSet<string>(StringComparer.Ordinal);
             if (thing.Is("person"))
             {
-                foreach (string label in thing.Labels.Values)
+                foreach (KeyValuePair<string, string> label in thing.Labels)
                 {
-                    string[] words = Plain(label).Split(' ');
+                    if (!Base.Contains(label.Key)) { continue; }
+                    string[] words = Plain(label.Value).Split(' ');
                     if (words.Length > 1 && words[0].Length >= 3) { first.Add(words[0]); }
                 }
                 foreach (string word in first) { Add(givens, word, thing); }
@@ -174,13 +189,26 @@ public sealed class LambekFacts
                 int words = name.Split(' ').Length;
                 if (words > longest) { longest = words; }
             }
+            foreach (KeyValuePair<string, HashSet<string>> language in others)
+            {
+                Dictionary<string, List<LambekThing>> index;
+                if (!spoken.TryGetValue(language.Key, out index)) { index = new Dictionary<string, List<LambekThing>>(StringComparer.Ordinal); spoken[language.Key] = index; }
+                foreach (string name in language.Value)
+                {
+                    if (name.Length < 3 || own.Contains(name) || first.Contains(name)) { continue; }
+                    Add(index, name, thing);
+                    int words = name.Split(' ').Length;
+                    if (words > longest) { longest = words; }
+                }
+            }
             // A person is often named by the last word of their name alone ("Mozart", "Einstein")
             if (thing.Is("person"))
             {
                 HashSet<string> last = new HashSet<string>(StringComparer.Ordinal);
-                foreach (string label in thing.Labels.Values)
+                foreach (KeyValuePair<string, string> pair in thing.Labels)
                 {
-                    string[] words = Plain(label).Split(' ');
+                    if (!Base.Contains(pair.Key)) { continue; }
+                    string[] words = Plain(pair.Value).Split(' ');
                     if (words.Length > 1 && words[words.Length - 1].Length >= 4) { last.Add(words[words.Length - 1]); }
                 }
                 foreach (string word in last) { Add(surnames, word, thing); }
@@ -202,6 +230,38 @@ public sealed class LambekFacts
         {
             foreach (List<LambekThing> list in index.Values) { list.Sort(Better); }
         }
+        foreach (Dictionary<string, List<LambekThing>> index in spoken.Values)
+        {
+            foreach (List<LambekThing> list in index.Values) { list.Sort(Better); }
+        }
+    }
+
+    // A name of a thing, kept with the names of French, English and every language, or with those of its own language
+    static void Own(HashSet<string> own, Dictionary<string, HashSet<string>> others, string language, string name)
+    {
+        string plain = Plain(name);
+        if (Base.Contains(language)) { own.Add(plain); return; }
+        // (a name of a country's own way of the language, "pt-br", is one of the language)
+        int dash = language.IndexOf('-');
+        if (dash > 0) { language = language.Substring(0, dash); }
+        HashSet<string> set;
+        if (!others.TryGetValue(language, out set)) { set = new HashSet<string>(StringComparer.Ordinal); others[language] = set; }
+        set.Add(plain);
+    }
+
+    // The things a name names, in French, English and every language, and in the language of the question
+    List<LambekThing> Named(string name)
+    {
+        List<LambekThing> list;
+        names.TryGetValue(name, out list);
+        Dictionary<string, List<LambekThing>> index;
+        List<LambekThing> more;
+        if (Speaking == null || Base.Contains(Speaking) || !spoken.TryGetValue(Speaking, out index) || !index.TryGetValue(name, out more)) { return list; }
+        if (list == null) { return more; }
+        List<LambekThing> both = new List<LambekThing>(list);
+        foreach (LambekThing thing in more) { if (!both.Contains(thing)) { both.Add(thing); } }
+        both.Sort(Better);
+        return both;
     }
 
     static int Better(LambekThing a, LambekThing b)
@@ -320,8 +380,8 @@ public sealed class LambekFacts
             for (int length = Math.Min(longest, words.Length - start); length >= 1; length--)
             {
                 string name = string.Join(" ", words, start, length);
-                List<LambekThing> list;
-                if (names.TryGetValue(name, out list)) { found.Add(new LambekNameMention { Start = start, Length = length, Name = name, Things = list.ToArray() }); }
+                List<LambekThing> list = Named(name);
+                if (list != null) { found.Add(new LambekNameMention { Start = start, Length = length, Name = name, Things = list.ToArray() }); }
                 else if (length == 1 && surnames.TryGetValue(name, out list)) { found.Add(new LambekNameMention { Start = start, Length = 1, Name = name, Things = list.ToArray(), Surname = true }); }
                 // (and a first name said alone, beside what else the word names: "Tom" is a river too)
                 if (length == 1 && givens.TryGetValue(name, out list)) { found.Add(new LambekNameMention { Start = start, Length = 1, Name = name, Things = list.ToArray(), Given = true }); }

@@ -123,6 +123,9 @@ function Get-LambekRouteReply {
     $lexicon = Get-LambekLexicon -Language $language
     $key = $null
     if ($Route.Act -in 'Open', 'Elsewhere', 'Feeling') { $key = $Route.Act }
+    # (a question is never thanked for as a feeling told: "Qui etait le seul President a effectuer deux mandats non
+    # consecutifs ?")
+    if ($key -eq 'Feeling' -and "$Text".TrimEnd() -match '[?\uFF1F]$') { $key = $null }
     # A fact, a question, a why, a world imagined or a problem, in a language whose sentences Lambek does not read yet
     elseif ($Route.Act -in 'Tell', 'Ask', 'World', 'Why', 'Imagine', 'Problem' -and -not $lexicon.Dialogue) { $key = 'Foreign' }
     if (-not $key -or -not $lexicon.Answer -or -not $lexicon.Answer[$key]) { return $null }

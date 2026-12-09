@@ -17,6 +17,8 @@ function Invoke-LambekBenchmark {
     )
 
     $cases = Get-LambekBenchmarkCase -Path $Path -Split $Split
+    # (what Wikidata is asked is read from the answers frozen beside the bench, never asked: the same on every day)
+    $script:WorldCache = Join-Path (Split-Path -Path ([IO.Path]::GetFullPath($Path)) -Parent) 'wikidata'
     $results = [System.Collections.Generic.List[object]]::new()
     $times = [System.Collections.Generic.List[double]]::new()
     $deterministic = 0

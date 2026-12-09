@@ -371,6 +371,14 @@ function Resolve-LambekMathFunction {
             }
             'prime' {
                 if ($numbers.Count -ne 1) { return $null }
+                # Only of a number asked alone: every other word a small word of the language or one of the words
+                # Lambek calculates with ("2011 e un numero primo ?"), never "Bruno Mars ha vinto il suo primo Grammy
+                # nel 2011 ?" nor "le premier single des Beatles numero 1"
+                $small = Get-LambekLexicon -Language $Language
+                $known = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+                foreach ($value in @($Calculate.Values)) { foreach ($item in @($value)) { if ($item -is [string]) { foreach ($word in ($item -split '[^\p{L}]+')) { if ($word) { [void] $known.Add($word) } } } elseif ($item -is [System.Collections.IDictionary]) { foreach ($inner in @($item.Values)) { foreach ($phrase in @($inner)) { foreach ($word in ("$phrase" -split '[^\p{L}]+')) { if ($word) { [void] $known.Add($word) } } } } } } }
+                $other = @("$before $after" -split '[^\p{L}]+' | Where-Object { $_ -and -not $small.StopWords.Contains($_.ToLowerInvariant()) -and -not $small.GrammarWords.Contains($_.ToLowerInvariant()) -and -not $known.Contains($_) })
+                if ($other.Count -gt 0) { return $null }
                 $n = $numbers[0]
                 $certain = $false
                 if ([LambekNumbers]::IsPrime($n, [ref] $certain)) { if ($certain) { return $answer.Prime -f $n } else { return $answer.ProbablePrime -f $n } }

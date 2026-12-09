@@ -1,0 +1,60 @@
+{
+  "Description": "Where the questions of bench/mintaka.json come from and how they are drawn (tools/Get-LambekRealSentences.ps1 -Sources tools/mintaka.json): Mintaka, questions about the world asked by people, with their answers from Wikidata, in the six of Lambek's languages it has (it has no Dutch). The calibration split is drawn from its train file, the test split from its dev file, so the two never share a question, and none is one of bench/real.json (drawn from its test file). The seed draws the same questions on every machine. The words a right answer may hold (months, small numbers, yes and no) are written here for the bench only: Lambek never reads them.",
+  "Bench": "Questions about the world asked by people, none written for Lambek, drawn at random by tools/Get-LambekRealSentences.ps1 -Sources tools/mintaka.json: Mintaka (CC BY 4.0, Amazon), in French, English, German, Spanish, Italian and Portuguese, each with its answer from Wikidata. A right answer holds the answer; saying it does not know is no answer and never wrong; any other answer is wrong. Measured as bench/messages.json is (Invoke-LambekMessageBenchmark). The calibration split comes from Mintaka's train file, the test split from its dev file and is frozen (TestHash): it is measured once in a while, never worked on.",
+  "Seed": 2026,
+  "Prefix": "M",
+  "Now": "2026-12-09T12:00:00",
+  "Sources": [
+    {
+      "Name": "mintaka-train",
+      "Kind": "mintaka",
+      "Url": "https://raw.githubusercontent.com/amazon-science/mintaka/main/data/mintaka_train.json",
+      "Sha256": "c417cdb0631ae075ff366ec814a7c09bf8542c3aeb0d2a5483e33c7a50f1dff7",
+      "File": "mintaka_train.json",
+      "Licence": "CC BY 4.0",
+      "Credit": "Amazon: Mintaka, Sen et al. 2022 (https://github.com/amazon-science/mintaka)"
+    },
+    {
+      "Name": "mintaka-dev",
+      "Kind": "mintaka",
+      "Url": "https://raw.githubusercontent.com/amazon-science/mintaka/main/data/mintaka_dev.json",
+      "Sha256": "2970c155e656d3d869afa79137c67ba7b6c07ec17c40cdd0ffc4eacf00488148",
+      "File": "mintaka_dev.json",
+      "Licence": "CC BY 4.0",
+      "Credit": "Amazon: Mintaka, Sen et al. 2022 (https://github.com/amazon-science/mintaka)"
+    }
+  ],
+  "Draws": [
+    { "Source": "mintaka-train", "Language": "fr", "Count": 80, "Offset": 0, "Split": "calibration" },
+    { "Source": "mintaka-train", "Language": "en", "Count": 80, "Offset": 1, "Split": "calibration" },
+    { "Source": "mintaka-train", "Language": "de", "Count": 80, "Offset": 2, "Split": "calibration" },
+    { "Source": "mintaka-train", "Language": "es", "Count": 80, "Offset": 3, "Split": "calibration" },
+    { "Source": "mintaka-train", "Language": "it", "Count": 80, "Offset": 4, "Split": "calibration" },
+    { "Source": "mintaka-train", "Language": "pt", "Count": 80, "Offset": 5, "Split": "calibration" },
+    { "Source": "mintaka-dev", "Language": "fr", "Count": 80, "Offset": 6, "Split": "test" },
+    { "Source": "mintaka-dev", "Language": "en", "Count": 80, "Offset": 7, "Split": "test" },
+    { "Source": "mintaka-dev", "Language": "de", "Count": 80, "Offset": 8, "Split": "test" },
+    { "Source": "mintaka-dev", "Language": "es", "Count": 80, "Offset": 9, "Split": "test" },
+    { "Source": "mintaka-dev", "Language": "it", "Count": 80, "Offset": 10, "Split": "test" },
+    { "Source": "mintaka-dev", "Language": "pt", "Count": 80, "Offset": 11, "Split": "test" }
+  ],
+  "Abstain": [],
+  "Months": {
+    "fr": ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"],
+    "en": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    "de": ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
+    "es": ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
+    "it": ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"],
+    "pt": ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
+  },
+  "NumberWords": {
+    "fr": ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix"],
+    "en": ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"],
+    "de": ["null", "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn"],
+    "es": ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez"],
+    "it": ["zero", "uno", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove", "dieci"],
+    "pt": ["zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez"]
+  },
+  "Yes": { "fr": "oui", "en": "yes", "de": "ja", "es": "sí", "it": "sì", "pt": "sim" },
+  "No": { "fr": "non", "en": "no", "de": "nein", "es": "no", "it": "no", "pt": "não" }
+}

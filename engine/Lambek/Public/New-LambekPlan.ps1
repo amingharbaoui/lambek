@@ -145,7 +145,14 @@ function New-LambekPlan {
             # A compound task of a pack ("nettoie C:\Temp") is its steps; anything else is split into its clauses
             $method = Expand-LambekMethod -Text $Text
             if ($method) { $clauses = @($method.Steps) }
-            else { $clauses = @(Split-LambekClause -Text $Text) }
+            else {
+                $clauses = @(Split-LambekClause -Text $Text)
+                # (a message that ends with a question mark asks in each of its parts: "Quem foi a princesa da Tailandia
+                # e parceira romantica de um cidadao americano?" tells nothing in its first part)
+                if ($clauses.Count -gt 1 -and $Text.TrimEnd() -match '[?\uFF1F]$') {
+                    $clauses = @($clauses | ForEach-Object { if ($_ -is [string] -and $_.TrimEnd() -notmatch '[?.!\uFF1F]$') { "$($_.TrimEnd()) ?" } else { $_ } })
+                }
+            }
             # (the clauses of one message are read in the language of the message: "Hoy vamos a jugar al beisbol" alone
             # passes for English, and "del trabajo" after it for an order to delete)
             $spokenIn = 'auto'
@@ -192,12 +199,14 @@ function New-LambekPlan {
                     # An action is chosen only for an order: a message of one sentence the router reads as something
                     # told, naming no file, never becomes one ("Tom es muy particular con respecto a la ropa que
                     # lleva": "lleva" is no order to move files)
-                    if ($route -and $route.Act -eq 'Tell' -and -not $route.Files -and $clauses.Count -eq 1 -and
+                    # (nor one it reads as a question about the world: "Quel est le premier single des Beatles a etre
+                    # classe numero 1 ?" is no order to list files)
+                    if ($route -and $route.Act -in 'Tell', 'World' -and -not $route.Files -and $clauses.Count -eq 1 -and
                         $card.PSObject.Properties['Action'] -and $card.Action -and $card.Act -eq 'Order') {
                         Add-LambekTrace -Trace $trace -Clock $clock -Stage 'Read' -Detail "no action: read as $($route.Act) ($($card.Action) left)" -Step ($i + 1)
                         $card.Action = $null
                         $card.Status = 'Unknown'
-                        $card.Act = 'Report'
+                        $card.Act = $(if ($route.Act -eq 'World') { 'Question' } else { 'Report' })
                     }
                     $grammar = 'does not reduce to s'
                     if ($card.IsSentence) { $grammar = 'reduces to s' }
@@ -316,6 +325,17 @@ function New-LambekPlan {
             }
 
             if ($route) { $plan | Add-Member -NotePropertyName Route -NotePropertyValue $route }
+
+            # Nothing any reader understood, and a question about one thing of the world, in any language: what Lambek
+            # read in Wikidata, by the names Wikidata gives its properties ("Wer ist der Regisseur von Inception?")
+            if (-not $NoRecall -and $clauses.Count -eq 1 -and $plan.Steps.Count -eq 1 -and -not ($plan.Steps[0].Action -or $plan.Steps[0].Guess)) {
+                $world = Resolve-LambekWorldQuestion -Text $Text -Language $plan.Steps[0].Language
+                if ($world) {
+                    $reply = ConvertTo-LambekReplyPlan -Text $Text -Language $world.Language -Reply $world.Reply -Spoken
+                    $reply.Trace = $trace.ToArray()
+                    return $reply
+                }
+            }
 
             # Nothing the readers can act on, and the router knows what it is: "raconte-moi une blague", "envoie un mail
             # a Paul", "estoy cansado", a fact said in German. Said as such, rather than "I did not understand"

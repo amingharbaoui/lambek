@@ -25,6 +25,8 @@ function Invoke-LambekActBenchmark {
 
     if (-not (Test-Path -LiteralPath $Path)) { throw "Benchmark file not found: $Path" }
     $data = Get-Content -LiteralPath $Path -Raw -Encoding utf8 | ConvertFrom-Json
+    # (what Wikidata is asked is read from the answers frozen beside the bench, never asked: the same on every day)
+    $script:WorldCache = Join-Path (Split-Path -Path ([IO.Path]::GetFullPath($Path)) -Parent) 'wikidata'
     $every = @($data.Cases)
     $cases = @($every | Where-Object { $Split -eq 'all' -or $_.Split -eq $Split })
     if ($cases.Count -eq 0) { throw "No act case for split '$Split'." }

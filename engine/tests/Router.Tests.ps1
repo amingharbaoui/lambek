@@ -69,10 +69,13 @@ Describe 'What the router lets Lambek say' {
         Get-TestAnswer 'envoie un mail à Paul' | Should -BeLike 'Ça, je ne peux pas le faire*'
     }
 
-    # (German now remembers and reasons with a dialogue learned: what it cannot read yet, a question about the world,
-    # it says it did not understand, and it never says it reasons only in French and English)
+    # (German now remembers and reasons with a dialogue learned, and reads a question about one thing of the world
+    # with the names Wikidata gives in German: what it cannot read yet, a count or a superlative, it says it did not
+    # understand, and it never says it reasons only in French and English)
     It 'says in their language that it did not understand what it reads only in French and English' {
-        Get-TestAnswer 'Was ist die Hauptstadt von Spanien?' | Should -BeLike 'Das habe ich nicht verstanden*'
+        Get-TestAnswer 'Wie viele Länder grenzen an Spanien?' | Should -BeLike 'Das habe ich nicht verstanden*'
+        Get-TestAnswer 'Welcher Fluss ist der längste in Spanien?' | Should -BeLike 'Das habe ich nicht verstanden*'
+        Get-TestAnswer 'Was ist die Hauptstadt von Spanien?' | Should -BeLike 'Madrid.*Spanien -> Hauptstadt -> Madrid*'
     }
 
     It 'leaves the readers the last word when they read something' {

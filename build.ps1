@@ -74,6 +74,8 @@ if ($Task -eq 'All' -or $Task -eq 'Test') {
 
     # Tests keep what they learn and log in a folder of their own, never in the user's
     $env:LAMBEK_DATA = Join-Path ([IO.Path]::GetTempPath()) "lambek-tests-$PID"
+    # (and Wikidata is never asked: the same answers on every machine, on every day)
+    $env:LAMBEK_OFFLINE = '1'
 
     $config = New-PesterConfiguration
     $config.Run.Path = Join-Path $engine 'tests'
@@ -90,6 +92,8 @@ if ($Task -eq 'All' -or $Task -eq 'Test') {
 if ($Task -eq 'Benchmark') {
     # Measured on Lambek as it is shipped: nothing learned on this machine (words, forms, habits) may change a figure
     $env:LAMBEK_DATA = Join-Path ([IO.Path]::GetTempPath()) "lambek-benchmark-$PID"
+    # (and Wikidata is never asked: the same answers on every machine, on every day)
+    $env:LAMBEK_OFFLINE = '1'
     Import-Module (Join-Path $engine 'Lambek/Lambek.psd1') -Force
     Import-LambekPack -Path (Join-Path $PSScriptRoot 'dsl/files') | Out-Null
     Import-LambekPack -Path (Join-Path $PSScriptRoot 'dsl/code') | Out-Null
@@ -279,6 +283,8 @@ if ($Task -eq 'Benchmark') {
 if ($Task -eq 'Fingerprint') {
     # Nothing learned before may change an answer
     $env:LAMBEK_DATA = Join-Path ([IO.Path]::GetTempPath()) "lambek-fingerprint-$PID"
+    # (and Wikidata is never asked: the same answers on every machine, on every day)
+    $env:LAMBEK_OFFLINE = '1'
     Import-Module (Join-Path $engine 'Lambek/Lambek.psd1') -Force
     Import-LambekPack -Path (Join-Path $PSScriptRoot 'dsl/files') | Out-Null
     Import-LambekPack -Path (Join-Path $PSScriptRoot 'dsl/code') | Out-Null

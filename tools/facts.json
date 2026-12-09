@@ -1,7 +1,8 @@
 {
-  "Description": "What Lambek knows of the world: the facts of Wikidata it reads, written into engine/Lambek/Data/Knowledge/wikidata.facts.gz by tools/Get-LambekFacts.ps1. Each kind is the things of Wikidata that Pattern finds (?e), the best known of them first (by how many Wikipedias have a page on them); Facts are the properties read for that kind, with the rank of each value, so that only the values Wikidata prefers are kept. The labels, other names and descriptions are those in French and English, and the names Wikidata gives for every language at once (mul: Victor Hugo has no French label of his own). Wikidata is CC0: its facts may be copied without asking, Lambek still says where each one comes from. A measure (Value measure) is kept in the Unit given, converted from the Units listed (what one of each unit of Wikidata is worth in it); Where keeps a value only when it is itself known enough (the actors of a film), and asks for those values in a question of their own; Current keeps only what is true today (a statement with an end is left out).",
+  "Description": "What Lambek knows of the world: the facts of Wikidata it reads, written into engine/Lambek/Data/Knowledge/wikidata.facts.gz by tools/Get-LambekFacts.ps1. Each kind is the things of Wikidata that Pattern finds (?e), the best known of them first (by how many Wikipedias have a page on them); Facts are the properties read for that kind, with the rank of each value, so that only the values Wikidata prefers are kept. The labels, other names and descriptions are those in the seven languages of Lambek (French, English, German, Spanish, Italian, Portuguese, Dutch, with the names of Brazil beside those of Portugal), and the names Wikidata gives for every language at once (mul: Victor Hugo has no French label of his own). Wikidata is CC0: its facts may be copied without asking, Lambek still says where each one comes from. A measure (Value measure) is kept in the Unit given, converted from the Units listed (what one of each unit of Wikidata is worth in it); Where keeps a value only when it is itself known enough (the actors of a film), and asks for those values in a question of their own; Current keeps only what is true today (a statement with an end is left out). Batch is the endpoint asked what is said of the things once they are found, Size things at a time (small questions, answered at once), Parallel questions at once (the Wikidata Query Service takes five from one place).",
   "Endpoint": "https://qlever.dev/api/wikidata",
-  "Languages": [ "fr", "en", "mul" ],
+  "Batch": { "Endpoint": "https://query.wikidata.org/sparql", "Size": 500, "Parallel": 4 },
+  "Languages": [ "fr", "en", "de", "es", "it", "pt", "pt-br", "nl", "mul" ],
   "Kinds": [
     {
       "Kind": "country",
@@ -15,18 +16,18 @@
     },
     {
       "Kind": "person",
-      "Pattern": "?e wdt:P31 wd:Q5 ; wikibase:sitelinks ?links . FILTER(?links >= 30)",
-      "Facts": [ "P21", "P569", "P570", "P19", "P20", "P27" ]
+      "Pattern": "?e wdt:P31 wd:Q5 ; wikibase:sitelinks ?links . FILTER(?links >= 25)",
+      "Facts": [ "P21", "P569", "P570", "P19", "P20", "P27", "P39", "P166", "P26", "P800", "P106", "P54", "P1196", "P22", "P25", "P3373" ]
     },
     {
       "Kind": "book",
       "Pattern": "?e wdt:P31/wdt:P279* wd:Q7725634 ; wdt:P50 ?author ; wikibase:sitelinks ?links . FILTER(?links >= 12)",
-      "Facts": [ "P50", "P577", "P179" ]
+      "Facts": [ "P50", "P577", "P179", "P155", "P156" ]
     },
     {
       "Kind": "film",
       "Pattern": "?e wdt:P31/wdt:P279* wd:Q11424 ; wikibase:sitelinks ?links . FILTER(?links >= 20)",
-      "Facts": [ "P57", "P577", "P161", "P162", "P179" ]
+      "Facts": [ "P57", "P577", "P161", "P162", "P179", "P155", "P156", "P8345", "P2142", "P58" ]
     },
     {
       "Kind": "painting",
@@ -36,12 +37,12 @@
     {
       "Kind": "album",
       "Pattern": "?e wdt:P31 wd:Q482994 ; wikibase:sitelinks ?links . FILTER(?links >= 10)",
-      "Facts": [ "P175", "P577" ]
+      "Facts": [ "P175", "P577", "P155", "P156" ]
     },
     {
       "Kind": "videogame",
       "Pattern": "?e wdt:P31 wd:Q7889 ; wikibase:sitelinks ?links . FILTER(?links >= 15)",
-      "Facts": [ "P577", "P179", "P178" ]
+      "Facts": [ "P577", "P179", "P178", "P155", "P156", "P8345", "P400", "P2664" ]
     },
     {
       "Kind": "river",
@@ -62,6 +63,31 @@
       "Kind": "planet",
       "Pattern": "VALUES ?e { wd:Q308 wd:Q313 wd:Q2 wd:Q111 wd:Q319 wd:Q193 wd:Q324 wd:Q332 } ?e wikibase:sitelinks ?links .",
       "Facts": [ "P2120" ]
+    },
+    {
+      "Kind": "band",
+      "Pattern": "?e wdt:P31/wdt:P279* wd:Q215380 ; wikibase:sitelinks ?links . FILTER(?links >= 20)",
+      "Facts": [ "P527", "P571", "P576", "P495" ]
+    },
+    {
+      "Kind": "team",
+      "Pattern": "?e wdt:P31/wdt:P279* wd:Q12973014 ; wikibase:sitelinks ?links . FILTER(?links >= 25)",
+      "Facts": [ "P118", "P17", "P571", "P131" ]
+    },
+    {
+      "Kind": "character",
+      "Pattern": "?e wdt:P31/wdt:P279* wd:Q95074 ; wikibase:sitelinks ?links . FILTER(?links >= 20)",
+      "Facts": [ "P1441", "P21", "P170", "P26", "P3373" ]
+    },
+    {
+      "Kind": "series",
+      "Pattern": "{ ?e wdt:P31/wdt:P279* wd:Q277759 } UNION { ?e wdt:P31/wdt:P279* wd:Q24856 } UNION { ?e wdt:P31/wdt:P279* wd:Q7058673 } UNION { ?e wdt:P31/wdt:P279* wd:Q196600 } ?e wikibase:sitelinks ?links . FILTER(?links >= 15)",
+      "Facts": [ "P527", "P50", "P170", "P577", "P8345" ]
+    },
+    {
+      "Kind": "award",
+      "Pattern": "?e wdt:P31/wdt:P279* wd:Q618779 ; wikibase:sitelinks ?links . FILTER(?links >= 30)",
+      "Facts": [ "P1027", "P17", "P571" ]
     }
   ],
   "Properties": {
@@ -93,6 +119,30 @@
     "P2043": { "Name": "length", "Value": "measure", "Unit": "km", "Units": { "Q828224": 1, "Q11573": 0.001, "Q253276": 1.609344, "Q3710": 0.0003048 } },
     "P2044": { "Name": "elevation above sea level", "Value": "measure", "Unit": "m", "Units": { "Q11573": 1, "Q3710": 0.3048, "Q828224": 1000 } },
     "P2046": { "Name": "area", "Value": "measure", "Unit": "km2", "Units": { "Q712226": 1, "Q232291": 2.589988110336, "Q25343": 0.000001, "Q35852": 0.01 } },
-    "P2120": { "Name": "radius", "Value": "measure", "Unit": "km", "Units": { "Q828224": 1, "Q11573": 0.001, "Q253276": 1.609344 } }
+    "P2120": { "Name": "radius", "Value": "measure", "Unit": "km", "Units": { "Q828224": 1, "Q11573": 0.001, "Q253276": 1.609344 } },
+    "P39": { "Name": "position held", "Value": "item" },
+    "P166": { "Name": "award received", "Value": "item", "Where": "?v wikibase:sitelinks ?vl . FILTER(?vl >= 15)" },
+    "P26": { "Name": "spouse", "Value": "item", "Where": "?v wikibase:sitelinks ?vl . FILTER(?vl >= 10)" },
+    "P800": { "Name": "notable work", "Value": "item", "Where": "?v wikibase:sitelinks ?vl . FILTER(?vl >= 10)" },
+    "P106": { "Name": "occupation", "Value": "item" },
+    "P54": { "Name": "member of sports team", "Value": "item", "Where": "?v wikibase:sitelinks ?vl . FILTER(?vl >= 20)" },
+    "P1196": { "Name": "manner of death", "Value": "item" },
+    "P22": { "Name": "father", "Value": "item", "Where": "?v wikibase:sitelinks ?vl . FILTER(?vl >= 10)" },
+    "P25": { "Name": "mother", "Value": "item", "Where": "?v wikibase:sitelinks ?vl . FILTER(?vl >= 10)" },
+    "P3373": { "Name": "sibling", "Value": "item", "Where": "?v wikibase:sitelinks ?vl . FILTER(?vl >= 10)" },
+    "P155": { "Name": "follows", "Value": "item" },
+    "P156": { "Name": "followed by", "Value": "item" },
+    "P8345": { "Name": "media franchise", "Value": "item" },
+    "P2142": { "Name": "box office", "Value": "quantity", "Keep": "latest" },
+    "P58": { "Name": "screenwriter", "Value": "item", "Where": "?v wikibase:sitelinks ?vl . FILTER(?vl >= 10)" },
+    "P400": { "Name": "platform", "Value": "item", "Where": "?v wikibase:sitelinks ?vl . FILTER(?vl >= 20)" },
+    "P2664": { "Name": "units sold", "Value": "quantity", "Keep": "latest" },
+    "P527": { "Name": "has part", "Value": "item", "Where": "?v wikibase:sitelinks ?vl . FILTER(?vl >= 5)" },
+    "P576": { "Name": "dissolved", "Value": "time" },
+    "P495": { "Name": "country of origin", "Value": "item" },
+    "P118": { "Name": "league", "Value": "item" },
+    "P131": { "Name": "located in", "Value": "item" },
+    "P1441": { "Name": "present in work", "Value": "item", "Where": "?v wikibase:sitelinks ?vl . FILTER(?vl >= 10)" },
+    "P1027": { "Name": "conferred by", "Value": "item" }
   }
 }

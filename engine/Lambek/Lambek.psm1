@@ -125,6 +125,13 @@ $script:ForgotTold = $false
 # What Lambek knows of the world (Data/Knowledge, read from Wikidata), loaded on first use, and the genders of the
 # names it says
 $script:FactBase = $null
+# The names of the properties read in Wikidata, by language (Get-LambekPropertyName)
+$script:PropertyNames = $null
+# What Lambek asked Wikidata itself, with the day (Get-LambekWorldOnline), and its settings (Online: whether it may ask).
+# A bench reads only the answers frozen beside it (WorldCache) and never asks
+$script:WorldOnlinePath = Join-Path $dataFolder 'wikidata'
+$script:SettingsPath = Join-Path $dataFolder 'settings.json'
+$script:WorldCache = $null
 $script:CourtesyPatterns = $null
 $script:FactGenders = $null
 # The words of condition ("si", "if") and of the questions read before the grammar ("combien", "pourquoi ?")

@@ -2,9 +2,10 @@
 <#
 .SYNOPSIS
     Reads in Wikidata what Lambek knows of the world: countries, cities, people, books, films, paintings, albums,
-    video games, rivers, mountains, oceans and planets, with their names in French and English and the facts of
-    tools/facts.json, into
-    engine/Lambek/Data/Knowledge/wikidata.facts.gz.
+    video games, rivers, mountains, oceans and planets, bands, teams, characters, series and awards, with their names
+    in the seven languages of Lambek and the facts of tools/facts.json, into
+    engine/Lambek/Data/Knowledge/wikidata.facts.gz, and the names of those properties in each language into
+    engine/Lambek/Data/Knowledge/wikidata.properties.tsv.
 .DESCRIPTION
     Every kind of tools/facts.json is asked to the SPARQL endpoint written there (QLever, which answers large questions
     on all of Wikidata): the things of that kind, their labels, other names and descriptions in French and English, and
@@ -20,6 +21,9 @@
 #>
 param(
     [string] $OutFile = (Join-Path $PSScriptRoot '../engine/Lambek/Data/Knowledge/wikidata.facts.gz'),
+
+    # The names Wikidata gives its properties in each language (the words a question may ask one with), written here
+    [string] $PropertiesFile = (Join-Path $PSScriptRoot '../engine/Lambek/Data/Knowledge/wikidata.properties.tsv'),
 
     # The answers of the endpoint are kept here, so that a question asked again is not asked twice
     [string] $Cache = (Join-Path $PSScriptRoot '../../lambek-corpus/wikidata')
@@ -47,7 +51,7 @@ $prefixes = @(
 # One question to the endpoint, its answer kept in the cache (the file is returned); asked again after a wait when the
 # endpoint is busy
 function Invoke-LambekSparql {
-    param([string] $Query)
+    param([string] $Query, [string] $Endpoint = $manifest.Endpoint)
     $text = "$prefixes`n$Query"
     $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($text))).Substring(0, 24).ToLowerInvariant()
     $file = Join-Path $cacheFolder "$hash.json"
@@ -55,20 +59,59 @@ function Invoke-LambekSparql {
         # (a busy endpoint answers 429 at once: asked again a little later, many times if need be)
         for ($try = 1; ; $try++) {
             try {
-                Invoke-WebRequest -Uri $manifest.Endpoint -Method Post -Body @{ query = $text } -OutFile $file -UseBasicParsing -TimeoutSec 900 `
+                # (written under another name first: a build stopped halfway never leaves half an answer in the cache)
+                Invoke-WebRequest -Uri $Endpoint -Method Post -Body @{ query = $text } -OutFile "$file.$PID" -UseBasicParsing -TimeoutSec 900 `
                     -Headers @{ Accept = 'application/sparql-results+json'; 'User-Agent' = "Lambek/$version (tools/Get-LambekFacts.ps1)" } | Out-Null
+                # (a question that took too long is cut off by the endpoint, still with a success: asked again)
+                $stream = [IO.File]::OpenRead("$file.$PID")
+                try { [System.Text.Json.JsonDocument]::Parse($stream).Dispose() } finally { $stream.Dispose() }
+                Move-Item -LiteralPath "$file.$PID" -Destination $file -Force
                 break
             }
             catch {
-                if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file -Force }
+                if (Test-Path -LiteralPath "$file.$PID") { Remove-Item -LiteralPath "$file.$PID" -Force }
                 if ($try -ge 60) { throw }
                 Write-Host "  the endpoint is busy ($($_.Exception.Message)), asking again"
                 Start-Sleep -Seconds (5 + 5 * [math]::Min(6, $try))
             }
         }
-        Start-Sleep -Seconds 3
+        Start-Sleep -Milliseconds $(if ($Endpoint -eq $manifest.Endpoint) { 3000 } else { 300 })
     }
     return $file
+}
+
+# Many small questions asked a few at a time (Batch.Parallel), each answer kept in the cache as Invoke-LambekSparql
+# keeps it: the questions are then read from the cache one after the other, in their order
+function Invoke-LambekSparqlMany {
+    param([string[]] $Queries, [string] $Endpoint, [int] $Parallel)
+    $waiting = @($Queries | Where-Object {
+            $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes("$prefixes`n$_"))).Substring(0, 24).ToLowerInvariant()
+            -not (Test-Path -LiteralPath (Join-Path $cacheFolder "$hash.json") -PathType Leaf)
+        })
+    if ($waiting.Count -eq 0) { return }
+    Write-Host ("  {0:N0} questions to ask, {1} at a time" -f $waiting.Count, $Parallel)
+    $waiting | ForEach-Object -ThrottleLimit $Parallel -Parallel {
+        $text = "$using:prefixes`n$_"
+        $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($text))).Substring(0, 24).ToLowerInvariant()
+        $file = Join-Path $using:cacheFolder "$hash.json"
+        $part = "$file.$([guid]::NewGuid().ToString('N'))"
+        for ($try = 1; ; $try++) {
+            try {
+                Invoke-WebRequest -Uri $using:Endpoint -Method Post -Body @{ query = $text } -OutFile $part -UseBasicParsing -TimeoutSec 900 `
+                    -Headers @{ Accept = 'application/sparql-results+json'; 'User-Agent' = "Lambek/$($using:version) (tools/Get-LambekFacts.ps1)" } | Out-Null
+                $stream = [IO.File]::OpenRead($part)
+                try { [System.Text.Json.JsonDocument]::Parse($stream).Dispose() } finally { $stream.Dispose() }
+                Move-Item -LiteralPath $part -Destination $file -Force
+                break
+            }
+            catch {
+                if (Test-Path -LiteralPath $part) { Remove-Item -LiteralPath $part -Force }
+                if ($try -ge 60) { throw }
+                Write-Host "  the endpoint is busy ($($_.Exception.Message)), asking again"
+                Start-Sleep -Seconds (5 + 5 * [math]::Min(6, $try))
+            }
+        }
+    }
 }
 
 # What is kept of the answers, built in C#: hundreds of thousands of rows are read in seconds. Every value is read as
@@ -161,6 +204,18 @@ public sealed class LambekWorld
             count++;
         }
         return count;
+    }
+
+    // The things of an answer, in the order of their ids (to be asked about in small batches)
+    public string[] Ids(string path, string column)
+    {
+        SortedSet<string> ids = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (Dictionary<string, string> row in Rows(path))
+        {
+            string id = Item(Get(row, column));
+            if (id != null) { ids.Add(id); }
+        }
+        return ids.ToArray();
     }
 
     // Labels, other names and descriptions: the thing in column "thing", what in "what" (or always a label)
@@ -342,42 +397,87 @@ function Get-LambekFactNow {
     return ''
 }
 
+# The things of each kind are found on the endpoint that answers large questions (QLever); what is said of them is
+# asked a batch of things at a time, on the endpoint of Batch when the manifest gives one (the Wikidata Query Service
+# answers small questions at once, and a large one never): the same answers, a thing being always asked whole
+$batch = $null
+if ($manifest.PSObject.Properties['Batch']) { $batch = $manifest.Batch }
 foreach ($kind in @($manifest.Kinds)) {
-    $members = "{ SELECT DISTINCT ?e ?links WHERE { $($kind.Pattern) } }"
-    $count = $world.Members((Invoke-LambekSparql -Query "SELECT ?e ?links WHERE { $members }"), $kind.Kind)
+    $all = "{ SELECT DISTINCT ?e ?links WHERE { $($kind.Pattern) } }"
+    $found = Invoke-LambekSparql -Query "SELECT ?e ?links WHERE { $all }"
+    $count = $world.Members($found, $kind.Kind)
     Write-Host ("{0,-10} {1,7:N0} things" -f $kind.Kind, $count)
-    # Their labels, other names and descriptions, in one question
-    $world.Names((Invoke-LambekSparql -Query "SELECT ?e ?what ?name WHERE { $members VALUES ?what { rdfs:label skos:altLabel schema:description } ?e ?what ?name . FILTER $filter }"), 'e')
+    $groups = @(, $all)
+    $endpoint = $manifest.Endpoint
+    if ($batch) {
+        $ids = $world.Ids($found, 'e')
+        $groups = @(for ($at = 0; $at -lt $ids.Count; $at += [int] $batch.Size) {
+                "VALUES ?e { $((@($ids[$at..([math]::Min($ids.Count, $at + [int] $batch.Size) - 1)]) | ForEach-Object { "wd:$_" }) -join ' ') }"
+            })
+        $endpoint = $batch.Endpoint
+    }
+    # Every question of the kind, asked first when they are many (a few at a time), then read in their order
+    $questions = [System.Collections.Generic.List[object]]::new()
+    foreach ($members in $groups) {
+        # Their labels, other names and descriptions, in one question
+        $questions.Add([pscustomobject]@{ Use = 'names'; Column = 'e'; Query = "SELECT ?e ?what ?name WHERE { $members VALUES ?what { rdfs:label skos:altLabel schema:description } ?e ?what ?name . FILTER $filter }" })
 
-    # The facts, one question for each shape of value: every property of the kind at once, with the rank of each value
-    # (a property with a Where of its own, in a question of its own)
-    foreach ($group in @($kind.Facts | Group-Object { "$($manifest.Properties.$_.Value)|$(Get-LambekFactWhere -Property $_)|$(Get-LambekFactNow -Property $_)" })) {
-        $shape = "$($manifest.Properties.($group.Group[0]).Value)"
-        $where = (Get-LambekFactWhere -Property $group.Group[0]) + (Get-LambekFactNow -Property $group.Group[0])
-        $pairs = @($group.Group | ForEach-Object { "(`"$_`" p:$_ $(if ($shape -in 'time', 'measure') { 'psv' } else { 'ps' }):$_)" }) -join ' '
-        $query = switch ($shape) {
-            'time' { "SELECT ?e ?property ?v ?precision ?rank WHERE { $members VALUES (?property ?claim ?statement) { $pairs } ?e ?claim ?st . ?st ?statement ?node ; wikibase:rank ?rank . ?node wikibase:timeValue ?v ; wikibase:timePrecision ?precision . }" }
-            'quantity' { "SELECT ?e ?property ?v ?time ?rank WHERE { $members VALUES (?property ?claim ?statement) { $pairs } ?e ?claim ?st . ?st ?statement ?v ; wikibase:rank ?rank . OPTIONAL { ?st pq:P585 ?time } }" }
-            'measure' { "SELECT ?e ?property ?v ?unit ?rank WHERE { $members VALUES (?property ?claim ?statement) { $pairs } ?e ?claim ?st . ?st ?statement ?node ; wikibase:rank ?rank . ?node wikibase:quantityAmount ?v ; wikibase:quantityUnit ?unit . }" }
-            default { "SELECT ?e ?property ?v ?rank WHERE { $members VALUES (?property ?claim ?statement) { $pairs } ?e ?claim ?st . ?st ?statement ?v ; wikibase:rank ?rank .$where }" }
+        # The facts, one question for each shape of value: every property of the kind at once, with the rank of each
+        # value (a property with a Where of its own, in a question of its own)
+        foreach ($group in @($kind.Facts | Group-Object { "$($manifest.Properties.$_.Value)|$(Get-LambekFactWhere -Property $_)|$(Get-LambekFactNow -Property $_)" })) {
+            $shape = "$($manifest.Properties.($group.Group[0]).Value)"
+            $where = (Get-LambekFactWhere -Property $group.Group[0]) + (Get-LambekFactNow -Property $group.Group[0])
+            $pairs = @($group.Group | ForEach-Object { "(`"$_`" p:$_ $(if ($shape -in 'time', 'measure') { 'psv' } else { 'ps' }):$_)" }) -join ' '
+            $query = switch ($shape) {
+                'time' { "SELECT ?e ?property ?v ?precision ?rank WHERE { $members VALUES (?property ?claim ?statement) { $pairs } ?e ?claim ?st . ?st ?statement ?node ; wikibase:rank ?rank . ?node wikibase:timeValue ?v ; wikibase:timePrecision ?precision . }" }
+                'quantity' { "SELECT ?e ?property ?v ?time ?rank WHERE { $members VALUES (?property ?claim ?statement) { $pairs } ?e ?claim ?st . ?st ?statement ?v ; wikibase:rank ?rank . OPTIONAL { ?st pq:P585 ?time } }" }
+                'measure' { "SELECT ?e ?property ?v ?unit ?rank WHERE { $members VALUES (?property ?claim ?statement) { $pairs } ?e ?claim ?st . ?st ?statement ?node ; wikibase:rank ?rank . ?node wikibase:quantityAmount ?v ; wikibase:quantityUnit ?unit . }" }
+                default { "SELECT ?e ?property ?v ?rank WHERE { $members VALUES (?property ?claim ?statement) { $pairs } ?e ?claim ?st . ?st ?statement ?v ; wikibase:rank ?rank .$where }" }
+            }
+            $questions.Add([pscustomobject]@{ Use = 'facts'; Shape = $shape; Properties = @($group.Group); Query = $query })
         }
-        $counts = $world.Facts((Invoke-LambekSparql -Query $query), $shape, $keep, $units)
-        foreach ($property in @($group.Group)) {
-            $count = 0
-            if ($counts.ContainsKey($property)) { $count = $counts[$property] }
-            Write-Host ("  {0,-6} {1,-24} {2,7:N0} facts" -f $property, $manifest.Properties.$property.Name, $count)
+
+        # The names of the things these facts point at (a language, a place of birth, an author), a question for the
+        # properties kept the same way: the values of the best rank are the direct ones (wdt:)
+        foreach ($group in @($kind.Facts | Where-Object { $manifest.Properties.$_.Value -eq 'item' } | Group-Object { Get-LambekFactWhere -Property $_ })) {
+            $claims = @($group.Group | ForEach-Object { "wdt:$_" }) -join ' '
+            $questions.Add([pscustomobject]@{ Use = 'names'; Column = 'v'; Query = "SELECT DISTINCT ?v ?name WHERE { $members VALUES ?claim { $claims } ?e ?claim ?v .$(Get-LambekFactWhere -Property $group.Group[0]) ?v rdfs:label ?name . FILTER $filter }" })
         }
     }
-
-    # The names of the things these facts point at (a language, a place of birth, an author), a question for each
-    # property: the values of the best rank are the direct ones (wdt:)
-    foreach ($property in @($kind.Facts | Where-Object { $manifest.Properties.$_.Value -eq 'item' })) {
-        $world.Names((Invoke-LambekSparql -Query "SELECT ?v ?name WHERE { { SELECT DISTINCT ?v WHERE { $members ?e wdt:$property ?v .$(Get-LambekFactWhere -Property $property) } } ?v rdfs:label ?name . FILTER $filter }"), 'v')
+    if ($batch) { Invoke-LambekSparqlMany -Queries @($questions | ForEach-Object Query) -Endpoint $endpoint -Parallel ([int] $batch.Parallel) }
+    $said = @{}
+    foreach ($question in $questions) {
+        $file = Invoke-LambekSparql -Endpoint $endpoint -Query $question.Query
+        if ($question.Use -eq 'names') { $world.Names($file, $question.Column); continue }
+        $counts = $world.Facts($file, $question.Shape, $keep, $units)
+        foreach ($property in $question.Properties) {
+            if (-not $said.ContainsKey($property)) { $said[$property] = 0 }
+            if ($counts.ContainsKey($property)) { $said[$property] += $counts[$property] }
+        }
+    }
+    foreach ($property in @($kind.Facts)) {
+        Write-Host ("  {0,-6} {1,-24} {2,7:N0} facts" -f $property, $manifest.Properties.$property.Name, $said[$property])
     }
 }
 
 $out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutFile)
 New-Item -ItemType Directory -Path (Split-Path -Path $out -Parent) -Force | Out-Null
 $day = [datetime]::UtcNow.ToString('yyyy-MM-dd', [cultureinfo]::InvariantCulture)
-$said = $world.Write($out, "# lambek-facts-1`tWikidata (CC0)`t$($manifest.Endpoint)`t$day")
+$said = $world.Write($out, "# lambek-facts-1`tWikidata (CC0)`t$((@($manifest.Endpoint) + @($batch | Where-Object { $_ } | ForEach-Object { $_.Endpoint })) -join ' ')`t$day")
 Write-Host "Wrote $out ($([math]::Round((Get-Item -LiteralPath $out).Length / 1MB, 1)) MB): $said."
+
+# The names of the properties read, in each language: their label and their other names, one line each (property,
+# language, label or alias, the name), in the order of the properties then of the names, the same on every machine
+$ids = @($manifest.Properties.PSObject.Properties.Name | Sort-Object { [int] $_.Substring(1) })
+$values = ($ids | ForEach-Object { "wd:$_" }) -join ' '
+$answer = Get-Content -LiteralPath (Invoke-LambekSparql -Endpoint $(if ($batch) { $batch.Endpoint } else { $manifest.Endpoint }) -Query "SELECT ?p ?what ?name WHERE { VALUES ?p { $values } VALUES ?what { rdfs:label skos:altLabel } ?p ?what ?name . FILTER $filter }") -Raw -Encoding utf8 | ConvertFrom-Json
+$rows = foreach ($row in @($answer.results.bindings)) {
+    $id = ($row.p.value -split '/')[-1]
+    $kind = $(if ($row.what.value -like '*altLabel') { 'alias' } else { 'label' })
+    [pscustomobject]@{ Id = $id; Number = [int] $id.Substring(1); Language = $row.name.'xml:lang'; Kind = $kind; Name = ($row.name.value -replace '[\t\r\n]+', ' ') }
+}
+$lines = @("# lambek-properties-1`tWikidata (CC0)`t$($manifest.Endpoint)`t$day") + @($rows | Sort-Object Number, Language, @{ Expression = { $_.Kind -eq 'alias' } }, Name -Unique | ForEach-Object { "$($_.Id)`t$($_.Language)`t$($_.Kind)`t$($_.Name)" })
+$propertiesOut = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($PropertiesFile)
+[IO.File]::WriteAllText($propertiesOut, ($lines -join "`n") + "`n", [Text.UTF8Encoding]::new($false))
+Write-Host "Wrote $propertiesOut ($($lines.Count - 1) names of $($ids.Count) properties)."
+
