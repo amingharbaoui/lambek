@@ -365,7 +365,15 @@ function New-LambekPlan {
                         if (-not $route -or $route.Proposed -eq 'Order') { $proposed = Get-LambekProposal -Text $Text -Language $language }
                         # Never towards an action that changes files: a "yes" said too fast must stay harmless
                         $harmless = $proposed -and (Get-LambekAction -Id $proposed.Action).Action.Risk -eq 'low'
+                        # (and only an example that shares a word with the request, other than the small words of the
+                        # language: "describe the new football game rules" is no "generate a function")
+                        $sharing = $false
                         if ($harmless -and $proposed.Example) {
+                            $small = Get-LambekLexicon -Language $language
+                            $mine = @([LambekTransformerText]::Words($Text) | Where-Object { -not $small.StopWords.Contains("$_") -and -not $small.GrammarWords.Contains("$_") })
+                            $sharing = @([LambekTransformerText]::Words("$($proposed.Example)") | Where-Object { "$_" -in $mine }).Count -gt 0
+                        }
+                        if ($harmless -and $proposed.Example -and $sharing) {
                             $plan | Add-Member -NotePropertyName Suggestion -NotePropertyValue $proposed.Example
                             $plan | Add-Member -NotePropertyName Proposer -NotePropertyValue $proposed
                         }

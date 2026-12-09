@@ -229,7 +229,9 @@ function Repair-LambekFromDictionary {
                 $Corrections.Add($found)
                 $Current = $reading
             }
-            elseif (($candidate.Relation -in 'form', 'synonym' -or $candidate.Rank -le 3) -and $Proposals.Count -eq 0) {
+            # (and only proposed in a sentence that names a folder, a file or an extension: "joue ma playlist de
+            # musique de fete" names none, and "jouer" is no "creer" to ask about)
+            elseif ($named -and ($candidate.Relation -in 'form', 'synonym' -or $candidate.Rank -le 3) -and $Proposals.Count -eq 0) {
                 $Proposals.Add($found)
             }
             break
