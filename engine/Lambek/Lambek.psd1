@@ -27,6 +27,7 @@
         'Get-LambekMcpServer'
         'Get-LambekMemory'
         'Get-LambekPack'
+        'Get-LambekServer'
         'Get-LambekWord'
         'Get-LambekWordForm'
         'Import-LambekPack'

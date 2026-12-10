@@ -211,6 +211,10 @@ $script:Mcp = @{
     ConfigPath = Join-Path $dataFolder 'mcp.json'
     CachePath  = Join-Path $dataFolder 'mcp-tools.json'
 }
+# The servers Lambek may work on besides this machine (phase 2): read again at each use, so a change to the file counts at once
+$script:Inventory = @{
+    Path = Join-Path $dataFolder 'servers.psd1'
+}
 # Words taught by the user
 $script:LearnedPath = Join-Path $dataFolder 'words.json'
 $script:LearnedWords = $null
