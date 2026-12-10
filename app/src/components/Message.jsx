@@ -6,6 +6,7 @@ import { Working } from "./Status.jsx";
 import Reading, { needsProof } from "./Reading.jsx";
 import PlanActions from "./PlanActions.jsx";
 import PlanGraph from "./PlanGraph.jsx";
+import Confirm from "./Confirm.jsx";
 import { language, t, typeset } from "../i18n.js";
 import { openUrl } from "../lambek.js";
 
@@ -307,7 +308,7 @@ function Sources({ sources, read }) {
 // The lines of an answer that carry a number in the margin
 const NUMBERED = ".answer-text p, .answer-text li, .reply, .error, .note, .reading";
 
-export function Answer({ message, selectedStep = null, onSelectStep, onEdit }) {
+export function Answer({ message, before = null, onSelectStep, confirmation = null }) {
   const now = useNow();
   const [copied, copy] = useCopy();
   // An answer folds to its first line, as a block of code folds; the lines it hides keep their
@@ -371,8 +372,10 @@ export function Answer({ message, selectedStep = null, onSelectStep, onEdit }) {
         </p>
       )}
       {message.note && <p className="note">{message.note}</p>}
-      {/* The plan, drawn where it is read: a box per step, and the values of the chosen one to change */}
-      {!busy && plan?.steps?.some((step) => step.action) && <PlanGraph message={message} selected={selectedStep} onSelect={onSelectStep} onEdit={onEdit} />}
+      {/* The plan, drawn where it is read, and while it is simulated or run */}
+      {plan?.steps?.some((step) => step.action) && <PlanGraph message={message} before={before} />}
+      {/* What a yes would do, under the plan it runs: the only place to say it, besides typing it */}
+      {!busy && confirmation && message.simulation && <Confirm simulation={message.simulation} onRun={confirmation.onRun} onCancel={confirmation.onCancel} />}
       {!busy && <PlanActions message={message} />}
 
       {/* The status: one line that writes itself while Lambek works; once it is done, it stays only when something is

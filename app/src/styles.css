@@ -2732,6 +2732,7 @@ tr:last-child td {
 /* The small line under the composer */
 .disclaimer {
   margin: var(--space-1) 0 0;
+  color: var(--muted);
   font-size: var(--text-s);
   line-height: 1.4;
   text-align: center;
@@ -2743,18 +2744,6 @@ tr:last-child td {
   margin: 0;
   transform: translateX(-50%);
   white-space: nowrap;
-}
-
-.disclaimer a {
-  color: var(--muted);
-  text-decoration: underline;
-  text-decoration-color: var(--line-strong);
-  text-underline-offset: 2px;
-}
-
-.disclaimer a:hover {
-  color: var(--text-2);
-  text-decoration-color: currentColor;
 }
 
 .composer-foot .icon-button {

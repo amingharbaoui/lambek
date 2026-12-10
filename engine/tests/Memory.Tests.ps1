@@ -6,7 +6,7 @@ BeforeAll {
         param([pscustomobject] $Plan, [string] $Audit)
         $simulation = Invoke-LambekPlan -Plan $Plan -Simulate -AuditPath $Audit
         $approval = $null
-        if ($simulation.ConfirmationCode) { $approval = Approve-LambekPlan -Simulation $simulation -Confirmation $simulation.ConfirmationCode -AuditPath $Audit }
+        if ($simulation.Risk -ne 'low') { $approval = Approve-LambekPlan -Simulation $simulation -Confirmation $simulation.ConfirmationCode -AuditPath $Audit }
         return Invoke-LambekPlan -Plan $Plan -Approval $approval -AuditPath $Audit
     }
 

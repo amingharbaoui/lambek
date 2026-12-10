@@ -74,9 +74,10 @@ function Invoke-LambekHostRequest {
                 }
             }
             'settings' {
-                # Whether Lambek may ask Wikidata what its own slice does not hold (a name or an id, never a sentence)
+                # Whether Lambek may ask Wikidata what its own slice does not hold (a name or an id, never a sentence):
+                # no until the user says yes
                 if ($params.ContainsKey('online')) { Save-LambekSetting -Name 'Online' -Value ([bool] $params.online) }
-                $result = [ordered]@{ online = [bool] (Get-LambekSetting -Name 'Online' -Default $true); offline = [bool] $env:LAMBEK_OFFLINE }
+                $result = [ordered]@{ online = [bool] (Get-LambekSetting -Name 'Online' -Default $false); offline = [bool] $env:LAMBEK_OFFLINE }
             }
             'packs' {
                 $result = @(Get-LambekPack | ForEach-Object {
@@ -248,6 +249,7 @@ function Invoke-LambekHostRequest {
                 $plan = Get-LambekHostPlan -State $state -Params $params
                 $simulation = Invoke-LambekPlan -Plan $plan -Simulate -AuditPath $AuditPath
                 $state.Simulations[$params.id] = $simulation
+                $confirm = Get-LambekConfirmLabel -Plan $plan -Simulation $simulation -Language ([string] $params['language'])
 
                 $result = [ordered]@{
                     id               = $params.id
@@ -255,6 +257,12 @@ function Invoke-LambekHostRequest {
                     risk             = $simulation.Risk
                     asks             = $simulation.Asks
                     confirmationCode = $simulation.ConfirmationCode
+                    # How the app asks: what a yes would do, in the words of its window ("Supprimer 3 fichiers"),
+                    # whether it can be brought back (all of it goes to the trash), whether it is for good
+                    final            = [bool] $simulation.Final
+                    recoverable      = Test-LambekRecoverable -Plan $plan -Simulation $simulation
+                    confirm          = $(if ($confirm) { $confirm.Label })
+                    confirmVerb      = $(if ($confirm) { $confirm.Verb })
                     answer           = ConvertTo-LambekAnswer -Plan $plan -Simulation $simulation -Brief
                     steps            = @($simulation.Steps | ForEach-Object {
                             [ordered]@{ step = $_.Step; action = $_.Action; status = $_.Status; count = $_.Count; affected = @($_.Affected | Select-Object -First 50); message = $_.Message }

@@ -43,7 +43,7 @@ Describe 'ConvertTo-LambekAnswer' {
         @{ Text = 'list the files in C:\Data'; Expected = 'This only reads. Nothing on your computer changes.' }
         @{ Text = 'create the folder D:\Archive'; Expected = 'This only adds something new. Nothing that exists changes.' }
         @{ Text = 'move the files in C:\A to D:\B'; Expected = 'This changes things on your computer. Simulate first to see exactly what.' }
-        @{ Text = 'delete the .log files in C:\Temp'; Expected = 'This changes files, but they can be brought back. Simulate first, then confirm with a code.' }
+        @{ Text = 'delete the .log files in C:\Temp'; Expected = 'This changes files, but they can be brought back. Simulate first to see exactly what.' }
         @{ Text = 'delete the .log files in C:\Temp permanently'; Expected = 'This cannot be undone. Simulate first, then confirm with a code.' }
         @{ Text = 'generate a powershell function named Get-Report'; Expected = 'Here is the code, ready to copy.' }
     ) {

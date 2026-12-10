@@ -57,6 +57,23 @@ Describe 'A question about the world in any language' {
 
 Describe 'Asking Wikidata itself' {
 
+    It 'stays offline until the user says yes' {
+        InModuleScope Lambek {
+            $saved = $env:LAMBEK_OFFLINE
+            $kept = $script:SettingsPath
+            try {
+                $env:LAMBEK_OFFLINE = $null
+                $script:SettingsPath = Join-Path ([IO.Path]::GetTempPath()) "lambek-settings-$PID-none.json"
+                Remove-Item -LiteralPath $script:SettingsPath -ErrorAction SilentlyContinue
+                Test-LambekWorldOnline | Should -BeFalse
+            }
+            finally {
+                $env:LAMBEK_OFFLINE = $saved
+                $script:SettingsPath = $kept
+            }
+        }
+    }
+
     It 'never asks when LAMBEK_OFFLINE is set, when the switch is off, or during a bench' {
         InModuleScope Lambek {
             Test-LambekWorldOnline | Should -BeFalse

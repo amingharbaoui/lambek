@@ -2219,7 +2219,7 @@
     "RiskCreate": "Ceci ajoute seulement quelque chose de nouveau. Rien d'existant ne change.",
     "RiskMedium": "Ceci modifie des choses sur votre ordinateur. Simulez d'abord pour voir exactement quoi.",
     "RiskHigh": "Ceci est irréversible. Simulez d'abord, puis confirmez avec un code.",
-    "RiskUndo": "Ceci modifie des fichiers, mais ils restent récupérables. Simulez d'abord, puis confirmez avec un code.",
+    "RiskUndo": "Ceci modifie des fichiers, mais ils restent récupérables. Simulez d'abord pour voir exactement quoi.",
     "CodeOnly": "Voici le code, prêt à copier.",
     "Waits": "L'étape {0} attend l'étape {1} car {2}.",
     "NeedOne": "Il me manque un détail. {0}",

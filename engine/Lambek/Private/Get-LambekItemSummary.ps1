@@ -69,11 +69,7 @@ function Get-LambekReport {
     $count = $Summary.Files + $Summary.Folders
     if ($count -eq 0) { return $report.None }
 
-    # "3 files", "1 folder", or "4 items" for both
-    $noun = 'item'
-    if ($Summary.Folders -eq 0) { $noun = 'file' }
-    elseif ($Summary.Files -eq 0) { $noun = 'folder' }
-    $things = Format-LambekPlural -Template $report.Nouns[$noun] -Language $Language -Values @($count)
+    $things = Format-LambekItemCount -Summary $Summary -Report $report -Language $Language
     $size = $null
     if ($Summary.Bytes -gt 0) { $size = Format-LambekHumanValue -Name 'Size' -Value $Summary.Bytes -Units $answer.Units }
 
@@ -82,12 +78,7 @@ function Get-LambekReport {
         $sentence = $report.Read -f $things, $(if ($size) { $report.Total -f $size } else { '' })
     }
     else {
-        # The verb of the action, as its pack says it ("supprimer", "delete")
-        $found = Get-LambekAction -Id $Step.Action
-        $types = @(foreach ($word in $found.Action.Verbs) {
-                if ($found.Pack.Words.ContainsKey($Language) -and $found.Pack.Words[$Language].ContainsKey($word)) { @($found.Pack.Words[$Language][$word]) -match '^s\b' }
-            })
-        $verb = Get-LambekActionVerb -Action $found.Action -Language $Language -Types $types
+        $verb = Get-LambekStepVerb -Step $Step -Language $Language
         $done = $null
         $dictionary = Get-LambekDictionary -Language $Language
         # (French and English from their dictionaries; the other languages as their treebanks say the past participle)
@@ -124,4 +115,49 @@ function Get-LambekReport {
         $more.Add(($report.Newest -f $Summary.Newest.Name, $Summary.Newest.When.ToString($answer.Files.DateFormat, $culture)))
     }
     return $more -join ' '
+}
+
+function Format-LambekItemCount {
+    # "3 files", "1 folder", or "4 items" for both
+    param([pscustomobject] $Summary, [object] $Report, [string] $Language)
+
+    $noun = 'item'
+    if ($Summary.Folders -eq 0) { $noun = 'file' }
+    elseif ($Summary.Files -eq 0) { $noun = 'folder' }
+    return Format-LambekPlural -Template $Report.Nouns[$noun] -Language $Language -Values @($Summary.Files + $Summary.Folders)
+}
+
+function Get-LambekStepVerb {
+    # The verb of the action of a step, as its pack says it ("supprimer", "delete"); nothing in a language its pack
+    # has no words for
+    param([pscustomobject] $Step, [string] $Language)
+
+    $found = Get-LambekAction -Id $Step.Action
+    $types = @(foreach ($word in $found.Action.Verbs) {
+            if ($found.Pack.Words.ContainsKey($Language) -and $found.Pack.Words[$Language].ContainsKey($word)) { @($found.Pack.Words[$Language][$word]) -match '^s\b' }
+        })
+    return Get-LambekActionVerb -Action $found.Action -Language $Language -Types $types
+}
+
+function Get-LambekConfirmLabel {
+    # What a yes would do, said on the link that gives it: the verb of the action and what it counts ("Supprimer 3
+    # fichiers", "Move 2 files"), and the verb alone for the button of a code. Nothing when more than one step would
+    # change something, or when the action has no verb in this language: the app then says it in its own words
+    param([pscustomobject] $Plan, [pscustomobject] $Simulation, [string] $Language)
+
+    $changing = @($Simulation.Steps | Where-Object { $_.Count -gt 0 -and $_.Risk -ne 'low' })
+    if ($changing.Count -ne 1 -or -not $changing[0].Summary) { return $null }
+    $step = $Plan.Steps[$changing[0].Step - 1]
+    if (-not $step.Action) { return $null }
+    # (in the language of the window when it is given, else in the language the step was asked in)
+    if (-not $Language) { $Language = $step.Language }
+    if (-not $Language) { return $null }
+    try { $report = (Get-LambekLexicon -Language $Language).Answer.Report }
+    catch { return $null }
+    if (-not $report) { return $null }
+    $verb = Get-LambekStepVerb -Step $step -Language $Language
+    if (-not $verb) { return $null }
+    $culture = [cultureinfo]::GetCultureInfo($Language)
+    $verb = $verb.Substring(0, 1).ToUpper($culture) + $verb.Substring(1)
+    return [pscustomobject]@{ Label = "$verb $(Format-LambekItemCount -Summary $changing[0].Summary -Report $report -Language $Language)"; Verb = $verb }
 }

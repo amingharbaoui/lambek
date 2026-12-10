@@ -1824,7 +1824,7 @@
     "RiskCreate": "This only adds something new. Nothing that exists changes.",
     "RiskMedium": "This changes things on your computer. Simulate first to see exactly what.",
     "RiskHigh": "This cannot be undone. Simulate first, then confirm with a code.",
-    "RiskUndo": "This changes files, but they can be brought back. Simulate first, then confirm with a code.",
+    "RiskUndo": "This changes files, but they can be brought back. Simulate first to see exactly what.",
     "CodeOnly": "Here is the code, ready to copy.",
     "Waits": "Step {0} waits for step {1} because {2}.",
     "NeedOne": "I need one more detail. {0}",

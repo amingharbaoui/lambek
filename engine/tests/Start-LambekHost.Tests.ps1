@@ -122,9 +122,23 @@ Describe 'Invoke-LambekHostRequest' {
         $response.result.answer | Should -Not -BeNullOrEmpty
     }
 
-    It 'asks for a code only when something would change' {
+    It 'says what a yes would do, and asks for a code only for what cannot be undone' {
         $some = Send-HostRequest @{ id = 1; method = 'ask'; params = @{ text = "delete the .log files in ""$source""" } } $audit
-        (Send-HostRequest @{ id = 2; method = 'simulate'; params = @{ id = $some.result.id } } $audit).result.answer | Should -BeLike '*Type * to confirm.*'
+        $trash = (Send-HostRequest @{ id = 2; method = 'simulate'; params = @{ id = $some.result.id } } $audit).result
+        $trash.confirm | Should -Be 'Delete 1 file'
+        $trash.confirmVerb | Should -Be 'Delete'
+        $trash.recoverable | Should -BeTrue
+        $trash.final | Should -BeFalse
+        $trash.confirmationCode | Should -BeNullOrEmpty
+        # (the app asks under the answer: its brief words do not say it again)
+        $trash.answer | Should -Not -BeLike '*confirm*'
+
+        $gone = Send-HostRequest @{ id = 5; method = 'ask'; params = @{ text = "delete the .log files in ""$source"" permanently" } } $audit
+        $final = (Send-HostRequest @{ id = 6; method = 'simulate'; params = @{ id = $gone.result.id; language = 'fr' } } $audit).result
+        $final.final | Should -BeTrue
+        $final.recoverable | Should -BeFalse
+        $final.confirmationCode | Should -Be '1'
+        $final.confirm | Should -Be 'Supprimer 1 fichier'
 
         $none = Send-HostRequest @{ id = 3; method = 'ask'; params = @{ text = "delete the .bak files in ""$source""" } } $audit
         $answer = (Send-HostRequest @{ id = 4; method = 'simulate'; params = @{ id = $none.result.id } } $audit).result.answer
@@ -138,7 +152,7 @@ Describe 'Invoke-LambekHostRequest' {
 
         $simulation = Send-HostRequest @{ id = 2; method = 'simulate'; params = @{ id = $planId } } $audit
         $simulation.result.steps[0].count | Should -Be 1
-        $simulation.result.confirmationCode | Should -Match '^[0-9A-F]{6}$'
+        $simulation.result.confirmationCode | Should -BeNullOrEmpty
         Test-Path (Join-Path $source 'a.log') | Should -BeTrue
 
         $approve = Send-HostRequest @{ id = 3; method = 'approve'; params = @{ id = $planId; confirmation = $simulation.result.confirmationCode } } $audit
@@ -198,8 +212,8 @@ Describe 'Invoke-LambekHostRequest' {
         $edit.error.message | Should -BeLike '*must be a size*'
     }
 
-    It 'refuses to approve without the confirmation code' {
-        $ask = Send-HostRequest @{ id = 1; method = 'ask'; params = @{ text = "delete the .log files in ""$source""" } } $audit
+    It 'refuses to approve without the confirmation code what cannot be undone' {
+        $ask = Send-HostRequest @{ id = 1; method = 'ask'; params = @{ text = "delete the .log files in ""$source"" permanently" } } $audit
         Send-HostRequest @{ id = 2; method = 'simulate'; params = @{ id = $ask.result.id } } $audit | Out-Null
 
         $approve = Send-HostRequest @{ id = 3; method = 'approve'; params = @{ id = $ask.result.id } } $audit

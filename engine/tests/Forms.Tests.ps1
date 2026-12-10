@@ -7,7 +7,7 @@ BeforeAll {
         param([pscustomobject] $Plan, [string] $Audit)
         $simulation = Invoke-LambekPlan -Plan $Plan -Simulate -AuditPath $Audit
         $approval = $null
-        if ($simulation.ConfirmationCode) { $approval = Approve-LambekPlan -Simulation $simulation -Confirmation $simulation.ConfirmationCode -AuditPath $Audit }
+        if ($simulation.Risk -ne 'low') { $approval = Approve-LambekPlan -Simulation $simulation -Confirmation $simulation.ConfirmationCode -AuditPath $Audit }
         return Invoke-LambekPlan -Plan $Plan -Approval $approval -AuditPath $Audit
     }
 
@@ -87,7 +87,7 @@ Describe 'Turns of phrase learned from a rephrasing' {
         $again.Steps[0].Risk | Should -Not -Be 'low'
         # Nothing was deleted by reading it
         Test-Path -LiteralPath (Join-Path $there 'y.txt') | Should -BeTrue
-        (Invoke-LambekPlan -Plan $again -Simulate -AuditPath $audit).ConfirmationCode | Should -Not -BeNullOrEmpty
+        (Invoke-LambekPlan -Plan $again -Simulate -AuditPath $audit).Asks | Should -BeTrue
     }
 
     It 'learns a sentence that is not about files' {

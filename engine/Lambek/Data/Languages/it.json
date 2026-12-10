@@ -609,7 +609,7 @@
     "RiskCreate": "Questa operazione aggiunge solo qualcosa di nuovo. Niente di ciò che esiste cambia.",
     "RiskMedium": "Questa operazione modifica il tuo computer. Fai prima una simulazione per vedere esattamente che cosa cambia.",
     "RiskHigh": "Questa operazione è irreversibile. Fai prima una simulazione, poi conferma con un codice.",
-    "RiskUndo": "Questa operazione modifica dei file, ma restano recuperabili. Fai prima una simulazione, poi conferma con un codice.",
+    "RiskUndo": "Questa operazione modifica dei file, ma restano recuperabili. Fai prima una simulazione per vedere esattamente che cosa cambia.",
     "CodeOnly": "Ecco il codice, pronto da copiare.",
     "Waits": "Il passaggio {0} aspetta il passaggio {1} perché {2}.",
     "NeedOne": "Mi manca un dettaglio. {0}",

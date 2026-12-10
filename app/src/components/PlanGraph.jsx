@@ -1,12 +1,20 @@
-import { useState } from "react";
+import { useRef } from "react";
 import { parameterName, t } from "../i18n.js";
 
-// The plan of an answer, drawn in the answer itself: one box per step, in the order the steps depend on each other
-// (left to right), an arrow for each dependency. Every size is fixed, so the arrows need no measuring.
+// The plan of an answer, drawn in the answer itself, to look at only: what is changed is said in the chat. A box per
+// step, in the order the steps depend on each other (left to right), an arrow for each dependency. A new plan draws
+// itself, box after box and then its arrows; while Lambek simulates or runs it, the state of each step changes in
+// place; a plan changed from the chat draws again only the boxes it changed. Every size is fixed, so nothing is
+// measured, and nothing moves for those who ask for less motion.
 const WIDTH = 280;
 const HEIGHT = 52;
 const COLUMN_GAP = 56;
 const ROW_GAP = 12;
+// Drawn as a pen would: the outline of one box, then the next, each line once its two boxes are there; the words
+// come once their box is closed
+const STAGGER = 300;
+const DRAW = 360;
+const LINE = 240;
 
 // Where each step stands: its column is its level, its row its place in that level
 function place(plan) {
@@ -26,14 +34,16 @@ function place(plan) {
 function arrow(from, to) {
   const x1 = from.x + WIDTH;
   const y1 = from.y + HEIGHT / 2;
-  const x2 = to.x - 2;
+  const x2 = to.x - 1;
   const y2 = to.y + HEIGHT / 2;
-  if (y1 === y2) return `M ${x1} ${y1} H ${x2}`;
   const middle = x1 + (x2 - x1) / 2;
-  return `M ${x1} ${y1} H ${middle} V ${y2} H ${x2}`;
+  return {
+    line: y1 === y2 ? `M ${x1} ${y1} H ${x2 - 5}` : `M ${x1} ${y1} H ${middle} V ${y2} H ${x2 - 5}`,
+    head: `${x2 - 6},${y2 - 3.5} ${x2},${y2} ${x2 - 6},${y2 + 3.5}`,
+  };
 }
 
-// What the step has become: run, simulated, or only read. A mark and a word, never a color alone
+// What the step has become: running, run, simulated, or only read. A mark and a word, never a color alone
 function stateOf(step, message) {
   const ran = message.execution?.steps.find((item) => item.step === step.step);
   if (ran) {
@@ -41,6 +51,8 @@ function stateOf(step, message) {
     if (ran.status === "Skipped") return { mark: "–", word: t("Skipped") };
     return { mark: "✗", word: t("Failed"), kind: "bad" };
   }
+  const busy = message.busy;
+  if (busy && ["Simulate", "Run"].includes(busy.stage) && busy.step === step.step) return { mark: "●", word: t("in progress"), kind: "now" };
   const simulated = message.simulation?.steps.find((item) => item.step === step.step);
   if (simulated) {
     if (simulated.status === "Ready") return { mark: "○", word: t("ready"), count: simulated.count };
@@ -52,130 +64,83 @@ function stateOf(step, message) {
   return { mark: "?", word: t("needs input"), kind: "ask" };
 }
 
-function parametersOf(step) {
+function valuesOf(step) {
   return Object.entries(step.parameters ?? {})
     .map(([name, value]) => `${parameterName(name)} ${value}`)
     .join(" · ");
 }
 
-export default function PlanGraph({ message, selected, onSelect, onEdit }) {
+// What a box shows: its words; a box draws again only when they change
+const shapeOf = (step) => `${step.step}|${step.action}|${step.title}|${valuesOf(step)}`;
+
+export default function PlanGraph({ message, before = null }) {
   const { plan } = message;
   const { at, width, height } = place(plan);
-  const step = plan.steps.find((item) => item.step === selected);
+  // Drawn once, when it is new (an answer opened later is simply there)
+  const live = useRef(Boolean(message.busy) || Date.now() - (message.at ?? 0) < 8000).current;
+  // A plan changed from the chat: the boxes that did not change are already there
+  const kept = new Set((before?.steps ?? []).map(shapeOf));
+  const order = plan.steps.filter((step) => !kept.has(shapeOf(step))).map((step) => step.step);
+  const delayOf = (number) => Math.max(0, order.indexOf(number)) * STAGGER;
+  const drawn = (number) => live && order.includes(number);
+
+  const states = plan.steps.map((step) => ({ step, state: stateOf(step, message), values: valuesOf(step) }));
+  const said = states.map(({ step, state, values }) => `${step.step}. ${step.title ?? step.clause}${values ? ` (${values})` : ""}: ${state.word}${state.count > 0 ? ` ${state.count}` : ""}`).join("; ");
 
   return (
     <div className="plan-graph">
-      <div className="plan-graph-board" role="group" aria-label={t("Plan")} style={{ width, height }}>
-        <svg className="plan-graph-arrows" width={width} height={height} aria-hidden="true">
-          <defs>
-            <marker id={`plan-head-${plan.id}`} orient="auto" markerWidth="6" markerHeight="6" refX="5" refY="3">
-              <path d="M0 0 L6 3 L0 6 Z" />
-            </marker>
-          </defs>
-          {plan.edges.map((edge) =>
-            at.has(edge.from) && at.has(edge.to) ? (
-              <path key={`${edge.from}-${edge.to}`} d={arrow(at.get(edge.from), at.get(edge.to))} markerEnd={`url(#plan-head-${plan.id})`} />
-            ) : null,
-          )}
+      <div className="plan-graph-board" role="img" aria-label={`${t("Plan")}: ${said}`} style={{ width, height }}>
+        <svg className="plan-graph-lines" width={width} height={height} aria-hidden="true">
+          {plan.steps.map((step) => {
+            const point = at.get(step.step);
+            return (
+              <rect
+                key={shapeOf(step)}
+                className={`plan-box ${drawn(step.step) ? "draw" : ""}`}
+                x={point.x + 0.5}
+                y={point.y + 0.5}
+                width={WIDTH - 1}
+                height={HEIGHT - 1}
+                rx="4"
+                pathLength="1"
+                style={{ "--delay": `${delayOf(step.step)}ms`, "--draw": `${DRAW}ms` }}
+              />
+            );
+          })}
+          {plan.edges.map((edge) => {
+            if (!at.has(edge.from) || !at.has(edge.to)) return null;
+            const { line, head } = arrow(at.get(edge.from), at.get(edge.to));
+            const fresh = drawn(edge.from) || drawn(edge.to);
+            const delay = Math.max(delayOf(edge.from), delayOf(edge.to)) + DRAW;
+            return (
+              <g key={`${edge.from}-${edge.to}-${line}`} className={`plan-arrow ${live && fresh ? "draw" : ""}`} style={{ "--delay": `${delay}ms`, "--draw": `${LINE}ms` }}>
+                <path d={line} pathLength="1" />
+                <polygon points={head} />
+              </g>
+            );
+          })}
         </svg>
-        {plan.steps.map((item) => {
-          const point = at.get(item.step);
-          const state = stateOf(item, message);
-          const values = parametersOf(item);
+        {states.map(({ step, state, values }) => {
+          const point = at.get(step.step);
           return (
-            <button
-              key={item.step}
-              className={`plan-step ${item.step === selected ? "selected" : ""}`}
-              style={{ left: point.x, top: point.y, width: WIDTH, height: HEIGHT }}
-              aria-pressed={item.step === selected}
-              title={values || item.clause}
-              onClick={() => onSelect(item.step === selected ? null : item.step)}
+            <div
+              key={shapeOf(step)}
+              className={`plan-step ${drawn(step.step) ? "draw" : ""}`}
+              style={{ left: point.x, top: point.y, width: WIDTH, height: HEIGHT, "--delay": `${delayOf(step.step) + DRAW}ms` }}
+              aria-hidden="true"
             >
               <span className="plan-step-head">
-                <span className="plan-step-number">{item.step}</span>
-                <span className="plan-step-title">{item.title ?? item.clause}</span>
-                <span className={`plan-step-state ${state.kind ?? ""}`} title={state.word}>
+                <span className="plan-step-title">{step.title ?? step.clause}</span>
+                <span key={state.mark} className={`plan-step-state ${state.kind ?? ""}`}>
                   {state.mark}
                   {state.count > 0 && <span className="tk-number"> {state.count}</span>}
-                  <span className="visually-hidden"> {state.word}</span>
                 </span>
               </span>
               <span className="plan-step-values">{values || "—"}</span>
-            </button>
+            </div>
           );
         })}
       </div>
-      {step && <StepEditor key={`${plan.id}-${step.step}`} step={step} onEdit={onEdit} />}
-    </div>
-  );
-}
-
-// Choices use their exact value, other fields the readable one (5 GB, 30 days)
-function initialValue(step, item) {
-  const source = item.kind === "choice" ? step.exact : step.parameters;
-  return source?.[item.name] ?? "";
-}
-
-// The values of the chosen step, to change one: those it has and those it needs first, the others on demand
-function StepEditor({ step, onEdit }) {
-  const [values, setValues] = useState(() => Object.fromEntries(step.schema.map((item) => [item.name, initialValue(step, item)])));
-  const [all, setAll] = useState(false);
-  const [saving, setSaving] = useState(null);
-  const [error, setError] = useState(null);
-  const shown = step.schema.filter((item) => all || item.required || initialValue(step, item) !== "");
-  const hidden = step.schema.length - shown.length;
-
-  async function apply(name) {
-    setSaving(name);
-    setError(null);
-    try {
-      await onEdit(step.step, name, values[name]);
-    } catch (problem) {
-      setError(String(problem));
-    } finally {
-      setSaving(null);
-    }
-  }
-
-  return (
-    <div className="plan-editor" aria-label={`${t("Step")} ${step.step}`}>
-      {shown.map((item) => (
-        <div key={item.name} className="plan-field">
-          <label htmlFor={`field-${step.step}-${item.name}`}>
-            {parameterName(item.name)}
-            {item.required && <span className="visually-hidden"> ({t("Required")})</span>}
-            {item.required && <span aria-hidden="true">*</span>}
-          </label>
-          {item.kind === "choice" ? (
-            <select id={`field-${step.step}-${item.name}`} value={values[item.name]} onChange={(event) => setValues({ ...values, [item.name]: event.target.value })}>
-              <option value="">—</option>
-              {item.choices.map((choice) => (
-                <option key={choice} value={choice}>
-                  {choice}
-                </option>
-              ))}
-            </select>
-          ) : (
-            <input
-              id={`field-${step.step}-${item.name}`}
-              value={values[item.name]}
-              placeholder={item.kind === "size" ? "5 GB" : item.kind === "duration" ? "30 days" : ""}
-              onChange={(event) => setValues({ ...values, [item.name]: event.target.value })}
-              onKeyDown={(event) => event.key === "Enter" && apply(item.name)}
-            />
-          )}
-          <button className="plan-set" onClick={() => apply(item.name)} disabled={saving !== null || values[item.name] === initialValue(step, item)}>
-            {saving === item.name ? "…" : t("Set")}
-          </button>
-        </div>
-      ))}
-      {hidden > 0 && (
-        <button className="plan-more" onClick={() => setAll(true)}>
-          {t("{0} more", hidden)}
-        </button>
-      )}
-      {error && <p className="plan-error">{error}</p>}
-      {step.questions.length > 0 && <p className="plan-question">{step.questions.join(" ")}</p>}
     </div>
   );
 }

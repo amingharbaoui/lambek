@@ -4,7 +4,6 @@ import PlusMenu from "./PlusMenu.jsx";
 import { PiArrowElbowDownLeftBold } from "react-icons/pi";
 import { keys } from "../platform.js";
 import { t } from "../i18n.js";
-import { openUrl, REPOSITORY } from "../lambek.js";
 
 export default function Composer({ text, onText, busy, onStop, attachments, onAttach, onDetach, onSend, onInsert, onTools, focus, onClearFocus, placeholder, focusToken, compact = false }) {
   const field = useRef(null);
@@ -123,20 +122,8 @@ export default function Composer({ text, onText, busy, onStop, attachments, onAt
   );
 }
 
-// One small line under the composer: Lambek can be wrong, and where to read how it works
+// One small line under the composer: where Lambek can be wrong (it reads a sentence wrong; what it proves from its
+// reading holds), and where to check it
 export function Disclaimer() {
-  const page = `https://github.com/${REPOSITORY}`;
-  return (
-    <p className="disclaimer">
-      <a
-        href={page}
-        onClick={(event) => {
-          event.preventDefault();
-          openUrl(page);
-        }}
-      >
-        {t("Lambek can make mistakes. Check the proof.")}
-      </a>
-    </p>
-  );
+  return <p className="disclaimer">{t("Lambek can misread a sentence: its reading is under each answer.")}</p>;
 }

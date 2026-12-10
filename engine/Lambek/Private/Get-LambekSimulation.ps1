@@ -95,9 +95,16 @@ function Get-LambekSimulation {
     $sorted = $fingerprint | Sort-Object
     $stateHash = Get-LambekHash -Text ($sorted -join "`n")
 
+    # What cannot be undone: a high-risk step that changes something and whose action does not keep it (a deletion
+    # without Permanent goes to Lambek's trash), or a high-risk call to a tool. Only then is a code typed: the number
+    # of items that would go for good, so typing it says they were counted; a call that names no items keeps a code
+    $final = @($results | Where-Object {
+            $_.Risk -eq 'high' -and ($_.Count -gt 0 -or $Plan.Steps[$_.Step - 1].Output -eq 'mcp') -and -not (Test-LambekReversible -Step $Plan.Steps[$_.Step - 1])
+        })
     $confirmationCode = $null
-    if ($Plan.Risk -eq 'high') {
-        $confirmationCode = $Plan.PlanHash.Substring(0, 6).ToUpperInvariant()
+    if ($final.Count -gt 0) {
+        $lost = ($final | Measure-Object -Property Count -Sum).Sum
+        $confirmationCode = $(if ($lost -gt 0) { [string] $lost } else { $Plan.PlanHash.Substring(0, 6).ToUpperInvariant() })
     }
 
     return [pscustomobject]@{
@@ -107,7 +114,28 @@ function Get-LambekSimulation {
         PlanHash         = $Plan.PlanHash
         StateHash        = $stateHash
         ConfirmationCode = $confirmationCode
+        Final            = $final.Count -gt 0
         Asks             = $Plan.Risk -ne 'low' -and -not ($Plan.Risk -eq 'medium' -and $adds)
         Steps            = $results.ToArray()
     }
+}
+
+function Test-LambekReversible {
+    # Whether what a step changes can be brought back: its action says so, on the values it was given ("Reversible":
+    # "!Permanent" for a deletion that goes to Lambek's trash)
+    param([pscustomobject] $Step)
+
+    if (-not $Step.Action) { return $false }
+    $action = (Get-LambekAction -Id $Step.Action).Action
+    return [bool] ($action.ContainsKey('Reversible') -and (Test-LambekCondition -Condition $action.Reversible -Parameters $Step.Parameters))
+}
+
+function Test-LambekRecoverable {
+    # Whether everything a simulated plan would change can be brought back: each step that changes something does
+    # it in a way its action keeps (to the trash)
+    param([pscustomobject] $Plan, [pscustomobject] $Simulation)
+
+    $changing = @($Simulation.Steps | Where-Object { $_.Count -gt 0 -and $_.Risk -ne 'low' })
+    if ($changing.Count -eq 0) { return $false }
+    return @($changing | Where-Object { -not (Test-LambekReversible -Step $Plan.Steps[$_.Step - 1]) }).Count -eq 0
 }

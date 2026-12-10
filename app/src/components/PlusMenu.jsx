@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronRight, FolderPlus, Globe, Paperclip, Plug, Plus, Settings2 } from "lucide-react";
+import { ChevronRight, FolderPlus, Paperclip, Plug, Plus, Settings2 } from "lucide-react";
 import { isDesktop, lambek, openPath, pickFiles } from "../lambek.js";
 import { keys } from "../platform.js";
 import { t } from "../i18n.js";
@@ -10,7 +10,6 @@ const STATUS = { Connected: "on", Ready: "ready", Failed: "failed", Disabled: "o
 export default function PlusMenu({ onAttach, onInsert, onTools }) {
   const [open, setOpen] = useState(false);
   const [servers, setServers] = useState([]);
-  const [online, setOnline] = useState(null);
   const [sub, setSub] = useState(false);
   const [room, setRoom] = useState({ height: 420, down: false });
   const box = useRef(null);
@@ -47,16 +46,7 @@ export default function PlusMenu({ onAttach, onInsert, onTools }) {
     lambek("mcp")
       .then((data) => setServers(data.servers))
       .catch(() => setServers([]));
-    lambek("settings")
-      .then((data) => setOnline(data.offline ? null : data.online))
-      .catch(() => setOnline(null));
   }, [open]);
-
-  // Whether Lambek may ask Wikidata what it does not know: only a name or an id is sent, never the message
-  async function toggleOnline() {
-    const data = await lambek("settings", { online: !online });
-    setOnline(data.online);
-  }
 
 
   function close() {
@@ -93,19 +83,6 @@ export default function PlusMenu({ onAttach, onInsert, onTools }) {
           <button className="menu-row" role="menuitem" disabled={!isDesktop} onClick={() => add("folder")} onMouseEnter={() => setSub(false)}>
             <FolderPlus size={15} />
             <span>{t("Add folder")}</span>
-          </button>
-          <button
-            className="menu-row"
-            role="menuitemcheckbox"
-            aria-checked={online === true}
-            disabled={online === null}
-            onClick={toggleOnline}
-            onMouseEnter={() => setSub(false)}
-            title={t("Only the name of what is asked about is sent, never your message")}
-          >
-            <Globe size={15} />
-            <span>{t("Look up Wikidata online")}</span>
-            {online && <Check size={14} />}
           </button>
           <hr />
           <div className="menu-entry" ref={entry} onMouseEnter={() => setSub(true)}>

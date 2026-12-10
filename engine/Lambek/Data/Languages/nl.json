@@ -544,7 +544,7 @@
     "RiskCreate": "Dit voegt alleen iets nieuws toe. Er verandert niets aan wat al bestaat.",
     "RiskMedium": "Dit verandert dingen op je computer. Simuleer eerst om precies te zien wat.",
     "RiskHigh": "Dit kan niet ongedaan worden gemaakt. Simuleer eerst en bevestig daarna met een code.",
-    "RiskUndo": "Dit verandert bestanden, maar ze kunnen worden teruggezet. Simuleer eerst en bevestig daarna met een code.",
+    "RiskUndo": "Dit verandert bestanden, maar ze kunnen worden teruggezet. Simuleer eerst om precies te zien wat.",
     "CodeOnly": "Hier is de code, klaar om te kopiëren.",
     "Waits": "Stap {0} wacht op stap {1}, omdat {2}.",
     "NeedOne": "Ik heb nog één gegeven nodig. {0}",

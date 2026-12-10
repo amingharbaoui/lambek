@@ -633,7 +633,7 @@
     "RiskCreate": "Esto solo añade algo nuevo. No cambia nada de lo que ya existe.",
     "RiskMedium": "Esto cambia cosas en su ordenador. Simule primero para ver exactamente qué.",
     "RiskHigh": "Esto no se puede deshacer. Simule primero y luego confirme con un código.",
-    "RiskUndo": "Esto cambia archivos, pero se pueden recuperar. Simule primero y luego confirme con un código.",
+    "RiskUndo": "Esto cambia archivos, pero se pueden recuperar. Simule primero para ver exactamente qué.",
     "CodeOnly": "Aquí está el código, listo para copiar.",
     "Waits": "El paso {0} espera al paso {1} porque {2}.",
     "NeedOne": "Me falta un detalle. {0}",

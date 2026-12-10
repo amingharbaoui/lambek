@@ -280,8 +280,12 @@ function ConvertTo-LambekAnswer {
             # Nothing to change: no confirmation to ask for; a plan that only reads, or only adds what is not there yet,
             # runs at once, so it asks for nothing
             $asks = $(if ($Simulation.PSObject.Properties['Asks']) { $Simulation.Asks } else { $Simulation.Risk -ne 'low' })
-            if ($Simulation.ConfirmationCode -and ($count -gt 0 -or $mcpSteps.Count -gt 0)) { $lines.Add(($answer.Approval -f $Simulation.ConfirmationCode)) }
-            elseif ($asks -and ($count -gt 0 -or $mcpSteps.Count -gt 0)) { $lines.Add($answer.ReadyToRun) }
+            # (the app asks under the answer itself, with what would be done and, for what cannot be undone, the code
+            # to type: in its brief words nothing is said twice)
+            if (-not $Brief) {
+                if ($Simulation.ConfirmationCode -and ($count -gt 0 -or $mcpSteps.Count -gt 0)) { $lines.Add(($answer.Approval -f $Simulation.ConfirmationCode)) }
+                elseif ($asks -and ($count -gt 0 -or $mcpSteps.Count -gt 0)) { $lines.Add($answer.ReadyToRun) }
+            }
         }
         elseif ($Brief) {
             # A plan alone needs no words: its reading is in the status
@@ -299,10 +303,7 @@ function ConvertTo-LambekAnswer {
         else {
             # A change that can be undone is not said to be final ("delete" puts the files in Lambek's trash)
             $risk = @{ low = $answer.RiskLow; medium = $answer.RiskMedium; high = $answer.RiskHigh }[$Plan.Risk]
-            $final = @($commandSteps | Where-Object {
-                    $action = (Get-LambekAction -Id $_.Action).Action
-                    $_.Risk -eq 'high' -and -not ($action.ContainsKey('Reversible') -and (Test-LambekCondition -Condition $action.Reversible -Parameters $_.Parameters))
-                })
+            $final = @($commandSteps | Where-Object { $_.Risk -eq 'high' -and -not (Test-LambekReversible -Step $_) })
             if ($Plan.Risk -eq 'high' -and $final.Count -eq 0) { $risk = $answer.RiskUndo }
             $lines.Add($risk)
         }

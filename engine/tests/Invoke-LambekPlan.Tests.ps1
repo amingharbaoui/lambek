@@ -35,10 +35,19 @@ Describe 'Invoke-LambekPlan' {
             @(Get-ChildItem -Path $source).Count | Should -Be 3
         }
 
-        It 'gives a confirmation code for a high-risk plan' {
+        It 'asks for no code when what it deletes goes to the trash' {
             $simulation = Invoke-LambekPlan -Plan $plan -Simulate -AuditPath $audit
             $simulation.Risk | Should -Be 'high'
-            $simulation.ConfirmationCode | Should -Match '^[0-9A-F]{6}$'
+            $simulation.Asks | Should -BeTrue
+            $simulation.Final | Should -BeFalse
+            $simulation.ConfirmationCode | Should -BeNullOrEmpty
+        }
+
+        It 'asks for the number of files as the code when they would go for good' {
+            $permanent = New-LambekPlan "delete the .log files in ""$source"" permanently"
+            $simulation = Invoke-LambekPlan -Plan $permanent -Simulate -AuditPath $audit
+            $simulation.Final | Should -BeTrue
+            $simulation.ConfirmationCode | Should -Be '2'
         }
 
         It 'fails when a folder does not exist' {
@@ -55,16 +64,23 @@ Describe 'Invoke-LambekPlan' {
     }
 
     Context 'Approval' {
-        It 'needs the confirmation code for a high-risk plan' {
-            $simulation = Invoke-LambekPlan -Plan $plan -Simulate -AuditPath $audit
+        It 'needs the confirmation code for a plan that cannot be undone' {
+            $permanent = New-LambekPlan "delete the .log files in ""$source"" permanently"
+            $simulation = Invoke-LambekPlan -Plan $permanent -Simulate -AuditPath $audit
             { Approve-LambekPlan -Simulation $simulation -AuditPath $audit } | Should -Throw '*confirmation code*'
             { Approve-LambekPlan -Simulation $simulation -Confirmation 'WRONG' -AuditPath $audit } | Should -Throw
         }
 
         It 'approves with the right code' {
+            $permanent = New-LambekPlan "delete the .log files in ""$source"" permanently"
+            $simulation = Invoke-LambekPlan -Plan $permanent -Simulate -AuditPath $audit
+            $approval = Approve-LambekPlan -Simulation $simulation -Confirmation '2' -AuditPath $audit
+            $approval.PlanHash | Should -Be $permanent.PlanHash
+        }
+
+        It 'approves a change that can be undone without a code' {
             $simulation = Invoke-LambekPlan -Plan $plan -Simulate -AuditPath $audit
-            $approval = Approve-LambekPlan -Simulation $simulation -Confirmation $simulation.ConfirmationCode -AuditPath $audit
-            $approval.PlanHash | Should -Be $plan.PlanHash
+            (Approve-LambekPlan -Simulation $simulation -AuditPath $audit).PlanHash | Should -Be $plan.PlanHash
         }
 
         It 'approves a low-risk plan without a code' {

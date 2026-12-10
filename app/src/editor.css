@@ -132,7 +132,8 @@
   gap: 2px;
 }
 
-[data-style="editor"] .status-zoom button {
+[data-style="editor"] .status-zoom button,
+[data-style="editor"] .status-online {
   display: grid;
   place-items: center;
   min-width: 20px;
@@ -146,7 +147,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-[data-style="editor"] .status-zoom button:hover:not(:disabled) {
+[data-style="editor"] .status-zoom button:hover:not(:disabled),
+[data-style="editor"] .status-online:hover:not(:disabled) {
   background: var(--hover);
   color: var(--text);
 }
@@ -765,6 +767,13 @@
   margin: 0;
 }
 
+/* (as wide as the lines of the page and no wider: on a wide window, its buttons stay at the end of what is typed,
+   not at the far edge of the window) */
+[data-style="editor"] .dock .composer,
+[data-style="editor"] .dock .composer-foot {
+  max-width: calc(87px + var(--editor-column) + var(--space-5));
+}
+
 [data-style="editor"] .dock .composer,
 [data-style="editor"] .dock .composer:hover,
 [data-style="editor"] .dock .composer:focus-within {
@@ -847,9 +856,10 @@
   overflow-wrap: anywhere;
 }
 
-/* The plan of an answer, drawn in the answer: on the page itself, no ground of its own; a box per step (its number,
-   what it does, its state as a mark and a word), its values under it, an arrow for each dependency. Its sizes are
-   fixed, so it keeps its shape when the text of the chat is made larger or smaller; a wide plan scrolls on its own */
+/* The plan of an answer, drawn in the answer, to look at: on the page itself, no ground of its own; a box per step
+   (its number, what it does, its state as a mark and a word), its values under it, an arrow for each dependency. A
+   new box draws its outline, then its words come; the arrows draw once their boxes are there. Its sizes are fixed, so
+   it keeps its shape when the text of the chat is made larger or smaller; a wide plan scrolls on its own */
 [data-style="editor"] .plan-graph {
   max-width: var(--editor-column);
   margin: 6px 0;
@@ -863,18 +873,56 @@
   position: relative;
 }
 
-[data-style="editor"] .plan-graph-arrows {
+[data-style="editor"] .plan-graph-lines {
   position: absolute;
   inset: 0;
   overflow: visible;
+}
+
+[data-style="editor"] .plan-box {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  stroke-dasharray: 1;
+}
+
+[data-style="editor"] .plan-arrow path {
   fill: none;
   stroke: var(--line-strong);
   stroke-width: 1.5;
+  stroke-dasharray: 1;
 }
 
-[data-style="editor"] .plan-graph-arrows marker path {
+[data-style="editor"] .plan-arrow polygon {
   fill: var(--line-strong);
-  stroke: none;
+}
+
+[data-style="editor"] .plan-box.draw,
+[data-style="editor"] .plan-arrow.draw path {
+  animation: plan-draw var(--draw) var(--ease) var(--delay) both;
+}
+
+[data-style="editor"] .plan-arrow.draw polygon,
+[data-style="editor"] .plan-step.draw {
+  animation: plan-show var(--fast) var(--ease) calc(var(--delay) + var(--draw, 0ms)) both;
+}
+
+@keyframes plan-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes plan-show {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 [data-style="editor"] .plan-step {
@@ -884,32 +932,13 @@
   justify-content: center;
   box-sizing: border-box;
   padding: 6px 10px;
-  border: 1px solid var(--line-strong);
-  border-radius: 4px;
-  background: none;
   color: var(--code-text);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-
-[data-style="editor"] .plan-step:hover {
-  background: var(--row);
-}
-
-[data-style="editor"] .plan-step.selected {
-  border-color: var(--focus-ring);
 }
 
 [data-style="editor"] .plan-step-head {
   display: flex;
   gap: var(--space-2);
   min-width: 0;
-}
-
-[data-style="editor"] .plan-step-number {
-  flex: none;
-  color: var(--comment);
 }
 
 [data-style="editor"] .plan-step-title {
@@ -921,9 +950,16 @@
   white-space: nowrap;
 }
 
+/* The state changes in place: its new mark comes in, the step being simulated or run is the only one in the color of
+   the proof */
 [data-style="editor"] .plan-step-state {
   flex: none;
   color: var(--comment);
+  animation: plan-show var(--fast) var(--ease) both;
+}
+
+[data-style="editor"] .plan-step-state.now {
+  color: var(--function);
 }
 
 [data-style="editor"] .plan-step-state.bad {
@@ -941,79 +977,94 @@
   white-space: nowrap;
 }
 
-/* The values of the chosen step, under the plan: a name, its value, and Set; the others on demand */
-[data-style="editor"] .plan-editor {
-  display: grid;
-  gap: var(--space-1);
-  max-width: 560px;
-  margin-top: var(--space-2);
+@media (prefers-reduced-motion: reduce) {
+  [data-style="editor"] .plan-box.draw,
+  [data-style="editor"] .plan-arrow.draw path,
+  [data-style="editor"] .plan-arrow.draw polygon,
+  [data-style="editor"] .plan-step.draw,
+  [data-style="editor"] .plan-step-state {
+    animation: none;
+  }
 }
 
-[data-style="editor"] .plan-field {
-  display: grid;
-  grid-template-columns: 16ch minmax(0, 1fr) auto;
+/* Online: the word says it, the color only follows it */
+[data-style="editor"] .status-online[aria-pressed="true"] {
+  color: var(--text);
+}
+
+[data-style="editor"] .status-online:disabled {
+  cursor: default;
+}
+
+/* What a yes would do, under the answer: links in the words of the action, Cancel beside them; for what cannot be
+   undone, the number to type first, in a small field on the same line */
+[data-style="editor"] .confirm {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1) var(--space-2);
+  max-width: var(--editor-column);
+  min-height: var(--code-line);
+  margin: 2px 0 var(--space-1);
+  font-family: var(--font-ui);
+  font-size: var(--text-m);
 }
 
-[data-style="editor"] .plan-field label {
-  color: var(--comment);
-}
-
-[data-style="editor"] .plan-field input,
-[data-style="editor"] .plan-field select {
-  min-width: 0;
-  height: 24px;
-  padding: 0 6px;
-  border: 1px solid var(--line-strong);
-  border-radius: 4px;
-  background: none;
+[data-style="editor"] .confirm label {
   color: var(--code-text);
-  font: inherit;
 }
 
-[data-style="editor"] .plan-field input:focus-visible,
-[data-style="editor"] .plan-field select:focus-visible {
-  border-color: var(--focus-ring);
-  outline: none;
-}
-
-[data-style="editor"] .plan-set,
-[data-style="editor"] .plan-more {
-  height: 24px;
-  padding: 0 6px;
+[data-style="editor"] .confirm-go,
+[data-style="editor"] .confirm-cancel {
+  height: 26px;
+  padding: 0 var(--space-1);
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-s);
   background: none;
   color: var(--function);
   font: inherit;
   cursor: pointer;
 }
 
-[data-style="editor"] .plan-set:disabled {
+[data-style="editor"] .confirm-go:hover:not(:disabled),
+[data-style="editor"] .confirm-cancel:hover {
+  background: var(--hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+[data-style="editor"] .confirm-go.danger {
+  color: var(--danger);
+  font-weight: 500;
+}
+
+[data-style="editor"] .confirm-go:disabled {
   color: var(--comment);
   cursor: default;
 }
 
-[data-style="editor"] .plan-more {
-  justify-self: start;
+[data-style="editor"] .confirm-cancel {
+  color: var(--muted);
+}
+
+[data-style="editor"] .confirm-sep {
   color: var(--comment);
 }
 
-[data-style="editor"] .plan-set:hover:not(:disabled),
-[data-style="editor"] .plan-more:hover {
-  background: var(--hover);
+[data-style="editor"] .confirm-code {
+  width: auto;
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--code-text);
+  font-family: var(--font-code);
+  font-size: 14px;
+  text-align: center;
 }
 
-[data-style="editor"] .plan-error,
-[data-style="editor"] .plan-question {
-  margin: 0;
-}
-
-[data-style="editor"] .plan-error {
-  color: var(--danger);
-}
-
-[data-style="editor"] .plan-question {
-  color: var(--keyword);
+[data-style="editor"] .confirm-code:focus-visible {
+  border-color: var(--focus-ring);
+  outline: none;
 }

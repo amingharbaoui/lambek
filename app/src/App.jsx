@@ -135,6 +135,8 @@ export default function App() {
   const [dragging, setDragging] = useState(false);
   const [selectedStep, setSelectedStep] = useState(null);
   const [graphMessageId, setGraphMessageId] = useState(null);
+  // Whether Lambek may look up Wikidata online: no until the user says yes; null when the engine is kept offline
+  const [online, setOnline] = useState(null);
   const [peek, setPeek] = useState(false);
   const [dialog, setDialog] = useState(null);
   const [update, setUpdate] = useState(null);
@@ -172,6 +174,9 @@ export default function App() {
       .then((ready) => {
         setEngine({ ok: true, version: ready.version, user: ready.user, error: ready.mcpError });
         loadCategories();
+        lambek("settings")
+          .then((settings) => setOnline(settings.offline ? null : settings.online))
+          .catch(() => setOnline(null));
       })
       .catch((error) => setEngine({ ok: false, error: String(error) }));
 
@@ -183,7 +188,7 @@ export default function App() {
     onProgress((event) => {
       const current = running.current;
       const word = STAGE_WORDS[event.stage];
-      if (current && word) latestSetProgress.current(current.chatId, current.messageId, word(event.step), event.percent, event.types ? { [event.step]: event.types } : null);
+      if (current && word) latestSetProgress.current(current.chatId, current.messageId, word(event.step), event.percent, event.types ? { [event.step]: event.types } : null, event.stage, event.step);
     }).then((unlisten) => (stopListening = unlisten));
     return () => stopListening();
   }, []);
@@ -414,9 +419,10 @@ export default function App() {
   }
 
   // The status under a message follows what the engine is doing
-  function setProgress(chatId, messageId, word, percent, types = null) {
+  // (the stage and the step too, so the plan drawn in the answer shows the step being simulated or run)
+  function setProgress(chatId, messageId, word, percent, types = null, stage = null, step = null) {
     chats.updateMessage(chatId, messageId, (message) =>
-      message.busy ? { busy: { ...message.busy, word, percent, types: types ? { ...message.busy.types, ...types } : message.busy.types } } : {},
+      message.busy ? { busy: { ...message.busy, word, percent, stage, step, types: types ? { ...message.busy.types, ...types } : message.busy.types } } : {},
     );
   }
   latestSetProgress.current = setProgress;
@@ -448,7 +454,7 @@ export default function App() {
   async function proceed(chatId, messageId, plan) {
     if (plan.status !== "Ready" || plan.steps.every((step) => step.output === "code")) return;
     const onlyTools = plan.steps.every((step) => step.output === "mcp");
-    const simulation = await work(chatId, messageId, onlyTools ? t("Preparing the call") : t("Checking what will change"), () => lambek("simulate", { id: plan.id }), (simulation, message, ms) => ({
+    const simulation = await work(chatId, messageId, onlyTools ? t("Preparing the call") : t("Checking what will change"), () => lambek("simulate", { id: plan.id, language: uiLanguage }), (simulation, message, ms) => ({
       simulation,
       execution: null,
       events: [{ stage: "Simulate", label: t("Simulated"), detail: simulationDetail(simulation), ms }],
@@ -513,7 +519,7 @@ export default function App() {
   // The last plan that waits for a yes or a code
   const waiting = useMemo(() => {
     const message = [...messages].reverse().find((item) => item.role === "lambek" && !item.busy && (item.plan || item.answer));
-    if (!message?.simulation || message.execution || message.simulation.status !== "Ready" || !asks(message.simulation)) return null;
+    if (!message?.simulation || message.execution || message.cancelled || message.simulation.status !== "Ready" || !asks(message.simulation)) return null;
     // Nothing would change: there is nothing to confirm
     const changes = message.simulation.steps.some((step) => step.count > 0) || message.plan.steps.some((step) => step.output === "mcp");
     if (!changes) return null;
@@ -577,7 +583,7 @@ export default function App() {
     // A yes to a plan: run it, or ask for its code when it cannot be undone
     if (result.kind === "run" && target) {
       const ready = pending?.id === target.id ? pending : null;
-      if (ready?.simulation.risk === "high") {
+      if (ready?.simulation.confirmationCode) {
         const answer = t("Type {0} to confirm.", ready.simulation.confirmationCode);
         chats.updateMessage(chatId, messageId, { answer });
       } else if (ready) {
@@ -609,18 +615,9 @@ export default function App() {
     ask(text, files, before);
   }
 
-  async function edit(step, name, value) {
-    const message = graphMessage;
-    const startedAt = performance.now();
-    const plan = await lambek("edit", { id: message.plan.id, step, name, value });
-    const ms = performance.now() - startedAt;
-    chats.updateMessage(chats.currentId, message.id, (current) => ({
-      plan,
-      simulation: null,
-      execution: null,
-      kind: "edit",
-      events: [...(current.events ?? []), { stage: "Edit", label: t("Updated"), detail: `step ${step}: ${name} = ${value || "none"}`, ms }],
-    }));
+  async function toggleOnline() {
+    const settings = await lambek("settings", { online: !online });
+    setOnline(settings.offline ? null : settings.online);
   }
 
   function pickExample(text) {
@@ -875,6 +872,22 @@ export default function App() {
               <span aria-hidden="true">{weight}</span>
               {spoken && <span aria-hidden="true">{spoken}</span>}
               {/* The size of the text of the chat, and of it only: smaller, back to 15 px by a click on it, larger */}
+              {/* Online or not: Lambek asks Wikidata only when the user said yes, and sends a name, never the message */}
+              <button
+                className="status-online"
+                disabled={online === null}
+                aria-pressed={online === true}
+                onClick={toggleOnline}
+                data-tip={
+                  online === null
+                    ? t("Kept offline on this computer")
+                    : online
+                      ? t("Looks up Wikidata: only the name of what is asked about is sent, never your message. Click to stay offline.")
+                      : t("Offline. Click to let Lambek look up Wikidata: only the name of what is asked about is sent, never your message.")
+                }
+              >
+                {online ? "Wikidata" : t("offline")}
+              </button>
               <span className="status-zoom">
                 <button onClick={() => textBy(-1)} disabled={textSize <= TEXT_SIZES[0]} data-tip={t("Smaller text")} aria-label={t("Smaller text")}>
                   <Minus size={12} />
@@ -906,7 +919,7 @@ export default function App() {
             <section className="conversation" ref={conversation} onScroll={followScroll}>
               <Selection page={conversation} />
               <div className="turns">
-                {messages.map((message) => {
+                {messages.map((message, index) => {
                   if (message.role === "user") {
                     return <Request key={message.id} message={message} busy={busy} onEdit={(text, files) => editRequest(message.id, text, files)} />;
                   }
@@ -914,12 +927,19 @@ export default function App() {
                     <Answer
                       key={message.id}
                       message={message}
-                      selectedStep={graphMessage?.id === message.id ? selectedStep : null}
+                      before={message.kind === "edit" ? messages.slice(0, index).reverse().find((item) => item.plan?.steps?.some((step) => step.action))?.plan : null}
                       onSelectStep={(step) => {
                         setGraphMessageId(message.id);
                         setSelectedStep(step);
                       }}
-                      onEdit={edit}
+                      confirmation={
+                        waiting?.id === message.id
+                          ? {
+                              onRun: (code) => run(chats.currentId, message.id, message.plan, message.simulation, code ?? undefined),
+                              onCancel: () => chats.updateMessage(chats.currentId, message.id, { cancelled: true, note: t("Cancelled: nothing was changed.") }),
+                            }
+                          : null
+                      }
                     />
                   );
                 })}
