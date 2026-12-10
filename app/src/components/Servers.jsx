@@ -142,7 +142,18 @@ export default function Servers() {
         .filter((server) => ["NotPrepared", "Failed", "Unreachable"].includes(server.status))
         .map((server) => (
           <p key={server.name} className="server-note">
-            {server.status === "NotPrepared" ? (
+            {server.status === "NotPrepared" && server.system === "Linux" ? (
+              <>
+                {t(
+                  "{0}: run once, as root, on the server, with your inventory and your public key:",
+                  server.name,
+                )}{" "}
+                <code>
+                  sudo pwsh ./tools/Install-LambekEndpoint.ps1 -Name {server.name} -Inventory
+                  servers.psd1 -PublicKeyFile id_ed25519.pub
+                </code>
+              </>
+            ) : server.status === "NotPrepared" ? (
               <>
                 {t("{0}: run once, as administrator, on the server:", server.name)}{" "}
                 <code>./tools/Install-LambekEndpoint.ps1 -Name {server.name}</code>

@@ -1,8 +1,8 @@
 #Requires -Version 7.2
 <#
 .SYNOPSIS
-    Sets up the endpoint of Lambek on this Windows server: a JEA endpoint "Lambek" whose sessions can run
-    Invoke-LambekEndpoint and nothing else.
+    Sets up the endpoint of Lambek on this server. On Windows: a JEA endpoint "Lambek" whose sessions can run
+    Invoke-LambekEndpoint and nothing else. On Linux (sudo pwsh): see tools/Install-LambekLinuxEndpoint.ps1.
 .DESCRIPTION
     Run once, in PowerShell 7 opened as administrator, on the server itself:
     1. turns PowerShell Remoting (WinRM) on for PowerShell 7, when it is not on yet;
@@ -19,8 +19,12 @@
     The name of this server in the inventory, like WIN01.
 .PARAMETER Inventory
     The inventory to read this server's folders from; by default servers.psd1 in the Lambek data folder.
+.PARAMETER PublicKeyFile
+    Linux only: the public key of the machine Lambek runs on, allowed to sign in as the Lambek user.
 .PARAMETER Remove
     Takes the endpoint away.
+.EXAMPLE
+    sudo pwsh ./tools/Install-LambekEndpoint.ps1 -Name LNX01 -Inventory ./servers.example.psd1 -PublicKeyFile /mnt/c/Users/amin/.ssh/id_ed25519.pub
 .EXAMPLE
     ./tools/Install-LambekEndpoint.ps1 -Name WIN01 -Inventory ./servers.example.psd1 -WhatIf
 .EXAMPLE
@@ -34,13 +38,22 @@ param(
 
     [string] $Inventory = (Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Lambek\servers.psd1'),
 
+    # Linux only: the public key of the machine Lambek runs on (its .pub file)
+    [string] $PublicKeyFile,
+
     [switch] $Remove
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-if (-not $IsWindows) { throw 'This sets up the endpoint of a Windows server. A Linux server is set up over SSH (the next step of the work).' }
+# A Linux server has its own installer (SSH, ForceCommand, sudoers): the same command works on both systems
+if (-not $IsWindows) {
+    # -WhatIf goes on to that installer with the other parameters; left on here, it would also reach Lambek as it loads
+    $WhatIfPreference = $false
+    & (Join-Path $PSScriptRoot 'Install-LambekLinuxEndpoint.ps1') @PSBoundParameters
+    return
+}
 $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
 if (-not ([Security.Principal.WindowsPrincipal]::new($identity)).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     throw 'Run this in PowerShell 7 opened as administrator.'
@@ -73,7 +86,11 @@ if ($Remove) {
 }
 
 # This server in the inventory, checked as Lambek checks it
+# (Loading Lambek only reads; under -WhatIf it would also skip writing its compiled code, so -WhatIf is off for it)
+$asked = $WhatIfPreference
+$WhatIfPreference = $false
 Import-Module (Join-Path $PSScriptRoot '../engine/Lambek/Lambek.psd1') -Force
+$WhatIfPreference = $asked
 $server = Get-LambekServer -Name $Name -Path $Inventory -ErrorAction Stop
 if ($server.System -ne 'Windows') { throw "$Name is a $($server.System) server in the inventory; this sets up a Windows server." }
 $trash = $server.Trash

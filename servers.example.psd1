@@ -31,5 +31,6 @@
         User      = 'lambek'
         Groups    = 'linux', 'lab'
         Roots     = '/srv/lambek-lab'
+        Protected = '/srv/lambek-lab/keep'
     }
 }

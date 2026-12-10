@@ -137,6 +137,8 @@ Describe 'A plan for servers' {
         $simulation.Servers.Name | Should -Be 'SRV01'
         $simulation.Steps[0].Count | Should -Be 2
         $simulation.Steps[0].Affected | Should -Contain "SRV01: $(Join-Path $servers['SRV01'].Root 'a.log')"
+        # (counted as the files of this machine are, so the yes can say what it does)
+        $simulation.Steps[0].Summary.Files | Should -Be 2
         Should -Invoke -ModuleName Lambek Send-LambekServerRequest -Times 1 -Exactly
     }
 
@@ -185,10 +187,84 @@ Describe 'A plan for servers' {
         $execution.Steps[0].Count | Should -Be 2
     }
 
+    It 'gives the rows of the result as this machine does, with the server of each, and no error when there is none' {
+        $plan = New-LambekPlan "list the files in $($servers['SRV01'].Shared) on SRV01 and SRV02"
+        $execution = Invoke-LambekPlan -Plan $plan -AuditPath $audit
+
+        $rows = @($execution.Steps[0].Output)
+        $rows.Count | Should -Be 2
+        $rows.Server | Should -Be @('SRV01', 'SRV02')
+        $rows[0].FullName | Should -Be (Join-Path $servers['SRV01'].Shared 'c.log')
+        $rows[0].Length | Should -BeGreaterThan 0
+        $execution.Steps[0].Error | Should -BeNullOrEmpty
+    }
+
     It 'gives each server the script with its own trash, and binds them into the hash of the plan' {
         $plan = New-LambekPlan "delete the .log files in $($servers['SRV01'].Root) on SRV01"
 
         $plan.ServerScripts['SRV01'][0].Script | Should -BeLike "*$($servers['SRV01'].Trash)*"
         $plan.ServerScripts['SRV01'][0].Script | Should -Not -BeLike "*$((& $module { $script:TrashPath }))*"
+    }
+}
+
+Describe 'Send-LambekSshRequest' {
+
+    BeforeAll {
+        # A fake ssh: keeps the arguments and the request it got, and answers what the test wrote in answer.txt
+        $fake = Join-Path $TestDrive 'fakessh'
+        New-Item -ItemType Directory -Path $fake -Force | Out-Null
+        Set-Content -LiteralPath (Join-Path $fake 'fake.ps1') -Value @'
+$folder = Split-Path -Parent $MyInvocation.MyCommand.Path
+Set-Content -LiteralPath (Join-Path $folder 'arguments.txt') -Value $args
+Set-Content -LiteralPath (Join-Path $folder 'request.txt') -Value ([Console]::In.ReadToEnd()) -NoNewline
+$errorText = Join-Path $folder 'error.txt'
+if (Test-Path -LiteralPath $errorText) { [Console]::Error.WriteLine((Get-Content -LiteralPath $errorText -Raw).Trim()); exit 255 }
+Get-Content -LiteralPath (Join-Path $folder 'answer.txt')
+'@
+        if ($IsWindows) {
+            Set-Content -LiteralPath (Join-Path $fake 'ssh.cmd') -Value '@pwsh -NoProfile -File "%~dp0fake.ps1" %*'
+        }
+        else {
+            Set-Content -LiteralPath (Join-Path $fake 'ssh') -Value "#!/bin/sh`nexec pwsh -NoProfile -File `"`$(dirname `"`$0`")/fake.ps1`" `"`$@`""
+            & chmod +x (Join-Path $fake 'ssh')
+        }
+        $pathBefore = $env:PATH
+        $env:PATH = $fake + [IO.Path]::PathSeparator + $env:PATH
+        $server = [pscustomobject]@{ Name = 'LNX01'; Address = 'localhost'; Port = 2222; Transport = 'SSH'; User = 'lambek' }
+    }
+
+    AfterAll { $env:PATH = $pathBefore }
+
+    BeforeEach { Remove-Item -LiteralPath (Join-Path $fake 'error.txt') -ErrorAction SilentlyContinue }
+
+    It 'sends the request on standard input, never as a command, and never asks for a password' {
+        Set-Content -LiteralPath (Join-Path $fake 'answer.txt') -Value @('a line before', '{"Status":"Ready","Steps":[]}')
+
+        $answer = InModuleScope Lambek -Parameters @{ Server = $server } { Send-LambekServerRequest -Server $Server -Request @{ Mode = 'Simulate'; Steps = @() } }
+
+        $answer['Status'] | Should -Be 'Ready'
+        Get-Content -LiteralPath (Join-Path $fake 'request.txt') -Raw | Should -Match '"Mode":"Simulate"'
+        $arguments = @(Get-Content -LiteralPath (Join-Path $fake 'arguments.txt'))
+        $arguments | Should -Contain 'BatchMode=yes'
+        $arguments | Should -Contain 'StrictHostKeyChecking=accept-new'
+        $arguments | Should -Contain '-T'
+        $arguments[$arguments.IndexOf('-p') + 1] | Should -Be '2222'
+        $arguments[$arguments.IndexOf('-l') + 1] | Should -Be 'lambek'
+        $arguments[-1] | Should -Be 'localhost'
+    }
+
+    It 'gives what ssh said when the server does not answer' {
+        Set-Content -LiteralPath (Join-Path $fake 'error.txt') -Value 'lambek@localhost: Permission denied (publickey).'
+
+        { InModuleScope Lambek -Parameters @{ Server = $server } { Send-LambekServerRequest -Server $Server -Request @{ Mode = 'Simulate'; Steps = @() } } } |
+            Should -Throw '*LNX01: lambek@localhost: Permission denied (publickey).*'
+    }
+
+    It 'says the server is not set up when its key is refused' {
+        Set-Content -LiteralPath (Join-Path $fake 'error.txt') -Value 'lambek@localhost: Permission denied (publickey).'
+
+        $state = InModuleScope Lambek -Parameters @{ Server = $server } { Test-LambekServer -Server $Server }
+
+        $state.Status | Should -Be 'NotPrepared'
     }
 }

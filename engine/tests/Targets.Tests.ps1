@@ -95,11 +95,12 @@ Describe 'New-LambekPlan with servers' {
 
     It 'never simulates a plan for a server on this machine, even when the server cannot be reached' {
         Mock -ModuleName Lambek Invoke-LambekSandbox { throw 'ran here' }
+        Mock -ModuleName Lambek Send-LambekServerRequest { throw 'LNX01: ssh: connect to host localhost port 2222: Connection refused' }
         $plan = New-LambekPlan 'list the files in /srv/lambek-lab on LNX01'
         $simulation = Invoke-LambekPlan -Plan $plan -Simulate -AuditPath (Join-Path $TestDrive 'audit.jsonl')
 
         $simulation.Status | Should -Be 'Failed'
-        $simulation.Servers[0].Reason | Should -BeLike '*SSH, which Lambek cannot do yet*'
+        $simulation.Servers[0].Reason | Should -BeLike '*Connection refused*'
         Should -Invoke -ModuleName Lambek Invoke-LambekSandbox -Times 0 -Exactly
     }
 

@@ -62,15 +62,17 @@ Describe 'the servers request of the Connectors page' {
         @($answer.result.servers).Count | Should -Be 0
     }
 
-    It 'tests every server on reload, and says a Linux server cannot be reached yet without trying' {
+    It 'tests every server on reload, and only then' {
+        Mock -ModuleName Lambek Send-LambekServerRequest { @{ Status = 'Ready'; Reason = '' } }
         $path = New-InventoryPath
         New-Item -ItemType Directory -Path (Split-Path $path) -Force | Out-Null
         Set-Content -LiteralPath $path -Value "@{ LNX01 = @{ Address = 'localhost'; Port = 2222; Transport = 'SSH'; Roots = '/srv/lab' } }"
 
-        $answer = Send-ServerRequest -Path $path -Params @{ refresh = $true }
+        (Send-ServerRequest -Path $path -Params @{}).result.servers[0].status | Should -BeNullOrEmpty
+        Should -Invoke -ModuleName Lambek Send-LambekServerRequest -Times 0 -Exactly
 
-        $answer.result.servers[0].status | Should -Be 'NotSupported'
-        $answer.result.servers[0].message | Should -Match 'SSH'
+        (Send-ServerRequest -Path $path -Params @{ refresh = $true }).result.servers[0].status | Should -Be 'Ready'
+        Should -Invoke -ModuleName Lambek Send-LambekServerRequest -Times 1 -Exactly
     }
 }
 
