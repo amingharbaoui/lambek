@@ -92,7 +92,9 @@ Describe 'Saying the plan' {
     }
 
     It 'puts a name between quotes when it would not read back without them' {
-        (New-LambekPlan 'create a folder named "logs" in C:\Temp' | ConvertTo-LambekAnswer).Split("`n")[0] | Should -Be 'I''ll create a folder named "logs" in C:\Temp.'
+        (New-LambekPlan 'create a folder named "old logs" in C:\Temp' | ConvertTo-LambekAnswer).Split("`n")[0] | Should -Be 'I''ll create a folder named "old logs" in C:\Temp.'
+        # (one word after "named" reads back as the name: no quotes needed)
+        (New-LambekPlan 'create a folder named "logs" in C:\Temp' | ConvertTo-LambekAnswer).Split("`n")[0] | Should -Be 'I''ll create a folder named logs in C:\Temp.'
     }
 
     It 'says a value of the pack in the language of the answer' {

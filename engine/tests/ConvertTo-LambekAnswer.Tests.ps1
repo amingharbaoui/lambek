@@ -10,7 +10,7 @@ Describe 'ConvertTo-LambekAnswer' {
         @{ Text = 'Delete the files older than 30 days in C:\Temp larger than 5 GB'; Answer = 'I''ll delete the files older than 30 days larger than 5 GB in C:\Temp.' }
         @{ Text = 'list the files smaller than 500 KB in C:\Data'; Answer = 'I''ll list the files smaller than 500 KB in C:\Data.' }
         @{ Text = 'rename report.txt to "summary.txt"'; Answer = 'I''ll rename report.txt to summary.txt.' }
-        @{ Text = 'create a folder named "logs" in C:\Temp'; Answer = 'I''ll create a folder named "logs" in C:\Temp.' }
+        @{ Text = 'create a folder named "logs" in C:\Temp'; Answer = 'I''ll create a folder named logs in C:\Temp.' }
         @{ Text = 'generate a powershell function named Get-Report'; Answer = 'I''ll generate a PowerShell function named Get-Report.' }
         @{ Text = 'supprime les fichiers .log de plus de 5 Go dans "D:\Mes Logs"'; Answer = 'Je vais supprimer les fichiers .log de plus de 5 Go dans « D:\Mes Logs ».' }
         @{ Text = 'supprime les fichiers de plus de 1 an dans C:\Temp'; Answer = 'Je vais supprimer les fichiers de plus de 1 an dans C:\Temp.' }

@@ -90,7 +90,23 @@ function Get-LambekReport {
         $verb = Get-LambekActionVerb -Action $found.Action -Language $Language -Types $types
         $done = $null
         $dictionary = Get-LambekDictionary -Language $Language
-        if ($verb -and $dictionary) { $done = $dictionary.Participle($verb, $Language) }
+        # (French and English from their dictionaries; the other languages as their treebanks say the past participle)
+        if ($verb -and $Language -notin 'fr', 'en') {
+            # (its lemma, then the participle that agrees with nothing, as seen or as the verbs like it make it; else
+            # a participle seen with this very verb: nothing said rather than a form made up)
+            $model = Get-LambekFormModel -Language $Language
+            if ($model) {
+                $lemma = $model.Written($model.LemmaFor($verb, 'VERB'))
+                $how = ''
+                $made = @($model.Inflect($lemma, 'VERB', 'Gender=Masc|Number=Sing|Tense=Past|VerbForm=Part', [ref] $how) | Where-Object { $_ })
+                if ($made.Count -gt 0 -and $how -in 'seen', 'like') { $done = $made[0] }
+                else {
+                    $made = @($model.Inflect($lemma, 'VERB', 'VerbForm=Part', [ref] $how) | Where-Object { $_ })
+                    if ($made.Count -gt 0 -and $how -eq 'seen') { $done = $made[0] }
+                }
+            }
+        }
+        elseif ($verb -and $dictionary) { $done = $dictionary.Participle($verb, $Language) }
         if (-not $done) { return (Format-LambekPlural -Template $answer.Done -Language $Language -Values @($count)) }
         $sentence = $report.Did -f $done, $things, $(if ($size) { $report.Size -f $size } else { '' })
         if ($Step.Parameters.Contains('Destination')) { $sentence = $sentence.TrimEnd('.') + ($report.To -f $Step.Parameters['Destination']) + '.' }

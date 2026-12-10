@@ -208,4 +208,54 @@ Describe 'Invoke-LambekPlan' {
             (Test-LambekAudit -Path $audit).BrokenAt | Should -Be 2
         }
     }
+
+    Context 'A place that is not there yet, and what the answer says' {
+        BeforeAll {
+            function Invoke-Whole {
+                param([string] $Text, [string] $Audit)
+                $whole = New-LambekPlan $Text
+                $whole.Status | Should -Be 'Ready' -Because "$Text should be read"
+                $simulation = Invoke-LambekPlan -Plan $whole -Simulate -AuditPath $Audit
+                $approval = Approve-LambekPlan -Simulation $simulation -Confirmation $simulation.ConfirmationCode -AuditPath $Audit
+                $run = Invoke-LambekPlan -Plan $whole -Approval $approval -AuditPath $Audit
+                [pscustomobject]@{ Run = $run; Answer = (ConvertTo-LambekAnswer -Plan $whole -Execution $run -Brief) }
+            }
+        }
+
+        It 'moves several files into a folder it creates, never into a file of that name' {
+            $new = Join-Path $root 'new'
+            $done = Invoke-Whole -Text "move the .log files in ""$source"" to ""$new""" -Audit $audit
+            $done.Run.Status | Should -Be 'Completed'
+            Test-Path -LiteralPath $new -PathType Container | Should -BeTrue
+            @(Get-ChildItem -LiteralPath $new -File).Name | Should -Be @('a.log', 'b.log')
+            $done.Answer | Should -Match 'moved 2 files'
+        }
+
+        It 'stops before touching anything when a file has the name of the folder' {
+            $file = Join-Path $root 'taken'
+            Set-Content -LiteralPath $file -Value 'mine'
+            $done = Invoke-Whole -Text "move the .log files in ""$source"" to ""$file""" -Audit $audit
+            $done.Run.Status | Should -Be 'Failed'
+            Get-Content -LiteralPath $file | Should -Be 'mine'
+            @(Get-ChildItem -LiteralPath $source -Filter '*.log').Count | Should -Be 2
+        }
+
+        It 'reads a name said after "named" with no extension, and says what it made' {
+            $done = Invoke-Whole -Text "create a folder named reports in ""$root""" -Audit $audit
+            Test-Path -LiteralPath (Join-Path $root 'reports') -PathType Container | Should -BeTrue
+            $done.Answer | Should -Match 'created 1 folder'
+        }
+
+        It 'says a file renamed is renamed' {
+            $done = Invoke-Whole -Text "rename ""$(Join-Path $source 'c.tmp')"" to c-old.tmp" -Audit $audit
+            Test-Path -LiteralPath (Join-Path $source 'c-old.tmp') | Should -BeTrue
+            $done.Answer | Should -Match 'renamed 1 file'
+            $done.Answer | Should -Not -Match 'Nothing'
+        }
+
+        It 'says in Dutch the participle its treebank saw' {
+            $done = Invoke-Whole -Text "verwijder de .log bestanden in ""$source""" -Audit $audit
+            $done.Answer | Should -Match 'verwijderd\.'
+        }
+    }
 }

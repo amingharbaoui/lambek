@@ -59,6 +59,12 @@
     },
     {
       "Name": "filename",
+      "Priority": 44,
+      "Kind": "text",
+      "Pattern": "(?i)(?<=\\b(?:folders?|files?|director(?:y|ies)|dossiers?|fichiers?|r[eé]pertoires?)\\s+(?:named|called|nomm[eé]e?s?|appel[eé]e?s?)\\s+)(?!(?:the|a|an|le|la|les|un|une|des|du|de|in|into|to|dans|sous|vers)\\b)(?<v>[\\p{L}\\p{N}][\\p{L}\\p{N}_-]*)(?![\\w\\\\/:.])"
+    },
+    {
+      "Name": "filename",
       "Priority": 45,
       "Kind": "text",
       "Pattern": "(?<v>\\b(?![A-Za-z]\\.[A-Za-z]\\.)[\\w-]*[A-Za-z][\\w-]*\\.[A-Za-z][A-Za-z0-9]{0,4}\\b)"
@@ -2141,6 +2147,7 @@
         "?Order=largest $items = $items | Sort-Object Length -Descending",
         "?Order=smallest $items = $items | Sort-Object Length",
         "?Count $items = $items | Select-Object -First {{Count}}",
+        "if ($items) { New-Item -ItemType Directory -Path {{Destination}} -ErrorAction SilentlyContinue | Out-Null }",
         "$items | Copy-Item -Destination {{Destination}}"
       ],
       "Say": {
@@ -2488,6 +2495,7 @@
         "?Order=largest $items = $items | Sort-Object Length -Descending",
         "?Order=smallest $items = $items | Sort-Object Length",
         "?Count $items = $items | Select-Object -First {{Count}}",
+        "if ($items) { New-Item -ItemType Directory -Path {{Destination}} -ErrorAction SilentlyContinue | Out-Null }",
         "$items | Move-Item -Destination {{Destination}}"
       ],
       "Say": {
@@ -2603,7 +2611,7 @@
         "Name"
       ],
       "Template": [
-        "Rename-Item -LiteralPath {{Name}} -NewName {{NewName}}"
+        "$items = @(Rename-Item -LiteralPath {{Name}} -NewName {{NewName}} -PassThru)"
       ],
       "Say": {
         "en": [
@@ -2700,8 +2708,8 @@
         "Parent"
       ],
       "Template": [
-        "?Path New-Item -Path {{Path}} -ItemType {{Kind}}",
-        "!Path ?Name New-Item -Path {{Parent}} -Name {{Name}} -ItemType {{Kind}}"
+        "?Path $items = @(New-Item -Path {{Path}} -ItemType {{Kind}})",
+        "!Path ?Name $items = @(New-Item -Path {{Parent}} -Name {{Name}} -ItemType {{Kind}})"
       ],
       "Say": {
         "en": [

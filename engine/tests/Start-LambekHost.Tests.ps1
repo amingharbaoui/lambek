@@ -308,6 +308,6 @@ Describe 'Start-LambekHost through a real process' {
         $strict = [System.Text.UTF8Encoding]::new($false, $true)
         $text = $strict.GetString($buffer.ToArray())
         $answer = @($text -split "`n" | Where-Object { $_ -like '{"id":1*' })[0] | ConvertFrom-Json
-        $answer.result.sentences[0] | Should -Be 'créer un dossier nommé « Été » dans C:\Temp'
+        $answer.result.sentences[0] | Should -Be 'créer un dossier nommé Été dans C:\Temp'
     }
 }

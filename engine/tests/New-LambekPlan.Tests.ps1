@@ -203,7 +203,8 @@ Describe 'New-LambekPlan' {
             $plan.Status | Should -Be 'Ready'
             $plan.Steps.Count | Should -Be 1
             $plan.Steps[0].Check.IsValid | Should -BeTrue
-            $plan.Steps[0].Script | Should -Be "Rename-Item -LiteralPath 'report.txt' -NewName 'x''; Remove-Item C:\ -Recurse; '''"
+            # (the renamed file is kept in $items, for the answer to say what was renamed)
+            $plan.Steps[0].Script | Should -Be "`$items = @(Rename-Item -LiteralPath 'report.txt' -NewName 'x''; Remove-Item C:\ -Recurse; ''' -PassThru)"
         }
     }
 

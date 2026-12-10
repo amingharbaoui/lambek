@@ -197,7 +197,7 @@ function ConvertTo-LambekAnswer {
                         if (-not $result.PSObject.Properties['Summary'] -or -not $result.Summary) { continue }
                         $done = $Plan.Steps[$result.Step - 1]
                         # Rows speak for a reading step in a brief answer
-                        if ($Brief -and -not @($done.Writes).Count) { continue }
+                        if ($Brief -and -not @($done.Writes).Count -and $done.Risk -eq 'low') { continue }
                         Get-LambekReport -Step $done -Summary $result.Summary -Language $language -Short:$Brief
                     })
                 if ($onlyCode) { $lines.Add($answer.DoneCode) }
@@ -256,9 +256,15 @@ function ConvertTo-LambekAnswer {
             }
 
             # Files that would be touched
+            # (a step that makes or names one thing, a folder created or a file renamed, matches nothing: it is not
+            # "nothing would change")
+            $selecting = @($commandSteps | Where-Object { @((Get-LambekAction -Id $_.Action).Action.Template) -match 'Get-ChildItem' })
             if ($commandSteps.Count -gt 0 -or $mcpSteps.Count -eq 0) {
-                if ($count -eq 0) {
+                if ($count -eq 0 -and ($selecting.Count -gt 0 -or $commandSteps.Count -eq 0)) {
                     $lines.Add($answer.Nothing)
+                }
+                elseif ($count -eq 0) {
+                    # (said by the plan itself: "create a folder named archive in /tmp/e2e")
                 }
                 elseif ($Brief) {
                     # The files are listed with the stages, not counted here
