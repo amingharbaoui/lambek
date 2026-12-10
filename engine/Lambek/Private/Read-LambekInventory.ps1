@@ -26,7 +26,7 @@ function Read-LambekInventory {
 
     $problems = [System.Collections.Generic.List[string]]::new()
     $servers = [System.Collections.Generic.List[object]]::new()
-    $known = 'Address', 'Transport', 'Port', 'Groups', 'Roots', 'Protected', 'User', 'Elevated'
+    $known = 'Address', 'Transport', 'Port', 'Groups', 'Roots', 'Protected', 'Trash', 'User', 'Elevated'
 
     foreach ($name in @($data.Keys | Sort-Object)) {
         $entry = $data[$name]
@@ -102,6 +102,14 @@ function Read-LambekInventory {
             }
         }
 
+        # Lambek's trash on that server, where a deletion that can be undone puts the files
+        $trash = $(if ($windows) { 'C:\ProgramData\Lambek\trash' } else { '/var/lib/lambek/trash' })
+        if ($entry.ContainsKey('Trash')) {
+            $trash = ([string] $entry['Trash']).TrimEnd('\', '/')
+            $problem = Test-LambekServerFolder -Path $trash -Windows:$windows
+            if ($problem) { $problems.Add("${name}: Trash '$trash' $problem") }
+        }
+
         # The Linux user Lambek signs in as, and whether its endpoint may run as root through sudo
         $user = $null
         $elevated = $false
@@ -134,6 +142,7 @@ function Read-LambekInventory {
                 Groups     = $groups
                 Roots      = $roots
                 Protected  = $protected
+                Trash      = $trash
             })
     }
 

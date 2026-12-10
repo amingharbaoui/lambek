@@ -481,10 +481,9 @@ export default function App() {
     }
   }
 
-  // A ready plan goes on by itself: reading and adding run, other changes wait for a yes or a code in the chat.
-  // A plan for other servers stops at its answer: Lambek cannot reach a server yet, and never runs it here instead
+  // A ready plan goes on by itself: reading and adding run, other changes wait for a yes or a code in the chat
   async function proceed(chatId, messageId, plan) {
-    if (plan.status !== "Ready" || plan.steps.every((step) => step.output === "code") || plan.targets?.length) return;
+    if (plan.status !== "Ready" || plan.steps.every((step) => step.output === "code")) return;
     const onlyTools = plan.steps.every((step) => step.output === "mcp");
     const simulation = await work(chatId, messageId, onlyTools ? t("Preparing the call") : t("Checking what will change"), () => lambek("simulate", { id: plan.id, language: uiLanguage }), (simulation, message, ms) => ({
       simulation,

@@ -2221,7 +2221,6 @@
     "RiskHigh": "Ceci est irréversible. Simulez d'abord, puis confirmez avec un code.",
     "RiskUndo": "Ceci modifie des fichiers, mais ils restent récupérables. Simulez d'abord pour voir exactement quoi.",
     "OnServers": "Sur {0}.",
-    "RemoteLater": "Lambek ne sait pas encore agir sur un serveur, donc rien n'est lancé.",
     "WhichServer": "Sur quel serveur ? Il y a {0}.",
     "OutsideRoots": "Sur {0}, Lambek ne peut travailler que dans {1}.",
     "InProtected": "Sur {0}, {1} est protégé et Lambek n'y touche jamais.",

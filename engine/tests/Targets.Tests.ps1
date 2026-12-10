@@ -89,17 +89,18 @@ Describe 'New-LambekPlan with servers' {
         $plan.Steps[0].Parameters.Path | Should -Be 'C:\LambekLab'
     }
 
-    It 'says the servers, and that nothing is run there yet' {
-        $answer = New-LambekPlan 'list the files in /srv/lambek-lab on LNX01' | ConvertTo-LambekAnswer -Brief
-
-        $answer | Should -BeLike '*On LNX01.*'
-        $answer | Should -BeLike '*cannot act on a server yet*'
+    It 'says the servers' {
+        New-LambekPlan 'list the files in /srv/lambek-lab on LNX01' | ConvertTo-LambekAnswer -Brief | Should -BeLike '*On LNX01.*'
     }
 
-    It 'never simulates nor runs a plan for a server on this machine' {
+    It 'never simulates a plan for a server on this machine, even when the server cannot be reached' {
+        Mock -ModuleName Lambek Invoke-LambekSandbox { throw 'ran here' }
         $plan = New-LambekPlan 'list the files in /srv/lambek-lab on LNX01'
+        $simulation = Invoke-LambekPlan -Plan $plan -Simulate -AuditPath (Join-Path $TestDrive 'audit.jsonl')
 
-        { Invoke-LambekPlan -Plan $plan -Simulate } | Should -Throw '*for LNX01*cannot act on a server yet*'
+        $simulation.Status | Should -Be 'Failed'
+        $simulation.Servers[0].Reason | Should -BeLike '*SSH, which Lambek cannot do yet*'
+        Should -Invoke -ModuleName Lambek Invoke-LambekSandbox -Times 0 -Exactly
     }
 
     It 'puts the servers in the hash of the plan, so a yes for one is never a yes for another' {

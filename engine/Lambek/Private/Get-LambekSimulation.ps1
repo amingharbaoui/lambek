@@ -7,6 +7,9 @@ function Get-LambekSimulation {
         [int] $TimeoutSeconds = 60
     )
 
+    # A plan for servers is simulated on each of them, by their endpoint
+    if (@(Get-LambekPlanTarget -Plan $Plan).Count -gt 0) { return Get-LambekRemoteSimulation -Plan $Plan -TimeoutSeconds $TimeoutSeconds }
+
     $results = [System.Collections.Generic.List[object]]::new()
     $fingerprint = [System.Collections.Generic.List[string]]::new()
     $status = 'Ready'
@@ -94,6 +97,32 @@ function Get-LambekSimulation {
     # State hash: the exact files the plan would touch
     $sorted = $fingerprint | Sort-Object
     $stateHash = Get-LambekHash -Text ($sorted -join "`n")
+    return Get-LambekSimulationResult -Plan $Plan -Results $results.ToArray() -Status $status -StateHash $stateHash -Adds $adds
+}
+
+function Get-LambekSimulationResult {
+    # What a simulation says, here or on servers: its steps, the state they found, whether a yes is asked, and for
+    # what cannot be undone the code to type
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [pscustomobject] $Plan,
+
+        [Parameter(Mandatory)]
+        [AllowEmptyCollection()]
+        [object[]] $Results,
+
+        [Parameter(Mandatory)]
+        [string] $Status,
+
+        [Parameter(Mandatory)]
+        [string] $StateHash,
+
+        [bool] $Adds = $false,
+
+        # On servers: what each of them said
+        [object[]] $Servers
+    )
 
     # What cannot be undone: a high-risk step that changes something and whose action does not keep it (a deletion
     # without Permanent goes to Lambek's trash), or a high-risk call to a tool. Only then is a code typed: the number
@@ -116,7 +145,8 @@ function Get-LambekSimulation {
         ConfirmationCode = $confirmationCode
         Final            = $final.Count -gt 0
         Asks             = $Plan.Risk -ne 'low' -and -not ($Plan.Risk -eq 'medium' -and $adds)
-        Steps            = $results.ToArray()
+        Steps            = @($results)
+        Servers          = @($Servers | Where-Object { $null -ne $_ })
     }
 }
 

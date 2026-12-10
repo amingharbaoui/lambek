@@ -2,7 +2,10 @@ function Complete-LambekStep {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)]
-        [pscustomobject] $Step
+        [pscustomobject] $Step,
+
+        # Lambek's trash where the step runs: this machine's, or a server's
+        [string] $Trash = $script:TrashPath
     )
 
     # Only a ready card gets a script
@@ -83,7 +86,7 @@ function Complete-LambekStep {
             }
         }
         # Values of the engine the templates may use: Lambek's trash
-        $values['Trash'] = $script:TrashPath
+        $values['Trash'] = $Trash
         $Step.Script = ConvertTo-LambekScript -Template $template -Parameters $values
         $Step.Check = Test-LambekScript -Script $Step.Script -AllowedCommand $definition.Pack.Commands
         # Code in another language is only text to copy: it never runs here, and the PowerShell check cannot read it

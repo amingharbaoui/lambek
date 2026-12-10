@@ -7,6 +7,8 @@
 #   Groups     names to reach several servers at once, like "on the web servers"
 #   Roots      the only folders Lambek may work in on that server
 #   Protected  folders inside the roots that are never touched
+#   Trash      where a deletion that can be undone puts the files (by default C:\ProgramData\Lambek\trash,
+#              /var/lib/lambek/trash)
 #   User       (SSH) the Linux user Lambek signs in as, lambek by default
 #   Elevated   (SSH) $true when the endpoint may run as root through sudo, for tasks that need it
 #

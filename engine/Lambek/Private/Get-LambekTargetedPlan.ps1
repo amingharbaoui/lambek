@@ -40,13 +40,9 @@ function Get-LambekTargetedPlan {
     }
     if (@($plan.Steps | Where-Object { $_.Action }).Count -eq 0) { return $null }
 
-    $plan | Add-Member -NotePropertyName Targets -NotePropertyValue @($target.Servers) -Force
-    $plan | Add-Member -NotePropertyName TargetSaid -NotePropertyValue $target.Said -Force
     $plan | Add-Member -NotePropertyName Original -NotePropertyValue $Text -Force
-
-    Confirm-LambekTargetFolder -Plan $plan
-
-    if ($target.Ask) {
+    $ask = $target.Ask
+    if ($ask) {
         $language = $plan.Steps[0].Language
         $answer = (Get-LambekLexicon -Language $language).Answer
         $question = $answer.WhichServer -f (Join-LambekServerName -Names @($servers.Name) -And $answer.And)
@@ -56,9 +52,71 @@ function Get-LambekTargetedPlan {
         }
         $plan.Status = 'NeedsInput'
     }
+    return Set-LambekPlanTarget -Plan $plan -Servers @($target.Servers) -Said $target.Said
+}
 
-    $plan.PlanHash = Get-LambekPlanHash -Steps $plan.Steps -Order $plan.Order -Targets @($target.Servers | ForEach-Object Name)
-    return $plan
+function Set-LambekPlanTarget {
+    # Makes a plan the plan of some servers: their names, the folders of each step checked against each server, the
+    # exact script each server will run (with that server's trash), and all of it in the hash of the plan
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Changes a plan in memory, nothing on the system.')]
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param(
+        [Parameter(Mandatory)]
+        [pscustomobject] $Plan,
+
+        [Parameter(Mandatory)]
+        [AllowEmptyCollection()]
+        [object[]] $Servers,
+
+        [string] $Said
+    )
+
+    $Plan | Add-Member -NotePropertyName Targets -NotePropertyValue @($Servers) -Force
+    $Plan | Add-Member -NotePropertyName TargetSaid -NotePropertyValue $Said -Force
+    Confirm-LambekTargetFolder -Plan $Plan
+
+    $scripts = [ordered]@{}
+    foreach ($server in $Servers) {
+        $scripts[$server.Name] = @(foreach ($number in $Plan.Order) {
+                $step = $Plan.Steps[$number - 1]
+                if ($step.Status -ne 'Ready' -or $step.Output -ne 'command') { continue }
+                $copy = Complete-LambekStep -Step $step.PSObject.Copy() -Trash (Get-LambekServerTrash -Server $server)
+                [ordered]@{ Step = $step.Step; Script = $copy.Script }
+            })
+    }
+    $Plan | Add-Member -NotePropertyName ServerScripts -NotePropertyValue $scripts -Force
+    $Plan.PlanHash = Get-LambekPlanHash -Steps $Plan.Steps -Order $Plan.Order -Targets @(Get-LambekRemoteHashPart -Plan $Plan)
+    return $Plan
+}
+
+function Get-LambekServerTrash {
+    # Lambek's trash on a server, as the inventory says it (the endpoint of the server is set up with the same folder)
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory)]
+        [pscustomobject] $Server
+    )
+
+    if ($Server.PSObject.Properties['Trash'] -and $Server.Trash) { return $Server.Trash }
+    if ($Server.System -eq 'Windows') { return 'C:\ProgramData\Lambek\trash' }
+    return '/var/lib/lambek/trash'
+}
+
+function Get-LambekRemoteHashPart {
+    # What the hash of a plan for servers holds besides its steps: each server, with the scripts it will run
+    [CmdletBinding()]
+    [OutputType([string[]])]
+    param(
+        [Parameter(Mandatory)]
+        [pscustomobject] $Plan
+    )
+
+    if (-not $Plan.PSObject.Properties['ServerScripts']) { return @(Get-LambekPlanTarget -Plan $Plan) }
+    return @(foreach ($name in $Plan.ServerScripts.Keys) {
+            "${name}:$(Get-LambekHash -Text ((@($Plan.ServerScripts[$name]) | ForEach-Object { "$($_.Step):$($_.Script)" }) -join "`n"))"
+        })
 }
 
 function Join-LambekServerName {
@@ -106,11 +164,7 @@ function Copy-LambekPlanTarget {
 
     $targets = @(Get-LambekPlanTarget -Plan $From)
     if ($targets.Count -eq 0 -or @(Get-LambekPlanTarget -Plan $To).Count -gt 0 -or -not $To.PSObject.Properties['Order']) { return $To }
-    $To | Add-Member -NotePropertyName Targets -NotePropertyValue @($From.Targets) -Force
-    $To | Add-Member -NotePropertyName TargetSaid -NotePropertyValue $From.TargetSaid -Force
-    Confirm-LambekTargetFolder -Plan $To
-    $To.PlanHash = Get-LambekPlanHash -Steps $To.Steps -Order $To.Order -Targets $targets
-    return $To
+    return Set-LambekPlanTarget -Plan $To -Servers @($From.Targets) -Said $From.TargetSaid
 }
 
 function Confirm-LambekTargetFolder {

@@ -579,7 +579,6 @@
     "RiskHigh": "Das kann nicht rückgängig gemacht werden. Simulieren Sie zuerst und bestätigen Sie dann mit einem Code.",
     "RiskUndo": "Das ändert Dateien, aber sie lassen sich wiederherstellen. Simulieren Sie zuerst, um genau zu sehen, was.",
     "OnServers": "Auf {0}.",
-    "RemoteLater": "Lambek kann noch nicht auf einem Server arbeiten, daher wird nichts ausgeführt.",
     "WhichServer": "Auf welchem Server? Es gibt {0}.",
     "OutsideRoots": "Auf {0} darf Lambek nur in {1} arbeiten.",
     "InProtected": "Auf {0} ist {1} geschützt, und Lambek rührt es nie an.",
