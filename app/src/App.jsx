@@ -1,4 +1,4 @@
-import { Fragment, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Minus, PanelLeft, Plus, Upload, X } from "lucide-react";
 import { ReductionMark } from "./components/Status.jsx";
 import { GhostNodes } from "./components/Icons.jsx";
@@ -20,8 +20,6 @@ import { Answer, Request } from "./components/Message.jsx";
 import Selection from "./components/Selection.jsx";
 import { language as uiLanguage, t } from "./i18n.js";
 
-const loadGraph = () => import("./components/Graph3D.jsx");
-const Graph3D = lazy(loadGraph);
 
 const SHORTCUTS = [
   ["Enter", t("Send")],
@@ -34,7 +32,6 @@ const SHORTCUTS = [
   ["Ctrl+K", t("Search chats")],
   ["Ctrl+Tab", t("Next chat")],
   [platform === "mac" ? "Ctrl+[ / Ctrl+]" : "Alt+Left / Alt+Right", t("Back, forward")],
-  ["Ctrl+G", t("Nodes")],
   ["Ctrl+= / Ctrl+-", t("Zoom in, zoom out")],
   [platform === "mac" ? "Control+Ctrl+F" : "F11", t("Full screen")],
 ];
@@ -161,7 +158,6 @@ export default function App() {
   const busy = Boolean(busyMessage);
   const lastPlanMessage = useMemo(() => [...messages].reverse().find((message) => message.plan?.steps.some((step) => step.action)), [messages]);
   const graphMessage = messages.find((message) => message.id === graphMessageId && message.plan) ?? lastPlanMessage;
-  const lastAnswer = [...messages].reverse().find((message) => message.role === "lambek" && !message.busy);
   const focus = selectedStep && graphMessage ? graphMessage.plan.steps.find((step) => step.step === selectedStep) : null;
 
   // Engine, then what it can do
@@ -179,9 +175,6 @@ export default function App() {
       })
       .catch((error) => setEngine({ ok: false, error: String(error) }));
 
-    // The 3D view is loaded while the app is idle, so it opens at once
-    const idle = window.requestIdleCallback ?? ((callback) => setTimeout(callback, 1597));
-    idle(() => loadGraph());
   }, [loadCategories]);
 
   // Live stages from the engine
@@ -229,11 +222,6 @@ export default function App() {
   function textBy(direction) {
     setTextSize((current) => TEXT_SIZES[Math.min(TEXT_SIZES.length - 1, Math.max(0, TEXT_SIZES.indexOf(current) + direction))]);
   }
-
-  // A selected node only matters while the nodes are shown
-  useEffect(() => {
-    if (view !== "graph") setSelectedStep(null);
-  }, [view]);
 
   // The newest message and its status stay in view, unless the user reads higher up
   const lastBusy = Boolean(messages.at(-1)?.busy);
@@ -322,9 +310,6 @@ export default function App() {
         event.preventDefault();
         setSidebarOpen(true);
         setTimeout(() => search.current?.focus(), 0);
-      } else if (mod && key === "g" && lastPlanMessage) {
-        event.preventDefault();
-        setView((current) => (current === "graph" ? "chat" : "graph"));
       } else if (mod && key === "o") {
         event.preventDefault();
         addFiles();
@@ -350,6 +335,8 @@ export default function App() {
         stop();
       } else if (key === "escape" && view !== "chat") {
         setView("chat");
+      } else if (key === "escape" && selectedStep) {
+        setSelectedStep(null);
       }
     }
     window.addEventListener("keydown", onKey);
@@ -396,6 +383,7 @@ export default function App() {
     setView("chat");
     setSelectedStep(null);
     setGraphMessageId(null);
+    setSelectedStep(null);
     setFocusToken((token) => token + 1);
   }
 
@@ -404,6 +392,7 @@ export default function App() {
     setView("chat");
     setSelectedStep(null);
     setGraphMessageId(null);
+    setSelectedStep(null);
   }
 
   // Sidebar: hovering its button or the left edge shows it above the chat, a click pins it
@@ -746,7 +735,6 @@ export default function App() {
       label: t("View"),
       items: [
         { label: sidebarOpen ? t("Hide sidebar") : t("Show sidebar"), keys: "Ctrl+B", onSelect: () => setSidebarOpen(!sidebarOpen) },
-        { label: t("Nodes"), keys: "Ctrl+G", disabled: !lastPlanMessage, onSelect: () => setView("graph") },
         { separator: "zoom" },
         { label: t("Zoom in"), keys: "Ctrl+=", onSelect: () => zoomBy(1) },
         { label: t("Zoom out"), keys: "Ctrl+-", onSelect: () => zoomBy(-1) },
@@ -848,6 +836,7 @@ export default function App() {
             setView("chat");
             setSelectedStep(null);
             setGraphMessageId(null);
+            setSelectedStep(null);
             setPeek(false);
           }}
           onRemove={chats.removeChat}
@@ -902,21 +891,6 @@ export default function App() {
         )}
         {view === "tools" && <Tools onChanged={loadCategories} />}
 
-        {view === "graph" && graphMessage && (
-          <Suspense fallback={<section className="graph" />}>
-            <Graph3D
-              plan={graphMessage.plan}
-              title={graphMessage.title ?? graphMessage.request}
-              theme={theme.theme}
-              selected={selectedStep}
-              onSelect={setSelectedStep}
-              onEdit={edit}
-              caption={lastAnswer?.execution?.answer ?? lastAnswer?.simulation?.answer ?? lastAnswer?.plan?.answer ?? lastAnswer?.answer}
-              onClose={() => setView("chat")}
-            />
-          </Suspense>
-        )}
-
         {view === "chat" &&
           (isHome ? (
             <Home
@@ -940,11 +914,12 @@ export default function App() {
                     <Answer
                       key={message.id}
                       message={message}
-                      onOpenStep={(step) => {
+                      selectedStep={graphMessage?.id === message.id ? selectedStep : null}
+                      onSelectStep={(step) => {
                         setGraphMessageId(message.id);
-                        setView("graph");
                         setSelectedStep(step);
                       }}
+                      onEdit={edit}
                     />
                   );
                 })}

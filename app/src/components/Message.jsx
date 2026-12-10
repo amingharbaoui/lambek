@@ -5,6 +5,7 @@ import { CheckArc, CopySlot } from "./Icons.jsx";
 import { Working } from "./Status.jsx";
 import Reading, { needsProof } from "./Reading.jsx";
 import PlanActions from "./PlanActions.jsx";
+import PlanGraph from "./PlanGraph.jsx";
 import { language, t, typeset } from "../i18n.js";
 import { openUrl } from "../lambek.js";
 
@@ -306,7 +307,7 @@ function Sources({ sources, read }) {
 // The lines of an answer that carry a number in the margin
 const NUMBERED = ".answer-text p, .answer-text li, .reply, .error, .note, .reading";
 
-export function Answer({ message, onOpenStep }) {
+export function Answer({ message, selectedStep = null, onSelectStep, onEdit }) {
   const now = useNow();
   const [copied, copy] = useCopy();
   // An answer folds to its first line, as a block of code folds; the lines it hides keep their
@@ -370,6 +371,8 @@ export function Answer({ message, onOpenStep }) {
         </p>
       )}
       {message.note && <p className="note">{message.note}</p>}
+      {/* The plan, drawn where it is read: a box per step, and the values of the chosen one to change */}
+      {!busy && plan?.steps?.some((step) => step.action) && <PlanGraph message={message} selected={selectedStep} onSelect={onSelectStep} onEdit={onEdit} />}
       {!busy && <PlanActions message={message} />}
 
       {/* The status: one line that writes itself while Lambek works; once it is done, it stays only when something is
@@ -377,7 +380,7 @@ export function Answer({ message, onOpenStep }) {
       {busy && message.busy.progress ? (
         <Working word={message.busy.word} percent={message.busy.percent} progress />
       ) : (
-        (busy || needsProof(message)) && <Reading message={message} onOpenStep={onOpenStep} />
+        (busy || needsProof(message)) && <Reading message={message} onOpenStep={onSelectStep} />
       )}
     </div>
   );
