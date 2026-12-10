@@ -842,14 +842,22 @@
   overflow-wrap: anywhere;
 }
 
-/* The plan of an answer, drawn in the answer, to look at: on the page itself, no ground of its own; a box per step
-   (its number, what it does, its state as a mark and a word), its values under it, an arrow for each dependency. A
-   new box draws its outline, then its words come; the arrows draw once their boxes are there. Its sizes are fixed, so
-   it keeps its shape when the text of the chat is made larger or smaller; a wide plan scrolls on its own */
+/* The plan of an answer, drawn in the answer, to look at: on the same small sheet as a question of Lambek over the
+   chat box (its edge, its ground, its corners); a box per step (its number in the color of the margin, what it does,
+   its state as a mark), its values under it, an arrow for each dependency. A new box draws its outline, then its words
+   write themselves from left to right; the arrows draw once their boxes are there. The step at work is on a light
+   row, as the chosen line of a question. All neutral. Its sizes are fixed, so it keeps its shape when the text of the
+   chat is made larger or smaller; a wide plan scrolls on its own */
 [data-style="editor"] .plan-graph {
+  box-sizing: border-box;
+  width: fit-content;
   max-width: var(--editor-column);
-  margin: 6px 0;
+  margin: var(--space-2) 0;
+  padding: var(--space-3);
   overflow-x: auto;
+  border: 1px solid var(--composer-edge);
+  border-radius: var(--radius-m);
+  background: var(--surface);
   font-family: var(--font-code);
   font-size: 13px;
   line-height: 18px;
@@ -868,6 +876,7 @@
 [data-style="editor"] .plan-box {
   fill: none;
   stroke: var(--line-strong);
+  transition: fill var(--fast) var(--ease);
   stroke-width: 1;
   stroke-dasharray: 1;
 }
@@ -888,9 +897,17 @@
   animation: plan-draw var(--draw) var(--ease) var(--delay) both;
 }
 
-[data-style="editor"] .plan-arrow.draw polygon,
-[data-style="editor"] .plan-step.draw {
+[data-style="editor"] .plan-box.now {
+  fill: var(--row);
+}
+
+[data-style="editor"] .plan-arrow.draw polygon {
   animation: plan-show var(--fast) var(--ease) calc(var(--delay) + var(--draw, 0ms)) both;
+}
+
+/* (the words of a box, written as the lines of a question are) */
+[data-style="editor"] .plan-step.draw {
+  animation: decision-write 220ms var(--ease) var(--delay) both;
 }
 
 @keyframes plan-draw {
@@ -927,36 +944,35 @@
   min-width: 0;
 }
 
+[data-style="editor"] .plan-step-number {
+  flex: none;
+  width: 14px;
+  color: var(--gutter-ink);
+}
+
 [data-style="editor"] .plan-step-title {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  font-weight: 500;
+  font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* The state changes in place: its new mark comes in, the step being simulated or run is the only one in the color of
-   the proof */
+/* The state changes in place: its new mark comes in; a mark, never a color (a step that failed is said in the chat) */
 [data-style="editor"] .plan-step-state {
   flex: none;
   color: var(--comment);
   animation: plan-show var(--fast) var(--ease) both;
 }
 
-[data-style="editor"] .plan-step-state.now {
-  color: var(--function);
-}
-
+[data-style="editor"] .plan-step-state.now,
 [data-style="editor"] .plan-step-state.bad {
-  color: var(--danger);
-}
-
-[data-style="editor"] .plan-step-state.ask {
-  color: var(--keyword);
+  color: var(--code-text);
 }
 
 [data-style="editor"] .plan-step-values {
+  padding-inline-start: calc(14px + var(--space-2));
   overflow: hidden;
   color: var(--comment);
   text-overflow: ellipsis;

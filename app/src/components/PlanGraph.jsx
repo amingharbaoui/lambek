@@ -1,14 +1,16 @@
 import { useRef } from "react";
 import { parameterName, t } from "../i18n.js";
 
-// The plan of an answer, drawn in the answer itself, to look at only: what is changed is said in the chat. A box per
-// step, in the order the steps depend on each other (left to right), an arrow for each dependency. A new plan draws
-// itself, box after box and then its arrows; while Lambek simulates or runs it, the state of each step changes in
-// place; a plan changed from the chat draws again only the boxes it changed. Every size is fixed, so nothing is
-// measured, and nothing moves for those who ask for less motion.
-const WIDTH = 280;
+// The plan of an answer, drawn in the answer itself, to look at only: what is changed is said in the chat. It sits on
+// the same small sheet as a question of Lambek over the chat box: a box per step with its number in the color of the
+// margin, in the order the steps depend on each other (left to right), an arrow for each dependency. A new plan draws
+// itself, box after box and then its arrows, the words of a box written from left to right once it is closed; while
+// Lambek simulates or runs it, the state of each step changes in place and the step at work is on a light row, as the
+// chosen line of a question; a plan changed from the chat draws again only the boxes it changed. Every size is fixed,
+// so nothing is measured, and nothing moves for those who ask for less motion.
+const WIDTH = 240;
 const HEIGHT = 52;
-const COLUMN_GAP = 56;
+const COLUMN_GAP = 40;
 const ROW_GAP = 12;
 // Drawn as a pen would: the outline of one box, then the next, each line once its two boxes are there; the words
 // come once their box is closed
@@ -43,7 +45,7 @@ function arrow(from, to) {
   };
 }
 
-// What the step has become: running, run, simulated, or only read. A mark and a word, never a color alone
+// What the step has become: running, run, simulated, or only read. A mark and a word, never a color: all neutral
 function stateOf(step, message) {
   const ran = message.execution?.steps.find((item) => item.step === step.step);
   if (ran) {
@@ -67,7 +69,7 @@ function stateOf(step, message) {
 function valuesOf(step) {
   return Object.entries(step.parameters ?? {})
     .map(([name, value]) => `${parameterName(name)} ${value}`)
-    .join(" · ");
+    .join(", ");
 }
 
 // What a box shows: its words; a box draws again only when they change
@@ -96,7 +98,7 @@ export default function PlanGraph({ message, before = null }) {
             return (
               <rect
                 key={shapeOf(step)}
-                className={`plan-box ${drawn(step.step) ? "draw" : ""}`}
+                className={`plan-box ${drawn(step.step) ? "draw" : ""} ${stateOf(step, message).kind === "now" ? "now" : ""}`}
                 x={point.x + 0.5}
                 y={point.y + 0.5}
                 width={WIDTH - 1}
@@ -130,10 +132,11 @@ export default function PlanGraph({ message, before = null }) {
               aria-hidden="true"
             >
               <span className="plan-step-head">
+                <span className="plan-step-number">{step.step}</span>
                 <span className="plan-step-title">{step.title ?? step.clause}</span>
                 <span key={state.mark} className={`plan-step-state ${state.kind ?? ""}`}>
                   {state.mark}
-                  {state.count > 0 && <span className="tk-number"> {state.count}</span>}
+                  {state.count > 0 && <span> {state.count}</span>}
                 </span>
               </span>
               <span className="plan-step-values">{values || "—"}</span>

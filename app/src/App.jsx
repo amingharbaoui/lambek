@@ -726,7 +726,7 @@ export default function App() {
   const isHome = view === "chat" && messages.length === 0;
 
   // What the status bar reads of the chat: how long the last answer took (reading, then simulating and running if it
-  // did), how much the chat weighs as it is kept, and the language Lambek read in the last message
+  // did), and how much the chat weighs as it is kept
   const numbers = useMemo(() => new Intl.NumberFormat(uiLanguage, { maximumFractionDigits: 1 }), []);
   const lastTook = useMemo(() => {
     const answer = [...messages].reverse().find((message) => message.role !== "user" && !message.busy && message.elapsed != null);
@@ -738,9 +738,6 @@ export default function App() {
     const bytes = chats.current ? new TextEncoder().encode(JSON.stringify(chats.current)).length : 0;
     return bytes < 1024 * 1024 ? t("{0} KB", numbers.format(bytes / 1024)) : t("{0} MB", numbers.format(bytes / (1024 * 1024)));
   }, [chats.current, numbers]);
-  // Whether the last answer read an outside source (Wikidata)
-  const sourced = useMemo(() => Boolean([...messages].reverse().find((message) => message.role === "lambek" && !message.busy)?.plan?.sources?.length), [messages]);
-  const spoken = useMemo(() => chats.current?.language ?? messages.map((message) => message.plan?.language).filter(Boolean).at(-1) ?? null, [messages, chats.current]);
 
   // What the status bar reads: how many lines the page has, and where the caret is while one
   // writes (line and column of the composer)
@@ -928,7 +925,7 @@ export default function App() {
       <main className="main">
         {/* The status bar of a chat, over its page: where one is (the chat, its name renamed by a click, its menu under
             the arrow), then what the editor reads (the lines or the caret, the messages, how long the last answer took,
-            how much the chat weighs, the language Lambek read, the size of the text) */}
+            how much the chat weighs, the size of the text) */}
         {view === "chat" && !isHome && (
           <div className="statusbar">
             <span className="status-path">
@@ -945,10 +942,7 @@ export default function App() {
               <span aria-hidden="true">{caret ? t("Ln {0}, Col {1}", caret.line, caret.column) : t(lines === 1 ? "{0} line" : "{0} lines", lines)}</span>
               {lastTook != null && <span aria-hidden="true">{lastTook}</span>}
               <span aria-hidden="true">{weight}</span>
-              {spoken && <span aria-hidden="true">{spoken}</span>}
               {/* The size of the text of the chat, and of it only: smaller, back to 15 px by a click on it, larger */}
-              {/* An outside source, when the last answer used one: Lambek looks it up by itself, and only says so */}
-              {sourced && <span title={t("The last answer read Wikidata: only the name of what was asked about is sent, never your message.")}>Wikidata</span>}
               <span className="status-zoom">
                 <button onClick={() => textBy(-1)} disabled={textSize <= TEXT_SIZES[0]} data-tip={t("Smaller text")} aria-label={t("Smaller text")}>
                   <Minus size={12} />
