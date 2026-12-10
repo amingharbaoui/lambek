@@ -143,6 +143,8 @@ function Invoke-LambekHostRequest {
                     $followUp = Resolve-LambekFollowUp -Plan $state.Plans[$context] -Text $params.text -Step $selected
                     $kind = $followUp.Kind
                     $plan = $followUp.Plan
+                    # (an answer that changes the plan keeps the servers it was for)
+                    if ($kind -eq 'edit' -and $plan) { $plan = Copy-LambekPlanTarget -From $state.Plans[$context] -To $plan }
                     $answer = $followUp.Answer
                 }
                 else {

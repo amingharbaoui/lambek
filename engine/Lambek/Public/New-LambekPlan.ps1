@@ -29,6 +29,13 @@ function New-LambekPlan {
     process {
         # A new message: what the one before read is forgotten (a plan made inside this one keeps what it read)
         # (and the message as it was typed is kept, for a word a repair made never to pass for one the user wrote)
+        # "... on WIN01", "... on all servers": the servers of the inventory the request names are set aside, and the
+        # request is read without them (nothing changes without an inventory, or when no server is named)
+        if ($script:PlanDepth -eq 0 -and -not $script:ReadingTargets) {
+            $targeted = Get-LambekTargetedPlan -Text $Text -Dependency $Dependency -Referent $Referent -NoRecall:$NoRecall -Bare:$Bare
+            if ($targeted) { return $targeted }
+        }
+
         if ($script:PlanDepth -eq 0) { Clear-LambekReadCache; $script:Typed = $Text }
         $script:PlanDepth++
         try {

@@ -111,7 +111,7 @@ function Resolve-LambekTurn {
     $referent = Select-LambekReferent -Plan $Plan -Tokens @($said.Tokens) -Language $said.Language
     $newStep = @($fresh.Steps | Where-Object Action | Select-Object -First 1)
     if ($referent -and $newStep.Count -eq 1 -and $fresh.Steps.Count -eq 1 -and $newStep[0].Status -ne 'Ready' -and @($said.Tokens | Where-Object { $_ -in $pronouns }).Count -gt 0) {
-        $edited = New-LambekPlan -Text $Text -Referent $referent.Parameters
+        $edited = Copy-LambekPlanTarget -From $Plan -To (New-LambekPlan -Text $Text -Referent $referent.Parameters)
         return [pscustomobject]@{ Kind = 'new'; Plan = $edited; Answer = (ConvertTo-LambekAnswer -Plan $edited) }
     }
 

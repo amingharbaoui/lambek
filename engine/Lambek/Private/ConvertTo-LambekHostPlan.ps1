@@ -100,6 +100,10 @@ function ConvertTo-LambekHostPlan {
         cycles    = @($Plan.Cycles | ForEach-Object { , @($_) })
         planHash  = $Plan.PlanHash
         trace     = @(Get-LambekTraceItem -Plan $Plan)
+        # The servers it is for (none: this machine)
+        targets   = @(if ($Plan.PSObject.Properties['Targets']) {
+                $Plan.Targets | ForEach-Object { [ordered]@{ name = $_.Name; system = $_.System; transport = $_.Transport } }
+            })
     }
 }
 

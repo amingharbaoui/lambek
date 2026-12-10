@@ -91,5 +91,7 @@ function Set-LambekPlanParameter {
         if ($i -eq $Step - 1) { $rebuilt } else { $Plan.Steps[$i] }
     }
 
-    ConvertTo-LambekPlan -Text $Plan.Original -Steps @($steps) -Dependency $Plan.Dependencies
+    $edited = ConvertTo-LambekPlan -Text $Plan.Original -Steps @($steps) -Dependency $Plan.Dependencies
+    # (the servers it was for stay its servers, and in its hash)
+    return Copy-LambekPlanTarget -From $Plan -To $edited
 }

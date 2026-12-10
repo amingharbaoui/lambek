@@ -30,6 +30,11 @@ function Invoke-LambekPlan {
         if ($Plan.Status -ne 'Ready') {
             throw "Only a ready plan can be simulated or run (status: $($Plan.Status))."
         }
+        # A plan for other servers is never simulated nor run here, on this machine: Lambek cannot reach a server yet
+        $targets = @(Get-LambekPlanTarget -Plan $Plan)
+        if ($targets.Count -gt 0) {
+            throw "This plan is for $($targets -join ', '); Lambek cannot act on a server yet, so nothing was simulated or run."
+        }
 
         # Simulation
         if ($Simulate) {
@@ -40,7 +45,7 @@ function Invoke-LambekPlan {
 
         # Plan binding: every check must pass again right before running
         $reason = $null
-        $planHash = Get-LambekPlanHash -Steps $Plan.Steps -Order $Plan.Order
+        $planHash = Get-LambekPlanHash -Steps $Plan.Steps -Order $Plan.Order -Targets $targets
 
         if ($null -eq $Approval -and $Plan.Risk -ne 'low') {
             $reason = "A $($Plan.Risk)-risk plan needs an approval."

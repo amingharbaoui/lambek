@@ -215,6 +215,9 @@ $script:Mcp = @{
 $script:Inventory = @{
     Path = Join-Path $dataFolder 'servers.psd1'
 }
+# The words each language has for a server (Find-LambekServerTarget), found once
+$script:ServerWords = $null
+$script:ReadingTargets = $false
 # Words taught by the user
 $script:LearnedPath = Join-Path $dataFolder 'words.json'
 $script:LearnedWords = $null

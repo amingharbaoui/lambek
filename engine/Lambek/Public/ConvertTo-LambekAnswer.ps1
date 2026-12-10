@@ -308,6 +308,13 @@ function ConvertTo-LambekAnswer {
             $lines.Add($risk)
         }
 
+        # The servers it is for ("On WIN01 and LNX01."), and that nothing is run there yet
+        $targets = @(Get-LambekPlanTarget -Plan $Plan)
+        if (-not $Simulation -and -not $Execution -and $targets.Count -gt 0 -and $understood.Count -gt 0) {
+            $lines.Add(($answer.OnServers -f (Join-LambekServerName -Names $targets -And $answer.And)))
+            if ($Plan.Status -eq 'Ready') { $lines.Add($answer.RemoteLater) }
+        }
+
         return Complete-LambekAnswer -Lines $lines -Raw $raw -Language $language -Register $Register
     }
 }
