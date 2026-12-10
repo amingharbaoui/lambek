@@ -2738,6 +2738,18 @@ tr:last-child td {
   text-align: center;
 }
 
+.disclaimer a {
+  color: var(--muted);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 2px;
+}
+
+.disclaimer a:hover {
+  color: var(--text-2);
+  text-decoration-color: currentColor;
+}
+
 .composer-foot .disclaimer {
   position: absolute;
   left: 50%;

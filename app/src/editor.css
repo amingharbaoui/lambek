@@ -743,52 +743,16 @@
   min-width: 0;
 }
 
-/* The composer: in a chat, the line under the page, under a hairline. It keeps its size when the text of the chat
-   is made larger or smaller (15 px on 23 px, its words 87 px in, where the lines of the page start at that size).
-   What is typed there has the weight of a request on the page (500) */
+/* The composer: in a chat, a bubble in the middle under the page, as on the home page, in the face of the window (the
+   system's own, as every message box): the page is the editor, the bubble is where one writes to it. It keeps its size
+   when the text of the chat is made larger or smaller */
 [data-style="editor"] .composer textarea {
-  font-family: var(--font-code);
+  font-family: var(--font-ui);
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 23px;
 }
 
-[data-style="editor"] .dock {
-  padding: 0;
-  border-top: 1px solid var(--line);
-}
-
-[data-style="editor"] .dock .composer,
-[data-style="editor"] .dock .composer-wrap {
-  width: auto;
-  max-width: none;
-  margin: 0;
-}
-
-/* (as wide as the lines of the page and no wider: on a wide window, its buttons stay at the end of what is typed,
-   not at the far edge of the window) */
-[data-style="editor"] .dock .composer,
-[data-style="editor"] .dock .composer-foot {
-  max-width: calc(87px + var(--editor-column) + var(--space-5));
-}
-
-[data-style="editor"] .dock .composer,
-[data-style="editor"] .dock .composer:hover,
-[data-style="editor"] .dock .composer:focus-within {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-[data-style="editor"] .dock .composer textarea {
-  min-height: 35px;
-  padding: var(--space-3) var(--space-5) 0 87px;
-}
-
-[data-style="editor"] .dock .composer-foot {
-  padding: 0 var(--space-3) var(--space-1) 79px;
-}
 
 /* (the tooltips of the buttons at the right edge of the composer open to the left, inside the window) */
 [data-style="editor"] .composer-foot > :last-child[data-tip]:hover::after,
@@ -1056,4 +1020,96 @@
 [data-style="editor"] .confirm-code:focus-visible {
   border-color: var(--focus-ring);
   outline: none;
+}
+
+/* A message that waits its turn: a comment line of the page, "// …", without the stroke of a request, in the color
+   of comments; what can be done with it shown beside it. It becomes a request like the others once it goes */
+[data-style="editor"] .request.waiting .bubble {
+  border-inline-start-color: transparent;
+  color: var(--comment);
+  font-weight: 400;
+}
+
+/* Under the last one, the keys that send all of it now: written, small and quiet, at its right edge, always there; not
+   a button, not a line of the page (no number) */
+[data-style="editor"] .waiting-hint {
+  margin: 0 calc(var(--text-start) - var(--space-5)) 0 0;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: var(--text-s);
+  line-height: 20px;
+  text-align: end;
+  user-select: none;
+}
+
+[data-style="editor"] .waiting-hint kbd {
+  margin-inline-start: var(--space-1);
+  color: var(--comment);
+  font: inherit;
+}
+
+/* The words of the user on the right, as in every chat, Lambek's on the left: a request ends near the right edge of the
+   page, its stroke on its right side, its words starting on one edge (the left of the
+   block) so that a request of several lines reads as easily as one; at most three quarters of the column, so that it
+   never looks like an answer. Its numbers and ▷ stay in the margin, as for every line; its actions come just before
+   its words, where one is looking */
+[data-style="editor"] .request-body {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  max-width: none;
+  /* (its words end as far from the right edge of the page as Lambek's start from its left edge, its stroke mirrored) */
+  margin-inline-end: calc(var(--text-start) - var(--space-5));
+}
+
+[data-style="editor"] .request .bubble {
+  max-width: 75%;
+  margin-inline-start: 0;
+  margin-inline-end: -12px;
+  padding: 0 10px 0 0;
+  border-inline-start: 0;
+  border-inline-end: 2px solid var(--prompt);
+  text-align: start;
+}
+
+[data-style="editor"] .request .bubble.editing {
+  padding: 0 10px 0 0;
+  border-inline-end-color: var(--focus-ring);
+}
+
+[data-style="editor"] .request-actions {
+  margin: 0 var(--space-4) 0 0;
+}
+
+[data-style="editor"] .request.waiting .bubble {
+  border-inline-end-color: transparent;
+}
+
+/* (edited in place, it stays where it was, on the right, its words unmoved; Cancel and Send under it, at its right
+   edge) */
+[data-style="editor"] .request-body > .bubble.editing {
+  flex: 0 1 auto;
+  max-width: 75%;
+  min-width: 16ch;
+}
+
+[data-style="editor"] .request.is-editing .edit-actions {
+  flex: 1 0 100%;
+  justify-content: flex-end;
+}
+
+[data-style="editor"] .request.is-editing .edit-actions [data-tip]:hover::after,
+[data-style="editor"] .request.is-editing .edit-actions [data-tip]:focus-visible::after {
+  left: auto;
+  right: 0;
+}
+
+/* The actions of a request come when the pointer is on its words (or on the actions), as for Lambek's answers, not
+   anywhere on its row; the same for a request that waits */
+[data-style="editor"] .request-body:hover .request-actions {
+  opacity: 0;
+}
+
+[data-style="editor"] .request-body:has(.bubble:hover, .request-actions:hover) .request-actions,
+[data-style="editor"] .request-body:focus-within .request-actions {
+  opacity: 1;
 }

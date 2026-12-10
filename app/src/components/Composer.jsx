@@ -4,8 +4,9 @@ import PlusMenu from "./PlusMenu.jsx";
 import { PiArrowElbowDownLeftBold } from "react-icons/pi";
 import { keys } from "../platform.js";
 import { t } from "../i18n.js";
+import { openUrl, REPOSITORY } from "../lambek.js";
 
-export default function Composer({ text, onText, busy, onStop, attachments, onAttach, onDetach, onSend, onInsert, onTools, focus, onClearFocus, placeholder, focusToken, compact = false }) {
+export default function Composer({ text, onText, busy, onStop, attachments, onAttach, onDetach, onSend, onSendNow, waiting = 0, onInsert, onTools, focus, onClearFocus, placeholder, focusToken, compact = false }) {
   const field = useRef(null);
 
   // The field grows with its text, and takes the focus when a text is set from outside
@@ -20,7 +21,8 @@ export default function Composer({ text, onText, busy, onStop, attachments, onAt
     field.current?.focus();
   }, [focus, focusToken]);
 
-  const canSend = !busy && (text.trim() || attachments.length > 0);
+  // (while Lambek works, what is sent waits its turn)
+  const canSend = Boolean(text.trim() || attachments.length > 0);
 
   function send() {
     if (canSend) onSend(text);
@@ -35,13 +37,14 @@ export default function Composer({ text, onText, busy, onStop, attachments, onAt
     </span>
   );
 
-  // Send: an arrow while empty; once there is something to send, the return that sends it
-  const action = busy ? (
+  // Send: an arrow while empty; once there is something to send, the return that sends it. While Lambek works, Stop,
+  // until something is written: then it is sent after the current answer
+  const action = busy && !canSend ? (
     <button className="stop" onClick={onStop} data-tip={t("Stop")} data-keys={keys("Esc")} aria-label={t("Stop")}>
       <CircleStop size={18} />
     </button>
   ) : (
-    <button className={`send ${compact ? "quiet" : ""}`} onClick={send} disabled={!canSend} data-tip={t("Send message")} data-keys={keys("Enter")} aria-label={t("Send message")}>
+    <button className={`send ${compact ? "quiet" : ""}`} onClick={send} disabled={!canSend} data-tip={busy ? t("Send after this answer") : t("Send message")} data-keys={keys("Enter")} aria-label={busy ? t("Send after this answer") : t("Send message")}>
       {compact ? <PiArrowElbowDownLeftBold size={15} /> : <ArrowUp size={16} />}
     </button>
   );
@@ -57,7 +60,9 @@ export default function Composer({ text, onText, busy, onStop, attachments, onAt
       onKeyDown={(event) => {
         if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
           event.preventDefault();
-          send();
+          // (Ctrl+Enter while Lambek works: what waits, and what is written, at once, before what it is doing)
+          if (busy && (event.ctrlKey || event.metaKey) && (canSend || waiting > 0)) onSendNow?.(text);
+          else send();
         }
       }}
       autoFocus
@@ -122,8 +127,21 @@ export default function Composer({ text, onText, busy, onStop, attachments, onAt
   );
 }
 
-// One small line under the composer: where Lambek can be wrong (it reads a sentence wrong; what it proves from its
-// reading holds), and where to check it
+// One small line under the composer: where Lambek can be wrong (it can read a sentence wrong; what it proves from
+// its reading holds), where to check it, and a link to how it works
 export function Disclaimer() {
-  return <p className="disclaimer">{t("Lambek can misread a sentence: its reading is under each answer.")}</p>;
+  const page = `https://github.com/${REPOSITORY}`;
+  return (
+    <p className="disclaimer">
+      <a
+        href={page}
+        onClick={(event) => {
+          event.preventDefault();
+          openUrl(page);
+        }}
+      >
+        {t("Lambek can misread. Check its reading.")}
+      </a>
+    </p>
+  );
 }

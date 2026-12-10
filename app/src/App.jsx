@@ -16,7 +16,7 @@ import ChatHeading from "./components/ChatHeading.jsx";
 import Home from "./components/Home.jsx";
 import Composer from "./components/Composer.jsx";
 import Tools from "./components/Tools.jsx";
-import { Answer, Request } from "./components/Message.jsx";
+import { Answer, Request, WaitingRequest } from "./components/Message.jsx";
 import Selection from "./components/Selection.jsx";
 import { language as uiLanguage, t } from "./i18n.js";
 
@@ -135,6 +135,8 @@ export default function App() {
   const [dragging, setDragging] = useState(false);
   const [selectedStep, setSelectedStep] = useState(null);
   const [graphMessageId, setGraphMessageId] = useState(null);
+  // Messages sent while Lambek works: each waits its turn, in its own chat, and goes as soon as Lambek is free
+  const [queue, setQueue] = useState([]);
   const [peek, setPeek] = useState(false);
   const [dialog, setDialog] = useState(null);
   const [update, setUpdate] = useState(null);
@@ -286,6 +288,40 @@ export default function App() {
     setSelectedStep(null);
     setCanGo({ back: target > 0, forward: target < record.stack.length - 1 });
   }
+
+  // A message that cannot wait: what Lambek does is stopped, the message goes at once, and what was stopped is asked
+  // again just after it (a run of changes already approved is not: it stays stopped, as with Stop)
+  function sendNow(text, files) {
+    const typed = text.trim();
+    if (!typed && files.length === 0) return;
+    const current = running.current;
+    if (!busy || !current) {
+      ask(text, files);
+      return;
+    }
+    const stoppedMessage = messages.find((message) => message.id === current.messageId);
+    const again = current.kind !== "run" && stoppedMessage?.request ? [{ id: `${Date.now()}-again`, chatId: current.chatId, text: stoppedMessage.request, files: [] }] : [];
+    setQueue((others) => [{ id: `${Date.now()}-now`, chatId: chats.currentId, text: typed, files }, ...again, ...others]);
+    stop();
+  }
+
+  // A waiting message taken back into the composer, to change it before it goes
+  function editWaiting(item) {
+    setQueue((current) => current.filter((other) => other.id !== item.id));
+    setDraft((draft) => (draft.trim() ? `${draft}\n${item.text}` : item.text));
+    if (item.files.length > 0) setAttachments((current) => [...current, ...item.files]);
+    setFocusToken((token) => token + 1);
+  }
+
+  // What waits in this chat goes as soon as Lambek is free, all of it at once, one line each, so one answer takes it
+  // all (with its own files; the draft is kept)
+  const waitingHere = queue.filter((item) => item.chatId === chats.currentId);
+  useEffect(() => {
+    if (busy || waitingHere.length === 0) return;
+    const ids = new Set(waitingHere.map((item) => item.id));
+    setQueue((current) => current.filter((item) => !ids.has(item.id)));
+    ask(waitingHere.map((item) => item.text).join("\n"), waitingHere.flatMap((item) => item.files));
+  });
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -538,6 +574,11 @@ export default function App() {
       setDraft("");
       setAttachments([]);
     }
+    // Lambek is still at work: the message waits its turn
+    if (busy && !before) {
+      setQueue((current) => [...current, { id: `${Date.now()}-${current.length}`, chatId: chats.currentId, text: typed, files }]);
+      return;
+    }
     atBottom.current = true;
 
     const { chatId } = chats.addMessage({ role: "user", text: typed, attachments: files });
@@ -626,6 +667,17 @@ export default function App() {
       onAttach={addAttachments}
       onDetach={(path) => setAttachments((current) => current.filter((file) => file.path !== path))}
       onSend={ask}
+      waiting={waitingHere.length}
+      onSendNow={(text) => {
+        // (Ctrl+Enter: all that waits, then the draft if there is one, go now, together)
+        const ids = new Set(waitingHere.map((item) => item.id));
+        const texts = [...waitingHere.map((item) => item.text), text].filter((line) => line.trim());
+        const files = [...waitingHere.flatMap((item) => item.files), ...attachments];
+        setQueue((current) => current.filter((item) => !ids.has(item.id)));
+        setDraft("");
+        setAttachments([]);
+        sendNow(texts.join("\n"), files);
+      }}
       onInsert={(text) => {
         setDraft(text);
         setFocusToken((token) => token + 1);
@@ -635,7 +687,8 @@ export default function App() {
       focusToken={focusToken}
       onClearFocus={() => setSelectedStep(null)}
       placeholder={
-        focus ? t("Ask about step {0}, or change it…", focus.step) : lastPlanMessage ? t("Reply, change a value, or ask why…") : t("Ask a question or describe a task…")
+        // (the words of every messaging app: plain, the same everywhere but for a step chosen)
+        focus ? t("Message about step {0}…", focus.step) : t("Write a message…")
       }
     />
   );
@@ -859,7 +912,6 @@ export default function App() {
             <span className="spacer" />
             <span className="status-facts">
               <span aria-hidden="true">{caret ? t("Ln {0}, Col {1}", caret.line, caret.column) : t(lines === 1 ? "{0} line" : "{0} lines", lines)}</span>
-              <span aria-hidden="true">{t("{0} messages", messages.length)}</span>
               {lastTook != null && <span aria-hidden="true">{lastTook}</span>}
               <span aria-hidden="true">{weight}</span>
               {spoken && <span aria-hidden="true">{spoken}</span>}
@@ -921,6 +973,16 @@ export default function App() {
                     />
                   );
                 })}
+                {/* What was sent while Lambek works: lines of the page that wait their turn */}
+                {waitingHere.map((item, index) => (
+                  <WaitingRequest
+                    key={item.id}
+                    item={item}
+                    last={index === waitingHere.length - 1}
+                    onEdit={() => editWaiting(item)}
+                    onRemove={() => setQueue((current) => current.filter((other) => other.id !== item.id))}
+                  />
+                ))}
                 <div ref={bottom} className="turns-end" />
               </div>
             </section>

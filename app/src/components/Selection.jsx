@@ -58,12 +58,28 @@ export default function Selection({ page }) {
     const later = () => {
       if (!frame) frame = requestAnimationFrame(draw);
     };
+    // A click where nothing can be selected (on the page between the lines, beside them, below them, or anywhere around
+    // it) lets a selection of the page go, as in an editor: the browser keeps it there, the window being made
+    // unselectable outside the words
+    function release(event) {
+      if (event.button !== 0 || event.shiftKey) return;
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target || target.closest("button, a, input, textarea, select, [contenteditable]")) return;
+      if (getComputedStyle(target).userSelect !== "none") return;
+      const chosen = document.getSelection();
+      const turns = page.current?.querySelector(".turns");
+      if (!chosen || chosen.isCollapsed || chosen.rangeCount === 0 || !turns) return;
+      if (turns.contains(chosen.getRangeAt(0).commonAncestorContainer) || chosen.getRangeAt(0).intersectsNode(turns)) chosen.removeAllRanges();
+    }
+
     document.addEventListener("selectionchange", later);
     window.addEventListener("resize", later);
+    document.addEventListener("mousedown", release);
     return () => {
       cancelAnimationFrame(frame);
       document.removeEventListener("selectionchange", later);
       window.removeEventListener("resize", later);
+      document.removeEventListener("mousedown", release);
     };
   }, [page]);
 

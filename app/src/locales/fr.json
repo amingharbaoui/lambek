@@ -9,8 +9,6 @@
   "Add folder": "Ajouter un dossier",
   "Approved": "Approuvé",
   "Approving": "Approbation",
-  "Ask a question or describe a task…": "Posez une question ou décrivez une tâche…",
-  "Ask about step {0}, or change it…": "Posez une question sur l'étape {0}, ou modifiez-la…",
   "Ask again": "Redemander",
   "Back": "Retour",
   "Back, forward": "Retour, suivant",
@@ -137,7 +135,6 @@
   "Remove {0}": "Retirer {0}",
   "Rename": "Renommer",
   "Replaces this message and what follows": "Remplace ce message et la suite",
-  "Reply, change a value, or ask why…": "Répondez, changez une valeur, ou demandez pourquoi…",
   "Report a problem": "Signaler un problème",
   "Request": "Demande",
   "Restore": "Restaurer",
@@ -230,7 +227,6 @@
   "{0}: {1}": "{0} : {1}",
   "Plan": "Plan",
   "Skipped": "Sautée",
-  "Lambek can misread a sentence: its reading is under each answer.": "Lambek peut mal lire une phrase : sa lecture est sous chaque réponse.",
   "Type {0} to {1} for good:": "Tapez {0} pour {1} définitivement :",
   "This cannot be undone. Type {0} to confirm:": "C'est irréversible. Tapez {0} pour confirmer :",
   "Confirm": "Confirmer",
@@ -239,5 +235,10 @@
   "Cancelled: nothing was changed.": "Annulé : rien n'a changé.",
   "in progress": "en cours",
   "Run": "Exécuter",
-  "The last answer read Wikidata: only the name of what was asked about is sent, never your message.": "La dernière réponse a lu Wikidata : seul le nom de ce qui était demandé est envoyé, jamais votre message."
+  "The last answer read Wikidata: only the name of what was asked about is sent, never your message.": "La dernière réponse a lu Wikidata : seul le nom de ce qui était demandé est envoyé, jamais votre message.",
+  "Lambek can misread. Check its reading.": "Lambek peut mal lire. Vérifiez sa lecture.",
+  "Write a message…": "Écrire un message…",
+  "Message about step {0}…": "Message sur l'étape {0}…",
+  "Send after this answer": "Envoyer après cette réponse",
+  "Send now": "Envoyer maintenant"
 }

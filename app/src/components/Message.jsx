@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronRight, FileText, Folder, Info, Play } from "lucide-react";
+import { ChevronDown, ChevronRight, FileText, Folder, Info, Play, X } from "lucide-react";
 import { TbEdit } from "react-icons/tb";
 import { CheckArc, CopySlot } from "./Icons.jsx";
 import { Working } from "./Status.jsx";
@@ -9,6 +9,7 @@ import PlanGraph from "./PlanGraph.jsx";
 import Confirm from "./Confirm.jsx";
 import { language, t, typeset } from "../i18n.js";
 import { openUrl } from "../lambek.js";
+import { keys } from "../platform.js";
 
 const REPLY = /(replied:|a répondu :)$/;
 
@@ -269,6 +270,43 @@ export function Request({ message, busy, onEdit }) {
   );
 }
 
+// A message sent while Lambek works: a line of the page written as a comment, "// …", until it goes; what waits goes
+// together, in one request. On its words, like any request, what can be done until then: take it back to change it,
+// copy it, remove it; under the last one, always, the keys that send all of it now (Ctrl+Enter in the box)
+export function WaitingRequest({ item, last, onEdit, onRemove }) {
+  const [copied, copy] = useCopy();
+  return (
+    <div className="request waiting">
+      <div className="request-body">
+        <div className="bubble">
+          {item.text.split("\n").map((line, index) => (
+            <span key={index} className="line">
+              {`// ${line}`}
+            </span>
+          ))}
+        </div>
+        <div className="request-actions">
+          <button onClick={onEdit} data-tip={t("Edit")} aria-label={t("Edit")}>
+            <TbEdit size={15} />
+          </button>
+          <button onClick={() => copy(item.text)} data-tip={copied ? t("Copied") : t("Copy")} aria-label={t("Copy")}>
+            {copied ? <CheckArc size={15} /> : <CopySlot size={15} />}
+          </button>
+          <button onClick={onRemove} data-tip={t("Remove")} aria-label={t("Remove")}>
+            <X size={15} />
+          </button>
+        </div>
+      </div>
+      {/* Under the last one, always there: how to send all of it now (a hint, not an action, not a line of the page) */}
+      {last && (
+        <p className="waiting-hint">
+          {t("Send now")} <kbd>{keys("Ctrl+Enter")}</kbd>
+        </p>
+      )}
+    </div>
+  );
+}
+
 // Copy a text, with a check for a moment
 function useCopy() {
   const [copied, setCopied] = useState(false);
@@ -372,8 +410,9 @@ export function Answer({ message, before = null, onSelectStep, confirmation = nu
         </p>
       )}
       {message.note && <p className="note">{message.note}</p>}
-      {/* The plan, drawn where it is read, and while it is simulated or run */}
-      {plan?.steps?.some((step) => step.action) && <PlanGraph message={message} before={before} />}
+      {/* The plan, drawn where it is read, and while it is simulated or run: only when there is a shape to see, two
+          steps or more (one step alone is the request itself, said again) */}
+      {plan?.steps?.filter((step) => step.action).length > 1 && <PlanGraph message={message} before={before} />}
       {/* What a yes would do, under the plan it runs: the only place to say it, besides typing it */}
       {!busy && confirmation && message.simulation && <Confirm simulation={message.simulation} onRun={confirmation.onRun} onCancel={confirmation.onCancel} />}
       {!busy && <PlanActions message={message} />}
