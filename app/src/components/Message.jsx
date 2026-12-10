@@ -1,12 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronRight, FileText, Folder, Info, Play, X } from "lucide-react";
 import { TbEdit } from "react-icons/tb";
+import { PiArrowElbowDownLeftBold } from "react-icons/pi";
 import { CheckArc, CopySlot } from "./Icons.jsx";
 import { Working } from "./Status.jsx";
 import Reading, { needsProof } from "./Reading.jsx";
 import PlanActions from "./PlanActions.jsx";
 import PlanGraph from "./PlanGraph.jsx";
-import Confirm from "./Confirm.jsx";
 import { language, t, typeset } from "../i18n.js";
 import { openUrl } from "../lambek.js";
 import { keys } from "../platform.js";
@@ -300,7 +300,11 @@ export function WaitingRequest({ item, last, onEdit, onRemove }) {
       {/* Under the last one, always there: how to send all of it now (a hint, not an action, not a line of the page) */}
       {last && (
         <p className="waiting-hint">
-          {t("Send now")} <kbd>{keys("Ctrl+Enter")}</kbd>
+          <span>{t("Send now")}</span>
+          <kbd className="keycap">{keys("Ctrl")}</kbd>
+          <kbd className="keycap" aria-label={keys("Enter")}>
+            <PiArrowElbowDownLeftBold size={11} />
+          </kbd>
         </p>
       )}
     </div>
@@ -346,7 +350,7 @@ function Sources({ sources, read }) {
 // The lines of an answer that carry a number in the margin
 const NUMBERED = ".answer-text p, .answer-text li, .reply, .error, .note, .reading";
 
-export function Answer({ message, before = null, onSelectStep, confirmation = null }) {
+export function Answer({ message, before = null, onSelectStep }) {
   const now = useNow();
   const [copied, copy] = useCopy();
   // An answer folds to its first line, as a block of code folds; the lines it hides keep their
@@ -413,8 +417,6 @@ export function Answer({ message, before = null, onSelectStep, confirmation = nu
       {/* The plan, drawn where it is read, and while it is simulated or run: only when there is a shape to see, two
           steps or more (one step alone is the request itself, said again) */}
       {plan?.steps?.filter((step) => step.action).length > 1 && <PlanGraph message={message} before={before} />}
-      {/* What a yes would do, under the plan it runs: the only place to say it, besides typing it */}
-      {!busy && confirmation && message.simulation && <Confirm simulation={message.simulation} onRun={confirmation.onRun} onCancel={confirmation.onCancel} />}
       {!busy && <PlanActions message={message} />}
 
       {/* The status: one line that writes itself while Lambek works; once it is done, it stays only when something is

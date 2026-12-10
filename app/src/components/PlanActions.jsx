@@ -4,7 +4,7 @@ import { language, t } from "../i18n.js";
 const SHOWN_ROWS = 89;
 
 // Column names and values as people read them, not as PowerShell names them
-const HEADERS = { FullName: t("Path"), Name: t("Name"), Length: t("Size"), LastWriteTime: t("Modified"), CreationTime: t("Created") };
+const HEADERS = { FullName: t("Path"), Name: t("Name"), Length: t("Size"), LastWriteTime: t("Modified"), CreationTime: t("Created"), Server: t("Server") };
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 
 function readable(key, value) {

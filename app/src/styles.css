@@ -804,7 +804,7 @@ kbd {
   align-items: center;
   gap: var(--space-1);
   width: 100%;
-  padding: 10px 10px 2px;
+  padding: var(--space-4) 10px 6px;
   border: 0;
   background: none;
   font-size: var(--text-s);
@@ -849,7 +849,7 @@ kbd {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  height: 30px;
+  height: 28px;
   padding: 0 var(--space-1) 0 10px;
   border-radius: var(--radius-s);
   font-size: var(--text-m);
@@ -2837,7 +2837,7 @@ tr:last-child td {
 
 /* On one line, the text and the send button share the same middle */
 .composer.compact .send.quiet {
-  margin-bottom: 3px;
+  margin-bottom: 1px;
 }
 
 .send.quiet:hover:not(:disabled) {
@@ -3035,4 +3035,60 @@ tr:last-child td {
   font-size: var(--text-m);
   color: var(--muted);
   overflow-wrap: anywhere;
+}
+
+/* Settings: one row each, what it is on the left and its choice on the right */
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-m);
+}
+
+.setting-row:first-child {
+  border-top: 1px solid var(--line);
+}
+
+.setting-row select {
+  min-width: 12rem;
+  height: 32px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.setting-row select:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+/* In the sidebar, a chat Lambek is still working on: a small still dot, where the menu button is; the button takes the
+   place back on hover */
+.chat-working {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-inline: 8px;
+  border-radius: 50%;
+  background: var(--text-2);
+}
+
+.chat-item:has(.chat-working) .chat-more {
+  display: none;
+}
+
+.chat-item:hover:has(.chat-working) .chat-working,
+.chat-item:focus-within:has(.chat-working) .chat-working {
+  display: none;
+}
+
+.chat-item:hover:has(.chat-working) .chat-more,
+.chat-item:focus-within:has(.chat-working) .chat-more {
+  display: grid;
 }

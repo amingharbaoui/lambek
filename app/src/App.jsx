@@ -16,6 +16,8 @@ import ChatHeading from "./components/ChatHeading.jsx";
 import Home from "./components/Home.jsx";
 import Composer from "./components/Composer.jsx";
 import Tools, { preloadConnectors } from "./components/Tools.jsx";
+import Settings from "./components/Settings.jsx";
+import Decision from "./components/Decision.jsx";
 import { Answer, Request, WaitingRequest } from "./components/Message.jsx";
 import Selection from "./components/Selection.jsx";
 import { language as uiLanguage, t } from "./i18n.js";
@@ -30,6 +32,8 @@ const SHORTCUTS = [
   ["Ctrl+O", t("Add files")],
   ["Ctrl+B", t("Sidebar")],
   ["Ctrl+K", t("Search chats")],
+  ["Ctrl+,", t("Settings")],
+  ["Ctrl+/", t("Keyboard shortcuts")],
   ["Ctrl+Tab", t("Next chat")],
   [platform === "mac" ? "Ctrl+[ / Ctrl+]" : "Alt+Left / Alt+Right", t("Back, forward")],
   ["Ctrl+= / Ctrl+-", t("Zoom in, zoom out")],
@@ -324,6 +328,25 @@ export default function App() {
     ask(waitingHere.map((item) => item.text).join("\n"), waitingHere.flatMap((item) => item.files));
   });
 
+  // Typing in the chat, outside the bubble, writes in the bubble: a letter or a paste moves the focus there first, and
+  // the browser puts the text where the focus now is. Never a shortcut, never in a field, a dialog or another page
+  useEffect(() => {
+    function onType(event) {
+      if (view !== "chat" || dialog || event.defaultPrevented || event.altKey || event.isComposing) return;
+      const paste = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "v";
+      if (!paste && (event.ctrlKey || event.metaKey || event.key.length !== 1)) return;
+      const here = document.activeElement;
+      if (here && (here.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(here.tagName))) return;
+      if (here?.closest?.("[role=menu], [role=dialog]")) return;
+      const field = document.querySelector(".composer textarea");
+      if (!field) return;
+      field.focus();
+      field.setSelectionRange(field.value.length, field.value.length);
+    }
+    document.addEventListener("keydown", onType);
+    return () => document.removeEventListener("keydown", onType);
+  }, [view, dialog]);
+
   // Keyboard shortcuts
   useEffect(() => {
     function onKey(event) {
@@ -343,6 +366,12 @@ export default function App() {
       } else if (mod && key === "b") {
         event.preventDefault();
         setSidebarOpen((open) => !open);
+      } else if (mod && key === "/") {
+        event.preventDefault();
+        setDialog("keys");
+      } else if (mod && key === ",") {
+        event.preventDefault();
+        setView("settings");
       } else if (mod && key === "k") {
         event.preventDefault();
         setSidebarOpen(true);
@@ -886,9 +915,10 @@ export default function App() {
           onUpdate={chats.updateChat}
           account={{
             name: engine?.user,
-            theme: theme.preference,
-            onTheme: theme.choose,
+            onSettings: () => setView("settings"),
+            settingsKey: keyLabel("Ctrl+,"),
             onShortcuts: () => setDialog("keys"),
+            shortcutsKey: keyLabel("Ctrl+/"),
             onUpdates: findUpdates,
             onAbout: () => setDialog("about"),
           }}
@@ -934,6 +964,7 @@ export default function App() {
           </div>
         )}
         {view === "tools" && <Tools onChanged={loadCategories} />}
+        {view === "settings" && <Settings theme={theme.preference} onTheme={theme.choose} />}
 
         {view === "chat" &&
           (isHome ? (
@@ -963,14 +994,6 @@ export default function App() {
                         setGraphMessageId(message.id);
                         setSelectedStep(step);
                       }}
-                      confirmation={
-                        waiting?.id === message.id
-                          ? {
-                              onRun: (code) => run(chats.currentId, message.id, message.plan, message.simulation, code ?? undefined),
-                              onCancel: () => chats.updateMessage(chats.currentId, message.id, { cancelled: true, note: t("Cancelled: nothing was changed.") }),
-                            }
-                          : null
-                      }
                     />
                   );
                 })}
@@ -989,12 +1012,21 @@ export default function App() {
             </section>
           ))}
 
-        {!isHome && view !== "tools" ? (
+        {!isHome && view !== "tools" && view !== "settings" ? (
           <footer className="dock">
             {view === "chat" && busy && !following && (
               <button className="working-pill" onClick={toBottom} aria-label={t("{0}. Show the latest message", busyMessage?.busy.word ?? "Working")}>
                 <ReductionMark />
               </button>
+            )}
+            {/* A question of Lambek waits over the chat box: what a yes would do, and the choices */}
+            {view === "chat" && waiting && !busy && (
+              <Decision
+                key={waiting.id}
+                simulation={waiting.simulation}
+                onRun={(code) => run(chats.currentId, waiting.id, waiting.plan, waiting.simulation, code ?? undefined)}
+                onCancel={() => chats.updateMessage(chats.currentId, waiting.id, { cancelled: true, note: t("Cancelled: nothing was changed.") })}
+              />
             )}
             {composerFor(true)}
           </footer>
@@ -1010,9 +1042,6 @@ export default function App() {
             <p className="about-version">
               {t("Version {0} (engine {1})", appVersion, engine?.version ?? t("not started"))}
             </p>
-            <button className="button about-button" onClick={() => setDialog("keys")}>
-              {t("Keyboard shortcuts")}
-            </button>
             <button className="button about-button" onClick={() => openUrl(`https://github.com/${REPOSITORY}/issues`)}>
               {t("Report a problem")}
             </button>

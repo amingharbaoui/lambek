@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronDown, Ellipsis, Info, Keyboard, Link, Pencil, Pin, PinOff, Plug, Plus, RefreshCw, Search, Trash2 } from "lucide-react";
+import { ChevronDown, Ellipsis, Info, Keyboard, Link, Pencil, Pin, PinOff, Plug, Plus, RefreshCw, Search, Settings, Trash2 } from "lucide-react";
 import { notify } from "./Toast.jsx";
-import { chooseLanguage, chosen, LANGUAGES, language, t } from "../i18n.js";
+import { language, t } from "../i18n.js";
 
 const DAY = 86400000;
 const SHOWN = 20;
@@ -45,7 +45,6 @@ export function chatMenuItems(chat, { onUpdate, onRemove, onRename }) {
   ];
 }
 
-const THEMES = { system: "System theme", light: "Light theme", dark: "Dark theme" };
 
 function groupOf(chat) {
   if (chat.pinned) return t("Pinned");
@@ -124,6 +123,8 @@ function ChatItem({ chat, active, onOpen, onMenu, renaming, onRename }) {
   const timer = useRef(null);
   const row = useRef(null);
   const name = chatName(chat);
+  // Lambek is still working on this chat (an answer is being written): a small dot, until the answer is there
+  const working = chat.messages.some((message) => message.busy);
 
   // A card with the name and the date after a short hover
   function hover(on) {
@@ -173,6 +174,9 @@ function ChatItem({ chat, active, onOpen, onMenu, renaming, onRename }) {
       onMouseLeave={() => hover(false)}
     >
       <span className="chat-title">{name}</span>
+      {working && (
+        <span className="chat-working" role="status" aria-label={t("Lambek is working on this chat")} title={t("Lambek is working on this chat")} />
+      )}
       <button
         className="chat-more"
         aria-label={t("More for {0}", name)}
@@ -320,23 +324,16 @@ export default function Sidebar({ onEnter, onLeave, onNew, onTools, toolsActive,
         <div className="sidebar-foot" ref={accountBox}>
           {accountOpen && (
             <div className="menu-list account-menu" role="menu">
-              {["system", "light", "dark"].map((value) => (
-                <button key={value} className="menu-row" role="menuitemradio" aria-checked={account.theme === value} onClick={() => account.onTheme(value)}>
-                  <span className="menu-check">{account.theme === value && <Check size={13} />}</span>
-                  <span>{t(THEMES[value])}</span>
-                </button>
-              ))}
-              <hr />
-              {["system", ...Object.keys(LANGUAGES)].map((value) => (
-                <button key={value} className="menu-row" role="menuitemradio" aria-checked={chosen === value} onClick={() => chosen !== value && chooseLanguage(value)}>
-                  <span className="menu-check">{chosen === value && <Check size={13} />}</span>
-                  <span lang={value === "system" ? undefined : value}>{value === "system" ? t("System language") : LANGUAGES[value]}</span>
-                </button>
-              ))}
+              <button className="menu-row" role="menuitem" onClick={() => (setAccountOpen(false), account.onSettings())}>
+                <Settings size={15} />
+                <span>{t("Settings")}</span>
+                <kbd>{account.settingsKey}</kbd>
+              </button>
               <hr />
               <button className="menu-row" role="menuitem" onClick={() => (setAccountOpen(false), account.onShortcuts())}>
                 <Keyboard size={15} />
                 <span>{t("Keyboard shortcuts")}</span>
+                <kbd>{account.shortcutsKey}</kbd>
               </button>
               <button className="menu-row" role="menuitem" onClick={() => (setAccountOpen(false), account.onUpdates())}>
                 <RefreshCw size={15} />

@@ -41,11 +41,11 @@ function Menu({ label, icon, align, children }) {
   );
 }
 
-// Under the name, a sentence read as Lambek reads every sentence: its types written one letter after the other
+// On the home page, a sentence read as Lambek reads every sentence: its types written one letter after the other
 // until they cancel and leave s, the sentence that holds
 const MARK = "n n^r s o^l o";
 
-// New chat: the name, the composer, and one line of menus
+// New chat: the sentence of Lambek, the composer, and one line of menus
 export default function Home({ incognito, categories, engineError, onExample, onTools, children }) {
   return (
     <section className="home">
@@ -59,7 +59,7 @@ export default function Home({ incognito, categories, engineError, onExample, on
           </div>
         ) : (
           <div className="mark">
-            <h1 className="wordmark">Lambek</h1>
+            <h1 className="visually-hidden">Lambek</h1>
             <div className="mark-proof" aria-hidden="true">
               <ProofLine types={MARK} typing />
             </div>
