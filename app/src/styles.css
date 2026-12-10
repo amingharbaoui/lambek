@@ -2984,3 +2984,55 @@ tr:last-child td {
 .sources .source[data-tip]:focus-visible::after {
   white-space: pre;
 }
+
+/* Connectors: one section for the servers Lambek acts on, one for the MCP tools; each with its title, its words and its
+   bar, as the page had them */
+.connector-section {
+  margin-top: var(--space-6);
+}
+
+.section-head h2 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-read);
+  font-weight: 600;
+}
+
+.server-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-m);
+}
+
+.server-table th {
+  position: static;
+  padding: 0 var(--space-3) var(--space-2) 0;
+  background: none;
+  font-size: var(--text-s);
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.server-table td {
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-2);
+}
+
+.server-table tbody tr:first-child td {
+  border-top: 1px solid var(--line);
+}
+
+.server-table tbody tr:last-child td {
+  border-bottom: 1px solid var(--line);
+}
+
+.server-table td:first-child {
+  color: var(--text);
+}
+
+.server-note {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-m);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}

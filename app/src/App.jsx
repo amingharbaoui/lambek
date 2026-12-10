@@ -15,7 +15,7 @@ import Toast from "./components/Toast.jsx";
 import ChatHeading from "./components/ChatHeading.jsx";
 import Home from "./components/Home.jsx";
 import Composer from "./components/Composer.jsx";
-import Tools from "./components/Tools.jsx";
+import Tools, { preloadConnectors } from "./components/Tools.jsx";
 import { Answer, Request, WaitingRequest } from "./components/Message.jsx";
 import Selection from "./components/Selection.jsx";
 import { language as uiLanguage, t } from "./i18n.js";
@@ -174,6 +174,7 @@ export default function App() {
       .then((ready) => {
         setEngine({ ok: true, version: ready.version, user: ready.user, error: ready.mcpError });
         loadCategories();
+        preloadConnectors();
       })
       .catch((error) => setEngine({ ok: false, error: String(error) }));
 

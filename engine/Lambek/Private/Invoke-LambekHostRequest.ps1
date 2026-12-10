@@ -73,6 +73,35 @@ function Invoke-LambekHostRequest {
                         })
                 }
             }
+            'servers' {
+                # The servers Lambek may work on, from servers.psd1, which the user writes by hand like the MCP config.
+                # A starter file the user can open and fill; every server tested on reload
+                $path = $script:Inventory.Path
+                if ($params.ContainsKey('create') -and $params.create -eq $true -and -not (Test-Path -LiteralPath $path)) {
+                    New-Item -Path (Split-Path -Path $path -Parent) -ItemType Directory -Force | Out-Null
+                    Set-Content -LiteralPath $path -Value (Get-LambekInventoryStarter) -Encoding utf8NoBOM
+                }
+                $servers = @()
+                $problem = $null
+                try { $servers = @(Read-LambekInventory -Path $path) } catch { $problem = $_.Exception.Message }
+                $tests = @{}
+                if ($params.ContainsKey('refresh') -and $params.refresh -eq $true) {
+                    foreach ($server in $servers) { $tests[$server.Name] = Test-LambekServer -Server $server }
+                }
+                $result = [ordered]@{
+                    path    = $path
+                    exists  = (Test-Path -LiteralPath $path -PathType Leaf)
+                    error   = $problem
+                    servers = @($servers | ForEach-Object {
+                            $test = $tests[$_.Name]
+                            [ordered]@{
+                                name = $_.Name; address = $_.Address; port = $_.Port; transport = $_.Transport; system = $_.System
+                                groups = @($_.Groups); roots = @($_.Roots); protected = @($_.Protected)
+                                status = $(if ($test) { $test.Status } else { $null }); message = $(if ($test) { $test.Message } else { $null })
+                            }
+                        })
+                }
+            }
             'settings' {
                 # Whether Lambek may ask Wikidata what its own slice does not hold (a name or an id, never a sentence):
                 # yes, until the user turns it off

@@ -240,5 +240,20 @@
   "Write a message…": "Écrire un message…",
   "Message about step {0}…": "Message sur l'étape {0}…",
   "Send after this answer": "Envoyer après cette réponse",
-  "Send now": "Envoyer maintenant"
+  "Send now": "Envoyer maintenant",
+  "What Lambek can reach besides this machine.": "Ce que Lambek peut joindre en plus de cette machine.",
+  "MCP tools": "Outils MCP",
+  "Servers": "Serveurs",
+  "Windows (WinRM) and Linux (SSH) servers Lambek can act on, with the same preview and approval.": "Les serveurs Windows (WinRM) et Linux (SSH) sur lesquels Lambek peut agir, avec le même aperçu et le même accord.",
+  "Open file": "Ouvrir le fichier",
+  "No servers yet. Add them to the file in the format below, then reload:": "Aucun serveur pour l'instant. Ajoutez-les au fichier dans le format ci-dessous, puis rechargez :",
+  "Ready": "Prêt",
+  "Address": "Adresse",
+  "Groups": "Groupes",
+  "Status": "État",
+  "Not installed": "Non installé",
+  "Error": "Erreur",
+  "Unreachable": "Injoignable",
+  "Not supported yet": "Pas encore pris en charge",
+  "{0}: run once, as administrator, on the server:": "{0} : à lancer une fois, en administrateur, sur le serveur :"
 }
