@@ -237,10 +237,7 @@
   "(it can be restored)": "(récupérable)",
   "(they can be restored)": "(récupérables)",
   "Cancelled: nothing was changed.": "Annulé : rien n'a changé.",
-  "Kept offline on this computer": "Hors ligne imposé sur cet ordinateur",
-  "Looks up Wikidata: only the name of what is asked about is sent, never your message. Click to stay offline.": "Consulte Wikidata : seul le nom de ce qui est demandé est envoyé, jamais votre message. Cliquez pour rester hors ligne.",
-  "Offline. Click to let Lambek look up Wikidata: only the name of what is asked about is sent, never your message.": "Hors ligne. Cliquez pour laisser Lambek consulter Wikidata : seul le nom de ce qui est demandé est envoyé, jamais votre message.",
-  "offline": "hors ligne",
   "in progress": "en cours",
-  "Run": "Exécuter"
+  "Run": "Exécuter",
+  "The last answer read Wikidata: only the name of what was asked about is sent, never your message.": "La dernière réponse a lu Wikidata : seul le nom de ce qui était demandé est envoyé, jamais votre message."
 }

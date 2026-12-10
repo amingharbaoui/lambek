@@ -132,8 +132,7 @@
   gap: 2px;
 }
 
-[data-style="editor"] .status-zoom button,
-[data-style="editor"] .status-online {
+[data-style="editor"] .status-zoom button {
   display: grid;
   place-items: center;
   min-width: 20px;
@@ -147,8 +146,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-[data-style="editor"] .status-zoom button:hover:not(:disabled),
-[data-style="editor"] .status-online:hover:not(:disabled) {
+[data-style="editor"] .status-zoom button:hover:not(:disabled) {
   background: var(--hover);
   color: var(--text);
 }
@@ -985,15 +983,6 @@
   [data-style="editor"] .plan-step-state {
     animation: none;
   }
-}
-
-/* Online: the word says it, the color only follows it */
-[data-style="editor"] .status-online[aria-pressed="true"] {
-  color: var(--text);
-}
-
-[data-style="editor"] .status-online:disabled {
-  cursor: default;
 }
 
 /* What a yes would do, under the answer: links in the words of the action, Cancel beside them; for what cannot be

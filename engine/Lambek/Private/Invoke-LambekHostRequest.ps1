@@ -75,9 +75,9 @@ function Invoke-LambekHostRequest {
             }
             'settings' {
                 # Whether Lambek may ask Wikidata what its own slice does not hold (a name or an id, never a sentence):
-                # no until the user says yes
+                # yes, until the user turns it off
                 if ($params.ContainsKey('online')) { Save-LambekSetting -Name 'Online' -Value ([bool] $params.online) }
-                $result = [ordered]@{ online = [bool] (Get-LambekSetting -Name 'Online' -Default $false); offline = [bool] $env:LAMBEK_OFFLINE }
+                $result = [ordered]@{ online = [bool] (Get-LambekSetting -Name 'Online' -Default $true); offline = [bool] $env:LAMBEK_OFFLINE }
             }
             'packs' {
                 $result = @(Get-LambekPack | ForEach-Object {

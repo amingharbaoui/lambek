@@ -135,8 +135,6 @@ export default function App() {
   const [dragging, setDragging] = useState(false);
   const [selectedStep, setSelectedStep] = useState(null);
   const [graphMessageId, setGraphMessageId] = useState(null);
-  // Whether Lambek may look up Wikidata online: no until the user says yes; null when the engine is kept offline
-  const [online, setOnline] = useState(null);
   const [peek, setPeek] = useState(false);
   const [dialog, setDialog] = useState(null);
   const [update, setUpdate] = useState(null);
@@ -174,9 +172,6 @@ export default function App() {
       .then((ready) => {
         setEngine({ ok: true, version: ready.version, user: ready.user, error: ready.mcpError });
         loadCategories();
-        lambek("settings")
-          .then((settings) => setOnline(settings.offline ? null : settings.online))
-          .catch(() => setOnline(null));
       })
       .catch((error) => setEngine({ ok: false, error: String(error) }));
 
@@ -615,11 +610,6 @@ export default function App() {
     ask(text, files, before);
   }
 
-  async function toggleOnline() {
-    const settings = await lambek("settings", { online: !online });
-    setOnline(settings.offline ? null : settings.online);
-  }
-
   function pickExample(text) {
     setDraft(text);
     setFocusToken((token) => token + 1);
@@ -665,6 +655,8 @@ export default function App() {
     const bytes = chats.current ? new TextEncoder().encode(JSON.stringify(chats.current)).length : 0;
     return bytes < 1024 * 1024 ? t("{0} KB", numbers.format(bytes / 1024)) : t("{0} MB", numbers.format(bytes / (1024 * 1024)));
   }, [chats.current, numbers]);
+  // Whether the last answer read an outside source (Wikidata)
+  const sourced = useMemo(() => Boolean([...messages].reverse().find((message) => message.role === "lambek" && !message.busy)?.plan?.sources?.length), [messages]);
   const spoken = useMemo(() => chats.current?.language ?? messages.map((message) => message.plan?.language).filter(Boolean).at(-1) ?? null, [messages, chats.current]);
 
   // What the status bar reads: how many lines the page has, and where the caret is while one
@@ -872,22 +864,8 @@ export default function App() {
               <span aria-hidden="true">{weight}</span>
               {spoken && <span aria-hidden="true">{spoken}</span>}
               {/* The size of the text of the chat, and of it only: smaller, back to 15 px by a click on it, larger */}
-              {/* Online or not: Lambek asks Wikidata only when the user said yes, and sends a name, never the message */}
-              <button
-                className="status-online"
-                disabled={online === null}
-                aria-pressed={online === true}
-                onClick={toggleOnline}
-                data-tip={
-                  online === null
-                    ? t("Kept offline on this computer")
-                    : online
-                      ? t("Looks up Wikidata: only the name of what is asked about is sent, never your message. Click to stay offline.")
-                      : t("Offline. Click to let Lambek look up Wikidata: only the name of what is asked about is sent, never your message.")
-                }
-              >
-                {online ? "Wikidata" : t("offline")}
-              </button>
+              {/* An outside source, when the last answer used one: Lambek looks it up by itself, and only says so */}
+              {sourced && <span title={t("The last answer read Wikidata: only the name of what was asked about is sent, never your message.")}>Wikidata</span>}
               <span className="status-zoom">
                 <button onClick={() => textBy(-1)} disabled={textSize <= TEXT_SIZES[0]} data-tip={t("Smaller text")} aria-label={t("Smaller text")}>
                   <Minus size={12} />
