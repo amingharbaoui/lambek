@@ -3,7 +3,7 @@ function Start-LambekHost {
     .SYNOPSIS
         Serves Lambek to the desktop app: one JSON request per line on standard input, one JSON response per line on standard output.
     .EXAMPLE
-        Start-LambekHost -PackPath ./dsl/files, ./dsl/code
+        Start-LambekHost -PackPath ./dsl/files, ./dsl/code, ./dsl/audit
     #>
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Starts a read loop and changes nothing by itself.')]
     [CmdletBinding()]

@@ -204,7 +204,8 @@ function Register-LambekPack {
         }
 
         if (-not $action.ContainsKey('Output')) { $action.Output = 'command' }
-        if ($action.Output -notin 'command', 'code', 'mcp') {
+        # (audit: Lambek's own audit log, read by Lambek itself, never by a script)
+        if ($action.Output -notin 'command', 'code', 'mcp', 'audit') {
             throw "Pack '$($data.Name)': action '$($action.Id)' has an unknown output '$($action.Output)'."
         }
 

@@ -644,11 +644,26 @@
   margin: 0;
 }
 
-/* The steps of the proof, opened: one line each, close together */
+/* The steps of the proof, opened: one line each, close together, on the same small sheet as a question of Lambek,
+   far enough under the reading that its arcs stay clear of it; each line writes itself after the one before */
 [data-style="editor"] .process {
-  margin: var(--space-1) 0 var(--space-2);
+  margin: var(--space-3) 0 var(--space-2);
+  border-color: var(--composer-edge);
+  background: var(--surface);
   font-size: var(--code);
   line-height: var(--code-line);
+  animation: none;
+}
+
+[data-style="editor"] .process .stage {
+  animation: decision-write 220ms var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-style="editor"] .process .stage {
+    animation: none;
+  }
 }
 
 [data-style="editor"] .process .stage-title {
@@ -671,9 +686,10 @@
 }
 
 /* A table of results is drawn as the list of servers is: no frame and no band, a small grey header, thin lines between
-   the rows, on the page itself */
+   the rows, on the page itself; like every drawing of an answer, a clear space above it, away from the request; its
+   rows write themselves one after the other */
 [data-style="editor"] .table-wrap {
-  margin: var(--space-1) 0;
+  margin: var(--space-4) 0 var(--space-2);
   border: 0;
   border-radius: 0;
 }
@@ -852,7 +868,7 @@
   box-sizing: border-box;
   width: fit-content;
   max-width: var(--editor-column);
-  margin: var(--space-2) 0;
+  margin: var(--space-4) 0 var(--space-2);
   padding: var(--space-3);
   overflow-x: auto;
   border: 1px solid var(--composer-edge);
@@ -979,6 +995,105 @@
   white-space: nowrap;
 }
 
+/* The audit log drawn by place: on the same sheet as the plan, a lane for each place (its name in the color of the
+   margin), a column for each run with its hour, a mark where it went, the marks of one run joined. Done is a full
+   dot, only simulated an empty one, failed a cross: marks, never colors. The lanes draw first, then the runs one by
+   one, each joining line traced from top to bottom; a run the chain no longer vouches for is grey */
+[data-style="editor"] .audit-lane {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-dasharray: 1;
+}
+
+[data-style="editor"] .audit-join {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+}
+
+[data-style="editor"] .audit-lane.draw,
+[data-style="editor"] .audit-join.draw {
+  animation: plan-draw var(--draw) var(--ease) var(--delay) both;
+}
+
+[data-style="editor"] .audit-marks {
+  animation: plan-show var(--fast) var(--ease) calc(var(--delay) + var(--draw) / 2) both;
+}
+
+[data-style="editor"] .audit-mark.done {
+  fill: var(--code-text);
+}
+
+[data-style="editor"] .audit-mark.simulated {
+  fill: var(--surface);
+  stroke: var(--code-text);
+  stroke-width: 1.5;
+}
+
+[data-style="editor"] .audit-mark.failed {
+  fill: none;
+  stroke: var(--code-text);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+[data-style="editor"] .audit-run.doubt .audit-mark.done {
+  fill: var(--comment);
+}
+
+[data-style="editor"] .audit-run.doubt .audit-mark.simulated,
+[data-style="editor"] .audit-run.doubt .audit-mark.failed,
+[data-style="editor"] .audit-run.doubt .audit-join {
+  stroke: var(--comment);
+}
+
+[data-style="editor"] .audit-place {
+  position: absolute;
+  left: 0;
+  overflow: hidden;
+  color: var(--gutter-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: decision-write 220ms var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+[data-style="editor"] .audit-time {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--comment);
+  font-size: 12px;
+  line-height: 16px;
+  animation: decision-write 220ms var(--ease) var(--delay) both;
+}
+
+[data-style="editor"] .audit-legend {
+  display: flex;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+  color: var(--comment);
+  font-size: 12px;
+}
+
+[data-style="editor"] tr.doubt td {
+  color: var(--comment);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-style="editor"] .audit-lane.draw,
+  [data-style="editor"] .audit-join.draw,
+  [data-style="editor"] .audit-marks,
+  [data-style="editor"] .audit-place,
+  [data-style="editor"] .audit-time {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-style="editor"] .plan-box.draw,
   [data-style="editor"] .plan-arrow.draw path,
@@ -1061,6 +1176,11 @@
   margin-top: var(--space-2);
 }
 
+/* (a question already asked in the chat: the choices start the sheet) */
+[data-style="editor"] .decision.quiet .decision-choices {
+  margin-top: 0;
+}
+
 [data-style="editor"] .decision-choice {
   display: grid;
   grid-template-columns: 22px 1fr;
@@ -1127,14 +1247,36 @@
   outline: none;
 }
 
+/* The keys on the left; Skip, when Lambek can choose alone, on the right as the secondary way out of a step */
+[data-style="editor"] .decision-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: var(--space-2) 0 0;
+}
+
 [data-style="editor"] .decision-keys {
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  margin: var(--space-2) 0 0;
+  margin: 0;
   color: var(--muted);
   font-family: var(--font-ui);
   font-size: var(--text-s);
+}
+
+/* Skip: the app's own button, as Reload in the servers; its key written small inside, without a frame */
+[data-style="editor"] .decision-skip {
+  flex: none;
+  font-family: var(--font-ui);
+}
+
+[data-style="editor"] .decision-skip kbd {
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: var(--text-xs, 11px);
+  font-weight: 400;
 }
 
 [data-style="editor"] .decision-keys span {

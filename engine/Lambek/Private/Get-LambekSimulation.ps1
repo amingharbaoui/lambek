@@ -28,6 +28,9 @@ function Get-LambekSimulation {
         if ($step.Output -eq 'code') {
             $message = 'Generates code only, nothing is changed.'
         }
+        elseif ($step.Output -eq 'audit') {
+            $message = 'Reads the audit log only, nothing is changed.'
+        }
         elseif ($step.Output -eq 'mcp') {
             # MCP tools have no dry run: the simulation shows the exact call and sends nothing
             $call = $step.Script | ConvertFrom-Json -AsHashtable

@@ -153,7 +153,9 @@ Describe 'A plan for servers' {
         Test-Path -LiteralPath (Join-Path $servers['SRV01'].Root 'a.log') | Should -BeFalse
         Test-Path -LiteralPath (Join-Path $servers['SRV01'].Keep 'k.log') | Should -BeTrue
         @(Get-ChildItem -LiteralPath $servers['SRV01'].Trash -Recurse -File).Name | Should -Be 'a.log'
-        Get-Content -LiteralPath $audit -Raw | Should -BeLike '*SRV01: 1 item(s)*'
+        $step = @(Get-LambekAudit -Path $audit | Where-Object Event -EQ 'StepCompleted')
+        $step.Server | Should -Be 'SRV01'
+        $step.Detail | Should -Be '1 item(s)'
     }
 
     It 'runs nothing when the files changed on a server after the yes' {
@@ -204,6 +206,87 @@ Describe 'A plan for servers' {
 
         $plan.ServerScripts['SRV01'][0].Script | Should -BeLike "*$($servers['SRV01'].Trash)*"
         $plan.ServerScripts['SRV01'][0].Script | Should -Not -BeLike "*$((& $module { $script:TrashPath }))*"
+    }
+}
+
+Describe 'One audit log for every server' {
+
+    BeforeEach {
+        $servers = New-Lab
+        # (a server can fail when it runs, after a simulation that went well)
+        $script:DownOnRun = @()
+        Mock -ModuleName Lambek Send-LambekServerRequest {
+            if ($Request.Mode -eq 'Run' -and $script:DownOnRun -contains $Server.Name) { throw "$($Server.Name) cannot be reached." }
+            $env:LAMBEK_ENDPOINT_CONFIG = $script:Lab[$Server.Name].Config
+            try { return (Invoke-LambekEndpoint -Request ($Request | ConvertTo-Json -Depth 8) | ConvertFrom-Json -AsHashtable) }
+            finally { $env:LAMBEK_ENDPOINT_CONFIG = $null }
+        }
+        $audit = Join-Path $TestDrive "audit-$([guid]::NewGuid()).jsonl"
+    }
+
+    It 'writes what each server simulated and ran, with its server, in the one log of this machine' {
+        $plan = New-LambekPlan "delete the .log files in $($servers['SRV01'].Root) on SRV01"
+        $simulation = Invoke-LambekPlan -Plan $plan -Simulate -AuditPath $audit
+        $approval = Approve-LambekPlan -Simulation $simulation -AuditPath $audit
+        Invoke-LambekPlan -Plan $plan -Approval $approval -AuditPath $audit | Out-Null
+        $both = New-LambekPlan "list the files in $($servers['SRV01'].Shared) on SRV01 and SRV02"
+        Invoke-LambekPlan -Plan $both -AuditPath $audit | Out-Null
+
+        $entries = @(Get-LambekAudit -Path $audit -PlanHash $plan.PlanHash)
+        $entries.Event | Should -Be @('Simulated', 'Approved', 'StepCompleted', 'Completed')
+        $entries.Server | Should -Be @('SRV01', '', 'SRV01', '')
+        @(Get-LambekAudit -Path $audit -PlanHash $both.PlanHash | Where-Object Event -EQ 'StepCompleted').Server | Should -Be @('SRV01', 'SRV02')
+        $entries = @(Get-LambekAudit -Path $audit)
+        $entries.Trusted | Should -Not -Contain $false
+        (Test-LambekAudit -Path $audit).IsValid | Should -BeTrue
+    }
+
+    It 'keeps only the entries of a server when asked' {
+        $plan = New-LambekPlan "list the files in $($servers['SRV01'].Shared) on SRV01 and SRV02"
+        Invoke-LambekPlan -Plan $plan -Simulate -AuditPath $audit | Out-Null
+
+        @(Get-LambekAudit -Path $audit -Server SRV02).Server | Should -Be @('SRV02')
+        @(Get-LambekAudit -Path $audit -Server local) | Should -HaveCount 0
+    }
+
+    It 'writes a server that fails while it runs, and the others still say how they went' {
+        $script:DownOnRun = @('SRV02')
+        $plan = New-LambekPlan "list the files in $($servers['SRV01'].Shared) on SRV01 and SRV02"
+        $execution = Invoke-LambekPlan -Plan $plan -AuditPath $audit
+
+        $execution.Status | Should -Be 'Failed'
+        $failed = @(Get-LambekAudit -Path $audit | Where-Object Event -EQ 'ServerFailed')
+        $failed.Server | Should -Be 'SRV02'
+        $failed.Detail | Should -BeLike 'Unreachable*cannot be reached*'
+        (Get-LambekAudit -Path $audit | Where-Object Event -EQ 'StepCompleted').Server | Should -Be 'SRV01'
+        (Test-LambekAudit -Path $audit).IsValid | Should -BeTrue
+    }
+
+    It 'still checks the entries written before the servers came, and says which ones can no longer be trusted' {
+        # An entry as the log wrote them before (no Server), then entries of today after it
+        $old = [ordered]@{ Time = '2026-11-01 10:00:00.000 UTC'; Event = 'Simulated'; PlanHash = 'abc'; Step = 0; Action = ''; Detail = 'Ready'; User = 'amin'; Machine = 'PC'; PreviousHash = '' }
+        $old.Hash = & $module { param($text) Get-LambekHash -Text $text } ($old | ConvertTo-Json -Compress)
+        Set-Content -LiteralPath $audit -Value ($old | ConvertTo-Json -Compress)
+        $plan = New-LambekPlan "list the files in $($servers['SRV01'].Shared) on SRV01"
+        Invoke-LambekPlan -Plan $plan -Simulate -AuditPath $audit | Out-Null
+        (Test-LambekAudit -Path $audit).IsValid | Should -BeTrue
+
+        # A server changed by hand on the second line: that line and the ones after it are no longer trusted
+        $lines = @(Get-Content -LiteralPath $audit)
+        $lines[1] = $lines[1] -replace '"Server":"SRV01"', '"Server":"SRV02"'
+        Set-Content -LiteralPath $audit -Value $lines
+        (Test-LambekAudit -Path $audit).BrokenAt | Should -Be 2
+        (Get-LambekAudit -Path $audit).Trusted | Should -Be @($true, $false)
+    }
+
+    It 'keeps the entries of a time, and the last ones' {
+        $plan = New-LambekPlan "list the files in $($servers['SRV01'].Shared) on SRV01 and SRV02"
+        Invoke-LambekPlan -Plan $plan -Simulate -AuditPath $audit | Out-Null
+        Invoke-LambekPlan -Plan $plan -Simulate -AuditPath $audit | Out-Null
+
+        @(Get-LambekAudit -Path $audit -Last 1).Line | Should -Be 4
+        @(Get-LambekAudit -Path $audit -Since ([datetime]::UtcNow.AddMinutes(1))) | Should -HaveCount 0
+        @(Get-LambekAudit -Path $audit -Since ([datetime]::UtcNow.AddMinutes(-5))) | Should -HaveCount 4
     }
 }
 

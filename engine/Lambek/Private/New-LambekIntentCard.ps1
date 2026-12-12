@@ -301,6 +301,17 @@ function New-LambekIntentCard {
         $freeText = @($best.Action.Parameters | Where-Object { $_.ContainsKey('Free') -and $_.Free -and $parameters.Contains($_.Name) } | ForEach-Object { ConvertTo-LambekNormalizedText -Text ([string] $parameters[$_.Name]) }) -join ' '
         $chosen = @($best.Action.Parameters | Where-Object { $_.ContainsKey('Words') -and $parameters.Contains($_.Name) } | ForEach-Object { $_.Words.Keys })
         $unplaced = @($grammar.Unknown | Select-Object -Unique | Where-Object { $_ -notin $chosen -and " $freeText " -notlike "* $_ *" -and " $freeText " -notlike "* $($_)s *" })
+        # An action that may mean something else when a word is left over ("the nginx log" is not Lambek's own log):
+        # the parameter it names is asked, with its choices, even when the words seemed to give it
+        if ($status -eq 'Ready' -and $unplaced.Count -gt 0 -and $best.Action.ContainsKey('Unsure')) {
+            $unsure = @($best.Action.Parameters | Where-Object { $_.Name -eq $best.Action.Unsure })[0]
+            [void] $parameters.Remove($unsure.Name)
+            $status = 'NeedsInput'
+            $missing = @($missing) + $unsure.Name
+            $text = $unsure.Question['en']
+            if ($unsure.Question.ContainsKey($language)) { $text = $unsure.Question[$language] }
+            $questions.Add($text)
+        }
         if ($status -eq 'Ready' -and $unplaced.Count -gt 0 -and $best.Action.Risk -ne 'low') {
             $status = 'NeedsInput'
             $guess = Get-LambekTypeGuess -Request $request -Grammar $grammar -Keeping

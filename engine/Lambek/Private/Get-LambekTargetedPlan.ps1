@@ -42,6 +42,18 @@ function Get-LambekTargetedPlan {
 
     $plan | Add-Member -NotePropertyName Original -NotePropertyValue $Text -Force
     $ask = $target.Ask
+
+    # Reading the audit log of servers ("show the log of LNX01") is done here, on this machine, where the log is: the
+    # servers named are the ones whose entries are kept, and nothing is sent to them
+    $acting = @($plan.Steps | Where-Object { $_.Action })
+    if (-not $ask -and @($acting | Where-Object { $_.Output -ne 'audit' }).Count -eq 0) {
+        foreach ($step in $acting) {
+            $step.Parameters['Server'] = Get-LambekOneOrMany -Items ([object[]] @($target.Servers.Name))
+            $null = Complete-LambekStep -Step $step
+        }
+        $plan.PlanHash = Get-LambekPlanHash -Steps $plan.Steps -Order $plan.Order
+        return $plan
+    }
     if ($ask) {
         $language = $plan.Steps[0].Language
         $answer = (Get-LambekLexicon -Language $language).Answer

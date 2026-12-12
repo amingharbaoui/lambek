@@ -36,7 +36,19 @@ function Invoke-LambekPlan {
         # Simulation
         if ($Simulate) {
             $simulation = Get-LambekSimulation -Plan $Plan -TimeoutSeconds $TimeoutSeconds
-            Write-LambekAudit -Path $AuditPath -EventName 'Simulated' -PlanHash $Plan.PlanHash -Detail $simulation.Status
+            if ($targets.Count -gt 0 -and $simulation.PSObject.Properties['Servers']) {
+                # What each server said it would do, in the same log, with its server
+                foreach ($server in @($simulation.Servers)) {
+                    # (how many items each step would touch: one step says its count alone)
+                    $counts = @($server.Steps | ForEach-Object { "step $($_.Step): $([int] $_.Count) item(s)" })
+                    if ($counts.Count -eq 1) { $counts = @("$([int] @($server.Steps)[0].Count) item(s)") }
+                    $detail = $(if ($server.Status -eq 'Ready') { $counts -join '; ' } else { "$($server.Status) $($server.Reason)".Trim() })
+                    Write-LambekAudit -Path $AuditPath -EventName 'Simulated' -PlanHash $Plan.PlanHash -Server $server.Name -Detail $detail
+                }
+            }
+            else {
+                Write-LambekAudit -Path $AuditPath -EventName 'Simulated' -PlanHash $Plan.PlanHash -Detail $simulation.Status
+            }
             return $simulation
         }
 
@@ -131,6 +143,14 @@ function Invoke-LambekPlan {
             if ($step.Output -eq 'code') {
                 $results.Add([pscustomobject]@{ Step = $number; Action = $step.Action; Status = 'Completed'; Output = @($step.Script); Error = $null; Count = 0 })
                 Write-LambekAudit -Path $AuditPath -EventName 'StepCompleted' -PlanHash $planHash -Step $number -Action $step.Action -Detail 'code generated'
+                continue
+            }
+
+            if ($step.Output -eq 'audit') {
+                # The audit log is read by Lambek itself, as the script of the step says, from the log this plan writes to
+                $rows = @(Read-LambekAuditStep -Step $step -AuditPath $AuditPath)
+                $results.Add([pscustomobject]@{ Step = $number; Action = $step.Action; Status = 'Completed'; Output = $rows; Error = $null; Count = $rows.Count })
+                Write-LambekAudit -Path $AuditPath -EventName 'StepCompleted' -PlanHash $planHash -Step $number -Action $step.Action -Detail "$($rows.Count) entry(ies) read"
                 continue
             }
 

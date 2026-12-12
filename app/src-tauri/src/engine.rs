@@ -258,8 +258,10 @@ mod tests {
         let module = root.join("engine/Lambek/Lambek.psd1");
         let files = root.join("dsl/files");
         let code = root.join("dsl/code");
+        let packs = root.join("dsl/audit");
         let audit = std::env::temp_dir().join("lambek-rust-test-audit.jsonl");
-        Engine::start(&pwsh(), &module, &[&files, &code], Some(&audit)).expect("engine starts")
+        Engine::start(&pwsh(), &module, &[&files, &code, &packs], Some(&audit))
+            .expect("engine starts")
     }
 
     #[test]
@@ -271,7 +273,7 @@ mod tests {
     fn starts_and_answers_ping() {
         let mut engine = start();
         let packs = engine.ready["packs"].as_array().unwrap();
-        assert_eq!(packs[..2], [json!("files"), json!("code")]);
+        assert_eq!(packs[..3], [json!("files"), json!("code"), json!("audit")]);
         let result = engine.request("ping", json!({})).unwrap();
         assert_eq!(result["name"], "Lambek");
     }

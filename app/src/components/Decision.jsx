@@ -7,7 +7,7 @@ const SHOWN = 4;
 
 // A question of Lambek over the chat box, written as a page is: the question, the lines it would touch, then the
 // choices as numbered lines, the chosen one on a light row. Chosen with the arrows and Enter, with its number, or with a
-// click; Esc cancels. A question that is more than yes or no ends with a free line, to answer otherwise or say more.
+// click; Esc cancels, or skips a question that Lambek can answer itself. A question that is more than yes or no ends with a free line, to answer otherwise or say more.
 // A choice that changes things for good asks, once chosen, for the number of items it would take, typed.
 export function Decision({
   question,
@@ -16,6 +16,9 @@ export function Decision({
   choices,
   free = false,
   code = null,
+  quiet = false,
+  cancel = true,
+  onSkip = null,
   onPick,
   onSay,
   onCancel,
@@ -79,6 +82,10 @@ export function Decision({
     if (key === "ArrowDown" || key === "ArrowUp")
       setChosen((index) => (index + (key === "ArrowDown" ? 1 : count - 1)) % count);
     else if (key === "Enter") choose(chosen);
+    // (a question Lambek needs answered is not cancelled: Esc skips it, and the choice is Lambek's alone; with no
+    // choice of its own, Esc goes to the free line, to explain in one's own words)
+    else if (key === "Escape" && onSkip) onSkip();
+    else if (key === "Escape" && !cancel && free) setChosen(freeIndex);
     else if (key === "Escape") onCancel();
     else if (/^[1-9]$/.test(key) && Number(key) <= count) choose(Number(key) - 1);
     else return;
@@ -86,21 +93,51 @@ export function Decision({
     event.stopPropagation();
   }
 
+  // The keys of a question come to it from anywhere, as typing comes to the chat box: after a click elsewhere, the arrows,
+  // a number, Enter or Esc still answer it, and a letter starts writing on its free line. Never in another field, a
+  // menu or a dialog, and Enter is left to a button that has the focus
+  const keys = useRef(onKey);
+  keys.current = onKey;
+  useEffect(() => {
+    function onAway(event) {
+      const here = document.activeElement;
+      if (panel.current?.contains(here)) return;
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
+      if (here && (here.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(here.tagName))) return;
+      if (here?.closest?.("[role=menu], [role=dialog]")) return;
+      const key = event.key;
+      if (key === "Enter" && here && ["BUTTON", "A"].includes(here.tagName)) return;
+      if (["ArrowUp", "ArrowDown", "Enter", "Escape"].includes(key) || /^[1-9]$/.test(key)) {
+        panel.current?.focus();
+        keys.current(event);
+      } else if (free && key.length === 1) {
+        // (the letter itself lands on the free line, which has the focus now)
+        setChosen(freeIndex);
+        freeField.current?.focus();
+      }
+    }
+    window.addEventListener("keydown", onAway, true);
+    return () => window.removeEventListener("keydown", onAway, true);
+  }, [free, freeIndex]);
+
   const right = code && typed.trim().toUpperCase() === code;
 
   return (
     <div
-      className="decision"
+      className={`decision ${quiet ? "quiet" : ""}`}
       ref={panel}
       tabIndex={-1}
       onKeyDown={onKey}
       role="group"
       aria-label={question}
     >
-      <p className="decision-question" style={{ "--i": 0 }}>
-        {question}
-        {note && <span className="decision-note"> {note}</span>}
-      </p>
+      {/* (a question already asked in the chat is not asked again here: only its choices are) */}
+      {!quiet && (
+        <p className="decision-question" style={{ "--i": 0 }}>
+          {question}
+          {note && <span className="decision-note"> {note}</span>}
+        </p>
+      )}
       {lines.length > 0 && (
         <ul className="decision-lines" style={{ "--i": 1 }}>
           {lines.slice(0, SHOWN).map((line, index) => (
@@ -174,17 +211,31 @@ export function Decision({
           />
         </div>
       )}
-      <p className="decision-keys" aria-hidden="true" style={{ "--i": shown + count }}>
-        <kbd className="keycap">↑</kbd>
-        <kbd className="keycap">↓</kbd>
-        <span>{t("choose")}</span>
-        <kbd className="keycap">
-          <PiArrowElbowDownLeftBold size={11} />
-        </kbd>
-        <span>{t("confirm")}</span>
-        <kbd className="keycap">Esc</kbd>
-        <span>{t("cancel")}</span>
-      </p>
+      <div className="decision-foot" style={{ "--i": shown + count }}>
+        <p className="decision-keys" aria-hidden="true">
+          <kbd className="keycap">↑</kbd>
+          <kbd className="keycap">↓</kbd>
+          <span>{t("choose")}</span>
+          <kbd className="keycap">
+            <PiArrowElbowDownLeftBold size={11} />
+          </kbd>
+          <span>{t("confirm")}</span>
+          {cancel && !onSkip && (
+            <>
+              <kbd className="keycap">Esc</kbd>
+              <span>{t("cancel")}</span>
+            </>
+          )}
+        </p>
+        {/* (skipped, the choice is Lambek's alone: it takes its own, and says which. A real button, the app's own, so that
+            one who knows no keys sees the way out; its key written small inside, for the others) */}
+        {onSkip && (
+          <button type="button" className="button decision-skip" onClick={onSkip}>
+            {t("Skip")}
+            <kbd aria-hidden="true">Esc</kbd>
+          </button>
+        )}
+      </div>
     </div>
   );
 }

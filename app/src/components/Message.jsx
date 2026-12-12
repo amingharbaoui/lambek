@@ -405,6 +405,7 @@ export function Answer({ message, before = null, onSelectStep }) {
         </button>
       )}
       {actionsAt === "top" && actions}
+      {message.chose && <p className="note">{t("Lambek chose: {0}", message.chose)}</p>}
       {text && <AnswerText text={text} said={plan?.language} after={actions} />}
       {!busy && plan?.sources?.length > 0 && <Sources sources={plan.sources} read={plan.read} />}
       {message.error && (

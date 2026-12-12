@@ -1,0 +1,274 @@
+{
+  "Name": "audit",
+  "Version": "0.1.0",
+  "Description": "The audit log: what Lambek did, on this machine and on each server.",
+  "Types": {
+    "j": {
+      "en": "Which log?",
+      "fr": "Quel journal ?"
+    }
+  },
+  "Entities": [],
+  "Words": {
+    "*": {
+      "_number_": [
+        "j j^l"
+      ]
+    },
+    "en": {
+      "show": [
+        "s j^l"
+      ],
+      "list": [
+        "s j^l"
+      ],
+      "display": [
+        "s j^l"
+      ],
+      "log": [
+        "j"
+      ],
+      "audit": [
+        "j",
+        "j j^l"
+      ],
+      "journal": [
+        "j"
+      ],
+      "history": [
+        "j"
+      ],
+      "entries": [
+        "j",
+        "j j^l"
+      ],
+      "entry": [
+        "j",
+        "j j^l"
+      ],
+      "since": [
+        "j^r j t^l"
+      ],
+      "last": [
+        "j j^l"
+      ]
+    },
+    "fr": {
+      "afficher": [
+        "s j^l"
+      ],
+      "lister": [
+        "s j^l"
+      ],
+      "journal": [
+        "j"
+      ],
+      "audit": [
+        "j",
+        "j^r j"
+      ],
+      "historique": [
+        "j"
+      ],
+      "entree": [
+        "j",
+        "j j^l"
+      ],
+      "ligne": [
+        "j",
+        "j j^l"
+      ],
+      "depuis": [
+        "j^r j t^l"
+      ],
+      "dernier": [
+        "j j^l",
+        "j^r j"
+      ]
+    }
+  },
+  "BaseForms": {
+    "en": {
+      "showed": "show",
+      "shows": "show",
+      "logs": "log",
+      "audits": "audit",
+      "lists": "list"
+    },
+    "fr": {
+      "journaux": "journal",
+      "entrees": "entree",
+      "lignes": "ligne",
+      "derniers": "dernier",
+      "dernieres": "dernier",
+      "derniere": "dernier"
+    }
+  },
+  "Gloss": {
+    "fr": {
+      "afficher": "show",
+      "lister": "list",
+      "journal": "log",
+      "audit": "audit",
+      "historique": "history",
+      "entree": "entry",
+      "ligne": "entry",
+      "dernier": "last",
+      "depuis": "since"
+    }
+  },
+  "Commands": [
+    "Get-LambekAudit",
+    "Select-Object",
+    "Get-Date"
+  ],
+  "Category": {
+    "en": {
+      "Title": "Audit log",
+      "Summary": "What Lambek did, on this machine and on each server, checked by its chain of hashes.",
+      "Examples": [
+        "show the audit log",
+        "show the audit log of LNX01",
+        "show the last 10 entries of the audit log"
+      ]
+    },
+    "fr": {
+      "Title": "Journal d'audit",
+      "Summary": "Ce que Lambek a fait, sur cette machine et sur chaque serveur, vérifié par sa chaîne de hachages.",
+      "Examples": [
+        "affiche le journal d'audit",
+        "affiche le journal d'audit de LNX01",
+        "affiche les 10 dernières lignes du journal d'audit"
+      ]
+    }
+  },
+  "Actions": [
+    {
+      "Id": "audit.show",
+      "Risk": "low",
+      "Title": {
+        "en": "Show the audit log",
+        "fr": "Afficher le journal d'audit"
+      },
+      "Verbs": [
+        "show",
+        "list",
+        "display",
+        "afficher",
+        "lister"
+      ],
+      "Examples": {
+        "en": [
+          "show the audit log",
+          "show your log",
+          "show your audit log",
+          "show the last entries of the audit log"
+        ],
+        "fr": [
+          "afficher le journal d'audit",
+          "afficher ton journal",
+          "afficher le journal de Lambek",
+          "afficher les dernieres lignes du journal d'audit"
+        ]
+      },
+      "Parameters": [
+        {
+          "Name": "Log",
+          "Required": true,
+          "Words": {
+            "audit": "lambek",
+            "lambek": "lambek",
+            "ton": "lambek",
+            "tes": "lambek",
+            "votre": "lambek",
+            "vos": "lambek",
+            "your": "lambek"
+          },
+          "Question": {
+            "en": "Which log?",
+            "fr": "Quel journal ?"
+          },
+          "Choices": [
+            {
+              "Value": "lambek",
+              "Label": {
+                "en": "Lambek's audit log",
+                "fr": "Le journal d'audit de Lambek"
+              },
+              "Default": true
+            },
+            {
+              "Say": {
+                "en": "list the .log files in ",
+                "fr": "liste les fichiers .log dans "
+              },
+              "Label": {
+                "en": "Log files in a folder…",
+                "fr": "Des fichiers de log, dans un dossier…"
+              }
+            }
+          ]
+        },
+        {
+          "Name": "Server",
+          "Words": {
+            "local": "local",
+            "locale": "local",
+            "locaux": "local"
+          },
+          "Many": true
+        },
+        {
+          "Name": "NewerThan",
+          "Entities": [
+            "duration"
+          ],
+          "After": [
+            "since",
+            "last",
+            "depuis",
+            "derniers",
+            "dernieres"
+          ]
+        },
+        {
+          "Name": "Count",
+          "Entities": [
+            "number"
+          ]
+        }
+      ],
+      "Output": "audit",
+      "Reads": [],
+      "Writes": [],
+      "Template": [
+        "?Server ?NewerThan $items = Get-LambekAudit -Server {{Server}} -Since ((Get-Date) - {{NewerThan}})",
+        "?Server !NewerThan $items = Get-LambekAudit -Server {{Server}}",
+        "!Server ?NewerThan $items = Get-LambekAudit -Since ((Get-Date) - {{NewerThan}})",
+        "!Server !NewerThan $items = Get-LambekAudit",
+        "?Count $items = $items | Select-Object -Last {{Count}}",
+        "!Count $items = $items | Select-Object -Last 20",
+        "$items | Select-Object Time, Server, Event, Step, Action, Detail, Trusted"
+      ],
+      "Say": {
+        "en": [
+          "show",
+          "?Count the last {Count} entries of",
+          "!Count",
+          "the audit log",
+          "?Server of {Server}",
+          "?NewerThan from the last {NewerThan}"
+        ],
+        "fr": [
+          "afficher",
+          "?Count les {Count} dernières lignes du",
+          "!Count le",
+          "journal d'audit",
+          "?Server de {Server}",
+          "?NewerThan des derniers {NewerThan}"
+        ]
+      },
+      "Unsure": "Log"
+    }
+  ]
+}

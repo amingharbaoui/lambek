@@ -1,4 +1,5 @@
 import CodeBlock from "./CodeBlock.jsx";
+import AuditTimeline from "./AuditTimeline.jsx";
 import { language, t } from "../i18n.js";
 
 const SHOWN_ROWS = 89;
@@ -43,7 +44,7 @@ function ResultTable({ rows, total }) {
           </thead>
           <tbody>
             {rows.slice(0, SHOWN_ROWS).map((row, index) => (
-              <tr key={index}>
+              <tr key={index} className="row-write" style={{ "--i": Math.min(index, 24) }}>
                 {columns.map((key) => (
                   <td key={key} className={typeof row[key] === "number" ? "number" : ""}>
                     {readable(key, row[key])}
@@ -63,6 +64,76 @@ function ResultTable({ rows, total }) {
   );
 }
 
+// What each entry of the audit log says, in the words of the app: the step it was, and how it went
+function eventOf(row) {
+  const words = {
+    Simulated: t("Simulated"),
+    Approved: t("Approved"),
+    Refused: t("Refused"),
+    StepCompleted: t("Step {0} done", row.Step),
+    StepFailed: t("Step {0} failed", row.Step),
+    ServerFailed: t("Server failed"),
+    Completed: t("Finished"),
+    Failed: t("Failed"),
+  };
+  return words[row.Event] ?? row.Event;
+}
+
+// The details the engine writes ("2 item(s), checked", "risk high"), said in the language of the app; any other as it is
+function detailOf(text) {
+  if (!text) return "";
+  const items = /^(\d+) item\(s\)(, checked)?$/.exec(text);
+  if (items) {
+    const one = Number(items[1]) === 1;
+    if (items[2]) return t(one ? "{0} item, checked" : "{0} items, checked", items[1]);
+    return t(one ? "{0} item" : "{0} items", items[1]);
+  }
+  const read = /^(\d+) entry\(ies\) read$/.exec(text);
+  if (read) return t(Number(read[1]) === 1 ? "{0} line read" : "{0} lines read", read[1]);
+  const risk = /^risk (low|medium|high)$/.exec(text);
+  if (risk) return t(`${risk[1]} risk`);
+  // How each server or the plan ended ("LNX01 Completed, WIN01 Unreachable", "Ready"); what a server said stays as it said it
+  const states = { Ready: t("ready"), Completed: t("finished"), Failed: t("failed"), Unreachable: t("unreachable"), Refused: t("refused"), Skipped: t("skipped") };
+  const said = /^(Failed|Unreachable|Refused|Skipped) (.+)$/.exec(text);
+  if (said) return t("{0}: {1}", states[said[1]], said[2]);
+  return text.replace(/\b(Ready|Completed|Failed|Unreachable|Refused|Skipped)\b/g, (word) => states[word]);
+}
+
+// The lines of the audit log: when, where, what, and what came of it; a line the chain no longer vouches for is grey
+function AuditTable({ rows }) {
+  const doubt = rows.some((row) => !row.Trusted);
+  return (
+    <>
+      <AuditTimeline rows={rows} />
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{t("Time")}</th>
+              <th scope="col">{t("Server")}</th>
+              <th scope="col">{t("Event")}</th>
+              <th scope="col">{t("Action")}</th>
+              <th scope="col">{t("Detail")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row, index) => (
+              <tr key={index} className={`row-write ${row.Trusted ? "" : "doubt"}`} style={{ "--i": Math.min(index, 24) }}>
+                <td>{readable("Time", row.Time)}</td>
+                <td>{row.Server || t("this machine")}</td>
+                <td>{eventOf(row)}</td>
+                <td>{row.Action}</td>
+                <td>{detailOf(row.Detail)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {doubt && <p className="table-note">{t("The log was changed outside Lambek: the grey lines can no longer be trusted.")}</p>}
+    </>
+  );
+}
+
 // What a plan produced: code to copy, rows it read, or the items it will change
 export default function PlanActions({ message }) {
   const { plan, execution } = message;
@@ -74,9 +145,10 @@ export default function PlanActions({ message }) {
   }
 
   if (execution) {
-    return execution.steps.map((step) =>
-      step.output.length > 0 && typeof step.output[0] === "object" ? <ResultTable key={step.step} rows={step.output} total={step.total} /> : null,
-    );
+    return execution.steps.map((step) => {
+      if (step.action === "audit.show") return step.output.length > 0 ? <AuditTable key={step.step} rows={step.output} /> : null;
+      return step.output.length > 0 && typeof step.output[0] === "object" ? <ResultTable key={step.step} rows={step.output} total={step.total} /> : null;
+    });
   }
 
   // The files a change would touch are listed with the stages, under the arrow

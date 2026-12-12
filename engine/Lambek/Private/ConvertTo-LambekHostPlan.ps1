@@ -41,6 +41,27 @@ function ConvertTo-LambekHostPlan {
                 })
         }
 
+        # What Lambek offers to answer its question, when the value it asks for is one of a few known ones ("Which log?":
+        # its own audit log, or log files in a folder): a value set as it is, or a sentence said in its place; one of
+        # them may be the one it takes when the person says it does not matter
+        $offers = @()
+        if ($step.Action -and $step.Status -eq 'NeedsInput') {
+            $offers = @(foreach ($parameter in $action.Parameters) {
+                    if (-not $parameter.ContainsKey('Choices') -or $step.Parameters.Contains($parameter.Name)) { continue }
+                    foreach ($choice in $parameter.Choices) {
+                        $label = $choice.Label['en']
+                        if ($choice.Label.ContainsKey($step.Language)) { $label = $choice.Label[$step.Language] }
+                        $say = $null
+                        if ($choice.ContainsKey('Say')) {
+                            $say = $choice.Say['en']
+                            if ($choice.Say.ContainsKey($step.Language)) { $say = $choice.Say[$step.Language] }
+                        }
+                        # (the one Lambek takes when told it does not matter)
+                        [ordered]@{ name = $parameter.Name; label = $label; value = $choice['Value']; say = $say; default = [bool] $choice['Default'] }
+                    }
+                })
+        }
+
         $violations = @()
         if ($step.Check) {
             $violations = @($step.Check.Violations | ForEach-Object { [ordered]@{ rule = $_.Rule; line = $_.Line; text = $_.Text } })
@@ -75,6 +96,7 @@ function ConvertTo-LambekHostPlan {
             exact      = $exact
             schema     = $schema
             questions  = @($step.Questions)
+            offers     = $offers
             output     = $step.Output
             script     = $step.Script
             safe       = ($null -ne $step.Check -and $step.Check.IsValid)

@@ -17,7 +17,7 @@ import Home from "./components/Home.jsx";
 import Composer from "./components/Composer.jsx";
 import Tools, { preloadConnectors } from "./components/Tools.jsx";
 import Settings from "./components/Settings.jsx";
-import Decision from "./components/Decision.jsx";
+import Decision, { Decision as Choice } from "./components/Decision.jsx";
 import { Answer, Request, WaitingRequest } from "./components/Message.jsx";
 import Selection from "./components/Selection.jsx";
 import { language as uiLanguage, t } from "./i18n.js";
@@ -587,6 +587,36 @@ export default function App() {
     return message;
   }, [messages]);
 
+  // The last answer that asks a question with known answers ("Which log?"): Lambek offers them over the chat box
+  const choosing = useMemo(() => {
+    const message = messages.at(-1);
+    if (message?.role !== "lambek" || message.busy || message.dismissed || message.plan?.status !== "NeedsInput") return null;
+    const step = message.plan.steps.find((item) => item.offers?.length > 0);
+    return step ? { message, step } : null;
+  }, [messages]);
+
+  // A choice picked: the value set in the plan as it is, or the start of the sentence it stands for put in the chat
+  // box, to be finished ("list the .log files in " and the folder); the chat keeps what was picked, as if written
+  // Skipped, the choice is Lambek's alone: the chat keeps "Skip" as what was said, and the answer says what Lambek chose
+  async function pick({ message, step }, offer, skipped = false) {
+    chats.updateMessage(chats.currentId, message.id, { dismissed: true });
+    if (offer.say) {
+      setDraft(offer.say);
+      setFocusToken((token) => token + 1);
+      return;
+    }
+    const said = skipped ? t("Skip") : offer.label;
+    const { chatId } = chats.addMessage({ role: "user", text: said });
+    const { messageId } = chats.addMessage({ role: "lambek", request: said, chose: skipped ? offer.label : null }, chatId);
+    const result = await work(chatId, messageId, t("Reading your reply"), () => lambek("edit", { id: message.plan.id, step: step.step, name: offer.name, value: offer.value }), (result, _message, ms) => ({
+      kind: "edit",
+      plan: result,
+      title: message.title,
+      elapsed: ms,
+    }));
+    if (result?.status === "Ready") proceed(chatId, messageId, result);
+  }
+
   // From the composer, or an edited request that takes the place of the old one:
   // then only the messages before it count
   async function ask(text, sentFiles = null, before = null) {
@@ -1014,6 +1044,27 @@ export default function App() {
               </button>
             )}
             {/* A question of Lambek waits over the chat box: what a yes would do, and the choices */}
+            {view === "chat" && choosing && !waiting && !busy && (
+              <Choice
+                key={choosing.message.id}
+                question={choosing.step.questions[0] ?? choosing.message.plan.questions?.[0]}
+                choices={choosing.step.offers.map((offer) => offer.label)}
+                free
+                quiet
+                cancel={false}
+                onSkip={
+                  choosing.step.offers.some((offer) => offer.default)
+                    ? () => pick(choosing, choosing.step.offers.find((offer) => offer.default), true)
+                    : null
+                }
+                onPick={(index) => pick(choosing, choosing.step.offers[index])}
+                onSay={(text) => {
+                  chats.updateMessage(chats.currentId, choosing.message.id, { dismissed: true });
+                  ask(text);
+                }}
+                onCancel={() => chats.updateMessage(chats.currentId, choosing.message.id, { dismissed: true })}
+              />
+            )}
             {view === "chat" && waiting && !busy && (
               <Decision
                 key={waiting.id}

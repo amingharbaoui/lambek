@@ -97,6 +97,7 @@ if ($Task -eq 'Benchmark') {
     Import-Module (Join-Path $engine 'Lambek/Lambek.psd1') -Force
     Import-LambekPack -Path (Join-Path $PSScriptRoot 'dsl/files') | Out-Null
     Import-LambekPack -Path (Join-Path $PSScriptRoot 'dsl/code') | Out-Null
+    Import-LambekPack -Path (Join-Path $PSScriptRoot 'dsl/audit') | Out-Null
 
     $path = Join-Path $PSScriptRoot 'bench/requests.json'
     foreach ($split in 'calibration', 'test', 'hard') {
@@ -188,6 +189,7 @@ if ($Task -eq 'Benchmark') {
         Import-Module (Join-Path $Engine 'Lambek/Lambek.psd1') -Force
         Import-LambekPack -Path (Join-Path $Root 'dsl/files') | Out-Null
         Import-LambekPack -Path (Join-Path $Root 'dsl/code') | Out-Null
+        Import-LambekPack -Path (Join-Path $Root 'dsl/audit') | Out-Null
         # (warmed as the session above was, by the requests first: the times are compared with those above)
         Invoke-LambekBenchmark -Path (Join-Path $Root 'bench/requests.json') -Split calibration | Out-Null
         foreach ($split in 'calibration', 'test', 'fresh') {
@@ -288,6 +290,7 @@ if ($Task -eq 'Fingerprint') {
     Import-Module (Join-Path $engine 'Lambek/Lambek.psd1') -Force
     Import-LambekPack -Path (Join-Path $PSScriptRoot 'dsl/files') | Out-Null
     Import-LambekPack -Path (Join-Path $PSScriptRoot 'dsl/code') | Out-Null
+    Import-LambekPack -Path (Join-Path $PSScriptRoot 'dsl/audit') | Out-Null
 
     $invariant = [cultureinfo]::InvariantCulture
     $cases = (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'bench/requests.json') -Raw | ConvertFrom-Json).Cases

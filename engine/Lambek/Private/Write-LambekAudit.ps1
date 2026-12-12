@@ -1,11 +1,14 @@
 function Write-LambekAudit {
+    # One entry of the audit log, on this machine, for this machine and for every server: when, what, which plan, which
+    # step, on which server (empty for this machine), what came of it, who and from where. Each entry holds the hash of
+    # the one before it, so a line changed or taken out breaks the chain (Test-LambekAudit)
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)]
         [string] $Path,
 
         [Parameter(Mandatory)]
-        [ValidateSet('Simulated', 'Approved', 'Refused', 'StepCompleted', 'StepFailed', 'Completed', 'Failed')]
+        [ValidateSet('Simulated', 'Approved', 'Refused', 'StepCompleted', 'StepFailed', 'ServerFailed', 'Completed', 'Failed')]
         [string] $EventName,
 
         [string] $PlanHash = '',
@@ -13,6 +16,9 @@ function Write-LambekAudit {
         [int] $Step = 0,
 
         [string] $Action = '',
+
+        # The server of the inventory it happened on; empty for this machine
+        [string] $Server = '',
 
         [string] $Detail = ''
     )
@@ -39,6 +45,7 @@ function Write-LambekAudit {
         PlanHash     = $PlanHash
         Step         = $Step
         Action       = $Action
+        Server       = $Server
         Detail       = $Detail
         User         = [Environment]::UserName
         Machine      = [Environment]::MachineName

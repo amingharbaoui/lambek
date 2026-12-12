@@ -24,6 +24,7 @@
         'Find-LambekRenameRule'
         'Find-LambekWord'
         'Get-LambekAdaptation'
+        'Get-LambekAudit'
         'Get-LambekMcpServer'
         'Get-LambekMemory'
         'Get-LambekPack'

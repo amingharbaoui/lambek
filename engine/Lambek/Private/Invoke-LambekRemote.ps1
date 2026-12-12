@@ -160,14 +160,15 @@ function Invoke-LambekRemoteRun {
     $expected = @{}
     foreach ($server in $fresh.Servers) { $expected[$server.Name] = $server.Fingerprint }
     $servers = @(Get-LambekServerAnswer -Plan $Plan -Mode Run -Expected $expected -TimeoutSeconds $TimeoutSeconds -StopOnFailure:($Plan.Risk -eq 'high'))
+    # Each server's steps in the one audit log of this machine, with the server they ran on
     foreach ($server in $servers) {
         foreach ($answer in $server.Steps) {
             $eventName = $(if ($answer.Status -eq 'Completed') { 'StepCompleted' } else { 'StepFailed' })
-            $detail = "$($server.Name): $($answer.Count) item(s)"
-            if ($answer.Error) { $detail = "$($server.Name): $($answer.Error)" }
-            Write-LambekAudit -Path $AuditPath -EventName $eventName -PlanHash $PlanHash -Step ([int] $answer.Step) -Action $Plan.Steps[[int] $answer.Step - 1].Action -Detail $detail
+            $detail = "$($answer.Count) item(s)"
+            if ($answer.Error) { $detail = [string] $answer.Error }
+            Write-LambekAudit -Path $AuditPath -EventName $eventName -PlanHash $PlanHash -Step ([int] $answer.Step) -Action $Plan.Steps[[int] $answer.Step - 1].Action -Server $server.Name -Detail $detail
         }
-        if ($server.Status -notin 'Completed') { Write-LambekAudit -Path $AuditPath -EventName 'ServerFailed' -PlanHash $PlanHash -Detail "$($server.Name): $($server.Status) $($server.Reason)" }
+        if ($server.Status -notin 'Completed') { Write-LambekAudit -Path $AuditPath -EventName 'ServerFailed' -PlanHash $PlanHash -Server $server.Name -Detail "$($server.Status) $($server.Reason)".Trim() }
     }
 
     $results = @(foreach ($number in $Plan.Order) {
