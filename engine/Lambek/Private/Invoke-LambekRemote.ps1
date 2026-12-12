@@ -156,7 +156,7 @@ function Receive-LambekServerRequest {
                 $said = ($Handle.Errors.GetAwaiter().GetResult() -split "`r?`n" | Where-Object { $_.Trim() }) -join ' '
                 throw "$($name): $(if ($said) { $said } else { 'no answer' })"
             }
-            return ($lines[-1] | ConvertFrom-Json -AsHashtable)
+            return (ConvertFrom-LambekServerAnswer -Name $name -Text $lines[-1])
         }
         finally {
             $process.Dispose()
@@ -175,12 +175,35 @@ function Receive-LambekServerRequest {
         $output = @($shell.EndInvoke($Handle.Pending))
         if ($shell.Streams.Error.Count -gt 0) { throw $shell.Streams.Error[0].ToString() }
         if ($output.Count -eq 0) { throw "$name gave no answer." }
-        return ([string] $output[-1] | ConvertFrom-Json -AsHashtable)
+        return (ConvertFrom-LambekServerAnswer -Name $name -Text ([string] $output[-1]))
     }
     finally {
         $shell.Dispose()
         Remove-PSSession -Session $Handle.Session
     }
+}
+
+function ConvertFrom-LambekServerAnswer {
+    # The answer of a server's endpoint, read from its JSON. Anything else (a page of a proxy, a message of the
+    # system, half an answer) is never taken for one, and is said in words a person can act on
+    [CmdletBinding()]
+    [OutputType([hashtable])]
+    param(
+        [Parameter(Mandatory)]
+        [string] $Name,
+
+        [Parameter(Mandatory)]
+        [AllowEmptyString()]
+        [string] $Text
+    )
+
+    $answer = $null
+    try { $answer = $Text | ConvertFrom-Json -AsHashtable -ErrorAction Stop }
+    catch { $answer = $null }
+    if ($answer -isnot [hashtable] -or -not $answer.ContainsKey('Status')) {
+        throw "$Name answered, but not as the Lambek endpoint does: is the endpoint installed there?"
+    }
+    return $answer
 }
 
 function Get-LambekRemoteSimulation {
