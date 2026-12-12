@@ -110,12 +110,12 @@ function describe(row, message) {
 }
 
 // One stage: its sentence lights up under the pointer, and the arrow opens what it did
-function Stage({ item }) {
+function Stage({ item, index }) {
   const [open, setOpen] = useState(false);
   const more = Boolean(item.code) || (item.lines ?? []).length > 0;
 
   return (
-    <li className={`stage ${item.failed ? "failed" : ""} ${more ? "more" : ""} ${open ? "open" : ""}`}>
+    <li className={`stage ${item.failed ? "failed" : ""} ${more ? "more" : ""} ${open ? "open" : ""}`} style={{ "--i": index }}>
       {more ? (
         <button className="stage-title" onClick={() => setOpen(!open)} aria-expanded={open}>
           {item.title}
@@ -154,7 +154,7 @@ function Process({ items }) {
   return (
     <ol className="process">
       {items.map((item, index) => (
-        <Stage key={index} item={item} />
+        <Stage key={index} item={item} index={index} />
       ))}
     </ol>
   );

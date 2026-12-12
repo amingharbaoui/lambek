@@ -2296,27 +2296,6 @@ tr:last-child td {
   flex: 1;
 }
 
-.focus-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  height: 26px;
-  padding: 0 var(--space-1) 0 var(--space-2);
-  border-radius: var(--radius-s);
-  background: var(--hover);
-  font-size: var(--text-s);
-  color: var(--text-2);
-}
-
-.focus-chip button {
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-}
-
 .send {
   display: grid;
   place-items: center;
@@ -2995,6 +2974,53 @@ tr:last-child td {
 
 .server-table td:first-child {
   color: var(--text);
+}
+
+.audit-table {
+  margin-top: var(--space-4);
+}
+
+.audit-table td {
+  transition: color var(--normal) var(--ease);
+}
+
+.audit-table tr.doubt td,
+.audit-table tr.doubt td:first-child {
+  color: var(--muted);
+}
+
+/* Every table writes itself as a question of Lambek does: each new row from left to right after the one before, a cell
+   written again when what it says changes (a status after Reload); a row that goes away is wiped out the other way
+   first. Rows already there stay still */
+tr.row-write {
+  animation: decision-write 220ms var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+td.cell-write {
+  animation: decision-write 220ms var(--ease) both;
+}
+
+.row-erase {
+  animation: row-erase 160ms var(--ease) both;
+}
+
+@keyframes row-erase {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  tr.row-write,
+  td.cell-write,
+  .row-erase {
+    animation: none;
+  }
 }
 
 .server-note {

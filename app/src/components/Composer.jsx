@@ -17,8 +17,12 @@ export default function Composer({ text, onText, busy, onStop, attachments, onAt
     element.style.height = `${Math.min(element.scrollHeight, 233)}px`;
   }, [text]);
 
+  // (the cursor at the end, after a text set from outside: "list the .log files in " waits for its folder)
   useEffect(() => {
-    field.current?.focus();
+    const element = field.current;
+    if (!element) return;
+    element.focus();
+    element.setSelectionRange(element.value.length, element.value.length);
   }, [focus, focusToken]);
 
   // (while Lambek works, what is sent waits its turn)
@@ -27,15 +31,6 @@ export default function Composer({ text, onText, busy, onStop, attachments, onAt
   function send() {
     if (canSend) onSend(text);
   }
-
-  const focusChip = focus && (
-    <span className="focus-chip" title={t("Your next message is about this step")}>
-      {t("step")} {focus.step} · {focus.action}
-      <button onClick={onClearFocus} aria-label={t("Clear step")}>
-        <X size={11} />
-      </button>
-    </span>
-  );
 
   // Send: an arrow while empty; once there is something to send, the return that sends it. While Lambek works, Stop,
   // until something is written: then it is sent after the current answer
@@ -58,6 +53,13 @@ export default function Composer({ text, onText, busy, onStop, attachments, onAt
       aria-label={t("Request")}
       onChange={(event) => onText(event.target.value)}
       onKeyDown={(event) => {
+        // (a message about one step says so in the field itself; Esc lets the step go, when Lambek is not working)
+        if (event.key === "Escape" && focus && !busy) {
+          event.preventDefault();
+          event.stopPropagation();
+          onClearFocus?.();
+          return;
+        }
         if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
           event.preventDefault();
           // (Ctrl+Enter while Lambek works: what waits, and what is written, at once, before what it is doing)
@@ -104,7 +106,6 @@ export default function Composer({ text, onText, busy, onStop, attachments, onAt
       {!compact && (
         <div className="composer-bar">
           <PlusMenu onAttach={onAttach} onInsert={onInsert} onTools={onTools} />
-          {focusChip}
           <span className="spacer" />
           {action}
         </div>
@@ -120,7 +121,6 @@ export default function Composer({ text, onText, busy, onStop, attachments, onAt
       {box}
       <div className="composer-foot">
         <PlusMenu onAttach={onAttach} onInsert={onInsert} onTools={onTools} />
-        {focusChip}
         <Disclaimer />
       </div>
     </div>

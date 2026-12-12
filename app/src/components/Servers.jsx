@@ -122,8 +122,8 @@ export default function Servers() {
             </tr>
           </thead>
           <tbody>
-            {data.servers.map((server) => (
-              <tr key={server.name}>
+            {data.servers.map((server, index) => (
+              <tr key={server.name} className="row-write" style={{ "--i": index }}>
                 <td>{server.name}</td>
                 <td>
                   <code>
@@ -131,7 +131,11 @@ export default function Servers() {
                   </code>
                 </td>
                 <td>{server.groups.join(", ")}</td>
-                {tested && <td>{STATUS[server.status] ? t(STATUS[server.status]) : ""}</td>}
+                {tested && (
+                  <td key={server.status ?? ""} className="cell-write">
+                    {STATUS[server.status] ? t(STATUS[server.status]) : ""}
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
