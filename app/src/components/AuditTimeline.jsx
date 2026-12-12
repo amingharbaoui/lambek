@@ -1,4 +1,5 @@
 import { language, t } from "../i18n.js";
+import Caption from "./Caption.jsx";
 
 // The audit log read from the chat, drawn when it shows what its table cannot: which run reached which place, and how
 // each ended there. A lane for each place (this machine, each server), a column for each run, in the order they were
@@ -89,6 +90,7 @@ export default function AuditTimeline({ rows }) {
 
   return (
     <figure className="plan-graph audit-graph" aria-label={t("Runs of the audit log, by place")}>
+      <Caption text={t("One line per place, one column per run, the oldest on the left.")} />
       <div className="plan-graph-board" style={{ width, height }}>
         <svg className="plan-graph-lines" width={width} height={height} aria-hidden="true">
           {places.map((place, index) => (

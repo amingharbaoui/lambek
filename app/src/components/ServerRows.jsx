@@ -1,4 +1,5 @@
 import { language, t } from "../i18n.js";
+import Caption, { timeOf } from "./Caption.jsx";
 
 const plurals = new Intl.PluralRules(language);
 
@@ -12,9 +13,11 @@ const STATES = {
   Skipped: "Not done",
   Refused: "Refused",
   Failed: "Failed",
+  Dropped: "Left out",
 };
 
-// Where a server is fine: it may go into the one line of the others when there are many
+// Where a server is fine: it may go into the one line of the others when there are many. (A server the user left out
+// is not one to look at either: its row stays in the color of the margin)
 const FINE = new Set(["Ready", "Completed"]);
 const MANY = 12;
 
@@ -58,7 +61,10 @@ export default function ServerRows({ message }) {
   const shown = servers.filter((server) => !gathered.includes(server) && !waiting.includes(server));
   const allDone = gathered.every((server) => server.state === "Completed");
 
+  const caption = message.busy ? t("What each server answers, as it comes.") : t("What each server answered, at {0}.", timeOf(message.at));
   return (
+    <>
+    <Caption text={caption} />
     <div className="table-wrap server-rows">
       <table>
         <thead>
@@ -70,7 +76,7 @@ export default function ServerRows({ message }) {
         </thead>
         <tbody>
           {shown.map((server, index) => (
-            <tr key={server.name} className={`row-write ${FINE.has(server.state) ? "" : "server-open"}`} style={{ "--i": Math.min(index, 24) }}>
+            <tr key={server.name} className={`row-write ${FINE.has(server.state) || server.state === "Dropped" ? "" : "server-open"}`} style={{ "--i": Math.min(index, 24) }}>
               <td>{server.name}</td>
               <td key={server.state} className="cell-write">
                 {STATES[server.state] ? t(STATES[server.state]) : server.state}
@@ -97,5 +103,6 @@ export default function ServerRows({ message }) {
         </tbody>
       </table>
     </div>
+    </>
   );
 }

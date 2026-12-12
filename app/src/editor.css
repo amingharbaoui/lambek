@@ -1015,11 +1015,64 @@
 }
 
 [data-style="editor"] .plan-step-values {
+  display: -webkit-box;
   padding-inline-start: calc(14px + var(--space-2));
   overflow: hidden;
   color: var(--comment);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 16px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* What a drawing or a table is and where it comes from: a comment line of the page, over it, written once it is
+   there and written again in place when it changes */
+[data-style="editor"] .graph-caption {
+  margin: var(--space-4) 0 var(--space-1);
+  color: var(--comment);
+  font-family: var(--font-code);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+[data-style="editor"] .graph-caption::before {
+  content: "// ";
+}
+
+[data-style="editor"] .plan-graph > .graph-caption {
+  margin: 0 0 var(--space-3);
+}
+
+[data-style="editor"] .graph-caption + .table-wrap {
+  margin-top: var(--space-1);
+}
+
+[data-style="editor"] .caption-write {
+  display: inline-block;
+  animation: caption-write 420ms var(--ease) both;
+}
+
+@keyframes caption-write {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* The marks of the plan, each with its word, under it: only those it shows */
+[data-style="editor"] .plan-graph-legend {
+  display: flex;
+  gap: var(--space-4);
+  margin: var(--space-2) 0 0;
+  color: var(--comment);
+  font-size: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-style="editor"] .caption-write {
+    animation: none;
+  }
 }
 
 /* The audit log drawn by place: on the same sheet as the plan, a lane for each place (its name in the color of the

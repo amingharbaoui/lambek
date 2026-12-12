@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { parameterName, t } from "../i18n.js";
+import Caption, { placeOf } from "./Caption.jsx";
 
 // The plan of an answer, drawn in the answer itself, to look at only: what is changed is said in the chat. It sits on
 // the same small sheet as a question of Lambek over the chat box: a box per step with its number in the color of the
@@ -8,8 +9,9 @@ import { parameterName, t } from "../i18n.js";
 // Lambek simulates or runs it, the state of each step changes in place and the step at work is on a light row, as the
 // chosen line of a question; a plan changed from the chat draws again only the boxes it changed. Every size is fixed,
 // so nothing is measured, and nothing moves for those who ask for less motion.
-const WIDTH = 240;
-const HEIGHT = 52;
+// (wide and tall enough for a title and two lines of values: a word cut in half says nothing)
+const WIDTH = 260;
+const HEIGHT = 66;
 const COLUMN_GAP = 40;
 const ROW_GAP = 12;
 // Drawn as a pen would: the outline of one box, then the next, each line once its two boxes are there; the words
@@ -87,10 +89,17 @@ export default function PlanGraph({ message, before = null }) {
   const drawn = (number) => live && order.includes(number);
 
   const states = plan.steps.map((step) => ({ step, state: stateOf(step, message), values: valuesOf(step) }));
+  const where = placeOf((plan.targets ?? []).map((target) => target.name));
+  const caption = captionOf(plan, message, states, where);
+  // (only the marks the drawing shows, each with its word, in the order a plan goes through them)
+  const marks = [...new Set(states.map(({ state }) => state.mark))]
+    .sort((a, b) => MARKS.indexOf(a) - MARKS.indexOf(b))
+    .map((mark) => [mark, LEGEND[mark]()]);
   const said = states.map(({ step, state, values }) => `${step.step}. ${step.title ?? step.clause}${values ? ` (${values})` : ""}: ${state.word}${state.count > 0 ? ` ${state.count}` : ""}`).join("; ");
 
   return (
     <div className="plan-graph">
+      <Caption text={caption} />
       <div className="plan-graph-board" role="img" aria-label={`${t("Plan")}: ${said}`} style={{ width, height }}>
         <svg className="plan-graph-lines" width={width} height={height} aria-hidden="true">
           {plan.steps.map((step) => {
@@ -144,6 +153,32 @@ export default function PlanGraph({ message, before = null }) {
           );
         })}
       </div>
+      <p className="plan-graph-legend" aria-hidden="true">
+        {marks.map(([mark, word]) => (
+          <span key={mark}>
+            <span className="plan-graph-mark">{mark}</span> {word}
+          </span>
+        ))}
+      </p>
     </div>
   );
+}
+
+const MARKS = ["?", "○", "●", "✓", "–", "✗"];
+const LEGEND = {
+  "?": () => t("needs input"),
+  "○": () => t("ready"),
+  "●": () => t("in progress"),
+  "✓": () => t("done"),
+  "–": () => t("skipped"),
+  "✗": () => t("failed"),
+};
+
+// What the drawing is, where, and how it ended: a failure first, then what was done, else what it is
+function captionOf(plan, message, states, where) {
+  const count = plan.steps.length;
+  const failed = states.find(({ state }) => state.kind === "bad");
+  if (message.execution && failed) return t("Step {0} failed on {1}; the steps after it did not run.", failed.step.step, where);
+  if (message.execution) return t("{0} steps done on {1}.", states.filter(({ state }) => state.mark === "✓").length, where);
+  return t("The plan: {0} steps on {1}. An arrow: the step waits for the one before.", count, where);
 }

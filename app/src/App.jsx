@@ -614,6 +614,8 @@ export default function App() {
   // Skipped, the choice is Lambek's alone: the chat keeps "Skip" as what was said, and the answer says what Lambek chose
   async function pick({ message, step }, offer, skipped = false) {
     chats.updateMessage(chats.currentId, message.id, { dismissed: true });
+    // (a choice that sends a request: the request written right, sent as if typed, so the person sees what is sent)
+    if (offer.say && offer.send) return ask(offer.say);
     if (offer.say) {
       setDraft(offer.say);
       setFocusToken((token) => token + 1);
@@ -622,7 +624,7 @@ export default function App() {
     const said = skipped ? t("Skip") : offer.label;
     const { chatId } = chats.addMessage({ role: "user", text: said });
     const { messageId } = chats.addMessage({ role: "lambek", request: said, chose: skipped ? offer.label : null }, chatId);
-    const result = await work(chatId, messageId, t("Reading your reply"), () => lambek("edit", { id: message.plan.id, step: step.step, name: offer.name, value: offer.value }), (result, _message, ms) => ({
+    const result = await work(chatId, messageId, t("Reading your reply"), () => lambek("edit", { id: message.plan.id, step: step.step, name: offer.name, value: offer.value, server: offer.server ?? null }), (result, _message, ms) => ({
       kind: "edit",
       plan: result,
       title: message.title,
@@ -1073,6 +1075,9 @@ export default function App() {
                 }
                 onPick={(index) => pick(choosing, choosing.step.offers[index])}
                 onSay={(text) => {
+                  // (a question for one server: what is written is the value for that server alone, checked again)
+                  const server = choosing.step.offers.find((offer) => offer.server);
+                  if (server) return pick(choosing, { ...server, label: text, value: text, default: false });
                   chats.updateMessage(chats.currentId, choosing.message.id, { dismissed: true });
                   ask(text);
                 }}

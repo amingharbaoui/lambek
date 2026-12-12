@@ -1,5 +1,6 @@
 import CodeBlock from "./CodeBlock.jsx";
 import AuditTimeline from "./AuditTimeline.jsx";
+import Caption, { placeOf, timeOf } from "./Caption.jsx";
 import { language, t } from "../i18n.js";
 
 const SHOWN_ROWS = 89;
@@ -18,7 +19,9 @@ function readable(key, value) {
       size /= 1024;
       unit++;
     }
-    return unit === 0 ? `${size} bytes` : `${size.toFixed(1)} ${units[unit]}`;
+    // (in the words of the app: "120 octets", "1,5 Mo")
+    if (unit === 0) return t(size === 1 ? "{0} byte" : "{0} bytes", size);
+    return t(`{0} ${units[unit]}`, size.toLocaleString(language, { maximumFractionDigits: 1 }));
   }
   if (typeof value === "string" && ISO_DATE.test(value)) {
     return new Date(value).toLocaleString(language, { dateStyle: "medium", timeStyle: "short" });
@@ -26,11 +29,22 @@ function readable(key, value) {
   return String(value);
 }
 
-function ResultTable({ rows, total }) {
+function ResultTable({ rows, total, message, step }) {
   const columns = Object.keys(rows[0]);
   const count = Math.max(total ?? 0, rows.length);
+  // Where the rows come from: the servers they name (each with its folder), or this machine and the folder read
+  const targets = message.plan?.targets ?? [];
+  const servers = [...new Set(rows.map((row) => row.Server).filter(Boolean))];
+  const folder = message.plan?.steps.find((item) => item.step === step)?.parameters?.Path ?? null;
+  const where = servers.length > 0 ? placeOf(servers, targets) : placeOf([], [], folder);
+  const files = "FullName" in rows[0];
+  const one = count === 1;
+  const caption = files
+    ? t(one ? "{0} file found on {1}, at {2}." : "{0} files found on {1}, at {2}.", count, where, timeOf(message.at))
+    : t(one ? "{0} line read on {1}, at {2}." : "{0} lines read on {1}, at {2}.", count, where, timeOf(message.at));
   return (
     <>
+      <Caption text={caption} />
       <div className="table-wrap">
         <table>
           <thead>
@@ -102,9 +116,11 @@ function detailOf(text) {
 // The lines of the audit log: when, where, what, and what came of it; a line the chain no longer vouches for is grey
 function AuditTable({ rows }) {
   const doubt = rows.some((row) => !row.Trusted);
+  const one = rows.length === 1;
   return (
     <>
       <AuditTimeline rows={rows} />
+      <Caption text={t(one ? "Lambek's audit log, on this machine: {0} entry." : "Lambek's audit log, on this machine: {0} entries.", rows.length)} />
       <div className="table-wrap">
         <table>
           <thead>
@@ -147,7 +163,7 @@ export default function PlanActions({ message }) {
   if (execution) {
     return execution.steps.map((step) => {
       if (step.action === "audit.show") return step.output.length > 0 ? <AuditTable key={step.step} rows={step.output} /> : null;
-      return step.output.length > 0 && typeof step.output[0] === "object" ? <ResultTable key={step.step} rows={step.output} total={step.total} /> : null;
+      return step.output.length > 0 && typeof step.output[0] === "object" ? <ResultTable key={step.step} rows={step.output} total={step.total} message={message} step={step.step} /> : null;
     });
   }
 
