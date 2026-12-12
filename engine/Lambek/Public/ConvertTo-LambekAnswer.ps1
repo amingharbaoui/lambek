@@ -196,7 +196,7 @@ function ConvertTo-LambekAnswer {
             param($Servers, $Template, $Skip)
             if ($Brief -and @(Get-LambekPlanTarget -Plan $Plan).Count -ge 2) { return }
             foreach ($server in @($Servers | Where-Object { $null -ne $_ -and $_.Status -notin $Skip })) {
-                $why = switch ($server.Status) { 'Unreachable' { $answer.NoAnswer } 'Skipped' { $answer.AfterFailure } default { if ($server.Reason) { $server.Reason } else { $server.Status } } }
+                $why = switch ($server.Status) { 'Unreachable' { $answer.NoAnswer } 'Skipped' { $answer.AfterFailure } 'Dropped' { $answer.Dropped } default { if ($server.Reason) { $server.Reason } else { $server.Status } } }
                 $lines.Add(($Template -f $server.Name, $why))
             }
         }
@@ -339,10 +339,16 @@ function ConvertTo-LambekAnswer {
             $lines.Add($risk)
         }
 
-        # The servers it is for ("On WIN01 and LNX01.")
-        $targets = @(Get-LambekPlanTarget -Plan $Plan)
+        # The servers it is for ("On WIN01 and LNX01."), without those the user left out
+        $targets = @(Get-LambekPlanTarget -Plan $Plan | Where-Object { -not $Plan.PSObject.Properties['Dropped'] -or $_ -notin @($Plan.Dropped) })
         if (-not $Simulation -and -not $Execution -and $targets.Count -gt 0 -and $understood.Count -gt 0) {
-            $lines.Add(($answer.OnServers -f (Join-LambekServerName -Names $targets -And $answer.And)))
+            # (a server whose folder Lambek took itself says which: "On LNX01, in /srv/lambek-lab, the only folder...")
+            $auto = $(if ($Plan.PSObject.Properties['AutoValues']) { $Plan.AutoValues } else { @{} })
+            $plain = @($targets | Where-Object { -not $auto.Contains($_) })
+            if ($plain.Count -gt 0) { $lines.Add(($answer.OnServers -f (Join-LambekServerName -Names $plain -And $answer.And))) }
+            foreach ($name in @($targets | Where-Object { $auto.Contains($_) })) {
+                foreach ($folder in @($auto[$name].Values | Select-Object -Unique)) { $lines.Add(($answer.InOnlyFolder -f $name, $folder)) }
+            }
         }
 
         return Complete-LambekAnswer -Lines $lines -Raw $raw -Language $language -Register $Register

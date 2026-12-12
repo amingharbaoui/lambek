@@ -156,6 +156,10 @@ function Test-LambekEndpointScript {
             $name = $node.GetCommandName()
             if ($node.InvocationOperator -ne 'Unknown' -or -not $name) { return 'it calls a command that is not named.' }
             if ($name -notin $script:EndpointCommands) { return "it uses $name, which is not allowed here." }
+            # (a listing names its folder: without one, it would list where this endpoint happens to run)
+            if ($name -eq 'Get-ChildItem' -and -not @($node.CommandElements | Where-Object { $_ -is [System.Management.Automation.Language.CommandParameterAst] -and $_.ParameterName -in 'LiteralPath', 'Path' })) {
+                return 'it lists files without naming a folder.'
+            }
         }
         elseif ($node -is [System.Management.Automation.Language.InvokeMemberExpressionAst]) {
             $member = "$($node.Expression.Extent.Text.Trim('[', ']'))::$($node.Member.Extent.Text)"
@@ -177,6 +181,14 @@ function Test-LambekEndpointScript {
         elseif ($node -is [System.Management.Automation.Language.StringConstantExpressionAst]) {
             $value = $node.Value
             $rooted = if ($Config.Windows) { $value -match '^[A-Za-z]:[\\/]|^\\\\' } else { $value.StartsWith('/') }
+            # (a path given to a command must be a full one: a name alone would be found where this endpoint runs)
+            $index = $(if ($node.Parent -is [System.Management.Automation.Language.CommandAst]) { $node.Parent.CommandElements.IndexOf($node) } else { -1 })
+            if (-not $rooted -and $index -gt 0) {
+                $before = $node.Parent.CommandElements[$index - 1]
+                if ($before -is [System.Management.Automation.Language.CommandParameterAst] -and $before.ParameterName -in 'LiteralPath', 'Path', 'Destination') {
+                    return "the path $value is not a full path."
+                }
+            }
             if (-not $rooted) { continue }
             if ($value -match '(^|[\\/])\.\.([\\/]|$)') { return "the path $value climbs out with '..'." }
             $places = @($Config.Roots) + @($Config.Trash)

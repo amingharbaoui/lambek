@@ -72,6 +72,22 @@ Describe 'Invoke-LambekEndpoint' {
         $answer.Reason | Should -BeLike '*Invoke-Expression, which is not allowed here*'
     }
 
+    It 'refuses a name alone given as a path, which would be where the endpoint runs' {
+        foreach ($script in "`$items = Get-ChildItem -LiteralPath 'logs' -File", "Copy-Item -LiteralPath '$root' -Destination 'elsewhere'") {
+            $answer = Invoke-LambekEndpoint -Request (@{ Mode = 'Simulate'; Steps = @(@{ Step = 1; Script = $script }) } | ConvertTo-Json -Depth 4) | ConvertFrom-Json
+
+            $answer.Status | Should -Be 'Refused'
+            $answer.Reason | Should -BeLike '*is not a full path*'
+        }
+    }
+
+    It 'refuses a listing that names no folder' {
+        $answer = Invoke-LambekEndpoint -Request (@{ Mode = 'Simulate'; Steps = @(@{ Step = 1; Script = "`$items = Get-ChildItem -File -Recurse" }) } | ConvertTo-Json -Depth 4) | ConvertFrom-Json
+
+        $answer.Status | Should -Be 'Refused'
+        $answer.Reason | Should -BeLike '*without naming a folder*'
+    }
+
     It 'refuses a path that climbs out with ..' {
         $answer = Invoke-LambekEndpoint -Request (@{ Mode = 'Simulate'; Steps = @(@{ Step = 1; Script = "`$items = Get-ChildItem -LiteralPath '$root$separator..$separator..' -File" }) } | ConvertTo-Json -Depth 4) | ConvertFrom-Json
 
@@ -234,6 +250,44 @@ Describe 'A plan for servers' {
         $rows[0].FullName | Should -Be (Join-Path $servers['SRV01'].Shared 'c.log')
         $rows[0].Length | Should -BeGreaterThan 0
         $execution.Steps[0].Error | Should -BeNullOrEmpty
+    }
+
+    It 'asks for the server where the folder is not allowed, and runs where it is once that server is left out' {
+        $send = {
+            param($Method, $Params)
+            $line = @{ id = 1; method = $Method; params = $Params } | ConvertTo-Json -Depth 5 -Compress
+            (InModuleScope Lambek -Parameters @{ Line = $line; Audit = $audit } { Invoke-LambekHostRequest -Line $Line -AuditPath $Audit } | ConvertFrom-Json -AsHashtable).result
+        }
+        $asked = & $send 'ask' @{ text = "list the files in $($servers['SRV01'].Root) on SRV01 and SRV02" }
+        $offer = @($asked.steps[0].offers | Where-Object default)[0]
+        $plan = & $send 'edit' @{ id = $asked.id; step = 1; name = $offer.name; value = $offer.value; server = $offer.server }
+        $simulation = & $send 'simulate' @{ id = $plan.id }
+        $execution = & $send 'run' @{ id = $plan.id }
+
+        $asked.status | Should -Be 'NeedsInput'
+        $offer.server | Should -Be 'SRV02'
+        $plan.status | Should -Be 'Ready'
+        $simulation.servers.status | Should -Be @('Ready', 'Dropped')
+        $execution.status | Should -Be 'Completed'
+        $execution.servers.status | Should -Be @('Completed', 'Dropped')
+        Should -Invoke -ModuleName Lambek Start-LambekServerRequest -Times 0 -Exactly -ParameterFilter { $Server.Name -eq 'SRV02' }
+        @(Get-LambekAudit -Path $audit | Where-Object Event -EQ 'ServerFailed') | Should -HaveCount 0
+    }
+
+    It 'asks which folder of a server that has several, when none is said' {
+        $plan = New-LambekPlan 'list the files on SRV01'
+
+        $plan.Status | Should -Be 'NeedsInput'
+        $plan.Steps[0].Questions[0] | Should -Be "On SRV01, which folder? Lambek works in $($servers['SRV01'].Root) and $($servers['SRV01'].Shared) there."
+        @($plan.ServerQuestions[0].Offers).label | Should -Be @($servers['SRV01'].Root, $servers['SRV01'].Shared, 'Nothing on SRV01')
+    }
+
+    It 'says the server left out in its full answer' {
+        $asked = New-LambekPlan "list the files in $($servers['SRV01'].Root) on SRV01 and SRV02"
+        $plan = & $module { param($plan) Set-LambekServerParameter -Plan $plan -Server SRV02 -Step 1 -Name Path -Value '' } $asked
+        $simulation = Invoke-LambekPlan -Plan $plan -Simulate -AuditPath $audit
+
+        ConvertTo-LambekAnswer -Plan $plan -Simulation $simulation | Should -BeLike '*SRV02: nothing will be done there (left out).*'
     }
 
     It 'gives each server the script with its own trash, and binds them into the hash of the plan' {

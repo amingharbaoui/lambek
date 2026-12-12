@@ -115,14 +115,15 @@ Describe 'New-LambekPlan with servers' {
         $plan = New-LambekPlan 'liste les fichiers de C:\LambekLab sur tous les serveurs'
 
         $plan.Status | Should -Be 'NeedsInput'
-        $plan.Steps[0].Questions | Should -Contain 'Sur LNX01, Lambek ne peut travailler que dans /srv/lambek-lab.'
+        $plan.Steps[0].Questions | Should -Contain 'Sur LNX01, quel dossier ? C:\LambekLab est un chemin Windows, et LNX01 est un serveur Linux.'
     }
 
     It 'never touches a protected folder of a server' {
         $plan = New-LambekPlan 'delete the .log files in C:\LambekLab\keep on WIN01'
 
         $plan.Status | Should -Be 'NeedsInput'
-        $plan.Steps[0].Questions | Should -Contain 'On WIN01, C:\LambekLab\keep is protected and Lambek never touches it.'
+        $plan.Steps[0].Questions | Should -Contain 'On WIN01, which folder? C:\LambekLab\keep is protected there.'
+        $plan.ServerScripts['WIN01'] | Should -BeNullOrEmpty
     }
 
     It 'asks which server when none is named, with the servers there are' {
@@ -157,5 +158,130 @@ Describe 'New-LambekPlan with servers' {
         finally {
             & $module { param($path) $script:Inventory.Path = $path } $inventory
         }
+    }
+}
+
+Describe 'Each server checked on its own' {
+
+    BeforeAll {
+        $edit = {
+            param($Plan, $Server, $Value)
+            & $module { param($plan, $server, $value) Set-LambekServerParameter -Plan $plan -Server $server -Step 1 -Name Path -Value $value } $Plan $Server $Value
+        }
+    }
+
+    It 'asks only for the server whose system the folder is not of, and says why' {
+        $plan = New-LambekPlan 'liste les fichiers de /srv/lambek-lab sur WIN01 et LNX01'
+
+        $plan.Status | Should -Be 'NeedsInput'
+        @($plan.ServerQuestions).Server | Should -Be @('WIN01')
+        $plan | ConvertTo-LambekAnswer -Brief | Should -Be "Il me manque un détail. Sur WIN01, quel dossier ? /srv/lambek-lab est un chemin Linux, et WIN01 est un serveur Windows."
+    }
+
+    It 'keeps a folder said for one server for that server alone, and the others keep theirs' {
+        $plan = & $edit (New-LambekPlan 'liste les fichiers de /srv/lambek-lab sur WIN01 et LNX01') 'WIN01' 'C:\LambekLab'
+
+        $plan.Status | Should -Be 'Ready'
+        $plan.ServerScripts['WIN01'][0].Script | Should -BeLike "*'C:\LambekLab'*"
+        $plan.ServerScripts['LNX01'][0].Script | Should -BeLike "*'/srv/lambek-lab'*"
+        $plan.Steps[0].Parameters['Path'] | Should -Be '/srv/lambek-lab'
+    }
+
+    It 'leaves a server out when told nothing there, and the plan stays one for its servers' {
+        $asked = New-LambekPlan 'liste les fichiers de /srv/lambek-lab sur WIN01 et LNX01'
+        $plan = & $edit $asked 'WIN01' ''
+
+        $plan.Status | Should -Be 'Ready'
+        $plan.Dropped | Should -Be @('WIN01')
+        @($plan.ServerScripts.Keys) | Should -Be @('LNX01')
+        Get-TargetName $plan | Should -Be @('LNX01', 'WIN01')
+        $plan.PlanHash | Should -Not -Be (& $edit $asked 'WIN01' 'C:\LambekLab').PlanHash
+    }
+
+    It 'asks again when the folder said does not fit that server either' {
+        $plan = & $edit (New-LambekPlan 'liste les fichiers de /srv/lambek-lab sur WIN01 et LNX01') 'WIN01' 'D:\Data'
+
+        $plan.Status | Should -Be 'NeedsInput'
+        $plan.Steps[0].Questions[0] | Should -Be 'Sur WIN01, quel dossier ? Lambek n''y travaille que dans C:\LambekLab.'
+    }
+
+    It 'asks one server after the other' {
+        $plan = New-LambekPlan 'list the files in /tmp on all servers'
+
+        @($plan.ServerQuestions).Server | Should -Be @('LNX01', 'WIN01')
+        $plan.Steps[0].Questions[0] | Should -Be 'On LNX01, which folder? Lambek only works in /srv/lambek-lab there.'
+        $next = & $edit $plan 'LNX01' '/srv/lambek-lab'
+        @($next.ServerQuestions).Server | Should -Be @('WIN01')
+        $next.Steps[0].Questions[0] | Should -Be 'On WIN01, which folder? /tmp is a Linux path, and WIN01 is a Windows server.'
+        (& $edit $next 'WIN01' 'C:\LambekLab').Status | Should -Be 'Ready'
+    }
+
+    It 'offers the folders of that server, and nothing there as what Lambek takes when skipped' {
+        $plan = New-LambekPlan 'liste les fichiers de /srv/lambek-lab sur WIN01 et LNX01'
+        $converted = & $module { param($plan) ConvertTo-LambekHostPlan -Id 'x' -Plan $plan } $plan
+        $offers = @($converted.steps[0].offers)
+
+        $offers.label | Should -Be @('C:\LambekLab', 'Ne rien faire sur WIN01')
+        $offers.server | Should -Be @('WIN01', 'WIN01')
+        $offers.name | Should -Be @('Path', 'Path')
+        $offers.default | Should -Be @($false, $true)
+    }
+
+    It 'asks again for a name alone, and never guesses where it is on the server' {
+        $plan = & $edit (New-LambekPlan 'liste les fichiers de /srv/lambek-lab sur WIN01 et LNX01') 'WIN01' 'jsp'
+
+        $plan.Status | Should -Be 'NeedsInput'
+        $plan.Steps[0].Questions[0] | Should -Be 'Sur WIN01, quel dossier ? « jsp » n''est pas un chemin complet ; il en faut un comme C:\LambekLab.'
+        $plan.ServerScripts['WIN01'] | Should -BeNullOrEmpty
+    }
+
+    It 'refuses a folder that climbs out with ..' {
+        $plan = & $edit (New-LambekPlan 'liste les fichiers de /srv/lambek-lab sur WIN01 et LNX01') 'WIN01' 'C:\LambekLab\..\Windows'
+
+        $plan.Status | Should -Be 'NeedsInput'
+        $plan.Steps[0].Questions[0] | Should -BeLike '*remonte avec « .. », ce que Lambek refuse.'
+    }
+
+    It 'takes C:/ for C:\ on a Windows server' {
+        $plan = New-LambekPlan 'liste les fichiers de C:/LambekLab sur WIN01'
+
+        $plan.Status | Should -Be 'Ready'
+        $plan.ServerScripts['WIN01'][0].Script | Should -BeLike "*'C:\LambekLab'*"
+    }
+
+    It 'asks about a server name written wrong, and yes sends the request written right' {
+        $plan = New-LambekPlan 'liste les fichiers de /srv/lambek-lab sur LNX1'
+        $converted = & $module { param($plan) ConvertTo-LambekHostPlan -Id 'x' -Plan $plan } $plan
+        $offer = @($converted.steps[0].offers)[0]
+
+        $plan.Status | Should -Be 'NeedsInput'
+        $plan | ConvertTo-LambekAnswer -Brief | Should -BeLike '*Je ne connais aucun serveur « LNX1 ». Vouliez-vous dire LNX01 ?'
+        $offer.label | Should -Be 'Oui, LNX01'
+        $offer.say | Should -Be 'liste les fichiers de /srv/lambek-lab sur LNX01'
+        $offer.send | Should -BeTrue
+        $offer.default | Should -BeTrue
+        (New-LambekPlan 'list the files in /srv/lambek-lab on lnx01').Status | Should -Be 'Ready'
+    }
+
+    It 'takes the only folder of a server when none is said, and says so' {
+        $plan = New-LambekPlan 'supprime les fichiers .log sur LNX01'
+
+        $plan.Status | Should -Be 'Ready'
+        $plan.ServerScripts['LNX01'][0].Script | Should -BeLike "*-LiteralPath '/srv/lambek-lab'*"
+        $plan | ConvertTo-LambekAnswer -Brief | Should -Be 'Sur LNX01, dans /srv/lambek-lab, le seul dossier où Lambek travaille là-bas.'
+    }
+
+    It 'never lists where the endpoint runs when no folder is said' {
+        $plan = New-LambekPlan 'list the files on all servers'
+
+        foreach ($name in 'LNX01', 'WIN01') { $plan.ServerScripts[$name][0].Script | Should -BeLike '*-LiteralPath *' }
+    }
+
+    It 'keeps what was said for each server when the plan is changed afterwards' {
+        $plan = & $edit (New-LambekPlan 'liste les fichiers de /srv/lambek-lab sur WIN01 et LNX01') 'WIN01' 'C:\LambekLab'
+        $changed = Set-LambekPlanParameter -Plan $plan -Step 1 -Name Extension -Value '.log'
+
+        $changed.Status | Should -Be 'Ready'
+        $changed.ServerScripts['WIN01'][0].Script | Should -BeLike "*'C:\LambekLab'*"
     }
 }

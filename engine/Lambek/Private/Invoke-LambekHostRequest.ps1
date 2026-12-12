@@ -268,7 +268,13 @@ function Invoke-LambekHostRequest {
                 $value = $null
                 if ($params.ContainsKey('value')) { $value = [string] $params.value }
 
-                $edited = Set-LambekPlanParameter -Plan $plan -Step ([int] $params.step) -Name $params.name -Value $value
+                # (an answer for one server alone changes that server's value, or leaves it out when there is none)
+                if ($params.ContainsKey('server') -and $params.server) {
+                    $edited = Set-LambekServerParameter -Plan $plan -Server ([string] $params.server) -Step ([int] $params.step) -Name $params.name -Value $value
+                }
+                else {
+                    $edited = Set-LambekPlanParameter -Plan $plan -Step ([int] $params.step) -Name $params.name -Value $value
+                }
                 $planId = $edited.PlanHash
                 if (-not $planId) { $planId = Get-LambekHash -Text "draft|$($params.id)|$($params.step)|$($params.name)|$value" }
                 $state.Plans[$planId] = $edited

@@ -45,7 +45,16 @@ function ConvertTo-LambekHostPlan {
         # its own audit log, or log files in a folder): a value set as it is, or a sentence said in its place; one of
         # them may be the one it takes when the person says it does not matter
         $offers = @()
-        if ($step.Action -and $step.Status -eq 'NeedsInput') {
+        # A question for one server ("On WIN01, which folder?") offers the folders of that server and nothing there;
+        # the answer is for that server alone
+        $asked = @(if ($Plan.PSObject.Properties['ServerQuestions']) { $Plan.ServerQuestions | Select-Object -First 1 | Where-Object { $_.Step -eq $step.Step } })
+        if ($asked.Count -gt 0) {
+            $offers = @(foreach ($offer in $asked[0].Offers) {
+                    # (an offer may send a request instead: the request written right, when a server name was not)
+                    [ordered]@{ name = $asked[0].Name; label = $offer.label; value = $offer.value; say = $offer['say']; send = [bool] $offer['send']; default = $offer.default; server = $asked[0].Server }
+                })
+        }
+        elseif ($step.Action -and $step.Status -eq 'NeedsInput') {
             $offers = @(foreach ($parameter in $action.Parameters) {
                     if (-not $parameter.ContainsKey('Choices') -or $step.Parameters.Contains($parameter.Name)) { continue }
                     foreach ($choice in $parameter.Choices) {
@@ -123,8 +132,9 @@ function ConvertTo-LambekHostPlan {
         planHash  = $Plan.PlanHash
         trace     = @(Get-LambekTraceItem -Plan $Plan)
         # The servers it is for (none: this machine)
+        # (with the folder each one works in, so the app can say where what it shows comes from)
         targets   = @(if ($Plan.PSObject.Properties['Targets']) {
-                $Plan.Targets | ForEach-Object { [ordered]@{ name = $_.Name; system = $_.System; transport = $_.Transport } }
+                $Plan.Targets | ForEach-Object { [ordered]@{ name = $_.Name; system = $_.System; transport = $_.Transport; folder = Get-LambekServerFolder -Plan $Plan -Server $_.Name } }
             })
     }
 }
@@ -136,4 +146,26 @@ function Get-LambekTraceItem {
     foreach ($item in $Plan.Trace) {
         [ordered]@{ stage = $item.Stage; step = $item.Step; detail = $item.Detail; ms = $item.Milliseconds }
     }
+}
+
+function Get-LambekServerFolder {
+    # The folder a plan works in on one server: the first folder its first step names there (said, or the only one of
+    # that server); nothing when it names none
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory)]
+        [pscustomobject] $Plan,
+
+        [Parameter(Mandatory)]
+        [string] $Server
+    )
+
+    $step = @($Plan.Steps | Where-Object { $_.Action })[0]
+    if (-not $step) { return $null }
+    $parameters = Get-LambekServerParameter -Plan $Plan -Step $step -Server $Server
+    foreach ($parameter in (Get-LambekAction -Id $step.Action).Action.Parameters) {
+        if (@($parameter['Entities']) -contains 'path' -and $parameters.Contains($parameter['Name'])) { return [string] $parameters[$parameter['Name']] }
+    }
+    return $null
 }

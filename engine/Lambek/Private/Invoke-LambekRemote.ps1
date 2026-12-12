@@ -195,7 +195,9 @@ function Get-LambekRemoteSimulation {
         [int] $TimeoutSeconds = 60
     )
 
-    $servers = @(Get-LambekServerAnswer -Plan $Plan -Mode Simulate -TimeoutSeconds $TimeoutSeconds)
+    # (the servers the user left out are not asked: nothing will be done there, and the answer says so)
+    $dropped = @(if ($Plan.PSObject.Properties['Dropped']) { $Plan.Dropped | ForEach-Object { [pscustomobject]@{ Name = $_; Status = 'Dropped'; Reason = '' } } })
+    $servers = @(Get-LambekServerAnswer -Plan $Plan -Mode Simulate -LeftOut $dropped -TimeoutSeconds $TimeoutSeconds)
     $ready = @($servers | Where-Object Status -EQ 'Ready')
     # (with no server ready, every step says what each server answered)
     $asked = $(if ($ready.Count -gt 0) { $ready } else { $servers })
@@ -252,7 +254,8 @@ function Invoke-LambekRemoteRun {
             if ($answer.Error) { $detail = [string] $answer.Error }
             Write-LambekAudit -Path $AuditPath -EventName $eventName -PlanHash $PlanHash -Step ([int] $answer.Step) -Action $Plan.Steps[[int] $answer.Step - 1].Action -Server $server.Name -Detail $detail
         }
-        if ($server.Status -notin 'Completed') { Write-LambekAudit -Path $AuditPath -EventName 'ServerFailed' -PlanHash $PlanHash -Server $server.Name -Detail "$($server.Status) $($server.Reason)".Trim() }
+        # (a server the user left out did not fail: the plan was never for it)
+        if ($server.Status -notin 'Completed', 'Dropped') { Write-LambekAudit -Path $AuditPath -EventName 'ServerFailed' -PlanHash $PlanHash -Server $server.Name -Detail "$($server.Status) $($server.Reason)".Trim() }
     }
 
     $ran = @($servers | Where-Object { -not $_.LeftOut })
