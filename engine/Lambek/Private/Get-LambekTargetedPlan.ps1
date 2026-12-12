@@ -31,7 +31,17 @@ function Get-LambekTargetedPlan {
     # A server name written wrong ("LNX1" for LNX01): the request read with the server it is closest to, and asked
     # before anything ("I know no server LNX1. Did you mean LNX01?"); yes sends the request written right
     if (-not $target) { return (Get-LambekNearServerPlan -Text $Text -Servers $servers -Dependency $Dependency -Referent $Referent -NoRecall:$NoRecall -Bare:$Bare) }
-    if (-not $target.Rest.Trim()) { return $null }
+    # Only servers named ("LNX01", "sur WIN01 et LNX01"): Lambek asks what to do there, with a request that works as an
+    # example, in the language of the conversation (a name alone says no language)
+    if (-not $target.Rest.Trim()) {
+        if (@($target.Servers).Count -eq 0) { return $null }
+        $language = 'en'
+        if ($script:LanguageHint -and $script:LanguageHint -in (Get-LambekAvailableLanguage)) { $language = $script:LanguageHint }
+        $answer = (Get-LambekLexicon -Language $language).Answer
+        $names = @($target.Servers.Name)
+        $reply = $answer.WhatOnServer -f (Join-LambekServerName -Names $names -And $answer.And), $names[0]
+        return (ConvertTo-LambekReplyPlan -Text $Text -Language $language -Reply $reply -Spoken)
+    }
 
     # The request without the servers, read as any request (and never searched for servers again)
     $script:ReadingTargets = $true

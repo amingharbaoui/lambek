@@ -616,6 +616,13 @@ export default function App() {
     chats.updateMessage(chats.currentId, message.id, { dismissed: true });
     // (a choice that sends a request: the request written right, sent as if typed, so the person sees what is sent)
     if (offer.say && offer.send) return ask(offer.say);
+    // (a choice to do nothing: nothing is sent, Lambek only says so, in the words the engine gave)
+    if (offer.stop) {
+      const said = skipped ? t("Skip") : offer.label;
+      const { chatId } = chats.addMessage({ role: "user", text: said });
+      chats.addMessage({ role: "lambek", request: said, chose: skipped ? offer.label : null, kind: "explain", answer: offer.reply }, chatId);
+      return;
+    }
     if (offer.say) {
       setDraft(offer.say);
       setFocusToken((token) => token + 1);

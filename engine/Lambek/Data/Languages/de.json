@@ -179,6 +179,13 @@
     "ohne",
     "ausnahme"
   ],
+  "Doubts": [
+    "vielleicht",
+    "eventuell",
+    "moglicherweise",
+    "wahrscheinlich",
+    "womoglich"
+  ],
   "MannerSuffixes": [
     "weise"
   ],
@@ -556,6 +563,7 @@
   ],
   "NegationQuestion": "Lambek führt verneinte Anfragen nicht aus. Was soll stattdessen geschehen?",
   "ExclusionQuestion": "Was soll ausgelassen werden?",
+  "DoubtQuestion": "Sie haben „{0}“ geschrieben: Lambek führt unsichere Anfragen nicht aus. Soll es das tun?",
   "UnusedQuestion": "Ich konnte Folgendes nicht verwenden: {0}. Können Sie es anders formulieren?",
   "GuessQuestion": "Was bedeutet „{0}“ hier: {1}?",
   "GuessOpenQuestion": "Was bedeutet „{0}“ hier?",
@@ -620,6 +628,9 @@
     "InOnlyFolder": "Auf {0}, in {1}, dem einzigen Ordner, in dem Lambek dort arbeitet.",
     "NothingOn": "Nichts auf {0}",
     "Dropped": "ausgelassen",
+    "DoNothing": "Nichts tun",
+    "DidNothing": "In Ordnung, ich tue nichts.",
+    "WhatOnServer": "Was möchten Sie auf {0} tun? Zum Beispiel: „zeige die Dateien auf {1}“.",
     "ExplainStep": "Schritt {0}: {1}.",
     "ExplainAction": "Aktion {0}, Risiko {1}.",
     "ExplainParams": "Parameter: {0}.",

@@ -48,7 +48,18 @@ function ConvertTo-LambekHostPlan {
         # A question for one server ("On WIN01, which folder?") offers the folders of that server and nothing there;
         # the answer is for that server alone
         $asked = @(if ($Plan.PSObject.Properties['ServerQuestions']) { $Plan.ServerQuestions | Select-Object -First 1 | Where-Object { $_.Step -eq $step.Step } })
-        if ($asked.Count -gt 0) {
+        # A change asked with a doubt ("supprime peut-etre les .log"): the request said without it, sent as it is, or
+        # nothing done, which is also what Lambek takes when the person passes
+        $doubt = $null
+        if ($step.PSObject.Properties['Doubt'] -and $step.Doubt -and $step.Status -eq 'NeedsInput') { $doubt = Get-LambekDoubt -Text $Plan.Original -Language $step.Language }
+        if ($doubt -and $doubt.Without) {
+            $said = (Get-LambekLexicon -Language $step.Language).Answer
+            $offers = @(
+                [ordered]@{ name = 'Doubt'; label = $doubt.Without; value = $null; say = $doubt.Without; send = $true; default = $false }
+                [ordered]@{ name = 'Doubt'; label = $said.DoNothing; value = $null; stop = $true; reply = $said.DidNothing; default = $true }
+            )
+        }
+        elseif ($asked.Count -gt 0) {
             $offers = @(foreach ($offer in $asked[0].Offers) {
                     # (an offer may send a request instead: the request written right, when a server name was not)
                     [ordered]@{ name = $asked[0].Name; label = $offer.label; value = $offer.value; say = $offer['say']; send = [bool] $offer['send']; default = $offer.default; server = $asked[0].Server }

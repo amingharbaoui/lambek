@@ -24,13 +24,13 @@ function Get-LambekLexicon {
         $data['Dialogue']['Learned'] = $true
     }
     foreach ($key in 'StopWords', 'BaseForms', 'SentenceQuestion', 'AmbiguityQuestion', 'RephraseQuestion',
-        'Negations', 'Exclusions', 'NegationQuestion', 'ExclusionQuestion', 'UnusedQuestion', 'GuessQuestion', 'GuessOpenQuestion', 'Protected', 'Answer', 'FollowUp') {
+        'Negations', 'Exclusions', 'Doubts', 'NegationQuestion', 'ExclusionQuestion', 'DoubtQuestion', 'UnusedQuestion', 'GuessQuestion', 'GuessOpenQuestion', 'Protected', 'Answer', 'FollowUp') {
         if (-not $data.ContainsKey($key)) {
             throw "Language file '$Language' must contain $key."
         }
     }
 
-    # A negation or an exception in any language stops or limits an action, whatever the language of the sentence
+    # A negation, an exception or a doubt in any language stops or limits an action, whatever the language of the sentence
     $guards = Get-LambekGuardWord
 
     $stopWords = [System.Collections.Generic.HashSet[string]]::new()
@@ -137,6 +137,8 @@ function Get-LambekLexicon {
         RephraseQuestion  = $data.RephraseQuestion
         Negations         = @(@($data.Negations) + @($guards.Negations) | Select-Object -Unique)
         Exclusions        = @(@($data.Exclusions) + @($guards.Exclusions) | Select-Object -Unique)
+        # The words that leave a request unsure ("peut-etre", "maybe", "tal vez"): a change is never made on them
+        Doubts            = @(@($data.Doubts) + @($guards.Doubts) | Select-Object -Unique)
         MannerSuffixes    = @($data['MannerSuffixes'])
         Interrogatives    = @($data['Interrogatives'])
         Numbers           = $data['Numbers']
@@ -151,6 +153,7 @@ function Get-LambekLexicon {
         Courtesy          = $data['Courtesy']
         NegationQuestion  = $data.NegationQuestion
         ExclusionQuestion = $data.ExclusionQuestion
+        DoubtQuestion     = $data.DoubtQuestion
         UnusedQuestion    = $data.UnusedQuestion
         GuessQuestion     = $data.GuessQuestion
         GuessOpenQuestion = $data.GuessOpenQuestion
@@ -172,15 +175,17 @@ function Get-LambekLexicon {
 }
 
 function Get-LambekGuardWord {
-    # The negations and exceptions of every language file, read once
+    # The negations, exceptions and doubts of every language file, read once
     if ($script:GuardWords) { return $script:GuardWords }
     $negations = [System.Collections.Generic.List[string]]::new()
     $exclusions = [System.Collections.Generic.List[string]]::new()
+    $doubts = [System.Collections.Generic.List[string]]::new()
     foreach ($file in Get-ChildItem -Path (Join-Path $PSScriptRoot '../Data/Languages') -Filter '*.json' | Sort-Object Name) {
         $data = Get-Content -LiteralPath $file.FullName -Raw | ConvertFrom-Json -AsHashtable
         foreach ($word in @($data['Negations'])) { if ($word -and -not $negations.Contains($word)) { $negations.Add($word) } }
         foreach ($word in @($data['Exclusions'])) { if ($word -and -not $exclusions.Contains($word)) { $exclusions.Add($word) } }
+        foreach ($word in @($data['Doubts'])) { if ($word -and -not $doubts.Contains($word)) { $doubts.Add($word) } }
     }
-    $script:GuardWords = [pscustomobject]@{ Negations = $negations.ToArray(); Exclusions = $exclusions.ToArray() }
+    $script:GuardWords = [pscustomobject]@{ Negations = $negations.ToArray(); Exclusions = $exclusions.ToArray(); Doubts = $doubts.ToArray() }
     return $script:GuardWords
 }

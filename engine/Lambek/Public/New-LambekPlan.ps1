@@ -238,6 +238,7 @@ function New-LambekPlan {
                         Senses     = @($request.Corrections | Where-Object { $_.PSObject.Properties['Sense'] -and $_.Sense -in 'abbreviation', 'dictionary', 'form' })
                         Pending    = @($card.Pending)
                         FromHabit  = @($card.FromHabit)
+                        Doubt      = $(if ($card.PSObject.Properties['Doubt']) { $card.Doubt })
                         Votes      = $(if ($card.Integrity) { $card.Integrity.Votes })
                         # How the step was read: the verb, the number of readings, the actions scored, the meaning computed
                         Reading    = [pscustomobject]@{ Head = $card.Head; Readings = $card.Readings; Candidates = @($card.Candidates); Integrity = $card.Integrity; Meaning = @($card.Meaning); Corrections = @(@($typing.Changes | Where-Object Sense -EQ 'spelling' | ForEach-Object { [pscustomobject]@{ From = $_.From; To = $_.To } }) + @($request.Corrections)); Rows = @($card.Rows); Borrowed = $request.Borrowed }

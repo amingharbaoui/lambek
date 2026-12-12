@@ -20,6 +20,7 @@ function New-LambekIntentCard {
     $request = $Evidence.Request
     $grammar = $Evidence.Grammar
     $implied = @()
+    $doubt = $null
     $language = $request.Language
     $lexicon = Get-LambekLexicon -Language $language
     $selection = Select-LambekIntent -Evidence $Evidence -Scoring $Scoring
@@ -238,6 +239,12 @@ function New-LambekIntentCard {
         if ($hasExclusion) {
             $questions.Insert(0, $lexicon.ExclusionQuestion)
         }
+        # A change on an unsure request ("supprime peut-etre les .log") is never made: Lambek asks first, with the
+        # request said without the doubt to send as it is, or nothing done (a reading changes nothing, so it goes on)
+        if ($best.Action.Risk -ne 'low') { $doubt = Get-LambekDoubt -Text $request.Original -Language $language }
+        if ($doubt) {
+            $questions.Insert(0, ($lexicon.DoubtQuestion -f $doubt.Word))
+        }
         if ($filled.Unused.Count -gt 0) {
             $questions.Add(($lexicon.UnusedQuestion -f ($filled.Unused -join ', ')))
         }
@@ -260,7 +267,7 @@ function New-LambekIntentCard {
         }
 
         $status = 'Ready'
-        if (-not $isSentence -or $missing.Count -gt 0 -or $hasNegation -or $hasExclusion -or $filled.Unused.Count -gt 0) {
+        if (-not $isSentence -or $missing.Count -gt 0 -or $hasNegation -or $hasExclusion -or $doubt -or $filled.Unused.Count -gt 0) {
             $status = 'NeedsInput'
         }
         if ($status -eq 'NeedsInput' -and $questions.Count -eq 0) {
@@ -438,6 +445,8 @@ function New-LambekIntentCard {
         Rows        = @(Get-LambekSignalRow -Evidence $Evidence)
         Pending     = $pending.ToArray()
         FromHabit   = $fromHabit.ToArray()
+        # The word that left the request unsure, and the request said without it
+        Doubt       = $doubt
         Candidates  = @($top)
         RequestHash = $request.Hash
         CardHash    = $cardHash

@@ -118,6 +118,10 @@ function ConvertTo-LambekAnswer {
                 $lines.Add($answer.Stopped)
                 foreach ($question in $questions) { $lines.Add($question) }
             }
+            # (a doubt is no detail missing: the question says what stops Lambek, and is asked as it is)
+            elseif ($questions.Count -eq 1 -and @($Plan.Steps | Where-Object { $_.PSObject.Properties['Doubt'] -and $_.Doubt }).Count -gt 0) {
+                $lines.Add($questions[0])
+            }
             elseif ($questions.Count -eq 1) {
                 $lines.Add(($answer.NeedOne -f $questions[0]))
             }

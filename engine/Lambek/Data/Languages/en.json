@@ -106,6 +106,12 @@
     "apart",
     "besides"
   ],
+  "Doubts": [
+    "maybe",
+    "perhaps",
+    "probably",
+    "possibly"
+  ],
   "MannerSuffixes": [
     "ly"
   ],
@@ -489,6 +495,7 @@
   ],
   "NegationQuestion": "Lambek does not act on negative requests. What should it do instead?",
   "ExclusionQuestion": "What should be left out?",
+  "DoubtQuestion": "You wrote \"{0}\": Lambek does not act on an uncertain request. Should it do it?",
   "UnusedQuestion": "I could not use: {0}. Could you say it another way?",
   "GuessQuestion": "What does \"{0}\" mean here: {1}?",
   "GuessOpenQuestion": "What does \"{0}\" mean here?",
@@ -1866,6 +1873,9 @@
     "InOnlyFolder": "On {0}, in {1}, the only folder Lambek works in there.",
     "NothingOn": "Nothing on {0}",
     "Dropped": "left out",
+    "DoNothing": "Do nothing",
+    "DidNothing": "All right, I won't do anything.",
+    "WhatOnServer": "What do you want to do on {0}? For example: \"list the files on {1}\".",
     "ExplainStep": "Step {0}: {1}.",
     "ExplainAction": "Action {0}, {1} risk.",
     "ExplainParams": "Parameters: {0}.",

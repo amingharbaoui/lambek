@@ -157,6 +157,12 @@
     "zonder",
     "buiten"
   ],
+  "Doubts": [
+    "misschien",
+    "wellicht",
+    "eventueel",
+    "waarschijnlijk"
+  ],
   "MannerSuffixes": [],
   "Numbers": {
     "twee": 2,
@@ -523,6 +529,7 @@
   ],
   "NegationQuestion": "Lambek voert geen negatieve verzoeken uit. Wat moet het in de plaats doen?",
   "ExclusionQuestion": "Wat moet er buiten blijven?",
+  "DoubtQuestion": "U schreef \"{0}\": Lambek voert geen onzekere verzoeken uit. Moet het dit doen?",
   "UnusedQuestion": "Ik kon dit niet gebruiken: {0}. Kun je het anders zeggen?",
   "GuessQuestion": "Wat betekent “{0}” hier: {1}?",
   "GuessOpenQuestion": "Wat betekent “{0}” hier?",
@@ -587,6 +594,9 @@
     "InOnlyFolder": "Op {0}, in {1}, de enige map waarin Lambek daar werkt.",
     "NothingOn": "Niets op {0}",
     "Dropped": "overgeslagen",
+    "DoNothing": "Niets doen",
+    "DidNothing": "Goed, ik doe niets.",
+    "WhatOnServer": "Wat wilt u doen op {0}? Bijvoorbeeld: \"toon de bestanden op {1}\".",
     "ExplainStep": "Stap {0}: {1}.",
     "ExplainAction": "Actie {0}, risico {1}.",
     "ExplainParams": "Parameters: {0}.",

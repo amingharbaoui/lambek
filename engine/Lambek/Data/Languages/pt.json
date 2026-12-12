@@ -166,6 +166,13 @@
     "salvo",
     "sem"
   ],
+  "Doubts": [
+    "talvez",
+    "provavelmente",
+    "possivelmente",
+    "eventualmente",
+    "quica"
+  ],
   "MannerSuffixes": [
     "mente"
   ],
@@ -551,6 +558,7 @@
   ],
   "NegationQuestion": "O Lambek não age sobre um pedido negativo. O que deve fazer em vez disso?",
   "ExclusionQuestion": "O que deve ficar de fora?",
+  "DoubtQuestion": "Escreveu «{0}»: o Lambek não age sobre um pedido incerto. Deve fazê-lo?",
   "UnusedQuestion": "Não consegui usar: {0}. Pode dizê-lo de outra forma?",
   "GuessQuestion": "O que quer dizer «{0}» aqui: {1}?",
   "GuessOpenQuestion": "O que quer dizer «{0}» aqui?",
@@ -615,6 +623,9 @@
     "InOnlyFolder": "Em {0}, em {1}, a única pasta onde o Lambek trabalha lá.",
     "NothingOn": "Nada em {0}",
     "Dropped": "deixado de lado",
+    "DoNothing": "Não fazer nada",
+    "DidNothing": "Está bem, não faço nada.",
+    "WhatOnServer": "O que quer fazer em {0}? Por exemplo: «lista os ficheiros em {1}».",
     "ExplainStep": "Passo {0}: {1}.",
     "ExplainAction": "Ação {0}, risco {1}.",
     "ExplainParams": "Parâmetros: {0}.",

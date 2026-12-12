@@ -206,6 +206,13 @@
     "senza",
     "fuorche"
   ],
+  "Doubts": [
+    "forse",
+    "magari",
+    "probabilmente",
+    "eventualmente",
+    "possibilmente"
+  ],
   "MannerSuffixes": [
     "mente"
   ],
@@ -588,6 +595,7 @@
   ],
   "NegationQuestion": "Lambek non agisce su una richiesta negativa. Che cosa deve fare invece?",
   "ExclusionQuestion": "Che cosa bisogna lasciare fuori?",
+  "DoubtQuestion": "Ha scritto «{0}»: Lambek non agisce su una richiesta incerta. Deve farlo?",
   "UnusedQuestion": "Non ho potuto usare: {0}. Puoi dirlo in un altro modo?",
   "GuessQuestion": "Che cosa significa «{0}» qui: {1}?",
   "GuessOpenQuestion": "Che cosa significa «{0}» qui?",
@@ -652,6 +660,9 @@
     "InOnlyFolder": "Su {0}, in {1}, l’unica cartella dove Lambek lavora lì.",
     "NothingOn": "Niente su {0}",
     "Dropped": "lasciato da parte",
+    "DoNothing": "Non fare nulla",
+    "DidNothing": "D'accordo, non faccio nulla.",
+    "WhatOnServer": "Che cosa vuole fare su {0}? Per esempio: «elenca i file su {1}».",
     "ExplainStep": "Passaggio {0}: {1}.",
     "ExplainAction": "Azione {0}, rischio {1}.",
     "ExplainParams": "Parametri: {0}.",
