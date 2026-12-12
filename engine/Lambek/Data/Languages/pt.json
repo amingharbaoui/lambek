@@ -610,6 +610,7 @@
     "LeftOutDone": "{0}: nada foi feito lá ({1}).",
     "NoAnswer": "não responde",
     "AfterFailure": "um servidor antes dele falhou",
+    "TooManyFailed": "parado: {0} de {1} servidores falharam",
     "FoundNothing": "Não encontrei nada.",
     "WhichFolderOn": "Em {0}, qual pasta?",
     "OtherSystem": "{1} é um caminho {2}, e {0} é um servidor {3}.",

@@ -389,6 +389,54 @@ Describe 'Many servers in one command' {
         ConvertTo-LambekAnswer -Plan $plan -Execution $execution | Should -BeLike '*SRV02: nothing was done there (a server before it failed).*'
     }
 
+    It 'lets a quarter of the servers fail for a change that can be undone, then leaves the others alone' {
+        $script:DownOnRun = @('SRV01', 'SRV02', 'SRV03', 'SRV04')
+        $plan = New-LambekPlan "copy the .log files in $($servers['SRV01'].Shared) to $($servers['SRV01'].Shared)$($separator)copies on the lab servers"
+        $simulation = Invoke-LambekPlan -Plan $plan -Simulate -AuditPath $audit
+        $approval = Approve-LambekPlan -Simulation $simulation -AuditPath $audit
+        $script:Calls.Clear()
+        $execution = Invoke-LambekPlan -Plan $plan -Approval $approval -AuditPath $audit
+
+        $plan.Risk | Should -Be 'medium'
+        $execution.Status | Should -Be 'Failed'
+        # (12 servers: 3 may fail, so never more than 4 at once; the fourth failure stops the rest. The first 12 starts
+        # are the simulation made again just before the run)
+        @($script:Calls | Where-Object { $_ -like 'start *' } | Select-Object -Skip 12).Count | Should -Be 4
+        $skipped = @($execution.Servers | Where-Object Status -EQ 'Skipped')
+        $skipped.Name | Should -Be @(5..12 | ForEach-Object { 'SRV{0:d2}' -f $_ })
+        $skipped[0].Failed | Should -Be 4
+        $skipped[0].Of | Should -Be 12
+        $skipped[0].Limit | Should -Be 3
+        ConvertTo-LambekAnswer -Plan $plan -Execution $execution | Should -BeLike '*SRV05: nothing was done there (stopped: 4 of 12 servers failed).*'
+    }
+
+    It 'goes on when no more servers fail than may' {
+        $script:DownOnRun = @('SRV02', 'SRV09')
+        $plan = New-LambekPlan "copy the .log files in $($servers['SRV01'].Shared) to $($servers['SRV01'].Shared)$($separator)copies on the lab servers"
+        $approval = Approve-LambekPlan -Simulation (Invoke-LambekPlan -Plan $plan -Simulate -AuditPath $audit) -AuditPath $audit
+        $execution = Invoke-LambekPlan -Plan $plan -Approval $approval -AuditPath $audit
+
+        @($execution.Servers | Where-Object Status -EQ 'Skipped') | Should -HaveCount 0
+        @($execution.Servers | Where-Object Status -EQ 'Completed') | Should -HaveCount 10
+    }
+
+    It 'never stops a reading, whatever fails' {
+        $script:DownOnRun = @('SRV01', 'SRV02', 'SRV03', 'SRV04', 'SRV05')
+        $plan = New-LambekPlan "list the files in $($servers['SRV01'].Shared) on the lab servers"
+        $execution = Invoke-LambekPlan -Plan $plan -AuditPath $audit
+
+        @($execution.Servers | Where-Object Status -EQ 'Skipped') | Should -HaveCount 0
+        @($execution.Servers | Where-Object Status -EQ 'Completed') | Should -HaveCount 7
+    }
+
+    It 'gives the app how many failed, out of how many, for a server skipped because of them' {
+        $skipped = [pscustomobject]@{ Name = 'SRV05'; Status = 'Skipped'; Reason = '4 of 12 servers failed, at most 3 may.'; Steps = @(); LeftOut = $false; Failed = 4; Of = 12; Limit = 3 }
+        $rows = @(& $module { param($server) ConvertTo-LambekHostServer -Servers @($server) } $skipped)
+        $rows[0].failed | Should -Be 4
+        $rows[0].of | Should -Be 12
+        $rows[0].limit | Should -Be 3
+    }
+
     It 'gives the app a row for each server, with where it ended and why' {
         $script:Down = @('SRV02')
         $send = {

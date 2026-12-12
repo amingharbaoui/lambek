@@ -31,7 +31,11 @@ function detailOf(server) {
   if (FINE.has(server.state) && server.count >= 0) {
     return t(plurals.select(server.count) === "one" ? "{0} item" : "{0} items", server.count);
   }
-  if (server.state === "Skipped" && !server.reason) return "";
+  // (skipped: after the one failure allowed, or once too many servers had failed, said with the numbers)
+  if (server.state === "Skipped") {
+    if (server.limit > 0) return t("{0} of {1} servers failed", server.failed, server.of);
+    return server.reason ? t("A server before it failed") : "";
+  }
   return reasonOf(server);
 }
 
@@ -49,7 +53,9 @@ export default function ServerRows({ message }) {
     .map((name) => {
       if (live[name]) return { name, state: live[name].state, count: live[name].count ?? -1, reason: "" };
       const last = byName[name];
-      return last ? { name, state: last.status, count: last.count, reason: last.reason } : null;
+      return last
+        ? { name, state: last.status, count: last.count, reason: last.reason, failed: last.failed, of: last.of, limit: last.limit }
+        : null;
     })
     .filter(Boolean);
   if (servers.length === 0) return null;
@@ -58,7 +64,10 @@ export default function ServerRows({ message }) {
   const many = servers.length > MANY;
   const gathered = many ? servers.filter((server) => FINE.has(server.state)) : [];
   const waiting = many ? servers.filter((server) => server.state === "Waiting") : [];
-  const shown = servers.filter((server) => !gathered.includes(server) && !waiting.includes(server));
+  // (servers not done because others failed all say the same: one line for them, from two on)
+  const notDone = servers.filter((server) => server.state === "Skipped");
+  const skipped = notDone.length >= 2 ? notDone : [];
+  const shown = servers.filter((server) => !gathered.includes(server) && !waiting.includes(server) && !skipped.includes(server));
   const allDone = gathered.every((server) => server.state === "Completed");
 
   const caption = message.busy ? t("What each server answers, as it comes.") : t("What each server answered, at {0}.", timeOf(message.at));
@@ -90,6 +99,13 @@ export default function ServerRows({ message }) {
             <tr key="waiting" className="row-write server-rest" style={{ "--i": Math.min(shown.length, 24) }}>
               <td colSpan={3} key={waiting.length} className="cell-write">
                 {t("and {0} more: waiting", waiting.length)}
+              </td>
+            </tr>
+          )}
+          {skipped.length > 0 && (
+            <tr key="skipped" className="row-write server-rest server-open" style={{ "--i": Math.min(shown.length + 1, 24) }}>
+              <td colSpan={3} key={skipped.length} className="cell-write">
+                {t("and {0} more: not done, {1}", skipped.length, detailOf(skipped[0]).toLowerCase())}
               </td>
             </tr>
           )}

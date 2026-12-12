@@ -200,7 +200,16 @@ function ConvertTo-LambekAnswer {
             param($Servers, $Template, $Skip)
             if ($Brief -and @(Get-LambekPlanTarget -Plan $Plan).Count -ge 2) { return }
             foreach ($server in @($Servers | Where-Object { $null -ne $_ -and $_.Status -notin $Skip })) {
-                $why = switch ($server.Status) { 'Unreachable' { $answer.NoAnswer } 'Skipped' { $answer.AfterFailure } 'Dropped' { $answer.Dropped } default { if ($server.Reason) { $server.Reason } else { $server.Status } } }
+                $why = switch ($server.Status) {
+                    'Unreachable' { $answer.NoAnswer }
+                    # (skipped after one failure, or once too many had failed)
+                    'Skipped' {
+                        if ($server.PSObject.Properties['Limit'] -and $server.Limit -gt 0) { $answer.TooManyFailed -f $server.Failed, $server.Of }
+                        else { $answer.AfterFailure }
+                    }
+                    'Dropped' { $answer.Dropped }
+                    default { if ($server.Reason) { $server.Reason } else { $server.Status } }
+                }
                 $lines.Add(($Template -f $server.Name, $why))
             }
         }
@@ -350,9 +359,15 @@ function ConvertTo-LambekAnswer {
             $auto = $(if ($Plan.PSObject.Properties['AutoValues']) { $Plan.AutoValues } else { @{} })
             $plain = @($targets | Where-Object { -not $auto.Contains($_) })
             if ($plain.Count -gt 0) { $lines.Add(($answer.OnServers -f (Join-LambekServerName -Names $plain -And $answer.And))) }
+            # (servers that share the same folder are said in one line, so dozens of servers do not make dozens of lines)
+            $byFolder = [ordered]@{}
             foreach ($name in @($targets | Where-Object { $auto.Contains($_) })) {
-                foreach ($folder in @($auto[$name].Values | Select-Object -Unique)) { $lines.Add(($answer.InOnlyFolder -f $name, $folder)) }
+                foreach ($folder in @($auto[$name].Values | Select-Object -Unique)) {
+                    if (-not $byFolder.Contains($folder)) { $byFolder[$folder] = [System.Collections.Generic.List[string]]::new() }
+                    $byFolder[$folder].Add($name)
+                }
             }
+            foreach ($folder in $byFolder.Keys) { $lines.Add(($answer.InOnlyFolder -f (Join-LambekServerName -Names @($byFolder[$folder]) -And $answer.And), $folder)) }
         }
 
         return Complete-LambekAnswer -Lines $lines -Raw $raw -Language $language -Register $Register

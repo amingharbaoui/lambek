@@ -2255,6 +2255,7 @@
     "LeftOutDone": "{0} : rien n'y a été fait ({1}).",
     "NoAnswer": "il ne répond pas",
     "AfterFailure": "un serveur avant lui a échoué",
+    "TooManyFailed": "arrêté : {0} serveurs sur {1} ont échoué",
     "FoundNothing": "Je n'ai rien trouvé.",
     "WhichFolderOn": "Sur {0}, quel dossier ?",
     "OtherSystem": "{1} est un chemin {2}, et {0} est un serveur {3}.",

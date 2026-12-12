@@ -410,6 +410,10 @@ function ConvertTo-LambekHostServer {
             reason  = [string] $server.Reason
             count   = $count
             leftOut = [bool] ($server.PSObject.Properties['LeftOut'] -and $server.LeftOut)
+            # (a server skipped because too many failed: how many did, out of how many, and how many might)
+            failed  = $(if ($server.PSObject.Properties['Failed']) { [int] $server.Failed } else { 0 })
+            of      = $(if ($server.PSObject.Properties['Of']) { [int] $server.Of } else { 0 })
+            limit   = $(if ($server.PSObject.Properties['Limit']) { [int] $server.Limit } else { -1 })
         }
     }
 }

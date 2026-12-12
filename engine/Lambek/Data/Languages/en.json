@@ -1860,6 +1860,7 @@
     "LeftOutDone": "{0}: nothing was done there ({1}).",
     "NoAnswer": "it does not answer",
     "AfterFailure": "a server before it failed",
+    "TooManyFailed": "stopped: {0} of {1} servers failed",
     "FoundNothing": "I found nothing.",
     "WhichFolderOn": "On {0}, which folder?",
     "OtherSystem": "{1} is a {2} path, and {0} is a {3} server.",

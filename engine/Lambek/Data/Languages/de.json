@@ -615,6 +615,7 @@
     "LeftOutDone": "{0}: Dort wurde nichts gemacht ({1}).",
     "NoAnswer": "er antwortet nicht",
     "AfterFailure": "ein Server davor ist fehlgeschlagen",
+    "TooManyFailed": "abgebrochen: {0} von {1} Servern sind fehlgeschlagen",
     "FoundNothing": "Ich habe nichts gefunden.",
     "WhichFolderOn": "Auf {0}, welcher Ordner?",
     "OtherSystem": "{1} ist ein {2}-Pfad, und {0} ist ein {3}-Server.",

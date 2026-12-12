@@ -214,8 +214,9 @@ function Get-LambekRemoteSimulation {
 function Invoke-LambekRemoteRun {
     # Runs an approved plan for servers: simulated again first (the files must be those that were approved, on the
     # same servers), then on each server that was ready, which runs only if its own files are still those it
-    # simulated. A server left out by the simulation is not asked, and says why. A failure on one server stops the
-    # servers after it when the plan is of high risk; otherwise each server goes on
+    # simulated. A server left out by the simulation is not asked, and says why. Some servers may fail before the
+    # others are left alone: none for a plan of high risk, a quarter of them for another change, any number for a
+    # reading
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)]
@@ -245,7 +246,15 @@ function Invoke-LambekRemoteRun {
     $expected = @{}
     foreach ($server in $ready) { $expected[$server.Name] = $server.Fingerprint }
     $leftOut = @($fresh.Servers | Where-Object Status -NE 'Ready')
-    $servers = @(Get-LambekServerAnswer -Plan $Plan -Mode Run -Expected $expected -LeftOut $leftOut -TimeoutSeconds $TimeoutSeconds -StopOnFailure:($Plan.Risk -eq 'high'))
+    # How many servers may fail before the ones not asked yet are left alone: none when a step cannot be undone (one
+    # server at a time, as Ansible's serial: 1), a quarter for another change (as the 25 % Kubernetes lets go down
+    # in a rolling update; under four servers that is none), no limit for a reading that changes nothing
+    $limit = switch ($Plan.Risk) {
+        'high' { 0 }
+        'low' { -1 }
+        default { [int] [math]::Floor($ready.Count * 0.25) }
+    }
+    $servers = @(Get-LambekServerAnswer -Plan $Plan -Mode Run -Expected $expected -LeftOut $leftOut -TimeoutSeconds $TimeoutSeconds -MaxFailures $limit)
     # Each server's steps in the one audit log of this machine, with the server they ran on
     foreach ($server in $servers) {
         foreach ($answer in $server.Steps) {
@@ -282,9 +291,10 @@ function Get-LambekServerAnswer {
     # Each server of a plan and what it answered. Many servers are asked at once, at most Throttle at a time (as
     # Ansible's forks): each request is started, then the answers are gathered as they come, so a server that is
     # off costs its own time and nobody else's. A server that cannot be reached in time is said as such; the others
-    # go on. A server left out by the simulation is not asked again. When asked to stop at the first failure (a plan
-    # of high risk), the servers go one after the other (as Ansible's serial: 1) and those after a failure are
-    # skipped. Each server says to the app where it is (Waiting, Working, then its answer and count), so its row
+    # go on. A server left out by the simulation is not asked again. With MaxFailures, once more servers than that
+    # have failed, those not asked yet are skipped (as Ansible's max_fail_percentage); and never more are asked at
+    # once than may still fail plus one, so no more than one server too many can fail. With none allowed, the
+    # servers go one after the other (as Ansible's serial: 1). Each server says to the app where it is (Waiting, Working, then its answer and count), so its row
     # fills in while the others work. The answers come back in the order of the inventory, whatever the order they
     # came in
     [CmdletBinding()]
@@ -307,6 +317,11 @@ function Get-LambekServerAnswer {
         [ValidateRange(1, 256)]
         [int] $Throttle = 10,
 
+        # How many servers may fail before those not asked yet are skipped (-1: any number)
+        [ValidateRange(-1, 100000)]
+        [int] $MaxFailures = -1,
+
+        # (the same as -MaxFailures 0)
         [switch] $StopOnFailure
     )
 
@@ -315,7 +330,7 @@ function Get-LambekServerAnswer {
     $order = @($Plan.Targets)
     $answers = @{}
     $wanted = $(if ($Mode -eq 'Run') { 'Completed' } else { 'Ready' })
-    if ($StopOnFailure) { $Throttle = 1 }
+    if ($StopOnFailure) { $MaxFailures = 0 }
 
     foreach ($server in $order) {
         $state = $(if ($out.ContainsKey($server.Name)) { $out[$server.Name].Status } else { 'Waiting' })
@@ -342,9 +357,14 @@ function Get-LambekServerAnswer {
 
     $running = [System.Collections.Generic.List[object]]::new()
     $stopped = $false
+    $total = $queue.Count
+    $failed = 0
+    # A server that did not do what was asked counts as failed; past the limit, the others are not asked
     while ($queue.Count -gt 0 -or $running.Count -gt 0) {
-        # Start as many as allowed
-        while (-not $stopped -and $queue.Count -gt 0 -and $running.Count -lt $Throttle) {
+        # Start as many as allowed: Throttle at most, and no more than may still fail plus one
+        $room = $Throttle
+        if ($MaxFailures -ge 0) { $room = [math]::Min($Throttle, $MaxFailures - $failed + 1) }
+        while (-not $stopped -and $queue.Count -gt 0 -and $running.Count -lt $room) {
             $server = $queue.Dequeue()
             $request = @{ Mode = $Mode; Steps = @($Plan.ServerScripts[$server.Name]) }
             if ($Mode -eq 'Run') { $request['Expected'] = [string] $Expected[$server.Name] }
@@ -352,15 +372,17 @@ function Get-LambekServerAnswer {
             try { $running.Add((Start-LambekServerRequest -Server $server -Request $request -Seconds ($TimeoutSeconds + 30))) }
             catch {
                 & $done $server.Name ([pscustomobject]@{ Name = $server.Name; Status = 'Unreachable'; Reason = $_.Exception.Message; Fingerprint = ''; Steps = @(); LeftOut = $false })
-                if ($StopOnFailure) { $stopped = $true }
+                $failed++
+                if ($MaxFailures -ge 0 -and $failed -gt $MaxFailures) { $stopped = $true }
             }
         }
-        # (after a failure, the servers not asked yet are skipped)
+        # (past the limit, the servers not asked yet are skipped, and say how many failed)
         if ($stopped) {
+            $why = $(if ($MaxFailures -eq 0) { 'A server before it failed.' } else { "$failed of $total servers failed, at most $MaxFailures may." })
             while ($queue.Count -gt 0) {
                 $name = $queue.Dequeue().Name
                 Send-LambekProgress -Stage $Mode -Server $name -State 'Skipped'
-                $answers[$name] = [pscustomobject]@{ Name = $name; Status = 'Skipped'; Reason = 'A server before it failed.'; Fingerprint = ''; Steps = @(); LeftOut = $false }
+                $answers[$name] = [pscustomobject]@{ Name = $name; Status = 'Skipped'; Reason = $why; Fingerprint = ''; Steps = @(); LeftOut = $false; Failed = $failed; Of = $total; Limit = $MaxFailures }
             }
         }
 
@@ -386,9 +408,18 @@ function Get-LambekServerAnswer {
             [void] $running.Remove($handle)
             $came = $true
             & $done $name $found
-            if ($StopOnFailure -and $found.Status -ne $wanted) { $stopped = $true }
+            if ($found.Status -ne $wanted) { $failed++ }
+            if ($MaxFailures -ge 0 -and $failed -gt $MaxFailures) { $stopped = $true }
         }
         if (-not $came -and $running.Count -gt 0) { Start-Sleep -Milliseconds 50 }
+    }
+
+    # (the servers still working when the limit was passed may have failed too: the skipped ones say the last count)
+    if ($stopped -and $MaxFailures -gt 0) {
+        foreach ($found in @($answers.Values | Where-Object { $_.Status -eq 'Skipped' -and $_.PSObject.Properties['Limit'] })) {
+            $found.Failed = $failed
+            $found.Reason = "$failed of $total servers failed, at most $MaxFailures may."
+        }
     }
 
     foreach ($server in $order) { $answers[$server.Name] }

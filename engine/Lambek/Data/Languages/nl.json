@@ -581,6 +581,7 @@
     "LeftOutDone": "{0}: daar is niets gedaan ({1}).",
     "NoAnswer": "hij antwoordt niet",
     "AfterFailure": "een server ervoor is mislukt",
+    "TooManyFailed": "gestopt: {0} van {1} servers zijn mislukt",
     "FoundNothing": "Ik heb niets gevonden.",
     "WhichFolderOn": "Op {0}, welke map?",
     "OtherSystem": "{1} is een {2}-pad, en {0} is een {3}-server.",

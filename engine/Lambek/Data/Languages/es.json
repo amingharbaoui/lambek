@@ -672,6 +672,7 @@
     "LeftOutDone": "{0}: no se hizo nada allí ({1}).",
     "NoAnswer": "no responde",
     "AfterFailure": "un servidor anterior falló",
+    "TooManyFailed": "detenido: fallaron {0} de {1} servidores",
     "FoundNothing": "No he encontrado nada.",
     "WhichFolderOn": "En {0}, ¿qué carpeta?",
     "OtherSystem": "{1} es una ruta de {2}, y {0} es un servidor {3}.",

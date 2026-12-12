@@ -647,6 +647,7 @@
     "LeftOutDone": "{0}: lì non è stato fatto nulla ({1}).",
     "NoAnswer": "non risponde",
     "AfterFailure": "un server prima di lui non è riuscito",
+    "TooManyFailed": "fermato: {0} server su {1} non sono riusciti",
     "FoundNothing": "Non ho trovato nulla.",
     "WhichFolderOn": "Su {0}, quale cartella?",
     "OtherSystem": "{1} è un percorso {2}, e {0} è un server {3}.",
