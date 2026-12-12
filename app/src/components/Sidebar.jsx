@@ -123,8 +123,9 @@ function ChatItem({ chat, active, onOpen, onMenu, renaming, onRename }) {
   const timer = useRef(null);
   const row = useRef(null);
   const name = chatName(chat);
-  // Lambek is still working on this chat (an answer is being written): a small dot, until the answer is there
-  const working = chat.messages.some((message) => message.busy);
+  // Lambek is still working on another chat (an answer is being written): a small dot, until the answer is there. Not
+  // on the chat one is in: its own status already says it
+  const working = !active && chat.messages.some((message) => message.busy);
 
   // A card with the name and the date after a short hover
   function hover(on) {

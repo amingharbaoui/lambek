@@ -292,5 +292,13 @@
   "{0} line read": "{0} ligne lue",
   "{0} lines read": "{0} lignes lues",
   "Skip": "Passer",
-  "Lambek chose: {0}": "Lambek a choisi : {0}"
+  "Lambek chose: {0}": "Lambek a choisi : {0}",
+  "State": "État",
+  "Waiting": "En attente",
+  "Working…": "En cours…",
+  "Not answering": "Ne répond pas",
+  "Not done": "Pas fait",
+  "and {0} more: done": "et {0} autres : terminés",
+  "and {0} more: ready": "et {0} autres : prêts",
+  "and {0} more: waiting": "et {0} autres : en attente"
 }

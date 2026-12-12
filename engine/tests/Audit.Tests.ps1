@@ -84,7 +84,7 @@ Describe 'Reading the audit log from the chat' {
     }
 
     It 'reads the log of a server here, where the log is, and sends nothing to the server' {
-        Mock -ModuleName Lambek Send-LambekServerRequest { throw 'nothing may be sent' }
+        Mock -ModuleName Lambek Start-LambekServerRequest { throw 'nothing may be sent' }
         $plan = New-LambekPlan "affiche le journal d'audit de LNX01"
 
         $plan.Status | Should -Be 'Ready'
@@ -97,7 +97,7 @@ Describe 'Reading the audit log from the chat' {
         $execution.Status | Should -Be 'Completed'
         @($execution.Steps[0].Output).Server | Should -Be @('LNX01', 'LNX01')
         @($execution.Steps[0].Output).Event | Should -Be @('Simulated', 'StepCompleted')
-        Should -Invoke -ModuleName Lambek Send-LambekServerRequest -Times 0 -Exactly
+        Should -Invoke -ModuleName Lambek Start-LambekServerRequest -Times 0 -Exactly
     }
 
     It 'reads the log of a group of servers' {

@@ -694,6 +694,33 @@
   border-radius: 0;
 }
 
+/* Where each server is: its name, its state, then what it found or why not; the state of a server that went well
+   in the color of the margin, the others in that of the text, so the rows to look at stand out without a color */
+/* (the name and the state keep their width while the states change, so the rows never move under the eye) */
+[data-style="editor"] .server-rows :is(td, th):nth-child(1) {
+  width: 1%;
+  white-space: nowrap;
+}
+
+[data-style="editor"] .server-rows :is(td, th):nth-child(2) {
+  width: 16ch;
+  white-space: nowrap;
+}
+
+[data-style="editor"] .server-rows .server-rest td {
+  width: auto;
+}
+
+[data-style="editor"] .server-rows tr:not(.server-open) td:nth-child(2),
+[data-style="editor"] .server-rows td:nth-child(3),
+[data-style="editor"] .server-rows .server-rest td {
+  color: var(--muted);
+}
+
+[data-style="editor"] .server-rows tr.server-open td {
+  color: var(--text);
+}
+
 [data-style="editor"] .table-wrap th {
   padding: 0 var(--space-4) var(--space-2) 0;
   border-bottom: 1px solid var(--line);

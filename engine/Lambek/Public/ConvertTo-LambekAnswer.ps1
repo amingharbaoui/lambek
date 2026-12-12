@@ -189,6 +189,18 @@ function ConvertTo-LambekAnswer {
         $mcpSteps = @($Plan.Steps | Where-Object { $_.Output -eq 'mcp' })
         $commandSteps = @($Plan.Steps | Where-Object { $_.Output -eq 'command' })
 
+        # The servers left out, said by name and why: "LNX01: nothing will be done there (it does not answer)." (In
+        # the app, for two servers or more, the row of each server says it already: in its brief words nothing is said
+        # twice)
+        $leftOut = {
+            param($Servers, $Template, $Skip)
+            if ($Brief -and @(Get-LambekPlanTarget -Plan $Plan).Count -ge 2) { return }
+            foreach ($server in @($Servers | Where-Object { $null -ne $_ -and $_.Status -notin $Skip })) {
+                $why = switch ($server.Status) { 'Unreachable' { $answer.NoAnswer } 'Skipped' { $answer.AfterFailure } default { if ($server.Reason) { $server.Reason } else { $server.Status } } }
+                $lines.Add(($Template -f $server.Name, $why))
+            }
+        }
+
         # What happens next
         if ($Execution) {
             if ($Execution.Status -eq 'Completed') {
@@ -206,8 +218,12 @@ function ConvertTo-LambekAnswer {
                     foreach ($report in $reports) { $lines.Add($report) }
                 }
                 elseif ($Brief) {
-                    # Rows speak for a reading step; a change is only said to be done
+                    # Rows speak for a reading step; a change is only said to be done. A reading that found nothing
+                    # says so, or the answer would be empty
+                    $rows = 0
+                    foreach ($result in $Execution.Steps) { if ($result.PSObject.Properties['Output'] -and $null -ne $result.Output) { $rows += @($result.Output).Count } }
                     if (@($commandSteps | Where-Object { @($_.Writes).Count -gt 0 }).Count -gt 0) { $lines.Add($answer.DoneBrief) }
+                    elseif ($commandSteps.Count -gt 0 -and $rows -eq 0) { $lines.Add($answer.FoundNothing) }
                 }
                 elseif ($commandSteps.Count -gt 0 -or $mcpSteps.Count -eq 0) {
                     $mcpNumbers = @($mcpSteps | ForEach-Object { $_.Step })
@@ -242,6 +258,10 @@ function ConvertTo-LambekAnswer {
                 $lines.Add(($answer.Failed -f $failed.Step, $failed.Error))
                 $lines.Add($answer.AfterFail)
             }
+            # (on servers: those where nothing was done, left out before or skipped after a failure)
+            if ($Execution.Status -ne 'Refused' -and $Execution.PSObject.Properties['Servers']) {
+                & $leftOut @($Execution.Servers | Where-Object { $_.LeftOut -or $_.Status -eq 'Skipped' }) $answer.LeftOutDone @('Completed')
+            }
         }
         elseif ($Simulation) {
             $count = ($Simulation.Steps | Measure-Object -Property Count -Sum).Sum
@@ -259,7 +279,14 @@ function ConvertTo-LambekAnswer {
             # (a step that makes or names one thing, a folder created or a file renamed, matches nothing: it is not
             # "nothing would change")
             $selecting = @($commandSteps | Where-Object { @((Get-LambekAction -Id $_.Action).Action.Template) -match 'Get-ChildItem' })
-            if ($commandSteps.Count -gt 0 -or $mcpSteps.Count -eq 0) {
+            # On servers, a simulation that cannot go on says why, and nothing about files: no server answered (each
+            # one said), or a step no server can do
+            $remote = $Simulation.PSObject.Properties['Servers'] -and @($Simulation.Servers).Count -gt 0
+            if ($remote -and $Simulation.Status -eq 'Failed') {
+                if (@($Simulation.Servers | Where-Object Status -EQ 'Ready').Count -eq 0) { & $leftOut $Simulation.Servers $answer.LeftOut @('Ready') }
+                else { foreach ($failed in @($Simulation.Steps | Where-Object Status -EQ 'Failed')) { $lines.Add(($answer.Failed -f $failed.Step, $failed.Message)) } }
+            }
+            elseif ($commandSteps.Count -gt 0 -or $mcpSteps.Count -eq 0) {
                 if ($count -eq 0 -and ($selecting.Count -gt 0 -or $commandSteps.Count -eq 0)) {
                     $lines.Add($answer.Nothing)
                 }
@@ -276,6 +303,10 @@ function ConvertTo-LambekAnswer {
                 else {
                     $lines.Add((Format-LambekPlural -Template $answer.MatchesCount -Language $language -Values @($count)))
                 }
+            }
+            # (on servers: those the plan will leave out, and why)
+            if ($Simulation.PSObject.Properties['Servers'] -and $Simulation.Status -eq 'Ready') {
+                & $leftOut $Simulation.Servers $answer.LeftOut @('Ready')
             }
             # Nothing to change: no confirmation to ask for; a plan that only reads, or only adds what is not there yet,
             # runs at once, so it asks for nothing

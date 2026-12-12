@@ -103,7 +103,8 @@ Describe 'Saying the plan' {
 
     It 'answers in the register of the user' {
         $answer = New-LambekPlan 'tu peux supprimer les fichiers .log dans C:\Temp ?' | ConvertTo-LambekAnswer
-        $answer | Should -BeLike "*Simule d'abord, puis confirme avec un code.*"
+        # (a deletion goes to Lambek's trash, so it is said to be recoverable, in the register of the user)
+        $answer | Should -BeLike "*Simule d'abord pour voir exactement quoi.*"
         (New-LambekPlan 'pouvez-vous supprimer les fichiers .log dans C:\Temp ?' | ConvertTo-LambekAnswer) | Should -BeLike "*Simulez d'abord*"
     }
 

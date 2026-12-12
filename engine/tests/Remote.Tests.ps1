@@ -10,13 +10,14 @@ BeforeAll {
     # Two servers of this machine's kind, each with its folder, a protected folder and its trash in the test folder;
     # the endpoint of each is reached by a direct call instead of the network
     function New-Lab {
+        param([int] $Count = 2)
         $lab = Join-Path $TestDrive ([guid]::NewGuid().ToString('N').Substring(0, 8))
         # (a folder both servers may work in, as a share would be)
         $shared = Join-Path $lab 'shared'
         New-Item -ItemType Directory -Path $shared -Force | Out-Null
         Set-Content -LiteralPath (Join-Path $shared 'c.log') -Value 'c'
         $servers = [ordered]@{}
-        foreach ($name in 'SRV01', 'SRV02') {
+        foreach ($name in @(1..$Count | ForEach-Object { 'SRV{0:d2}' -f $_ })) {
             $root = Join-Path $lab "$name-files"
             $keep = Join-Path $root 'keep'
             $trash = Join-Path $lab "$name-trash"
@@ -120,10 +121,11 @@ Describe 'A plan for servers' {
     BeforeEach {
         $servers = New-Lab
         $script:Down = @()
-        Mock -ModuleName Lambek Send-LambekServerRequest {
+        # (each server of the lab answers with its own endpoint, at once; a server that is down cannot be reached)
+        Mock -ModuleName Lambek Start-LambekServerRequest {
             if ($script:Down -contains $Server.Name) { throw "$($Server.Name) cannot be reached." }
             $env:LAMBEK_ENDPOINT_CONFIG = $script:Lab[$Server.Name].Config
-            try { return (Invoke-LambekEndpoint -Request ($Request | ConvertTo-Json -Depth 8) | ConvertFrom-Json -AsHashtable) }
+            try { return [pscustomobject]@{ Server = $Server; Answer = (Invoke-LambekEndpoint -Request ($Request | ConvertTo-Json -Depth 8) | ConvertFrom-Json -AsHashtable) } }
             finally { $env:LAMBEK_ENDPOINT_CONFIG = $null }
         }
         $audit = Join-Path $TestDrive "audit-$([guid]::NewGuid()).jsonl"
@@ -139,7 +141,7 @@ Describe 'A plan for servers' {
         $simulation.Steps[0].Affected | Should -Contain "SRV01: $(Join-Path $servers['SRV01'].Root 'a.log')"
         # (counted as the files of this machine are, so the yes can say what it does)
         $simulation.Steps[0].Summary.Files | Should -Be 2
-        Should -Invoke -ModuleName Lambek Send-LambekServerRequest -Times 1 -Exactly
+        Should -Invoke -ModuleName Lambek Start-LambekServerRequest -Times 1 -Exactly
     }
 
     It 'deletes on each server, into the trash of that server, after a yes, and keeps the protected files' {
@@ -168,16 +170,49 @@ Describe 'A plan for servers' {
         Test-Path -LiteralPath (Join-Path $servers['SRV01'].Root 'a.log') | Should -BeTrue
     }
 
-    It 'says which server cannot be reached, and still what the others would do' {
+    It 'leaves out a server that cannot be reached, says it, and still what the others would do' {
         $script:Down = @('SRV02')
         $plan = New-LambekPlan "list the files in $($servers['SRV01'].Shared) on the lab servers"
         $simulation = Invoke-LambekPlan -Plan $plan -Simulate -AuditPath $audit
 
         $plan.Targets.Name | Should -Be @('SRV01', 'SRV02')
-        $simulation.Status | Should -Be 'Failed'
+        $simulation.Status | Should -Be 'Ready'
         ($simulation.Servers | Where-Object Name -EQ 'SRV02').Status | Should -Be 'Unreachable'
-        $simulation.Steps[0].Affected | Should -Contain "SRV01: $(Join-Path $servers['SRV01'].Shared 'c.log')"
-        $simulation.Steps[0].Message | Should -BeLike '*SRV02: SRV02 cannot be reached.*'
+        $simulation.Steps[0].Affected | Should -Be @("SRV01: $(Join-Path $servers['SRV01'].Shared 'c.log')")
+        ConvertTo-LambekAnswer -Plan $plan -Simulation $simulation | Should -BeLike '*SRV02: nothing will be done there (it does not answer).*'
+    }
+
+    It 'says why when its one server does not answer, and never that nothing matches' {
+        $script:Down = @('SRV01')
+        $plan = New-LambekPlan "list the files in $($servers['SRV01'].Root) on SRV01"
+        $simulation = Invoke-LambekPlan -Plan $plan -Simulate -AuditPath $audit
+        $text = ConvertTo-LambekAnswer -Plan $plan -Simulation $simulation -Brief
+
+        $text | Should -BeLike '*SRV01: nothing will be done there (it does not answer).*'
+        $text | Should -Not -BeLike '*Nothing matches*'
+        $simulation.Steps[0].Message | Should -Be 'SRV01: SRV01 cannot be reached.'
+    }
+
+    It 'says when what it read on a server found nothing, so the answer is never empty' {
+        $empty = Join-Path $servers['SRV01'].Root 'empty'
+        New-Item -ItemType Directory -Path $empty -Force | Out-Null
+        $plan = New-LambekPlan "list the files in $empty on SRV01"
+        $execution = Invoke-LambekPlan -Plan $plan -AuditPath $audit
+
+        $execution.Status | Should -Be 'Completed'
+        ConvertTo-LambekAnswer -Plan $plan -Execution $execution -Brief | Should -BeLike '*I found nothing.*'
+    }
+
+    It 'runs nothing when no server can be reached, and says what each one answered' {
+        $script:Down = @('SRV01', 'SRV02')
+        $plan = New-LambekPlan "list the files in $($servers['SRV01'].Shared) on the lab servers"
+        $simulation = Invoke-LambekPlan -Plan $plan -Simulate -AuditPath $audit
+        $execution = Invoke-LambekPlan -Plan $plan -AuditPath $audit
+
+        $simulation.Status | Should -Be 'Failed'
+        $simulation.Steps[0].Message | Should -BeLike '*SRV01: SRV01 cannot be reached.*SRV02: SRV02 cannot be reached.*'
+        $execution.Status | Should -Be 'Refused'
+        $execution.Reason | Should -BeLike 'No server can run this plan now*'
     }
 
     It 'is run on every server that can, and each says how it went' {
@@ -209,16 +244,138 @@ Describe 'A plan for servers' {
     }
 }
 
+Describe 'Many servers in one command' {
+
+    BeforeEach {
+        $servers = New-Lab -Count 12
+        $script:Down = @()
+        $script:DownOnRun = @()
+        $script:Calls = [System.Collections.Generic.List[string]]::new()
+        # Each server of the lab: started at once, its answer given when asked for it
+        Mock -ModuleName Lambek Start-LambekServerRequest {
+            $script:Calls.Add("start $($Server.Name)")
+            if ($script:Down -contains $Server.Name) { throw "$($Server.Name) cannot be reached." }
+            if ($Request.Mode -eq 'Run' -and $script:DownOnRun -contains $Server.Name) { return [pscustomobject]@{ Server = $Server; Problem = "$($Server.Name) cannot be reached." } }
+            $env:LAMBEK_ENDPOINT_CONFIG = $script:Lab[$Server.Name].Config
+            try { return [pscustomobject]@{ Server = $Server; Answer = (Invoke-LambekEndpoint -Request ($Request | ConvertTo-Json -Depth 8) | ConvertFrom-Json -AsHashtable) } }
+            finally { $env:LAMBEK_ENDPOINT_CONFIG = $null }
+        }
+        Mock -ModuleName Lambek Receive-LambekServerRequest {
+            $script:Calls.Add("receive $($Handle.Server.Name)")
+            if ($Handle.PSObject.Properties['Problem']) { throw $Handle.Problem }
+            return $Handle.Answer
+        }
+        $audit = Join-Path $TestDrive "audit-$([guid]::NewGuid()).jsonl"
+    }
+
+    It 'asks ten servers at a time, before waiting for any of them, and gives their answers in the order of the inventory' {
+        $plan = New-LambekPlan "list the files in $($servers['SRV01'].Shared) on the lab servers"
+        $simulation = Invoke-LambekPlan -Plan $plan -Simulate -AuditPath $audit
+
+        $simulation.Servers.Name | Should -Be @($servers.Keys)
+        @($script:Calls)[0..9] | Should -Be @(1..10 | ForEach-Object { 'start SRV{0:d2}' -f $_ })
+        @($script:Calls)[10] | Should -BeLike 'receive *'
+        $simulation.Steps[0].Count | Should -Be 12
+    }
+
+    It 'runs on every server that answers, and says the ones it left out' {
+        $script:Down = @('SRV03', 'SRV07')
+        $plan = New-LambekPlan "list the files in $($servers['SRV01'].Shared) on the lab servers"
+        $execution = Invoke-LambekPlan -Plan $plan -AuditPath $audit
+
+        $execution.Status | Should -Be 'Completed'
+        @($execution.Servers | Where-Object LeftOut).Name | Should -Be @('SRV03', 'SRV07')
+        @($execution.Steps[0].Output).Server | Should -Not -Contain 'SRV03'
+        @($execution.Steps[0].Output) | Should -HaveCount 10
+        $failed = @(Get-LambekAudit -Path $audit -PlanHash $plan.PlanHash | Where-Object Event -EQ 'ServerFailed')
+        $failed.Server | Should -Be @('SRV03', 'SRV07')
+        $text = ConvertTo-LambekAnswer -Plan $plan -Execution $execution
+        $text | Should -BeLike '*SRV03: nothing was done there (it does not answer).*'
+        $text | Should -BeLike '*SRV07: nothing was done there (it does not answer).*'
+    }
+
+    It 'deletes after a yes on the servers that answered, and never on one left out' {
+        $script:Down = @('SRV02')
+        $plan = New-LambekPlan "delete the .log files in $($servers['SRV01'].Shared) on SRV01 and SRV02"
+        $simulation = Invoke-LambekPlan -Plan $plan -Simulate -AuditPath $audit
+        $approval = Approve-LambekPlan -Simulation $simulation -AuditPath $audit
+        $execution = Invoke-LambekPlan -Plan $plan -Approval $approval -AuditPath $audit
+
+        $execution.Status | Should -Be 'Completed'
+        @(Get-ChildItem -LiteralPath $servers['SRV01'].Trash -Recurse -File).Name | Should -Be 'c.log'
+        @(Get-ChildItem -LiteralPath $servers['SRV02'].Trash -Recurse -File) | Should -HaveCount 0
+        @($script:Calls) | Should -Not -Contain 'receive SRV02'
+    }
+
+    It 'runs nothing when a server left out before the yes answers again, since the yes was not for it' {
+        $script:Down = @('SRV02')
+        $plan = New-LambekPlan "delete the .log files in $($servers['SRV01'].Shared) on SRV01 and SRV02"
+        $approval = Approve-LambekPlan -Simulation (Invoke-LambekPlan -Plan $plan -Simulate -AuditPath $audit) -AuditPath $audit
+        $script:Down = @()
+        $execution = Invoke-LambekPlan -Plan $plan -Approval $approval -AuditPath $audit
+
+        $execution.Status | Should -Be 'Refused'
+        $execution.Reason | Should -BeLike 'The servers or their files changed*'
+        Test-Path -LiteralPath (Join-Path $servers['SRV01'].Shared 'c.log') | Should -BeTrue
+    }
+
+    It 'goes one server after the other for what cannot be undone, and stops at the first failure' {
+        $script:DownOnRun = @('SRV01')
+        $plan = New-LambekPlan "delete the .log files in $($servers['SRV01'].Shared) on SRV01 and SRV02"
+        $simulation = Invoke-LambekPlan -Plan $plan -Simulate -AuditPath $audit
+        $approval = Approve-LambekPlan -Simulation $simulation -AuditPath $audit
+        $script:Calls.Clear()
+        $execution = Invoke-LambekPlan -Plan $plan -Approval $approval -AuditPath $audit
+
+        $plan.Risk | Should -Be 'high'
+        $execution.Status | Should -Be 'Failed'
+        ($execution.Servers | Where-Object Name -EQ 'SRV02').Status | Should -Be 'Skipped'
+        @($script:Calls | Where-Object { $_ -like '* SRV0[12]' } | Select-Object -Last 2) | Should -Be @('start SRV01', 'receive SRV01')
+        Test-Path -LiteralPath (Join-Path $servers['SRV01'].Shared 'c.log') | Should -BeTrue
+        ConvertTo-LambekAnswer -Plan $plan -Execution $execution | Should -BeLike '*SRV02: nothing was done there (a server before it failed).*'
+    }
+
+    It 'gives the app a row for each server, with where it ended and why' {
+        $script:Down = @('SRV02')
+        $send = {
+            param($Method, $Params)
+            $line = @{ id = 1; method = $Method; params = $Params } | ConvertTo-Json -Depth 5 -Compress
+            (InModuleScope Lambek -Parameters @{ Line = $line; Audit = $audit } { Invoke-LambekHostRequest -Line $Line -AuditPath $Audit } | ConvertFrom-Json -AsHashtable).result
+        }
+        $plan = & $send 'ask' @{ text = "list the files in $($servers['SRV01'].Shared) on SRV01 and SRV02" }
+        $simulation = & $send 'simulate' @{ id = $plan.id }
+        $execution = & $send 'run' @{ id = $plan.id }
+
+        $simulation.servers.name | Should -Be @('SRV01', 'SRV02')
+        $simulation.servers.status | Should -Be @('Ready', 'Unreachable')
+        $simulation.servers[1].reason | Should -BeLike '*cannot be reached*'
+        $simulation.servers[0].count | Should -Be 1
+        $execution.servers.status | Should -Be @('Completed', 'Unreachable')
+        $execution.servers.leftOut | Should -Be @($false, $true)
+    }
+
+    It 'says to the app where each server is, as it goes' {
+        $script:Down = @('SRV02')
+        $plan = New-LambekPlan "list the files in $($servers['SRV01'].Shared) on SRV01 and SRV02"
+        $events = [System.Collections.Generic.List[string]]::new()
+        & $module { param($list) $script:ProgressHandler = { param($Stage, $Step, $Percent, $Types, $Server, $State, $Count) if ($Server) { $list.Add("$Stage $Server $State $Count") } }.GetNewClosure() } $events
+        try { Invoke-LambekPlan -Plan $plan -Simulate -AuditPath $audit | Out-Null }
+        finally { & $module { $script:ProgressHandler = $null } }
+
+        @($events) | Should -Be @('Simulate SRV01 Waiting -1', 'Simulate SRV02 Waiting -1', 'Simulate SRV01 Working -1', 'Simulate SRV02 Working -1', 'Simulate SRV02 Unreachable 0', 'Simulate SRV01 Ready 1')
+    }
+}
+
 Describe 'One audit log for every server' {
 
     BeforeEach {
         $servers = New-Lab
         # (a server can fail when it runs, after a simulation that went well)
         $script:DownOnRun = @()
-        Mock -ModuleName Lambek Send-LambekServerRequest {
-            if ($Request.Mode -eq 'Run' -and $script:DownOnRun -contains $Server.Name) { throw "$($Server.Name) cannot be reached." }
+        Mock -ModuleName Lambek Start-LambekServerRequest {
+            if ($Request.Mode -eq 'Run' -and $script:DownOnRun -contains $Server.Name) { return [pscustomobject]@{ Server = $Server; Problem = "$($Server.Name) cannot be reached." } }
             $env:LAMBEK_ENDPOINT_CONFIG = $script:Lab[$Server.Name].Config
-            try { return (Invoke-LambekEndpoint -Request ($Request | ConvertTo-Json -Depth 8) | ConvertFrom-Json -AsHashtable) }
+            try { return [pscustomobject]@{ Server = $Server; Answer = (Invoke-LambekEndpoint -Request ($Request | ConvertTo-Json -Depth 8) | ConvertFrom-Json -AsHashtable) } }
             finally { $env:LAMBEK_ENDPOINT_CONFIG = $null }
         }
         $audit = Join-Path $TestDrive "audit-$([guid]::NewGuid()).jsonl"
@@ -302,6 +459,8 @@ Set-Content -LiteralPath (Join-Path $folder 'arguments.txt') -Value $args
 Set-Content -LiteralPath (Join-Path $folder 'request.txt') -Value ([Console]::In.ReadToEnd()) -NoNewline
 $errorText = Join-Path $folder 'error.txt'
 if (Test-Path -LiteralPath $errorText) { [Console]::Error.WriteLine((Get-Content -LiteralPath $errorText -Raw).Trim()); exit 255 }
+$sleep = Join-Path $folder 'sleep.txt'
+if (Test-Path -LiteralPath $sleep) { Start-Sleep -Seconds ([int] (Get-Content -LiteralPath $sleep -Raw)) }
 Get-Content -LiteralPath (Join-Path $folder 'answer.txt')
 '@
         if ($IsWindows) {
@@ -334,6 +493,21 @@ Get-Content -LiteralPath (Join-Path $folder 'answer.txt')
         $arguments[$arguments.IndexOf('-p') + 1] | Should -Be '2222'
         $arguments[$arguments.IndexOf('-l') + 1] | Should -Be 'lambek'
         $arguments[-1] | Should -Be 'localhost'
+    }
+
+    It 'stops waiting for a server that does not answer in time' {
+        Set-Content -LiteralPath (Join-Path $fake 'answer.txt') -Value '{"Status":"Ready","Steps":[]}'
+        Set-Content -LiteralPath (Join-Path $fake 'sleep.txt') -Value '30'
+        try {
+            $took = Measure-Command {
+                { InModuleScope Lambek -Parameters @{ Server = $server } {
+                        $handle = Start-LambekServerRequest -Server $Server -Request @{ Mode = 'Simulate'; Steps = @() } -Seconds 3
+                        while ($null -eq (Receive-LambekServerRequest -Handle $handle)) { Start-Sleep -Milliseconds 50 }
+                    } } | Should -Throw '*LNX01 did not answer in time.*'
+            }
+            $took.TotalSeconds | Should -BeLessThan 15
+        }
+        finally { Remove-Item -LiteralPath (Join-Path $fake 'sleep.txt') -ErrorAction SilentlyContinue }
     }
 
     It 'gives what ssh said when the server does not answer' {

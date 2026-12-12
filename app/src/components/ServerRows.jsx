@@ -1,0 +1,101 @@
+import { language, t } from "../i18n.js";
+
+const plurals = new Intl.PluralRules(language);
+
+// Where a server is, in words: waiting its turn, working, then what it answered
+const STATES = {
+  Waiting: "Waiting",
+  Working: "Working…",
+  Ready: "Ready",
+  Completed: "Done",
+  Unreachable: "Not answering",
+  Skipped: "Not done",
+  Refused: "Refused",
+  Failed: "Failed",
+};
+
+// Where a server is fine: it may go into the one line of the others when there are many
+const FINE = new Set(["Ready", "Completed"]);
+const MANY = 12;
+
+// The reason a server gave, without its own name in front ("LNX01: ssh: connect to host…" → "ssh: connect to host…")
+function reasonOf(server) {
+  const reason = server.reason ?? "";
+  return reason.startsWith(`${server.name}: `) ? reason.slice(server.name.length + 2) : reason;
+}
+
+function detailOf(server) {
+  if (FINE.has(server.state) && server.count >= 0) {
+    return t(plurals.select(server.count) === "one" ? "{0} item" : "{0} items", server.count);
+  }
+  if (server.state === "Skipped" && !server.reason) return "";
+  return reasonOf(server);
+}
+
+// A row for each server of a plan for two servers or more, as a recap of where each one is: written as the answers
+// come (waiting, working, then done or not answering), each state rewritten in place when it changes. With many
+// servers, those that went well are gathered in one line that counts them, and the rows left are those to look at
+export default function ServerRows({ message }) {
+  const targets = (message.plan?.targets ?? []).map((target) => target.name);
+  if (targets.length < 2) return null;
+
+  const live = message.busy?.servers ?? {};
+  const done = message.execution?.servers ?? message.simulation?.servers ?? [];
+  const byName = Object.fromEntries(done.map((server) => [server.name, server]));
+  const servers = targets
+    .map((name) => {
+      if (live[name]) return { name, state: live[name].state, count: live[name].count ?? -1, reason: "" };
+      const last = byName[name];
+      return last ? { name, state: last.status, count: last.count, reason: last.reason } : null;
+    })
+    .filter(Boolean);
+  if (servers.length === 0) return null;
+
+  // (many servers: those that went well in one line, and those still waiting their turn in another)
+  const many = servers.length > MANY;
+  const gathered = many ? servers.filter((server) => FINE.has(server.state)) : [];
+  const waiting = many ? servers.filter((server) => server.state === "Waiting") : [];
+  const shown = servers.filter((server) => !gathered.includes(server) && !waiting.includes(server));
+  const allDone = gathered.every((server) => server.state === "Completed");
+
+  return (
+    <div className="table-wrap server-rows">
+      <table>
+        <thead>
+          <tr>
+            <th>{t("Server")}</th>
+            <th>{t("State")}</th>
+            <th>{t("Detail")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {shown.map((server, index) => (
+            <tr key={server.name} className={`row-write ${FINE.has(server.state) ? "" : "server-open"}`} style={{ "--i": Math.min(index, 24) }}>
+              <td>{server.name}</td>
+              <td key={server.state} className="cell-write">
+                {STATES[server.state] ? t(STATES[server.state]) : server.state}
+              </td>
+              <td key={`${server.state}${server.count}`} className="cell-write">
+                {detailOf(server)}
+              </td>
+            </tr>
+          ))}
+          {waiting.length > 0 && (
+            <tr key="waiting" className="row-write server-rest" style={{ "--i": Math.min(shown.length, 24) }}>
+              <td colSpan={3} key={waiting.length} className="cell-write">
+                {t("and {0} more: waiting", waiting.length)}
+              </td>
+            </tr>
+          )}
+          {gathered.length > 0 && (
+            <tr key="gathered" className="row-write server-rest" style={{ "--i": Math.min(shown.length + 1, 24) }}>
+              <td colSpan={3} key={`${gathered.length}${allDone}`} className="cell-write">
+                {t(allDone ? "and {0} more: done" : "and {0} more: ready", gathered.length)}
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+}

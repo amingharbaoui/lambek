@@ -7,6 +7,7 @@ import { Working } from "./Status.jsx";
 import Reading, { needsProof } from "./Reading.jsx";
 import PlanActions from "./PlanActions.jsx";
 import PlanGraph from "./PlanGraph.jsx";
+import ServerRows from "./ServerRows.jsx";
 import { language, t, typeset } from "../i18n.js";
 import { openUrl } from "../lambek.js";
 import { keys } from "../platform.js";
@@ -418,6 +419,8 @@ export function Answer({ message, before = null, onSelectStep }) {
       {/* The plan, drawn where it is read, and while it is simulated or run: only when there is a shape to see, two
           steps or more (one step alone is the request itself, said again) */}
       {plan?.steps?.filter((step) => step.action).length > 1 && <PlanGraph message={message} before={before} />}
+      {/* Where each server is, for a plan for two servers or more, written as their answers come */}
+      <ServerRows message={message} />
       {!busy && <PlanActions message={message} />}
 
       {/* The status: one line that writes itself while Lambek works; once it is done, it stays only when something is

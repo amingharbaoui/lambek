@@ -44,10 +44,16 @@ function Start-LambekHost {
     $writer.WriteLine(($ready | ConvertTo-Json -Compress))
 
     # Progress lines while a request runs: { "event": "progress", "id": 3, "stage": "Match", "step": 1, "percent": 40 }
+    # (on servers, each one says where it is: { ..., "server": "LNX01", "state": "Working" }, then its answer and count)
     $script:ProgressHandler = {
-        param($Stage, $Step, $Percent, $Types)
+        param($Stage, $Step, $Percent, $Types, $Server, $State, $Count)
         $progress = [ordered]@{ event = 'progress'; id = $script:HostRequestId; stage = $Stage; step = $Step; percent = $Percent }
         if ($Types) { $progress.types = $Types }
+        if ($Server) {
+            $progress.server = $Server
+            $progress.state = $State
+            if ($null -ne $Count -and $Count -ge 0) { $progress.count = $Count }
+        }
         $line = $progress | ConvertTo-Json -Compress
         $script:HostWriter.WriteLine($line)
     }

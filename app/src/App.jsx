@@ -158,6 +158,7 @@ export default function App() {
   const running = useRef(null);
   const stopped = useRef(new Set());
   const latestSetProgress = useRef(null);
+  const latestSetServer = useRef(null);
 
   const messages = chats.current?.messages ?? [];
   const busyMessage = messages.find((message) => message.busy);
@@ -189,6 +190,11 @@ export default function App() {
     let stopListening = () => {};
     onProgress((event) => {
       const current = running.current;
+      // (a server says where it is: its row is written, the words of the status stay)
+      if (current && event.server) {
+        latestSetServer.current(current.chatId, current.messageId, event.server, event.state, event.count ?? -1);
+        return;
+      }
       const word = STAGE_WORDS[event.stage];
       if (current && word) latestSetProgress.current(current.chatId, current.messageId, word(event.step), event.percent, event.types ? { [event.step]: event.types } : null, event.stage, event.step);
     }).then((unlisten) => (stopListening = unlisten));
@@ -487,6 +493,14 @@ export default function App() {
     );
   }
   latestSetProgress.current = setProgress;
+
+  // Where a server of the plan is, while Lambek works on it: its row in the answer is written from this
+  function setServer(chatId, messageId, server, state, count) {
+    chats.updateMessage(chatId, messageId, (message) =>
+      message.busy ? { busy: { ...message.busy, servers: { ...message.busy.servers, [server]: { state, count } } } } : {},
+    );
+  }
+  latestSetServer.current = setServer;
 
   // One engine call, shown as a working status on the message, then logged
   async function work(chatId, messageId, word, call, onResult, kind = "read") {

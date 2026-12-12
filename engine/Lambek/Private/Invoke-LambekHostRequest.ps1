@@ -298,6 +298,7 @@ function Invoke-LambekHostRequest {
                     steps            = @($simulation.Steps | ForEach-Object {
                             [ordered]@{ step = $_.Step; action = $_.Action; status = $_.Status; count = $_.Count; affected = @($_.Affected | Select-Object -First 50); message = $_.Message }
                         })
+                    servers          = @(if ($simulation.PSObject.Properties['Servers']) { ConvertTo-LambekHostServer -Servers $simulation.Servers })
                 }
             }
             'approve' {
@@ -336,6 +337,7 @@ function Invoke-LambekHostRequest {
                                 output = @($_.Output | Select-Object -First 100 | ForEach-Object { ConvertTo-LambekHostValue -Value $_ })
                             }
                         })
+                    servers = @(if ($execution.PSObject.Properties['Servers']) { ConvertTo-LambekHostServer -Servers $execution.Servers })
                 }
             }
             'audit' {
@@ -385,4 +387,23 @@ function Get-LambekHostPlan {
         throw 'Unknown plan id. Ask again.'
     }
     return $State.Plans[$Params.id]
+}
+
+function ConvertTo-LambekHostServer {
+    # What each server of a plan answered, for its row in the app: its name, where it ended (Ready, Completed,
+    # Unreachable, Skipped...), why when it did not, how many items it found, and whether it was left out before
+    [CmdletBinding()]
+    param([object[]] $Servers)
+
+    foreach ($server in @($Servers | Where-Object { $null -ne $_ })) {
+        $count = 0
+        foreach ($step in @($server.Steps)) { if ($step.PSObject.Properties['Count']) { $count += [int] $step.Count } }
+        [ordered]@{
+            name    = $server.Name
+            status  = $server.Status
+            reason  = [string] $server.Reason
+            count   = $count
+            leftOut = [bool] ($server.PSObject.Properties['LeftOut'] -and $server.LeftOut)
+        }
+    }
 }
