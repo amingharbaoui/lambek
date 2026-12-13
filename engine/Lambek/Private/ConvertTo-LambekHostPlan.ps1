@@ -76,8 +76,15 @@ function ConvertTo-LambekHostPlan {
                             $say = $choice.Say['en']
                             if ($choice.Say.ContainsKey($step.Language)) { $say = $choice.Say[$step.Language] }
                         }
+                        # (a choice may send its request at once; on servers, the request names them as the plan did)
+                        $send = [bool] $choice['Send']
+                        $targets = @(Get-LambekPlanTarget -Plan $Plan)
+                        if ($send -and $say -and $targets.Count -gt 0) {
+                            $answer = (Get-LambekLexicon -Language $step.Language).Answer
+                            $say = "$say $($answer.OnTarget -f (Join-LambekServerName -Names $targets -And $answer.And))"
+                        }
                         # (the one Lambek takes when told it does not matter)
-                        [ordered]@{ name = $parameter.Name; label = $label; value = $choice['Value']; say = $say; default = [bool] $choice['Default'] }
+                        [ordered]@{ name = $parameter.Name; label = $label; value = $choice['Value']; say = $say; send = $send; default = [bool] $choice['Default'] }
                     }
                 })
         }

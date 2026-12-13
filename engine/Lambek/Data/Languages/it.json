@@ -596,6 +596,49 @@
   "NegationQuestion": "Lambek non agisce su una richiesta negativa. Che cosa deve fare invece?",
   "ExclusionQuestion": "Che cosa bisogna lasciare fuori?",
   "DoubtQuestion": "Ha scritto «{0}»: Lambek non agisce su una richiesta incerta. Deve farlo?",
+  "Groups": { "system": "Sistema", "code": "Codice" },
+  "Reasons": [
+    {
+      "Pattern": "it uses (?<a>[A-Za-z]+-Lambek[A-Za-z]+), which is not allowed here",
+      "Say": "L'endpoint di Lambek su questo server è più vecchio di Lambek e non conosce ${a}: lo reinstalli sul server."
+    },
+    {
+      "Pattern": "(?i)connection refused|connection timed out|no route to host|connection reset|banner exchange",
+      "Say": "La macchina è spenta, oppure SSH non è in esecuzione."
+    },
+    {
+      "Pattern": "^There is no service named (?<a>.+) on this system\\.$",
+      "Say": "Non c'è nessun servizio chiamato ${a} su questo sistema."
+    },
+    {
+      "Pattern": "^'(?<a>.+)' is not the name of a service\\.$",
+      "Say": "«${a}» non è il nome di un servizio."
+    },
+    {
+      "Pattern": "^There is no such process on this system \\((?<a>.+)\\)\\.$",
+      "Say": "Questo processo non esiste su questo sistema (${a})."
+    },
+    {
+      "Pattern": "^Lambek does not stop (?<a>.+?) \\((?<b>\\d+)\\): the system or Lambek itself needs it\\.$",
+      "Say": "Lambek non ferma ${a} (${b}): il sistema o Lambek stesso ne ha bisogno."
+    },
+    {
+      "Pattern": "^Lambek does not stop (?<a>.+?): the system, or the session Lambek works through, needs it\\.$",
+      "Say": "Lambek non ferma ${a}: il sistema, o la sessione con cui Lambek lavora, ne ha bisogno."
+    },
+    {
+      "Pattern": "^Lambek does not restart (?<a>.+?): the system, or the session Lambek works through, needs it\\.$",
+      "Say": "Lambek non riavvia ${a}: il sistema, o la sessione con cui Lambek lavora, ne ha bisogno."
+    },
+    {
+      "Pattern": "^This system keeps no system log Lambek can read",
+      "Say": "Questo sistema non ha un registro che Lambek sappia leggere (né journal né /var/log/syslog)."
+    },
+    {
+      "Pattern": "^(?<a>\\S+) .*? failed: (?<b>.*)$",
+      "Say": "Il comando ${a} non è riuscito: ${b}"
+    }
+  ],
   "UnusedQuestion": "Non ho potuto usare: {0}. Puoi dirlo in un altro modo?",
   "GuessQuestion": "Che cosa significa «{0}» qui: {1}?",
   "GuessOpenQuestion": "Che cosa significa «{0}» qui?",
@@ -664,6 +707,7 @@
     "DoNothing": "Non fare nulla",
     "DidNothing": "D'accordo, non faccio nulla.",
     "WhatOnServer": "Che cosa vuole fare su {0}? Per esempio: «elenca i file su {1}».",
+    "OnTarget": "su {0}",
     "ExplainStep": "Passaggio {0}: {1}.",
     "ExplainAction": "Azione {0}, rischio {1}.",
     "ExplainParams": "Parametri: {0}.",

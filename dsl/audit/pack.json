@@ -2,6 +2,7 @@
   "Name": "audit",
   "Version": "0.1.0",
   "Description": "The audit log: what Lambek did, on this machine and on each server.",
+  "Group": "system",
   "Types": {
     "j": {
       "en": "Which log?",
@@ -196,6 +197,17 @@
                 "fr": "Le journal d'audit de Lambek"
               },
               "Default": true
+            },
+            {
+              "Say": {
+                "en": "show the errors of the system log",
+                "fr": "affiche les erreurs du journal système"
+              },
+              "Send": true,
+              "Label": {
+                "en": "The system log",
+                "fr": "Le journal du système"
+              }
             },
             {
               "Say": {

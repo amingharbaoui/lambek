@@ -268,7 +268,7 @@ function ConvertTo-LambekAnswer {
             }
             else {
                 $failed = $Execution.Steps | Where-Object Status -EQ 'Failed' | Select-Object -First 1
-                $lines.Add(($answer.Failed -f $failed.Step, $failed.Error))
+                $lines.Add(($answer.Failed -f $failed.Step, (ConvertTo-LambekReason -Text $failed.Error -Language $language)))
                 $lines.Add($answer.AfterFail)
             }
             # (on servers: those where nothing was done, left out before or skipped after a failure)
@@ -297,7 +297,11 @@ function ConvertTo-LambekAnswer {
             $remote = $Simulation.PSObject.Properties['Servers'] -and @($Simulation.Servers).Count -gt 0
             if ($remote -and $Simulation.Status -eq 'Failed') {
                 if (@($Simulation.Servers | Where-Object Status -EQ 'Ready').Count -eq 0) { & $leftOut $Simulation.Servers $answer.LeftOut @('Ready') }
-                else { foreach ($failed in @($Simulation.Steps | Where-Object Status -EQ 'Failed')) { $lines.Add(($answer.Failed -f $failed.Step, $failed.Message)) } }
+                else { foreach ($failed in @($Simulation.Steps | Where-Object Status -EQ 'Failed')) { $lines.Add(($answer.Failed -f $failed.Step, (ConvertTo-LambekReason -Text $failed.Message -Language $language))) } }
+            }
+            # (here, a step that cannot be simulated says why, and nothing about what it would touch)
+            elseif ($Simulation.Status -eq 'Failed' -and @($Simulation.Steps | Where-Object Status -EQ 'Failed').Count -gt 0) {
+                foreach ($failed in @($Simulation.Steps | Where-Object Status -EQ 'Failed')) { $lines.Add(($answer.Failed -f $failed.Step, (ConvertTo-LambekReason -Text $failed.Message -Language $language))) }
             }
             elseif ($commandSteps.Count -gt 0 -or $mcpSteps.Count -eq 0) {
                 if ($count -eq 0 -and ($selecting.Count -gt 0 -or $commandSteps.Count -eq 0)) {

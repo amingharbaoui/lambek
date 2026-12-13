@@ -1,0 +1,1013 @@
+{
+  "Name": "system",
+  "Version": "0.1.0",
+  "Description": "The system of this machine and of each server: disks, services, processes and the system log.",
+  "Group": "system",
+  "Types": {
+    "k": {
+      "en": "Which disk?",
+      "fr": "Quel disque ?"
+    },
+    "v": {
+      "en": "Which service?",
+      "fr": "Quel service ?"
+    },
+    "x": {
+      "en": "Which process?",
+      "fr": "Quel processus ?"
+    }
+  },
+  "Entities": [
+    {
+      "Name": "processid",
+      "Priority": 60,
+      "Kind": "number",
+      "Pattern": "(?i)(?<=\\bprocess(?:us)?\\s+)(?<v>\\d{1,9})\\b"
+    },
+    {
+      "Name": "service",
+      "Priority": 61,
+      "Kind": "text",
+      "Pattern": "(?i)(?<=\\bservices?\\s+(?:(?:named|called|nomm[eé]e?s?|appel[eé]e?s?)\\s+)?)(?!(?:the|a|an|this|that|all|every|each|my|your|on|in|of|which|that|running|stopped|failed|by|par|using|with|named|called|nomm\\w*|appel\\w*|avec|qui|are|is|sont|est|actifs?|actives?|inactifs?|inactives?|arr[eê]t\\w*|d[eé]marr\\w*|[eé]chou\\w*|le|la|les|l|un|une|ce|cette|tous|toutes|mon|ma|mes|sur|dans|de|du|des|qui|service|services|process|processes|processus|server|serveur|servers|serveurs)\\b)(?<v>[A-Za-z0-9][A-Za-z0-9_.@-]*)(?![^\\s,;!?])"
+    },
+    {
+      "Name": "service",
+      "Priority": 62,
+      "Kind": "text",
+      "Pattern": "(?i)(?<!\\S)(?!(?:the|a|an|this|that|all|every|each|my|your|on|in|of|which|that|running|stopped|failed|by|par|using|with|named|called|nomm\\w*|appel\\w*|avec|qui|are|is|sont|est|actifs?|actives?|inactifs?|inactives?|arr[eê]t\\w*|d[eé]marr\\w*|[eé]chou\\w*|le|la|les|l|un|une|ce|cette|tous|toutes|mon|ma|mes|sur|dans|de|du|des|qui|service|services|process|processes|processus|server|serveur|servers|serveurs)\\b)(?<v>[A-Za-z0-9][A-Za-z0-9_.@-]*)(?=\\s+service\\b)"
+    },
+    {
+      "Name": "service",
+      "Priority": 63,
+      "Kind": "text",
+      "Pattern": "(?i)(?<=\\b(?:restart|start|stop|red[eé]marrer?|d[eé]marrer?|relancer?|lancer?|arr[eê]ter?|stopper?)\\s+(?:(?:peut[- ][eê]tre|maybe|perhaps|probably|probablement)\\s+)?(?:(?:the|le|la)\\s+|l')?)(?!(?:the|a|an|this|that|all|every|each|my|your|on|in|of|which|that|running|stopped|failed|by|par|using|with|named|called|nomm\\w*|appel\\w*|avec|qui|are|is|sont|est|actifs?|actives?|inactifs?|inactives?|arr[eê]t\\w*|d[eé]marr\\w*|[eé]chou\\w*|le|la|les|l|un|une|ce|cette|tous|toutes|mon|ma|mes|sur|dans|de|du|des|qui|service|services|process|processes|processus|server|serveur|servers|serveurs)\\b)(?<v>[A-Za-z0-9][A-Za-z0-9_.@-]*)(?![^\\s,;!?])(?!\\s+process)"
+    },
+    {
+      "Name": "process",
+      "Priority": 64,
+      "Kind": "text",
+      "Pattern": "(?i)(?<=\\bprocess(?:es|us)?\\s+(?:(?:named|called|nomm[eé]e?s?|appel[eé]e?s?)\\s+)?)(?!(?:the|a|an|this|that|all|every|each|my|your|on|in|of|which|that|running|stopped|failed|by|par|using|with|named|called|nomm\\w*|appel\\w*|avec|qui|are|is|sont|est|actifs?|actives?|inactifs?|inactives?|arr[eê]t\\w*|d[eé]marr\\w*|[eé]chou\\w*|le|la|les|l|un|une|ce|cette|tous|toutes|mon|ma|mes|sur|dans|de|du|des|qui|service|services|process|processes|processus|server|serveur|servers|serveurs)\\b)(?<v>[A-Za-z][A-Za-z0-9_.-]*)(?![^\\s,;!?])"
+    },
+    {
+      "Name": "process",
+      "Priority": 65,
+      "Kind": "text",
+      "Pattern": "(?i)(?<!\\S)(?!(?:the|a|an|this|that|all|every|each|my|your|on|in|of|which|that|running|stopped|failed|by|par|using|with|named|called|nomm\\w*|appel\\w*|avec|qui|are|is|sont|est|actifs?|actives?|inactifs?|inactives?|arr[eê]t\\w*|d[eé]marr\\w*|[eé]chou\\w*|le|la|les|l|un|une|ce|cette|tous|toutes|mon|ma|mes|sur|dans|de|du|des|qui|service|services|process|processes|processus|server|serveur|servers|serveurs)\\b)(?<v>[A-Za-z][A-Za-z0-9_.-]*)(?=\\s+process(?:es)?\\b)"
+    },
+    {
+      "Name": "process",
+      "Priority": 66,
+      "Kind": "text",
+      "Pattern": "(?i)(?<=\\b(?:kill|tuer?)\\s+(?:(?:the|le|la)\\s+|l')?)(?!(?:the|a|an|this|that|all|every|each|my|your|on|in|of|which|that|running|stopped|failed|by|par|using|with|named|called|nomm\\w*|appel\\w*|avec|qui|are|is|sont|est|actifs?|actives?|inactifs?|inactives?|arr[eê]t\\w*|d[eé]marr\\w*|[eé]chou\\w*|le|la|les|l|un|une|ce|cette|tous|toutes|mon|ma|mes|sur|dans|de|du|des|qui|service|services|process|processes|processus|server|serveur|servers|serveurs)\\b)(?<v>[A-Za-z][A-Za-z0-9_.-]*)(?![^\\s,;!?])"
+    }
+  ],
+  "Words": {
+    "*": {
+      "_service_": [
+        "v",
+        "v v^l",
+        "v^r v"
+      ],
+      "_process_": [
+        "x",
+        "x x^l",
+        "x^r x"
+      ],
+      "_processid_": [
+        "x",
+        "x^r x"
+      ],
+      "_number_": [
+        "x x^l",
+        "v v^l",
+        "j j^l"
+      ]
+    },
+    "en": {
+      "show": [
+        "s k^l",
+        "s v^l",
+        "s x^l",
+        "s j^l"
+      ],
+      "list": [
+        "s k^l",
+        "s v^l",
+        "s x^l",
+        "s j^l"
+      ],
+      "display": [
+        "s k^l",
+        "s v^l",
+        "s x^l",
+        "s j^l"
+      ],
+      "check": [
+        "s k^l",
+        "s v^l"
+      ],
+      "which": [
+        "s v^l",
+        "s x^l"
+      ],
+      "what": [
+        "s v^l",
+        "s x^l"
+      ],
+      "disk": [
+        "k",
+        "k k^l"
+      ],
+      "space": [
+        "k^r k",
+        "k"
+      ],
+      "free": [
+        "k k^l"
+      ],
+      "storage": [
+        "k"
+      ],
+      "drive": [
+        "k"
+      ],
+      "service": [
+        "v"
+      ],
+      "running": [
+        "v v^l"
+      ],
+      "stopped": [
+        "v v^l"
+      ],
+      "failed": [
+        "v v^l"
+      ],
+      "start": [
+        "s v^l"
+      ],
+      "restart": [
+        "s v^l"
+      ],
+      "stop": [
+        "s v^l",
+        "s x^l"
+      ],
+      "kill": [
+        "s x^l"
+      ],
+      "process": [
+        "x"
+      ],
+      "program": [
+        "x"
+      ],
+      "memory": [
+        "x^r x",
+        "x x^l"
+      ],
+      "ram": [
+        "x^r x",
+        "x x^l"
+      ],
+      "cpu": [
+        "x^r x",
+        "x x^l"
+      ],
+      "processor": [
+        "x^r x",
+        "x x^l"
+      ],
+      "named": [
+        "v^r v v^l",
+        "x^r x x^l"
+      ],
+      "called": [
+        "v^r v v^l",
+        "x^r x x^l"
+      ],
+      "system": [
+        "j j^l",
+        "j^r j",
+        "k k^l",
+        "v v^l"
+      ],
+      "error": [
+        "j",
+        "j j^l"
+      ],
+      "warning": [
+        "j",
+        "j j^l"
+      ]
+    },
+    "fr": {
+      "afficher": [
+        "s k^l",
+        "s v^l",
+        "s x^l",
+        "s j^l"
+      ],
+      "lister": [
+        "s k^l",
+        "s v^l",
+        "s x^l",
+        "s j^l"
+      ],
+      "montrer": [
+        "s k^l",
+        "s v^l",
+        "s x^l",
+        "s j^l"
+      ],
+      "voir": [
+        "s k^l",
+        "s v^l",
+        "s x^l",
+        "s j^l"
+      ],
+      "verifier": [
+        "s k^l",
+        "s v^l"
+      ],
+      "quel": [
+        "s v^l",
+        "s x^l"
+      ],
+      "disque": [
+        "k",
+        "k k^l"
+      ],
+      "espace": [
+        "k k^l"
+      ],
+      "stockage": [
+        "k"
+      ],
+      "service": [
+        "v"
+      ],
+      "arrete": [
+        "s v^l",
+        "s x^l",
+        "v^r v"
+      ],
+      "demarre": [
+        "s v^l",
+        "v^r v"
+      ],
+      "actif": [
+        "v^r v"
+      ],
+      "inactif": [
+        "v^r v"
+      ],
+      "echoue": [
+        "v^r v"
+      ],
+      "demarrer": [
+        "s v^l"
+      ],
+      "lancer": [
+        "s v^l"
+      ],
+      "redemarrer": [
+        "s v^l"
+      ],
+      "relancer": [
+        "s v^l"
+      ],
+      "arreter": [
+        "s v^l",
+        "s x^l"
+      ],
+      "stopper": [
+        "s v^l",
+        "s x^l"
+      ],
+      "tuer": [
+        "s x^l"
+      ],
+      "tue": [
+        "s x^l"
+      ],
+      "processus": [
+        "x"
+      ],
+      "programme": [
+        "x"
+      ],
+      "memoire": [
+        "x^r x",
+        "x x^l"
+      ],
+      "ram": [
+        "x^r x",
+        "x x^l"
+      ],
+      "cpu": [
+        "x^r x",
+        "x x^l"
+      ],
+      "processeur": [
+        "x^r x",
+        "x x^l"
+      ],
+      "nomme": [
+        "v^r v v^l",
+        "x^r x x^l"
+      ],
+      "appele": [
+        "v^r v v^l",
+        "x^r x x^l"
+      ],
+      "systeme": [
+        "j^r j",
+        "j j^l",
+        "k^r k",
+        "v^r v"
+      ],
+      "erreur": [
+        "j",
+        "j j^l"
+      ],
+      "avertissement": [
+        "j",
+        "j j^l"
+      ]
+    }
+  },
+  "BaseForms": {
+    "en": {
+      "disks": "disk",
+      "drives": "drive",
+      "services": "service",
+      "processes": "process",
+      "programs": "program",
+      "errors": "error",
+      "warnings": "warning",
+      "shows": "show",
+      "lists": "list",
+      "restarts": "restart",
+      "starts": "start",
+      "stops": "stop",
+      "kills": "kill"
+    },
+    "fr": {
+      "disques": "disque",
+      "services": "service",
+      "arretes": "arrete",
+      "arretee": "arrete",
+      "arretees": "arrete",
+      "demarres": "demarre",
+      "demarree": "demarre",
+      "demarrees": "demarre",
+      "actifs": "actif",
+      "active": "actif",
+      "actives": "actif",
+      "inactifs": "inactif",
+      "inactive": "inactif",
+      "inactives": "inactif",
+      "echoues": "echoue",
+      "programmes": "programme",
+      "erreurs": "erreur",
+      "avertissements": "avertissement",
+      "redemarre": "redemarrer",
+      "relance": "relancer",
+      "lance": "lancer",
+      "stoppe": "stopper",
+      "affiche": "afficher",
+      "liste": "lister",
+      "montre": "montrer",
+      "verifie": "verifier",
+      "quels": "quel",
+      "quelle": "quel",
+      "quelles": "quel",
+      "nommes": "nomme",
+      "nommee": "nomme",
+      "nommees": "nomme",
+      "appeles": "appele",
+      "appelee": "appele",
+      "appelees": "appele"
+    }
+  },
+  "Gloss": {
+    "fr": {
+      "afficher": "show",
+      "lister": "list",
+      "montrer": "show",
+      "voir": "show",
+      "verifier": "check",
+      "disque": "disk",
+      "espace": "space",
+      "stockage": "storage",
+      "service": "service",
+      "arrete": "stopped",
+      "demarre": "running",
+      "actif": "running",
+      "inactif": "stopped",
+      "echoue": "failed",
+      "demarrer": "start",
+      "lancer": "start",
+      "redemarrer": "restart",
+      "relancer": "restart",
+      "arreter": "stop",
+      "stopper": "stop",
+      "tuer": "kill",
+      "processus": "process",
+      "programme": "program",
+      "memoire": "memory",
+      "processeur": "processor",
+      "systeme": "system",
+      "erreur": "error",
+      "avertissement": "warning",
+      "quel": "which",
+      "nomme": "named",
+      "appele": "called"
+    }
+  },
+  "Rewrites": [
+    {
+      "Pattern": "(?i)\\bqui\\s+(?:prennent|utilisent|consomment|occupent|mangent)\\s+le\\s+plus\\s+(?:de\\s+|d')(m[eé]moire|ram|cpu|processeur)\\b",
+      "Replacement": "par $1"
+    },
+    {
+      "Pattern": "(?i)\\b(?:using|taking|that\\s+use|that\\s+take|with)\\s+the\\s+most\\s+(memory|ram|cpu|processor)\\b",
+      "Replacement": "by $1"
+    }
+  ],
+  "Modules": [
+    "LambekSystem.psm1"
+  ],
+  "Programs": [
+    "df",
+    "systemctl",
+    "service",
+    "journalctl"
+  ],
+  "Commands": [
+    "Get-LambekDisk",
+    "Get-LambekService",
+    "Start-LambekService",
+    "Stop-LambekService",
+    "Restart-LambekService",
+    "Get-LambekProcess",
+    "Stop-LambekProcess",
+    "Get-LambekSystemLog",
+    "Where-Object",
+    "Select-Object",
+    "Sort-Object"
+  ],
+  "Category": {
+    "en": {
+      "Title": "System",
+      "Summary": "Disks, services, processes and the system log, on this machine and on each server.",
+      "Examples": [
+        "show the disk space on all servers",
+        "restart the nginx service on LNX01",
+        "show the last errors of the system log of WIN01"
+      ]
+    },
+    "fr": {
+      "Title": "Système",
+      "Summary": "Disques, services, processus et journal du système, sur cette machine et sur chaque serveur.",
+      "Examples": [
+        "affiche l'espace disque sur tous les serveurs",
+        "redémarre le service nginx sur LNX01",
+        "affiche les dernières erreurs du journal système de WIN01"
+      ]
+    }
+  },
+  "Actions": [
+    {
+      "Id": "system.disk",
+      "Risk": "low",
+      "Title": {
+        "en": "Show the disks and their free space",
+        "fr": "Afficher les disques et leur espace libre"
+      },
+      "Verbs": [
+        "show",
+        "list",
+        "display",
+        "check",
+        "afficher",
+        "lister",
+        "montrer",
+        "voir",
+        "verifier"
+      ],
+      "Examples": {
+        "en": [
+          "show the disk space",
+          "show the disks",
+          "show the free disk space"
+        ],
+        "fr": [
+          "afficher l'espace disque",
+          "afficher les disques",
+          "verifier l'espace des disques"
+        ]
+      },
+      "Parameters": [],
+      "Output": "command",
+      "Reads": [],
+      "Writes": [],
+      "Template": [
+        "$items = Get-LambekDisk",
+        "$items | Select-Object Name, Size, Used, Free, UsedPercent"
+      ],
+      "Say": {
+        "en": [
+          "show the disk space"
+        ],
+        "fr": [
+          "afficher les disques et leur espace libre"
+        ]
+      }
+    },
+    {
+      "Id": "system.services",
+      "Risk": "low",
+      "Title": {
+        "en": "Show the services and their state",
+        "fr": "Afficher les services et leur état"
+      },
+      "Verbs": [
+        "show",
+        "list",
+        "display",
+        "check",
+        "which",
+        "what",
+        "afficher",
+        "lister",
+        "montrer",
+        "voir",
+        "verifier",
+        "quel"
+      ],
+      "Examples": {
+        "en": [
+          "show the services",
+          "show the stopped services",
+          "show the nginx service"
+        ],
+        "fr": [
+          "afficher les services",
+          "afficher les services arretes",
+          "afficher le service nginx"
+        ]
+      },
+      "Parameters": [
+        {
+          "Name": "Name",
+          "Entities": [
+            "service",
+            "quoted"
+          ]
+        },
+        {
+          "Name": "Status",
+          "Words": {
+            "running": "Running",
+            "stopped": "Stopped",
+            "failed": "Failed",
+            "actif": "Running",
+            "demarre": "Running",
+            "inactif": "Stopped",
+            "arrete": "Stopped",
+            "echoue": "Failed"
+          }
+        }
+      ],
+      "Output": "command",
+      "Reads": [],
+      "Writes": [],
+      "Template": [
+        "?Name $items = Get-LambekService -Name {{Name}}",
+        "!Name $items = Get-LambekService",
+        "?Status $items = $items | Where-Object Status -EQ {{Status}}",
+        "$items | Select-Object Name, Status, Description"
+      ],
+      "Say": {
+        "en": [
+          "show the",
+          "?Status {Status|lower}",
+          "!Name services",
+          "?Name {Name} service"
+        ],
+        "fr": [
+          "afficher les services",
+          "?Status=actif actifs",
+          "?Status=arrete arrêtés",
+          "?Status=echoue échoués",
+          "?Name nommés {Name}"
+        ]
+      }
+    },
+    {
+      "Id": "system.service-start",
+      "Risk": "medium",
+      "Title": {
+        "en": "Start a service",
+        "fr": "Démarrer un service"
+      },
+      "Verbs": [
+        "start",
+        "demarrer",
+        "lancer",
+        "demarre",
+        "lance"
+      ],
+      "Examples": {
+        "en": [
+          "start the nginx service",
+          "start the service nginx"
+        ],
+        "fr": [
+          "demarrer le service nginx",
+          "lancer le service nginx"
+        ]
+      },
+      "Parameters": [
+        {
+          "Name": "Name",
+          "Entities": [
+            "service",
+            "quoted"
+          ],
+          "Required": true,
+          "Question": {
+            "en": "Which service?",
+            "fr": "Quel service ?"
+          }
+        }
+      ],
+      "Output": "command",
+      "Reads": [],
+      "Writes": [],
+      "Template": [
+        "$items = Start-LambekService -Name {{Name}}",
+        "$items | Select-Object Name, Status, Description"
+      ],
+      "Say": {
+        "en": [
+          "start the service",
+          "{Name}"
+        ],
+        "fr": [
+          "démarrer le service",
+          "{Name}"
+        ]
+      }
+    },
+    {
+      "Id": "system.service-stop",
+      "Risk": "medium",
+      "Title": {
+        "en": "Stop a service",
+        "fr": "Arrêter un service"
+      },
+      "Verbs": [
+        "stop",
+        "arreter",
+        "stopper",
+        "arrete",
+        "stoppe"
+      ],
+      "Examples": {
+        "en": [
+          "stop the nginx service",
+          "stop the service nginx"
+        ],
+        "fr": [
+          "arreter le service nginx",
+          "stopper le service nginx"
+        ]
+      },
+      "Parameters": [
+        {
+          "Name": "Name",
+          "Entities": [
+            "service",
+            "quoted"
+          ],
+          "Required": true,
+          "Question": {
+            "en": "Which service?",
+            "fr": "Quel service ?"
+          }
+        }
+      ],
+      "Output": "command",
+      "Reads": [],
+      "Writes": [],
+      "Template": [
+        "$items = Stop-LambekService -Name {{Name}}",
+        "$items | Select-Object Name, Status, Description"
+      ],
+      "Say": {
+        "en": [
+          "stop the service",
+          "{Name}"
+        ],
+        "fr": [
+          "arrêter le service",
+          "{Name}"
+        ]
+      }
+    },
+    {
+      "Id": "system.service-restart",
+      "Risk": "medium",
+      "Title": {
+        "en": "Restart a service",
+        "fr": "Redémarrer un service"
+      },
+      "Verbs": [
+        "restart",
+        "redemarrer",
+        "relancer",
+        "redemarre",
+        "relance"
+      ],
+      "Examples": {
+        "en": [
+          "restart the nginx service",
+          "restart nginx"
+        ],
+        "fr": [
+          "redemarrer le service nginx",
+          "relancer nginx"
+        ]
+      },
+      "Parameters": [
+        {
+          "Name": "Name",
+          "Entities": [
+            "service",
+            "quoted"
+          ],
+          "Required": true,
+          "Question": {
+            "en": "Which service?",
+            "fr": "Quel service ?"
+          }
+        }
+      ],
+      "Output": "command",
+      "Reads": [],
+      "Writes": [],
+      "Template": [
+        "$items = Restart-LambekService -Name {{Name}}",
+        "$items | Select-Object Name, Status, Description"
+      ],
+      "Say": {
+        "en": [
+          "restart the service",
+          "{Name}"
+        ],
+        "fr": [
+          "redémarrer le service",
+          "{Name}"
+        ]
+      }
+    },
+    {
+      "Id": "system.processes",
+      "Risk": "low",
+      "Title": {
+        "en": "Show the processes",
+        "fr": "Afficher les processus"
+      },
+      "Verbs": [
+        "show",
+        "list",
+        "display",
+        "which",
+        "what",
+        "afficher",
+        "lister",
+        "montrer",
+        "voir",
+        "quel"
+      ],
+      "Examples": {
+        "en": [
+          "show the processes",
+          "show the 10 processes using the most memory",
+          "show the processes by cpu"
+        ],
+        "fr": [
+          "afficher les processus",
+          "afficher les 10 processus qui prennent le plus de memoire",
+          "afficher les processus par cpu"
+        ]
+      },
+      "Parameters": [
+        {
+          "Name": "Name",
+          "Entities": [
+            "process",
+            "quoted"
+          ]
+        },
+        {
+          "Name": "Count",
+          "Entities": [
+            "number"
+          ]
+        },
+        {
+          "Name": "Order",
+          "Words": {
+            "memory": "memory",
+            "ram": "memory",
+            "memoire": "memory",
+            "cpu": "cpu",
+            "processor": "cpu",
+            "processeur": "cpu"
+          }
+        }
+      ],
+      "Output": "command",
+      "Reads": [],
+      "Writes": [],
+      "Template": [
+        "?Name $items = Get-LambekProcess -Name {{Name}}",
+        "!Name $items = Get-LambekProcess",
+        "?Order=cpu $items = $items | Sort-Object CPU -Descending",
+        "!Order $items = $items | Sort-Object Memory -Descending",
+        "?Order=memory $items = $items | Sort-Object Memory -Descending",
+        "?Count $items = $items | Select-Object -First {{Count}}",
+        "!Count !Name $items = $items | Select-Object -First 10",
+        "$items | Select-Object Name, Id, CPU, Memory"
+      ],
+      "Say": {
+        "en": [
+          "show the",
+          "?Count {Count}",
+          "?Name {Name}",
+          "processes",
+          "?Order=cpu by cpu",
+          "?Order=memory by memory"
+        ],
+        "fr": [
+          "afficher les",
+          "?Count {Count}",
+          "processus",
+          "?Name nommés {Name}",
+          "?Order=cpu par cpu",
+          "?Order=memoire par mémoire"
+        ]
+      }
+    },
+    {
+      "Id": "system.process-stop",
+      "Risk": "high",
+      "Title": {
+        "en": "Stop a process",
+        "fr": "Arrêter un processus"
+      },
+      "Verbs": [
+        "stop",
+        "kill",
+        "arreter",
+        "stopper",
+        "tuer",
+        "arrete",
+        "stoppe",
+        "tue"
+      ],
+      "Examples": {
+        "en": [
+          "stop the notepad process",
+          "kill the process 4242"
+        ],
+        "fr": [
+          "arreter le processus notepad",
+          "tuer le processus 4242"
+        ]
+      },
+      "Parameters": [
+        {
+          "Name": "Process",
+          "Entities": [
+            "process",
+            "processid",
+            "quoted"
+          ],
+          "Required": true,
+          "Many": true,
+          "Question": {
+            "en": "Which process? Its name or its number.",
+            "fr": "Quel processus ? Son nom ou son numéro."
+          }
+        }
+      ],
+      "Output": "command",
+      "Reads": [],
+      "Writes": [],
+      "Template": [
+        "$items = Stop-LambekProcess -Target {{Process}}",
+        "$items | Select-Object Name, Id, CPU, Memory"
+      ],
+      "Say": {
+        "en": [
+          "stop the process",
+          "{Process}"
+        ],
+        "fr": [
+          "arrêter le processus",
+          "{Process}"
+        ]
+      }
+    },
+    {
+      "Id": "system.log",
+      "Risk": "low",
+      "Title": {
+        "en": "Show the last errors of the system log",
+        "fr": "Afficher les dernières erreurs du journal du système"
+      },
+      "Verbs": [
+        "show",
+        "list",
+        "display",
+        "afficher",
+        "lister",
+        "montrer",
+        "voir"
+      ],
+      "Examples": {
+        "en": [
+          "show the system errors",
+          "show the system log",
+          "show the last 20 errors of the system log",
+          "show the warnings of the system log"
+        ],
+        "fr": [
+          "afficher les erreurs du systeme",
+          "afficher le journal systeme",
+          "afficher le journal du systeme",
+          "afficher les erreurs du journal systeme",
+          "afficher les 20 dernieres erreurs du journal systeme",
+          "afficher les avertissements du journal systeme"
+        ]
+      },
+      "Parameters": [
+        {
+          "Name": "Level",
+          "Words": {
+            "error": "Error",
+            "erreur": "Error",
+            "warning": "Warning",
+            "avertissement": "Warning"
+          }
+        },
+        {
+          "Name": "Count",
+          "Entities": [
+            "number"
+          ]
+        },
+        {
+          "Name": "Log",
+          "Words": {
+            "system": "system",
+            "systeme": "system"
+          }
+        }
+      ],
+      "Output": "command",
+      "Reads": [],
+      "Writes": [],
+      "Template": [
+        "?Level ?Count $items = Get-LambekSystemLog -Level {{Level}} -Count {{Count}}",
+        "?Level !Count $items = Get-LambekSystemLog -Level {{Level}}",
+        "!Level ?Count $items = Get-LambekSystemLog -Count {{Count}}",
+        "!Level !Count $items = Get-LambekSystemLog",
+        "$items | Select-Object Time, Level, Source, Message"
+      ],
+      "Say": {
+        "en": [
+          "show the",
+          "?Count last {Count}",
+          "?Level=error errors of the",
+          "?Level=warning warnings of the",
+          "system log"
+        ],
+        "fr": [
+          "afficher",
+          "?Count les {Count} dernières",
+          "!Count ?Level les",
+          "?Level=erreur erreurs du",
+          "?Level=avertissement avertissements du",
+          "!Count !Level le",
+          "journal du système"
+        ]
+      }
+    }
+  ]
+}

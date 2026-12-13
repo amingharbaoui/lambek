@@ -27,14 +27,15 @@ function ConvertTo-LambekSentence {
 
         # ?Name: keep only when Name is set, !Name: only when it is not, ?Name=value: only when Name is that value
         $keep = $true
-        while ($text -match '^(?<sign>[?!])(?<name>[A-Za-z]+)(?:=(?<value>[\w.-]+))? (?<rest>.*)$') {
+        # (a condition with nothing after it says nothing: "!Count" alone is never written as a word)
+        while ($text -match '^(?<sign>[?!])(?<name>[A-Za-z]+)(?:=(?<value>[\w.-]+))?(?: (?<rest>.*))?$') {
             $isSet = $Parameters.Contains($Matches['name'])
             if ($isSet -and $Matches['value']) { $isSet = [string] $Parameters[$Matches['name']] -eq $Matches['value'] }
             if ($Matches['sign'] -eq '?' -and -not $isSet) { $keep = $false }
             if ($Matches['sign'] -eq '!' -and $isSet) { $keep = $false }
-            $text = $Matches['rest']
+            $text = [string] $Matches['rest']
         }
-        if (-not $keep) { continue }
+        if (-not $keep -or -not $text) { continue }
 
         # {Name} or {Name|lower}
         foreach ($placeholder in [regex]::Matches($text, '\{(?<name>[A-Za-z]+)(?<lower>\|lower)?\}')) {

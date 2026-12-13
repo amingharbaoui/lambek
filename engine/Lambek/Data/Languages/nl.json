@@ -530,6 +530,49 @@
   "NegationQuestion": "Lambek voert geen negatieve verzoeken uit. Wat moet het in de plaats doen?",
   "ExclusionQuestion": "Wat moet er buiten blijven?",
   "DoubtQuestion": "U schreef \"{0}\": Lambek voert geen onzekere verzoeken uit. Moet het dit doen?",
+  "Groups": { "system": "Systeem", "code": "Code" },
+  "Reasons": [
+    {
+      "Pattern": "it uses (?<a>[A-Za-z]+-Lambek[A-Za-z]+), which is not allowed here",
+      "Say": "Het Lambek-endpoint op deze server is ouder dan Lambek en kent ${a} niet: installeer het opnieuw op de server."
+    },
+    {
+      "Pattern": "(?i)connection refused|connection timed out|no route to host|connection reset|banner exchange",
+      "Say": "De machine staat uit, of SSH draait er niet."
+    },
+    {
+      "Pattern": "^There is no service named (?<a>.+) on this system\\.$",
+      "Say": "Er is geen service met de naam ${a} op dit systeem."
+    },
+    {
+      "Pattern": "^'(?<a>.+)' is not the name of a service\\.$",
+      "Say": "\"${a}\" is geen naam van een service."
+    },
+    {
+      "Pattern": "^There is no such process on this system \\((?<a>.+)\\)\\.$",
+      "Say": "Dit proces bestaat niet op dit systeem (${a})."
+    },
+    {
+      "Pattern": "^Lambek does not stop (?<a>.+?) \\((?<b>\\d+)\\): the system or Lambek itself needs it\\.$",
+      "Say": "Lambek stopt ${a} (${b}) niet: het systeem of Lambek zelf heeft het nodig."
+    },
+    {
+      "Pattern": "^Lambek does not stop (?<a>.+?): the system, or the session Lambek works through, needs it\\.$",
+      "Say": "Lambek stopt ${a} niet: het systeem, of de sessie waarlangs Lambek werkt, heeft het nodig."
+    },
+    {
+      "Pattern": "^Lambek does not restart (?<a>.+?): the system, or the session Lambek works through, needs it\\.$",
+      "Say": "Lambek herstart ${a} niet: het systeem, of de sessie waarlangs Lambek werkt, heeft het nodig."
+    },
+    {
+      "Pattern": "^This system keeps no system log Lambek can read",
+      "Say": "Dit systeem heeft geen logboek dat Lambek kan lezen (geen journal, geen /var/log/syslog)."
+    },
+    {
+      "Pattern": "^(?<a>\\S+) .*? failed: (?<b>.*)$",
+      "Say": "De opdracht ${a} is mislukt: ${b}"
+    }
+  ],
   "UnusedQuestion": "Ik kon dit niet gebruiken: {0}. Kun je het anders zeggen?",
   "GuessQuestion": "Wat betekent “{0}” hier: {1}?",
   "GuessOpenQuestion": "Wat betekent “{0}” hier?",
@@ -598,6 +641,7 @@
     "DoNothing": "Niets doen",
     "DidNothing": "Goed, ik doe niets.",
     "WhatOnServer": "Wat wilt u doen op {0}? Bijvoorbeeld: \"toon de bestanden op {1}\".",
+    "OnTarget": "op {0}",
     "ExplainStep": "Stap {0}: {1}.",
     "ExplainAction": "Actie {0}, risico {1}.",
     "ExplainParams": "Parameters: {0}.",

@@ -9,11 +9,25 @@ Set-StrictMode -Version Latest
 # (In a JEA session, Measure-Object and Select-Object are replaced by cut-down functions of the same name, without
 # -Sum or -First: this module calls the real ones by their full name, Microsoft.PowerShell.Utility\...)
 
-# The commands a script may use here: the commands of the files pack, nothing else
+# The commands a script may use here: the commands of the files pack, and the functions of the system pack
 $script:EndpointCommands = @(
     'Get-ChildItem', 'Where-Object', 'Get-Date', 'Select-Object', 'Remove-Item', 'Copy-Item', 'Move-Item', 'Rename-Item',
-    'New-Item', 'Sort-Object', 'Join-Path', 'Split-Path', 'Out-Null'
+    'New-Item', 'Sort-Object', 'Join-Path', 'Split-Path', 'Out-Null',
+    'Get-LambekDisk', 'Get-LambekService', 'Start-LambekService', 'Stop-LambekService', 'Restart-LambekService',
+    'Get-LambekProcess', 'Stop-LambekProcess', 'Get-LambekSystemLog'
 )
+
+# The functions of the system pack (disks, services, processes, system log), and the system programs only they may
+# run: a script never sees these programs. The module is installed next to this one; in the repository, it is the
+# one of the pack
+$script:SystemModule = @(
+    (Join-Path $PSScriptRoot 'LambekSystem.psm1'),
+    (Join-Path $PSScriptRoot '../../dsl/system/LambekSystem.psm1')
+) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Microsoft.PowerShell.Utility\Select-Object -First 1
+$script:SystemPrograms = @('df', 'systemctl', 'service', 'journalctl')
+
+# What a row of the system pack may say, in this order; anything else it holds is not sent
+$script:RowFields = @('Name', 'Description', 'Status', 'Id', 'CPU', 'Memory', 'Size', 'Used', 'Free', 'UsedPercent', 'Time', 'Level', 'Source', 'Message')
 
 function Invoke-LambekEndpoint {
     <#
@@ -246,8 +260,20 @@ function Invoke-LambekEndpointStep {
     $session = [System.Management.Automation.Runspaces.InitialSessionState]::CreateDefault2()
     $session.LanguageMode = [System.Management.Automation.PSLanguageMode]::ConstrainedLanguage
     $session.ImportPSModule([string[]] @('Microsoft.PowerShell.Management', 'Microsoft.PowerShell.Utility'))
+    if ($script:SystemModule) {
+        if ($IsWindows) { $session.ImportPSModule([string[]] @('Microsoft.PowerShell.Diagnostics')) }
+        $session.ImportPSModule([string[]] @($script:SystemModule))
+    }
     foreach ($entry in @($session.Commands | Where-Object { $_ -is [System.Management.Automation.Runspaces.SessionStateApplicationEntry] -or $_ -is [System.Management.Automation.Runspaces.SessionStateScriptEntry] })) {
         $session.Commands.Remove($entry.Name, $entry.GetType())
+    }
+    # (the programs of the system functions: private, only those functions can run them)
+    foreach ($program in $script:SystemPrograms) {
+        $found = Microsoft.PowerShell.Core\Get-Command -Name $program -CommandType Application -ErrorAction SilentlyContinue | Microsoft.PowerShell.Utility\Select-Object -First 1
+        if (-not $found) { continue }
+        $entry = [System.Management.Automation.Runspaces.SessionStateApplicationEntry]::new($found.Source)
+        $entry.Visibility = [System.Management.Automation.SessionStateEntryVisibility]::Private
+        $session.Commands.Add($entry)
     }
     foreach ($pair in @{ WhatIfPreference = [bool] $Simulate; ConfirmPreference = 'None'; ErrorActionPreference = 'Stop'; PSModuleAutoLoadingPreference = 'None' }.GetEnumerator()) {
         $session.Variables.Add([System.Management.Automation.Runspaces.SessionStateVariableEntry]::new($pair.Key, $pair.Value, ''))
@@ -278,11 +304,7 @@ function Invoke-LambekEndpointStep {
         return [pscustomobject]@{
             Step   = $Step.Step
             Status = $(if ($failure) { 'Failed' } else { 'Ready' })
-            Items  = @($items | ForEach-Object {
-                    $length = 0L
-                    if ($_.PSObject.Properties['Length'] -and $_.Length -is [long]) { $length = $_.Length }
-                    [pscustomobject]@{ FullName = [string] $_.FullName; Length = $length; Ticks = $_.LastWriteTimeUtc.Ticks }
-                })
+            Items  = @($items | ForEach-Object { ConvertTo-LambekEndpointItem -Item $_ })
             Error  = $failure
         }
     }
@@ -292,13 +314,42 @@ function Invoke-LambekEndpointStep {
     }
 }
 
+function ConvertTo-LambekEndpointItem {
+    # One item a step touched: a file by its path, its size and its time; a row of the system pack (a service, a
+    # process, a disk, an entry of the log) by the fields it has among those a row may say, and its key: its name, its
+    # state and its id, never what moves all the time (memory, free space)
+    [CmdletBinding()]
+    param([object] $Item)
+
+    if ($Item.PSObject.Properties['FullName']) {
+        $length = 0L
+        if ($Item.PSObject.Properties['Length'] -and $Item.Length -is [long]) { $length = $Item.Length }
+        return [pscustomobject]@{ FullName = [string] $Item.FullName; Length = $length; Ticks = $Item.LastWriteTimeUtc.Ticks; Key = $null; Fields = $null }
+    }
+    $fields = [ordered]@{}
+    foreach ($name in $script:RowFields) {
+        if ($Item.PSObject.Properties[$name]) {
+            $value = $Item.$name
+            if ($value -is [datetime]) { $value = $value.ToString('o') }
+            $fields[$name] = $value
+        }
+    }
+    $key = @(foreach ($name in 'Name', 'Status', 'Id') { if ($fields.Contains($name)) { "$name=$($fields[$name])" } }) -join '|'
+    return [pscustomobject]@{ FullName = $null; Length = 0L; Ticks = 0L; Key = $key; Fields = $fields }
+}
+
 function Get-LambekEndpointFingerprint {
     # One hash for what the steps touch: every item with its size and its time, in order
     [CmdletBinding()]
     [OutputType([string])]
     param([object[]] $Results)
 
-    $lines = @(foreach ($result in $Results) { foreach ($item in $result.Items) { "$($result.Step)|$($item.FullName)|$($item.Length)|$($item.Ticks)" } }) | Sort-Object
+    $lines = @(foreach ($result in $Results) {
+            foreach ($item in $result.Items) {
+                if ($item.Fields) { "$($result.Step)|$($item.Key)" }
+                else { "$($result.Step)|$($item.FullName)|$($item.Length)|$($item.Ticks)" }
+            }
+        }) | Sort-Object
     $bytes = [Text.Encoding]::UTF8.GetBytes(($lines -join "`n"))
     return [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
 }
@@ -324,7 +375,9 @@ function ConvertTo-LambekEndpointAnswer {
                     Status = $result.Status
                     Count = @($result.Items).Count
                     Bytes = [long] (@($result.Items | ForEach-Object Length) + @(0L) | Microsoft.PowerShell.Utility\Measure-Object -Sum).Sum
-                    Items = @($result.Items | Microsoft.PowerShell.Utility\Select-Object -First 200 | ForEach-Object { [ordered]@{ FullName = $_.FullName; Length = $_.Length } })
+                    Items = @($result.Items | Microsoft.PowerShell.Utility\Select-Object -First 200 | ForEach-Object {
+                            if ($_.Fields) { $_.Fields } else { [ordered]@{ FullName = $_.FullName; Length = $_.Length } }
+                        })
                     Error = $result.Error
                 }
             })

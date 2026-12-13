@@ -62,7 +62,7 @@ if (-not ([Security.Principal.WindowsPrincipal]::new($identity)).IsInRole([Secur
 # Files that came from the internet (a zip from GitHub, a download) carry a mark that makes Windows refuse to run them
 # when they are not signed; they are named, with the command that takes the mark away, before anything is changed
 $repository = Split-Path -Path $PSScriptRoot -Parent
-$marked = @(Get-ChildItem -LiteralPath (Join-Path $repository 'engine'), (Join-Path $repository 'endpoint'), $PSScriptRoot -Recurse -File -Include '*.ps1', '*.psm1', '*.psd1' |
+$marked = @(Get-ChildItem -LiteralPath (Join-Path $repository 'engine'), (Join-Path $repository 'endpoint'), (Join-Path $repository 'dsl'), $PSScriptRoot -Recurse -File -Include '*.ps1', '*.psm1', '*.psd1' |
         Where-Object { Get-Item -LiteralPath $_.FullName -Stream 'Zone.Identifier' -ErrorAction SilentlyContinue })
 if ($marked.Count -gt 0) {
     throw "$($marked.Count) file(s) of Lambek are marked as downloaded, and Windows will not run them (first: $($marked[0].FullName)). Take the mark away once, then run this again:`n  Get-ChildItem -LiteralPath '$repository' -Recurse -File | Unblock-File"
@@ -105,10 +105,12 @@ if (-not $remoting -and $PSCmdlet.ShouldProcess('WinRM', 'Start WinRM and turn P
     Enable-PSRemoting -SkipNetworkProfileCheck -Force | Out-Null
 }
 
-# 2. The module, and its role: only Invoke-LambekEndpoint
+# 2. The module (and the functions of the system pack), and its role: only Invoke-LambekEndpoint
 if ($PSCmdlet.ShouldProcess($moduleTarget, 'Copy the module LambekEndpoint and its role LambekOperator')) {
     New-Item -ItemType Directory -Path (Join-Path $moduleTarget 'RoleCapabilities') -Force | Out-Null
     Copy-Item -Path (Join-Path $PSScriptRoot '../endpoint/LambekEndpoint/*') -Destination $moduleTarget -Recurse -Force
+    # (with the functions of the system pack, which only the steps of a plan may call: disks, services, processes)
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../dsl/system/LambekSystem.psm1') -Destination $moduleTarget -Force
     New-PSRoleCapabilityFile -Path (Join-Path $moduleTarget 'RoleCapabilities\LambekOperator.psrc') `
         -Description 'Lambek: simulate and run the checked steps of a plan, nothing else.' `
         -ModulesToImport 'LambekEndpoint' -VisibleFunctions 'Invoke-LambekEndpoint'

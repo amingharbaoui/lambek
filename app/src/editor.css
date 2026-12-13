@@ -711,6 +711,12 @@
   width: auto;
 }
 
+/* (what a server said goes on as many lines as it needs, never past the right edge of the page) */
+[data-style="editor"] .server-rows td:nth-child(3) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 [data-style="editor"] .server-rows tr:not(.server-open) td:nth-child(2),
 [data-style="editor"] .server-rows td:nth-child(3),
 [data-style="editor"] .server-rows .server-rest td {
@@ -721,9 +727,14 @@
   color: var(--text);
 }
 
+/* (the header stays on top of the rows that scroll under it: a row that writes itself is drawn on its own layer, and
+   without this it would pass over the header; its line is drawn inside it, as a border of a collapsed table stays
+   behind when the header sticks) */
 [data-style="editor"] .table-wrap th {
+  z-index: 1;
   padding: 0 var(--space-4) var(--space-2) 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 0;
+  box-shadow: inset 0 -1px 0 var(--line);
   background: var(--sheet);
   color: var(--muted);
   font-family: var(--font-ui);

@@ -44,7 +44,7 @@ function Invoke-LambekHostRequest {
                 $language = 'en'
                 if ($params.ContainsKey('language')) { $language = [string] $params.language }
                 $result = @(Get-LambekCategory -Language $language | ForEach-Object {
-                        [ordered]@{ pack = $_.Pack; title = $_.Title; summary = $_.Summary; examples = @($_.Examples); actions = @($_.Actions) }
+                        [ordered]@{ pack = $_.Pack; group = $_.Group; groupTitle = $_.GroupTitle; title = $_.Title; summary = $_.Summary; examples = @($_.Examples); actions = @($_.Actions) }
                     })
             }
             'mcp' {
@@ -304,7 +304,7 @@ function Invoke-LambekHostRequest {
                     steps            = @($simulation.Steps | ForEach-Object {
                             [ordered]@{ step = $_.Step; action = $_.Action; status = $_.Status; count = $_.Count; affected = @($_.Affected | Select-Object -First 50); message = $_.Message }
                         })
-                    servers          = @(if ($simulation.PSObject.Properties['Servers']) { ConvertTo-LambekHostServer -Servers $simulation.Servers })
+                    servers          = @(if ($simulation.PSObject.Properties['Servers']) { ConvertTo-LambekHostServer -Servers $simulation.Servers -Language (Get-LambekPlanLanguage -Plan $plan) })
                 }
             }
             'approve' {
@@ -343,7 +343,7 @@ function Invoke-LambekHostRequest {
                                 output = @($_.Output | Select-Object -First 100 | ForEach-Object { ConvertTo-LambekHostValue -Value $_ })
                             }
                         })
-                    servers = @(if ($execution.PSObject.Properties['Servers']) { ConvertTo-LambekHostServer -Servers $execution.Servers })
+                    servers = @(if ($execution.PSObject.Properties['Servers']) { ConvertTo-LambekHostServer -Servers $execution.Servers -Language (Get-LambekPlanLanguage -Plan $plan) })
                 }
             }
             'audit' {
@@ -395,11 +395,22 @@ function Get-LambekHostPlan {
     return $State.Plans[$Params.id]
 }
 
+function Get-LambekPlanLanguage {
+    # The language a plan was asked in: that of its first step (English for a plan without steps)
+    [CmdletBinding()]
+    [OutputType([string])]
+    param([object] $Plan)
+
+    if ($Plan -and @($Plan.Steps).Count -gt 0 -and $Plan.Steps[0].Language) { return [string] $Plan.Steps[0].Language }
+    return 'en'
+}
+
 function ConvertTo-LambekHostServer {
     # What each server of a plan answered, for its row in the app: its name, where it ended (Ready, Completed,
     # Unreachable, Skipped...), why when it did not, how many items it found, and whether it was left out before
+    # (why a server did not, said in the language of the request: "Connection refused" is said as what it means)
     [CmdletBinding()]
-    param([object[]] $Servers)
+    param([object[]] $Servers, [string] $Language = 'en')
 
     foreach ($server in @($Servers | Where-Object { $null -ne $_ })) {
         $count = 0
@@ -407,7 +418,7 @@ function ConvertTo-LambekHostServer {
         [ordered]@{
             name    = $server.Name
             status  = $server.Status
-            reason  = [string] $server.Reason
+            reason  = ConvertTo-LambekReason -Text ([string] $server.Reason) -Language $Language
             count   = $count
             leftOut = [bool] ($server.PSObject.Properties['LeftOut'] -and $server.LeftOut)
             # (a server skipped because too many failed: how many did, out of how many, and how many might)

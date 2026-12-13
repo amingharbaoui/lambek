@@ -5,6 +5,11 @@ function Get-LambekCategory {
         [string] $Language
     )
 
+    # The names of the groups in this language ("system": "Systeme"); a group not named there is said by its id
+    $groups = $null
+    try { $groups = (Get-LambekLexicon -Language $Language).Groups } catch { $groups = $null }
+    if (-not $groups) { try { $groups = (Get-LambekLexicon -Language 'en').Groups } catch { $groups = $null } }
+
     foreach ($pack in $script:Packs.Values) {
         # A pack with neither words nor texts in this language cannot be asked for in it: it is not offered there
         if (-not $pack.Category.ContainsKey($Language) -and -not ($pack.Words -is [System.Collections.IDictionary] -and $pack.Words.Contains($Language))) { continue }
@@ -21,12 +26,21 @@ function Get-LambekCategory {
             $examples = @($texts.Examples)
         }
 
+        # (packs shown together are said by the name of their group; a pack alone in its group, by its own title)
+        $group = $pack.Name
+        if ($pack.PSObject.Properties['Group'] -and $pack.Group) { $group = $pack.Group }
+        $groupTitle = $title
+        if ($groups -and $groups.Contains($group)) { $groupTitle = $groups[$group] }
+        elseif ($group -ne $pack.Name) { $groupTitle = $group }
+
         [pscustomobject]@{
-            Pack     = $pack.Name
-            Title    = $title
-            Summary  = $summary
-            Examples = $examples
-            Actions  = @($pack.Actions | ForEach-Object { Get-LambekTitle -Action $_ -Language $Language })
+            Pack       = $pack.Name
+            Group      = $group
+            GroupTitle = $groupTitle
+            Title      = $title
+            Summary    = $summary
+            Examples   = $examples
+            Actions    = @($pack.Actions | ForEach-Object { Get-LambekTitle -Action $_ -Language $Language })
         }
     }
 }

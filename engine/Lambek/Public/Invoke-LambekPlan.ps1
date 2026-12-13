@@ -158,8 +158,8 @@ function Invoke-LambekPlan {
                 $run = Invoke-LambekMcpTool -Script $step.Script -TimeoutSeconds $TimeoutSeconds
             }
             else {
-                $commands = (Get-LambekAction -Id $step.Action).Pack.Commands
-                $run = Invoke-LambekSandbox -Script $step.Script -Commands $commands -TimeoutSeconds $TimeoutSeconds
+                $pack = (Get-LambekAction -Id $step.Action).Pack
+                $run = Invoke-LambekSandbox -Script $step.Script -Commands $pack.Commands -Modules $pack.Modules -Programs $pack.Programs -TimeoutSeconds $TimeoutSeconds
             }
 
             if ($run.Succeeded) {
@@ -167,7 +167,7 @@ function Invoke-LambekPlan {
                 $wrong = @()
                 if ($step.Output -eq 'command') { $wrong = @((Test-LambekEffect -Step $step -Items @($run.Items)).Wrong) }
                 $summary = $null
-                if ($step.Output -eq 'command') { $summary = Get-LambekItemSummary -Items @($run.Items) }
+                if ($step.Output -eq 'command' -and ($run.Items.Count -eq 0 -or (Test-LambekFileItem -Item $run.Items[0]))) { $summary = Get-LambekItemSummary -Items @($run.Items) }
                 $results.Add([pscustomobject]@{ Step = $number; Action = $step.Action; Status = 'Completed'; Output = $run.Output; Error = $null; Count = $run.Items.Count; Unverified = $wrong; Summary = $summary })
                 # Remembered for the adaptation: the scorers that agreed with a plan the user ran, the places used
                 Add-LambekHistory -Step $step

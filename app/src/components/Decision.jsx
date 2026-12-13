@@ -258,7 +258,8 @@ export default function Approval({ simulation, onRun, onCancel }) {
     <Decision
       question={t("{0}?", what)}
       note={note}
-      lines={simulation.steps.flatMap((step) => step.affected ?? [])}
+      // (what the question names already, "Redémarrer nginx", is not written again under it)
+      lines={simulation.steps.flatMap((step) => step.affected ?? []).filter((line) => !what.includes(line.replace(/^[\w-]+: /, "")))}
       choices={[what, t("Cancel")]}
       code={code}
       onPick={(index, typedCode) => (index === 0 ? onRun(typedCode ?? null) : onCancel())}

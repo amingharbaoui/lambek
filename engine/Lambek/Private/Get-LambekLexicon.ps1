@@ -154,6 +154,10 @@ function Get-LambekLexicon {
         NegationQuestion  = $data.NegationQuestion
         ExclusionQuestion = $data.ExclusionQuestion
         DoubtQuestion     = $data.DoubtQuestion
+        # What a server or a system function says in English, said in this language ("There is no service named...")
+        Reasons           = @($data.Reasons)
+        # The names of the groups of packs, as the menus say them ("system": "Systeme")
+        Groups            = $data['Groups']
         UnusedQuestion    = $data.UnusedQuestion
         GuessQuestion     = $data.GuessQuestion
         GuessOpenQuestion = $data.GuessOpenQuestion

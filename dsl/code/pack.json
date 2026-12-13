@@ -2,6 +2,7 @@
   "Name": "code",
   "Version": "0.1.0",
   "Description": "Code generation: scripts, functions, classes, modules, and tests.",
+  "Group": "code",
   "Types": {
     "a": {
       "en": "What should be generated (script, function, class)?",

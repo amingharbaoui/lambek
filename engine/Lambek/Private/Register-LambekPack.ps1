@@ -19,6 +19,11 @@ function Register-LambekPack {
     if ($data.Name -notmatch '^[a-z][a-z0-9-]*$') {
         throw "Pack name '$($data.Name)' must be lower case letters, digits, or dashes."
     }
+    # Group: the packs shown together as one connector (files, services, logs: "system"); alone, a pack is its own group
+    if (-not $data.ContainsKey('Group')) { $data.Group = $data.Name }
+    if ($data.Group -notmatch '^[a-z][a-z0-9-]*$') {
+        throw "Pack '$($data.Name)': group '$($data.Group)' must be lower case letters, digits, or dashes."
+    }
     if (-not $data.ContainsKey('Entities')) { $data.Entities = @() }
     if (-not $data.ContainsKey('BaseForms')) { $data.BaseForms = @{} }
     if (-not $data.ContainsKey('Description')) { $data.Description = '' }
@@ -29,6 +34,22 @@ function Register-LambekPack {
     if (-not $data.ContainsKey('Kinds')) { $data.Kinds = @{} }
     # Gloss: each word of a language said in English, the pivot between two languages ("fichier": "file")
     if (-not $data.ContainsKey('Gloss')) { $data.Gloss = @{} }
+
+    # Modules: the functions the scripts of the pack may call, next to its pack.json. They are imported here, so Lambek
+    # knows them (whether they take -WhatIf), and given to the sandbox. Programs: the system programs only those
+    # functions may run (systemctl, df...); a script never sees them, as in a JEA session
+    if (-not $data.ContainsKey('Modules')) { $data.Modules = @() }
+    if (-not $data.ContainsKey('Programs')) { $data.Programs = @() }
+    $modules = @(foreach ($module in $data.Modules) {
+            if ($module -notmatch '^[A-Za-z0-9][A-Za-z0-9_.-]*\.psm1$') { throw "Pack '$($data.Name)': module '$module' must be a .psm1 file next to the pack." }
+            $path = Join-Path (Split-Path -Parent $Source) $module
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Pack '$($data.Name)': module '$module' is missing." }
+            Import-Module -Name $path -Force -ErrorAction Stop
+            $path
+        })
+    foreach ($program in $data.Programs) {
+        if ($program -notmatch '^[a-z][a-z0-9_.-]*$') { throw "Pack '$($data.Name)': program '$program' must be the name of a program, without a path." }
+    }
 
     # Folders: a name in lower case without accents, and a special folder of .NET (or Downloads)
     $specials = [Enum]::GetNames([Environment+SpecialFolder]) + 'Downloads'
@@ -246,6 +267,7 @@ function Register-LambekPack {
         Name        = $data.Name
         Version     = $data.Version
         Description = $data.Description
+        Group       = $data.Group
         Path        = $Source
         Types       = $data.Types
         Words       = $data.Words
@@ -253,6 +275,8 @@ function Register-LambekPack {
         BaseForms   = $data.BaseForms
         Actions     = @($data.Actions)
         Commands    = @($data.Commands)
+        Modules     = $modules
+        Programs    = @($data.Programs)
         Rewrites    = @($data.Rewrites)
         Folders     = $data.Folders
         Kinds       = $data.Kinds

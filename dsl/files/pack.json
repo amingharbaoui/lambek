@@ -2,6 +2,7 @@
   "Name": "files",
   "Version": "0.1.0",
   "Description": "Files and folders: find, list, create, copy, move, rename, and delete.",
+  "Group": "system",
   "Types": {
     "o": {
       "en": "Which files or folders?",

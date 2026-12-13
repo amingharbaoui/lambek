@@ -39,7 +39,8 @@ function Get-LambekSimulation {
         }
         else {
             # Every command that is not read-only must support -WhatIf
-            $commands = (Get-LambekAction -Id $step.Action).Pack.Commands
+            $pack = (Get-LambekAction -Id $step.Action).Pack
+            $commands = $pack.Commands
             foreach ($name in $commands) {
                 # (path arithmetic and discarding output change nothing either)
                 $isReadOnly = $name -match '^(Get|Select|Where|Sort|Measure|Test|Group|Format)-' -or $name -in 'Join-Path', 'Split-Path', 'Out-Null'
@@ -50,7 +51,7 @@ function Get-LambekSimulation {
             }
 
             # Run with -WhatIf in the sandbox
-            $run = Invoke-LambekSandbox -Script $step.Script -Commands $commands -Simulate -TimeoutSeconds $TimeoutSeconds
+            $run = Invoke-LambekSandbox -Script $step.Script -Commands $commands -Modules $pack.Modules -Programs $pack.Programs -Simulate -TimeoutSeconds $TimeoutSeconds
 
             if (-not $run.Succeeded) {
                 $stepStatus = 'Failed'
@@ -59,11 +60,12 @@ function Get-LambekSimulation {
             }
             elseif ($run.Items.Count -gt 0) {
                 if ($step.Risk -ne 'low' -and -not (Test-LambekAdditive -Step $step -Items @($run.Items))) { $adds = $false }
-                $summary = Get-LambekItemSummary -Items @($run.Items)
+                # (files are summed up in numbers; services, processes and disks are said by their rows)
+                if (Test-LambekFileItem -Item $run.Items[0]) { $summary = Get-LambekItemSummary -Items @($run.Items) }
                 foreach ($item in $run.Items) {
-                    $affected += [string] $item.FullName
+                    $affected += Get-LambekItemName -Item $item
                     if ($item.PSObject.Properties['Length'] -and $item.Length -is [long]) { $bytes += $item.Length }
-                    $fingerprint.Add("$($item.FullName)|$($item.Length)|$($item.LastWriteTimeUtc.Ticks)")
+                    $fingerprint.Add((Get-LambekItemKey -Item $item))
                 }
             }
             elseif ($step.Script -match '\$items\s*=') {

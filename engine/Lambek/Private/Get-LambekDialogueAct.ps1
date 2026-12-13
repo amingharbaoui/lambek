@@ -111,11 +111,14 @@ function Get-LambekDialogueAct {
         }
         if ($j -ne $read.Count) { $same = $false }
         $wordsRead = @($wordsRead)
+        # (a word the model reads as a typo it guessed, Typo=Yes in its features, is only guessed too: "show the last
+        # errors" read as "showed", in the past, is no story told)
+        $unsure = { param($reading) $reading.Doubt -or "|$($reading.Feats)|" -match '\|Typo=Yes\|' }
         if ($same) {
             # (a word the model only guesses never decides: "ecris" without its accent is no participle; and a verb
             # wished or due before it makes it the thing asked: "the files must be deleted", "I would like them deleted")
             foreach ($verb in $verbs) {
-                if ($wordsRead[$verb].Doubt) { continue }
+                if (& $unsure $wordsRead[$verb]) { continue }
                 $wished = @($wordsRead[0..([math]::Max(0, $verb - 1))] | Where-Object { $_ -ne $wordsRead[$verb] -and "$($_.Upos)" -in 'VERB', 'AUX' -and "|$($_.Feats)|" -match '\|(VerbForm=Inf|Mood=Cnd|Mood=Sub)\|' }).Count -gt 0
                 if ($wished) { continue }
                 $feats = "|$($wordsRead[$verb].Feats)|"
@@ -129,7 +132,7 @@ function Get-LambekDialogueAct {
             $finite = $null
             for ($i = 0; $i -lt $wordsRead.Count; $i++) {
                 $feats = "|$($wordsRead[$i].Feats)|"
-                if ("$($wordsRead[$i].Upos)" -notin 'VERB', 'AUX' -or $feats -notmatch '\|VerbForm=Fin\|' -or $wordsRead[$i].Doubt) { continue }
+                if ("$($wordsRead[$i].Upos)" -notin 'VERB', 'AUX' -or $feats -notmatch '\|VerbForm=Fin\|' -or (& $unsure $wordsRead[$i])) { continue }
                 if ($i -lt $first -and $feats -match '\|Tense=(Past|Fut)\|') { return & $act 'Report' 'form' }
                 if ($null -eq $finite) { $finite = $i }
             }
@@ -137,7 +140,7 @@ function Get-LambekDialogueAct {
                 $feats = "|$($wordsRead[$finite].Feats)|"
                 $at = [Array]::IndexOf($readings, $wordsRead[$finite])
                 $before = $(if ($at -gt 0) { $readings[$at - 1] } else { $null })
-                if (-not $wordsRead[$finite].Doubt -and $feats -match '\|Person=3\|' -and $feats -match '\|Mood=Ind\|' -and $before -and "$($before.Upos)" -in 'NOUN', 'PROPN', 'ADJ' -and
+                if (-not (& $unsure $wordsRead[$finite]) -and $feats -match '\|Person=3\|' -and $feats -match '\|Mood=Ind\|' -and $before -and "$($before.Upos)" -in 'NOUN', 'PROPN', 'ADJ' -and
                     $tokens[$finite - 1] -notin @($dialogue['Addressee'])) { return & $act 'Report' 'form' }
             }
             # (an order opens with its verb, after a name called or a word of wish at most. A message naming no file
@@ -160,7 +163,7 @@ function Get-LambekDialogueAct {
                     if (@($dictionary.Senses($joined, $Request.Language, 'v')).Count -gt 0) { return & $act 'Other' 'particle' }
                 }
             }
-            if ($entities.Count -eq 0 -and -not $wordsRead[$first].Doubt) {
+            if ($entities.Count -eq 0 -and -not (& $unsure $wordsRead[$first])) {
                 $calledOrWished = @($tokens[0..([math]::Max(0, $first - 1))] | Where-Object { $_ -in @($dialogue['Wishes']) }).Count -gt 0
                 if ($first -gt 0 -and -not $calledOrWished) {
                     $featsFirst = "|$($wordsRead[$first].Feats)|"
@@ -170,7 +173,7 @@ function Get-LambekDialogueAct {
                     $saidBefore = $false
                     for ($i = 0; $i -lt $first; $i++) {
                         $word = $wordsRead[$i]
-                        if ($word.Doubt) { continue }
+                        if (& $unsure $word) { continue }
                         $at = [Array]::IndexOf($readings, $word)
                         $comma = $at + 1 -lt $readings.Count -and "$($readings[$at + 1].Form)" -eq ','
                         if ("$($word.Upos)" -in 'NOUN', 'PROPN' -and -not $typed.ContainsKey($i) -and -not $comma -and $tokens[$i] -notin @($dialogue['Addressee'])) { return & $act 'Report' 'subject' }

@@ -45,6 +45,17 @@ function Repair-LambekTyping {
         for ($i = $span.Index; $i -lt $span.Index + $span.Length; $i++) { [void] $quoted.Add($i) }
     }
 
+    # Where a pack reads a name ("le service procps", "the nginx process"): a name is never a slip
+    $named = [System.Collections.Generic.HashSet[int]]::new()
+    foreach ($pack in $script:Packs.Values) {
+        foreach ($rule in @($pack.Entities | Where-Object { $_.Kind -eq 'text' })) {
+            foreach ($span in [regex]::Matches($Text, $rule.Pattern)) {
+                $value = $span.Groups['v']
+                if ($value.Success) { [void] $named.Add($value.Index) }
+            }
+        }
+    }
+
     # A word on its own: letters only, nothing of a path, a file name, an extension, an elision or a compound around it
     $pattern = "(?<![\p{L}\p{N}_\\/:.'\u2019-])\p{L}+(?![\p{L}\p{N}_\\/:'\u2019-])(?!\.\p{L})"
     $repaired = [regex]::Replace($Text, $pattern, {
@@ -61,6 +72,8 @@ function Repair-LambekTyping {
                 $shift.Value += $with.Length - $word.Length
                 return $with
             }
+
+            if ($named.Contains($match.Index)) { return $word }
 
             # A slip in a word: long enough to be one, known to nobody. A word with a capital may be a name: it is only
             # read again below, and never changed into a word that is no name, except the first word of a sentence

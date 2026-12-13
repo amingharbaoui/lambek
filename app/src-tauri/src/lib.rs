@@ -27,9 +27,10 @@ fn start_engine(app: &AppHandle) -> Result<Engine, String> {
     let files = resource("dsl/files")?;
     let code = resource("dsl/code")?;
     let audit = resource("dsl/audit")?;
+    let system = resource("dsl/system")?;
     let pwsh = std::env::var("LAMBEK_PWSH").unwrap_or_else(|_| "pwsh".to_string());
 
-    Engine::start(&pwsh, &module, &[&files, &code, &audit], None)
+    Engine::start(&pwsh, &module, &[&files, &code, &audit, &system], None)
 }
 
 /// Runs a closure with the engine, starting it first if needed.

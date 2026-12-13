@@ -30,6 +30,15 @@ AfterAll {
 
 Describe 'Reading the audit log from the chat' {
 
+    It 'says the plan back with no condition of the pack left in it: "<Text>"' -ForEach @(
+        @{ Text = 'show the audit log'; Said = 'show the audit log' }
+        @{ Text = 'show the last 5 entries of the audit log'; Said = 'show the last 5 entries of the audit log' }
+        @{ Text = "affiche le journal d'audit"; Said = "afficher le journal d'audit" }
+    ) {
+        $hosted = & $module { param($p) ConvertTo-LambekHostPlan -Id 'p' -Plan $p } (New-LambekPlan -Text $Text -NoRecall)
+        $hosted.sentences[0] | Should -BeExactly $Said
+    }
+
     It 'reads "<Text>" as reading its own audit log, which changes nothing' -ForEach @(
         @{ Text = "affiche le journal d'audit" }
         @{ Text = 'affiche ton journal' }
@@ -62,7 +71,12 @@ Describe 'Reading the audit log from the chat' {
         $offers = (& $module { param($plan) ConvertTo-LambekHostPlan -Id 'x' -Plan $plan } $plan).steps[0].offers
         $offers.value | Should -Contain 'lambek'
         @($offers | Where-Object { $_.default }).value | Should -Be 'lambek'
-        @($offers | Where-Object { $_.say }).say | Should -BeLike '*.log*'
+        # (the log files of a folder, written in the box to say which folder; the system log, sent at once, on the
+        # servers the request named)
+        @($offers | Where-Object { $_.say -and -not $_.send }).say | Should -BeLike '*.log*'
+        $system = @($offers | Where-Object { $_.send })[0]
+        $system.say | Should -BeLike $(if ($Text -like 'show*') { 'show the errors of the system log*' } else { 'affiche les erreurs du journal système*' })
+        if ($Text -like '*LNX01') { $system.say | Should -BeLike '* sur LNX01' }
     }
 
     It 'shows its own log once it is chosen, or once the reply says it' {

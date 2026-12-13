@@ -6,12 +6,39 @@ import { language, t } from "../i18n.js";
 const SHOWN_ROWS = 89;
 
 // Column names and values as people read them, not as PowerShell names them
-const HEADERS = { FullName: t("Path"), Name: t("Name"), Length: t("Size"), LastWriteTime: t("Modified"), CreationTime: t("Created"), Server: t("Server") };
+const HEADERS = {
+  FullName: t("Path"),
+  Name: t("Name"),
+  Length: t("Size"),
+  LastWriteTime: t("Modified"),
+  CreationTime: t("Created"),
+  Server: t("Server"),
+  // (the rows of the system: disks, services, processes, entries of the system log)
+  Description: t("Description"),
+  Status: t("State"),
+  Id: t("Id"),
+  CPU: t("Processor (s)"),
+  Memory: t("Memory"),
+  Size: t("Size"),
+  Used: t("Used"),
+  Free: t("Free"),
+  UsedPercent: t("Used (%)"),
+  Time: t("Time"),
+  Level: t("Level"),
+  Source: t("Source"),
+  Message: t("Message"),
+};
+// Sizes in bytes, said as the app says sizes; and the states and levels of the system, in its words
+const BYTES = new Set(["Length", "Memory", "Size", "Used", "Free"]);
+const WORDS = {
+  Status: { Running: t("Started"), Stopped: t("Stopped"), Failed: t("Failed"), Starting: t("Starting"), Stopping: t("Stopping"), Unknown: t("Unknown") },
+  Level: { Error: t("Error"), Warning: t("Warning"), Information: t("Information") },
+};
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 
 function readable(key, value) {
   if (value === null || value === undefined) return "";
-  if (key === "Length" && typeof value === "number") {
+  if (BYTES.has(key) && typeof value === "number") {
     const units = ["bytes", "KB", "MB", "GB", "TB"];
     let size = value;
     let unit = 0;
@@ -23,6 +50,10 @@ function readable(key, value) {
     if (unit === 0) return t(size === 1 ? "{0} byte" : "{0} bytes", size);
     return t(`{0} ${units[unit]}`, size.toLocaleString(language, { maximumFractionDigits: 1 }));
   }
+  if (key === "UsedPercent" && typeof value === "number") return `${value.toLocaleString(language)} %`;
+  // (seconds of processor in the numbers of the language: "9,8"; an id stays as it is, without spaces)
+  if (key === "CPU" && typeof value === "number") return value.toLocaleString(language, { maximumFractionDigits: 1 });
+  if (WORDS[key]?.[value]) return WORDS[key][value];
   if (typeof value === "string" && ISO_DATE.test(value)) {
     return new Date(value).toLocaleString(language, { dateStyle: "medium", timeStyle: "short" });
   }

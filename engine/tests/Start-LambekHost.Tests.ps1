@@ -206,6 +206,14 @@ Describe 'Invoke-LambekHostRequest' {
         $response.result[0].examples.Count | Should -BeGreaterThan 0
     }
 
+    It 'gives each pack its group, said in the language asked: files and the system together, code apart' {
+        $response = Send-HostRequest @{ id = 1; method = 'categories'; params = @{ language = 'fr' } } $audit
+        $files = @($response.result | Where-Object pack -EQ 'files')[0]
+        $files.group | Should -Be 'system'
+        $files.groupTitle | Should -BeLike 'Syst?me'
+        @($response.result | Where-Object pack -EQ 'code')[0].group | Should -Be 'code'
+    }
+
     It 'reports an invalid edit as an error' {
         $ask = Send-HostRequest @{ id = 1; method = 'ask'; params = @{ text = "delete the .log files in ""$source""" } } $audit
         $edit = Send-HostRequest @{ id = 2; method = 'edit'; params = @{ id = $ask.result.id; step = 1; name = 'MinSize'; value = 'huge' } } $audit

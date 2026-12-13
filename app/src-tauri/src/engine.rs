@@ -259,8 +259,9 @@ mod tests {
         let files = root.join("dsl/files");
         let code = root.join("dsl/code");
         let packs = root.join("dsl/audit");
+        let system = root.join("dsl/system");
         let audit = std::env::temp_dir().join("lambek-rust-test-audit.jsonl");
-        Engine::start(&pwsh(), &module, &[&files, &code, &packs], Some(&audit))
+        Engine::start(&pwsh(), &module, &[&files, &code, &packs, &system], Some(&audit))
             .expect("engine starts")
     }
 

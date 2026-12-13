@@ -129,6 +129,8 @@ if ($exists) { $userHome = (Invoke-Tool -Command 'getent' -Arguments @('passwd',
 if ($PSCmdlet.ShouldProcess($moduleTarget, 'Copy the module LambekEndpoint and the endpoint script')) {
     New-Item -ItemType Directory -Path $moduleTarget, $scriptFolder -Force | Out-Null
     Copy-Item -Path (Join-Path $PSScriptRoot '../endpoint/LambekEndpoint/*') -Destination $moduleTarget -Recurse -Force
+    # (with the functions of the system pack, which only the steps of a plan may call: disks, services, processes)
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../dsl/system/LambekSystem.psm1') -Destination $moduleTarget -Force
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../endpoint/lambek-endpoint.ps1') -Destination $scriptPath -Force
     Invoke-Tool -Command 'chown' -Arguments @('-R', 'root:root', $moduleTarget, $scriptFolder) | Out-Null
     Invoke-Tool -Command 'chmod' -Arguments @('-R', 'u=rwX,go=rX', $moduleTarget, $scriptFolder) | Out-Null

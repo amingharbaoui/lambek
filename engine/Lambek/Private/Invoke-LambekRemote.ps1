@@ -298,7 +298,13 @@ function Invoke-LambekRemoteRun {
             $rows = @(foreach ($server in $ran) {
                     $answer = @($server.Steps | Where-Object { [int] $_.Step -eq $number }) | Select-Object -First 1
                     if ($answer) {
-                        foreach ($item in @($answer.Items)) { [pscustomobject]@{ Server = $server.Name; FullName = $item.FullName; Length = $item.Length } }
+                        foreach ($item in @($answer.Items)) {
+                            # (a file: its path and size; a row of the system pack: what it says, after its server)
+                            if ($item['FullName']) { [pscustomobject]@{ Server = $server.Name; FullName = $item['FullName']; Length = $item['Length'] }; continue }
+                            $row = [ordered]@{ Server = $server.Name }
+                            foreach ($key in $item.Keys) { $row[$key] = $item[$key] }
+                            [pscustomobject] $row
+                        }
                     }
                 })
             $problem = $(if ($done.Status -eq 'Completed') { $null } else { $done.Message })
@@ -494,9 +500,10 @@ function Get-LambekRemoteStepResult {
         }
         $count += [int] $answer.Count
         $bytes += [long] $answer.Bytes
-        foreach ($item in @($answer.Items) | Select-Object -First 50) { $affected.Add("$($server.Name): $($item.FullName)") }
-        foreach ($item in @($answer.Items)) {
-            $items.Add([pscustomobject]@{ Name = @(([string] $item.FullName) -split '[\\/]')[-1]; Length = [long] $item.Length })
+        # (a file by its path; a service, a process or a disk by its name)
+        foreach ($item in @($answer.Items) | Select-Object -First 50) { $affected.Add("$($server.Name): $(if ($item['FullName']) { $item['FullName'] } else { $item['Name'] })") }
+        foreach ($item in @($answer.Items | Where-Object { $_['FullName'] })) {
+            $items.Add([pscustomobject]@{ Name = @(([string] $item['FullName']) -split '[\\/]')[-1]; Length = [long] $item['Length'] })
         }
     }
     $summary = $(if ($items.Count -gt 0) { Get-LambekItemSummary -Items $items.ToArray() } else { $null })

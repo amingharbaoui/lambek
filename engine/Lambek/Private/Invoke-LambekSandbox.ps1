@@ -8,6 +8,12 @@ function Invoke-LambekSandbox {
         [AllowEmptyCollection()]
         [string[]] $Commands,
 
+        # Modules whose functions the script may call (those of its pack), and the system programs only these
+        # functions may run
+        [string[]] $Modules = @(),
+
+        [string[]] $Programs = @(),
+
         [switch] $Simulate,
 
         [ValidateRange(1, 3600)]
@@ -18,6 +24,9 @@ function Invoke-LambekSandbox {
     $session = [System.Management.Automation.Runspaces.InitialSessionState]::CreateDefault2()
     $session.LanguageMode = [System.Management.Automation.PSLanguageMode]::ConstrainedLanguage
     $session.ImportPSModule([string[]] @('Microsoft.PowerShell.Management', 'Microsoft.PowerShell.Utility'))
+    # (the system log of Windows is read with Get-WinEvent, of this module; hidden from the script like the rest)
+    if ($IsWindows -and $Modules.Count -gt 0) { $session.ImportPSModule([string[]] @('Microsoft.PowerShell.Diagnostics')) }
+    if ($Modules.Count -gt 0) { $session.ImportPSModule([string[]] $Modules) }
 
     # No external programs and no script files
     $blocked = @($session.Commands | Where-Object {
@@ -26,6 +35,14 @@ function Invoke-LambekSandbox {
         })
     foreach ($entry in $blocked) {
         $session.Commands.Remove($entry.Name, $entry.GetType())
+    }
+    # ...except the programs of the pack, which only its functions can run: private, the script itself cannot
+    foreach ($program in $Programs) {
+        $found = Get-Command -Name $program -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+        if (-not $found) { continue }
+        $entry = [System.Management.Automation.Runspaces.SessionStateApplicationEntry]::new($found.Source)
+        $entry.Visibility = [System.Management.Automation.SessionStateEntryVisibility]::Private
+        $session.Commands.Add($entry)
     }
 
     # Preferences
