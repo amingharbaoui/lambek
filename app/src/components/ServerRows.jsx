@@ -1,5 +1,6 @@
 import { language, t } from "../i18n.js";
 import Caption, { timeOf } from "./Caption.jsx";
+import { SHOWN_ROWS } from "./PlanActions.jsx";
 
 const plurals = new Intl.PluralRules(language);
 
@@ -39,6 +40,19 @@ function detailOf(server) {
   return reasonOf(server);
 }
 
+// True when the result under the answer already says it all: every server is done, and each one is named in a row
+// that is shown. The rows of the servers would then only say it again
+function saidByResult(message, servers, targets) {
+  if (message.busy || servers.length < targets.length) return false;
+  if (!servers.every((server) => server.state === "Completed")) return false;
+  const named = new Set(
+    (message.execution?.steps ?? [])
+      .filter((step) => step.action !== "audit.show" && Array.isArray(step.output))
+      .flatMap((step) => step.output.slice(0, SHOWN_ROWS).map((row) => row?.Server)),
+  );
+  return targets.every((name) => named.has(name));
+}
+
 // A row for each server of a plan for two servers or more, as a recap of where each one is: written as the answers
 // come (waiting, working, then done or not answering), each state rewritten in place when it changes. With many
 // servers, those that went well are gathered in one line that counts them, and the rows left are those to look at
@@ -58,7 +72,7 @@ export default function ServerRows({ message }) {
         : null;
     })
     .filter(Boolean);
-  if (servers.length === 0) return null;
+  if (servers.length === 0 || saidByResult(message, servers, targets)) return null;
 
   // (many servers: those that went well in one line, and those still waiting their turn in another)
   const many = servers.length > MANY;

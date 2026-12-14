@@ -3,7 +3,7 @@ import AuditTimeline from "./AuditTimeline.jsx";
 import Caption, { placeOf, timeOf } from "./Caption.jsx";
 import { language, t } from "../i18n.js";
 
-const SHOWN_ROWS = 89;
+export const SHOWN_ROWS = 89;
 
 // Column names and values as people read them, not as PowerShell names them
 const HEADERS = {
