@@ -18,7 +18,10 @@ function Resolve-LambekGrammar {
         [hashtable] $Hypothesis = @{},
 
         # Only say whether the words reduce to s: combinations that cannot are skipped without reducing them
-        [switch] $SentenceOnly
+        [switch] $SentenceOnly,
+
+        # Let any thing be a place ("on the disks", "in the system log"): see below
+        [switch] $Places
     )
 
     process {
@@ -65,6 +68,29 @@ function Resolve-LambekGrammar {
             }
             elseif (-not $lexicon.StopWords.Contains($word)) {
                 $unknown.Add($word)
+            }
+        }
+
+        # A preposition takes a place after any thing, not after files only, and any thing may be that place: a word
+        # typed o^r o d^l also gets b^r b d^l for each type b of the packs, and a word that gives a b may give a d.
+        # Nothing is listed per word or per language. It widens what reads as a sentence, so only a reading asks for it
+        if ($Places) {
+            # (only the types this sentence's words give: the chart counts a few basic types, not all of the packs)
+            $given = @($typedWords | ForEach-Object { $_.Candidates } | ForEach-Object { $_ -split ' ' })
+            $bases = @($script:Packs.Values | ForEach-Object { $_.Types.Keys } | Where-Object { $_ -ne 'd' -and $_ -cin $given } | Sort-Object -Unique -CaseSensitive)
+            foreach ($item in $typedWords) {
+                $wider = [System.Collections.Generic.List[string]]::new([string[]] $item.Candidates)
+                foreach ($type in $item.Candidates) {
+                    $simple = $type -split ' '
+                    $more = if ($type -ceq 'o^r o d^l') {
+                        foreach ($base in $bases) { "$base^r $base d^l" }
+                    }
+                    else {
+                        (@($simple) | ForEach-Object { if ($_ -cin $bases) { 'd' } else { $_ } }) -join ' '
+                    }
+                    foreach ($new in $more) { if (-not $wider.Contains($new)) { $wider.Add($new) } }
+                }
+                $item.Candidates = $wider.ToArray()
             }
         }
 

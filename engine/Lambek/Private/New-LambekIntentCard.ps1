@@ -266,6 +266,19 @@ function New-LambekIntentCard {
             $implied = @($covered | ForEach-Object { $gaps[$_] })
         }
 
+        # A request that only reads may also read as a sentence with any thing as a place ("the errors in the system
+        # log"). A change never rests on this wider reading (creating is of low risk, but it writes): asked, as before
+        if (-not $isSentence -and $best.Action.Risk -eq 'low' -and @($best.Action['Writes']).Where({ $_ }).Count -eq 0) {
+            $wide = $false
+            # (too many readings to check: no sentence, as before)
+            try { $wide = (Resolve-LambekGrammar -Request $request -Places -SentenceOnly).IsSentence }
+            catch { Write-Verbose "Wider reading: $_" }
+            if ($wide) {
+                $isSentence = $true
+                foreach ($question in @($grammar.Questions)) { [void] $questions.Remove($question) }
+            }
+        }
+
         $status = 'Ready'
         if (-not $isSentence -or $missing.Count -gt 0 -or $hasNegation -or $hasExclusion -or $doubt -or $filled.Unused.Count -gt 0) {
             $status = 'NeedsInput'

@@ -111,6 +111,26 @@ Describe 'Reading what is asked of the system' {
         foreach ($name in $Values.Keys) { @($plan.Steps[0].Parameters[$name])[0] | Should -Be $Values[$name] }
     }
 
+    It 'takes what is named as the place a preposition waits for, to read: "<Text>"' -ForEach @(
+        @{ Text = 'show the free space on the disks'; Action = 'system.disk' }
+        @{ Text = 'show the errors in the system log'; Action = 'system.log' }
+        @{ Text = 'afficher les erreurs dans le journal du systeme'; Action = 'system.log' }
+        @{ Text = 'afficher l espace libre sur les disques'; Action = 'system.disk' }
+    ) {
+        $plan = New-LambekPlan $Text
+        $plan.Status | Should -Be 'Ready'
+        $plan.Steps[0].Action | Should -Be $Action
+    }
+
+    It 'never changes anything on that wider reading: "<Text>"' -ForEach @(
+        @{ Text = 'restart the nginx service on the disk' }
+        @{ Text = 'stop the notepad process on the disk' }
+        @{ Text = 'delete the .log files on the disk' }
+        @{ Text = 'create a folder named reports in /tmp/lambek on the disk' }
+    ) {
+        (New-LambekPlan $Text).Status | Should -Be 'NeedsInput'
+    }
+
     It 'says the plan back in words that read the same: "<Text>"' -ForEach @(
         @{ Text = 'affiche les services arrêtés'; Said = 'afficher les services arrêtés' }
         @{ Text = 'affiche les 5 processus qui prennent le plus de mémoire'; Said = 'afficher les 5 processus par mémoire' }
