@@ -23,7 +23,9 @@ function Get-LambekKnowledge {
             if ($path) { $machine.Add(@('protected', $path)) }
         }
         foreach ($drive in [IO.DriveInfo]::GetDrives()) { $machine.Add(@('root', $drive.Name)) }
-        $userFolder = [Environment]::GetFolderPath('UserProfile')
+        # Whose folder is "yours" depends on who runs Lambek; the fingerprint pins it so every system gives the same answers
+        $userFolder = $env:LAMBEK_USER_FOLDER
+        if (-not $userFolder) { $userFolder = [Environment]::GetFolderPath('UserProfile') }
         $machine.Add(@('home', $userFolder))
         # The folder of every user (C:\Users, /home), unless the user folder sits at the root of a drive
         $users = Split-Path -Path $userFolder -Parent
