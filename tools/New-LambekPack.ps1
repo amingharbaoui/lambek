@@ -205,7 +205,28 @@ $predict
 }
 "@)
 }
-$functions = @(foreach ($verb in $taken.Keys) { "$verb-Lambek$noun" })
+$code.Add(@"
+
+function Select-Lambek$noun {
+    <#
+    .SYNOPSIS
+        The ${spoken}s as they are shown: the folder (Id) only where two of them have the same name.
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param([Parameter(Mandatory, ValueFromPipeline)] [psobject] `$InputObject)
+
+    begin { `$all = [System.Collections.Generic.List[object]]::new() }
+    process { `$all.Add(`$InputObject) }
+    end {
+        `$twice = @(`$all | Group-Object -Property Name | Where-Object Count -GT 1).Count -gt 0
+        foreach (`$item in `$all) {
+            if (`$twice) { `$item } else { `$item | Select-Object -Property * -ExcludeProperty Id }
+        }
+    }
+}
+"@)
+$functions = @(foreach ($verb in $taken.Keys) { "$verb-Lambek$noun" }) + "Select-Lambek$noun"
 $code.Add("`nExport-ModuleMember -Function $($functions -join ', ')")
 
 $entity = @(
@@ -239,12 +260,12 @@ $actions = @(foreach ($verb in $taken.Keys) {
                 "?Name `$items = Get-Lambek$noun -Name {{Name}}",
                 "!Name `$items = Get-Lambek$noun",
                 '?Status $items = $items | Where-Object Status -EQ {{Status}}',
-                '$items | Select-Object Name, Status, Id')
+                "`$items | Select-Lambek$noun")
             $action.Say = [ordered]@{ en = @('show the', '?Status {Status|lower}', "!Name ${spoken}s", "?Name $spoken {Name}") }
         }
         else {
             $action.Parameters = @([ordered]@{ Name = 'Name'; Entities = @($head, 'quoted'); Required = $true; Question = [ordered]@{ en = "Which ${spoken}?" } })
-            $action.Template = @("`$items = $verb-Lambek$noun -Name {{Name}}", '$items | Select-Object Name, Status, Next, Id')
+            $action.Template = @("`$items = $verb-Lambek$noun -Name {{Name}}", "`$items | Select-Lambek$noun")
             $action.Say = [ordered]@{ en = @("$lower the $spoken", '{Name}') }
         }
         $action.Output = 'command'

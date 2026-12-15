@@ -88,6 +88,21 @@ Describe 'a pack made from a module' {
         }
     }
 
+    It 'shows the folder of a task only where two tasks have the same name' {
+        $module = Import-Module (Join-Path $pack 'LambekScheduledTask.psm1') -Force -PassThru
+        try {
+            $one = [pscustomobject]@{ Name = 'Backup'; Status = 'Ready'; Id = '\\' }
+            $two = [pscustomobject]@{ Name = 'Old'; Status = 'Disabled'; Id = '\\Vendor\\' }
+            $same = [pscustomobject]@{ Name = 'Backup'; Status = 'Ready'; Id = '\\Vendor\\' }
+            $alone = @(& $module { param($a, $b) @($a, $b) | Select-LambekScheduledTask } $one $two)
+            $alone.Count | Should -Be 2
+            $alone[0].PSObject.Properties.Name | Should -Be @('Name', 'Status')
+            $both = @(& $module { param($a, $b) @($a, $b) | Select-LambekScheduledTask } $one $same)
+            $both[1].Id | Should -Be '\\Vendor\\'
+        }
+        finally { Remove-Module $module -Force }
+    }
+
     It 'reads "<Text>" as <Action>' -ForEach @(
         @{ Text = 'show the scheduled tasks'; Action = 'tasks.list' }
         @{ Text = 'list the disabled scheduled tasks'; Action = 'tasks.list' }
