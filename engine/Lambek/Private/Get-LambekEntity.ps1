@@ -62,6 +62,16 @@ function Get-LambekEntity {
                 }
                 default {
                     $value = $match.Groups['v'].Value
+                    # "the scheduled task", "the task Backup": a word a pack says about what follows it is not a name
+                    if ($rule.Kind -eq 'text') {
+                        $rest = $remainder.Substring($match.Index + $match.Length)
+                        $next = [regex]::Match($rest, "^\s*(?:`u{1}(?<mark>.)`u{1}|(?<word>\p{L}+))")
+                        if ($next.Groups['mark'].Success) {
+                            $head = "_$($entities[[int] [char] $next.Groups['mark'].Value - 0xE000].Type)_"
+                            if (Test-LambekModifier -Word $value -Head $head -Apposed) { $value = $null }
+                        }
+                        elseif ($next.Success -and (Test-LambekModifier -Word $value -Head $next.Groups['word'].Value)) { $value = $null }
+                    }
                 }
             }
 
@@ -171,6 +181,31 @@ function Test-LambekLanguageWord {
     foreach ($language in Get-LambekAvailableLanguage) {
         $lexicon = Get-LambekLexicon -Language $language
         if ($lexicon.Signals.Contains($Word) -or $lexicon.Vocabulary.Contains($Word)) { return $true }
+    }
+    return $false
+}
+
+function Test-LambekModifier {
+    # True when a loaded pack says the word of what follows: a sort b b^l before a word of sort b ("scheduled task").
+    # -Apposed: what follows is a name of sort b, and the word is the noun of that sort ("task Backup")
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param(
+        [Parameter(Mandatory)] [string] $Word,
+        [Parameter(Mandatory)] [string] $Head,
+        [switch] $Apposed
+    )
+
+    $word = ConvertTo-LambekNormalizedText -Text $Word
+    $head = $(if ($Apposed) { $Head } else { ConvertTo-LambekNormalizedText -Text $Head })
+    foreach ($pack in $script:Packs.Values) {
+        $nouns = @(foreach ($words in $pack.Words.Values) { if ($words.ContainsKey($word)) { $words[$word] } })
+        if ($nouns.Count -eq 0) { continue }
+        $heads = @(foreach ($words in $pack.Words.Values) { if ($words.ContainsKey($head)) { $words[$head] } })
+        foreach ($type in $nouns) {
+            if ($Apposed) { if ($type -cmatch '^[a-z]$' -and $type -cin $heads) { return $true } }
+            elseif ($type -cmatch '^(?<sort>[a-z]) \k<sort>\^l$' -and $Matches['sort'] -cin $heads) { return $true }
+        }
     }
     return $false
 }
