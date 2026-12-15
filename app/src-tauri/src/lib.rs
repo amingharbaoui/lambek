@@ -30,7 +30,14 @@ fn start_engine(app: &AppHandle) -> Result<Engine, String> {
     let system = resource("dsl/system")?;
     let pwsh = std::env::var("LAMBEK_PWSH").unwrap_or_else(|_| "pwsh".to_string());
 
-    Engine::start(&pwsh, &module, &[&files, &code, &audit, &system], None)
+    // A pack made on this machine by tools/New-LambekPack.ps1, when there is one
+    let tasks = resource("dsl/tasks")?;
+    let mut packs = vec![files.as_path(), code.as_path(), audit.as_path(), system.as_path()];
+    if cfg!(windows) && tasks.join("pack.json").is_file() {
+        packs.push(tasks.as_path());
+    }
+
+    Engine::start(&pwsh, &module, &packs, None)
 }
 
 /// Runs a closure with the engine, starting it first if needed.
