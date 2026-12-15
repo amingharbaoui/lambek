@@ -1,0 +1,19 @@
+Copyright (c) 2026 Amin Gharbaoui. All rights reserved.
+
+This repository is published so that it can be read, downloaded and run for
+evaluation of the course "System Automation & Scripting" (EHB) and for personal,
+non-commercial trial.
+
+Without the written permission of the author, you may not copy, modify,
+distribute, sublicense, sell or build a product or a derived work from the code,
+the grammars, the packs, the documentation or the design of this project.
+
+The data files listed in the SOURCES.md files under engine/Lambek/Data, and the
+test files in bench/forms, were created by others and remain under their own
+licences. This notice does not change those licences.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHOR BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE USE OF THE
+SOFTWARE.
