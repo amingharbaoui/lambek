@@ -4,7 +4,7 @@ BeforeAll {
 
     # What a module says about its commands, and what was seen on a throwaway object
     $commands = @(foreach ($name in 'Get', 'Enable', 'Disable', 'Start', 'Stop', 'Export', 'Unregister') {
-            [pscustomobject]@{ Name = "$name-ScheduledTask"; Verb = $name; Noun = 'ScheduledTask'; WhatIf = $name -eq 'Unregister' }
+            [pscustomobject]@{ Name = "$name-ScheduledTask"; Verb = $name; Noun = 'ScheduledTask'; WhatIf = $name -eq 'Unregister'; Parameters = @([pscustomobject]@{ Name = 'TaskName'; Type = 'String'; Mandatory = $name -ne 'Get' }) }
         })
     $rows = @(
         'Disable Ready Disabled', 'Disable Disabled Disabled', 'Start Disabled Disabled refused', 'Enable Disabled Ready',
@@ -13,7 +13,7 @@ BeforeAll {
             $verb, $before, $after, $refused = $row -split ' '
             [pscustomobject]@{ Command = "$verb-ScheduledTask"; Before = $before; After = $after; Error = $refused }
         })
-    $commands | ConvertTo-Json | Set-Content (Join-Path $TestDrive 'commands.json')
+    $commands | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $TestDrive 'commands.json')
     $observed | ConvertTo-Json | Set-Content (Join-Path $TestDrive 'observed.json')
     $script:pack = Join-Path $TestDrive 'tasks'
     & (Join-Path $root 'tools/New-LambekPack.ps1') -Commands (Join-Path $TestDrive 'commands.json') -Observed (Join-Path $TestDrive 'observed.json') -Name tasks -Type u -OutDirectory $pack
@@ -59,7 +59,25 @@ Describe 'a pack made from a module' {
 
     It 'takes no command that was neither observed nor able to say what it would do' {
         $data = Get-Content (Join-Path $pack 'pack.json') -Raw | ConvertFrom-Json
-        @($data.Actions.Id) | Should -Be 'tasks.list', 'tasks.enable', 'tasks.disable', 'tasks.start', 'tasks.stop', 'tasks.unregister'
+        @($data.Actions.Id) | Should -Be 'tasks.list', 'tasks.disable', 'tasks.enable', 'tasks.start', 'tasks.stop', 'tasks.unregister'
+    }
+
+    It 'gives each change the risk its observations earn' {
+        $data = Get-Content (Join-Path $pack 'pack.json') -Raw | ConvertFrom-Json
+        $risk = @{}
+        foreach ($action in $data.Actions) { $risk[$action.Id] = $action.Risk }
+        $risk['tasks.list'] | Should -Be 'low'
+        foreach ($id in 'disable', 'enable', 'start', 'stop') { $risk["tasks.$id"] | Should -Be 'medium' }
+        $risk['tasks.unregister'] | Should -Be 'high'
+    }
+
+    It 'says for reading the words other packs use, and for a change the verb of its command' {
+        $data = Get-Content (Join-Path $pack 'pack.json') -Raw | ConvertFrom-Json
+        @($data.Actions | Where-Object Id -EQ 'tasks.list').Verbs | Should -Contain 'show'
+        @($data.Actions | Where-Object Id -EQ 'tasks.list').Verbs | Should -Contain 'list'
+        # (files.create is low risk, but it writes: its word is not a word for reading)
+        @($data.Actions | Where-Object Id -EQ 'tasks.list').Verbs | Should -Not -Contain 'create'
+        @($data.Actions | Where-Object Id -EQ 'tasks.disable').Verbs | Should -Be @('disable')
     }
 
     It 'gives the same files twice' {

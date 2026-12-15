@@ -6,7 +6,9 @@
 .DESCRIPTION
     Nothing here is about one module: the noun of the commands gives the words and the names, their parameters say
     which commands can be said, and the observations say what a change does. A change is taken only when it has
-    -WhatIf or was observed. The English verbs below are the only words written by hand.
+    -WhatIf or was observed. The risk of a change comes from what was observed (a change another command undoes is
+    medium, any other is high); its word is the verb of its command; the words for reading are those the low risk
+    actions of two other packs already use, if they write nothing (files.create is low risk but writes). The names that are not names (notNames) are still written by hand.
 .EXAMPLE
     ./tools/New-LambekPack.ps1 -Commands ScheduledTasks.json -Observed ScheduledTasks.observed.json -Name tasks -Type u -OutDirectory dsl/tasks
 #>
@@ -18,20 +20,14 @@ param(
     [Parameter(Mandatory)] [ValidatePattern('^[a-z][a-z0-9]*$')] [string] $Name,
     # The letter of the new sort in the grammar; no other pack may use it
     [Parameter(Mandatory)] [ValidatePattern('^[a-z]$')] [string] $Type,
-    [Parameter(Mandatory)] [string] $OutDirectory
+    [Parameter(Mandatory)] [string] $OutDirectory,
+    # The packs already there: the words they use to read (show, list...) are the words to read here
+    [string] $PacksDirectory = (Join-Path $PSScriptRoot '../dsl')
 )
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$verbs = [ordered]@{
-    Get        = @{ Risk = 'low'; Words = 'show', 'list', 'display' }
-    Enable     = @{ Risk = 'medium'; Words = , 'enable' }
-    Disable    = @{ Risk = 'medium'; Words = , 'disable' }
-    Start      = @{ Risk = 'medium'; Words = , 'start' }
-    Stop       = @{ Risk = 'medium'; Words = , 'stop' }
-    Unregister = @{ Risk = 'high'; Words = 'unregister', 'remove', 'delete' }
-}
 $notNames = 'the|a|an|this|that|all|every|each|my|your|on|in|of|which|named|called|with|is|are|task|tasks|scheduled|ready|running|disabled|server|servers'
 
 $list = @(Get-Content -LiteralPath $Commands -Raw | ConvertFrom-Json)
@@ -54,14 +50,48 @@ foreach ($row in $seen) {
 }
 $states = @($seen | ForEach-Object { $_.Before; $_.After } | Sort-Object -Unique)
 
-$taken = [ordered]@{}
-foreach ($verb in $verbs.Keys) {
-    $command = @($list | Where-Object { $_.Verb -eq $verb -and $_.Noun -eq $noun })
-    if ($command.Count -eq 0) { continue }
-    if ($verb -ne 'Get' -and -not $command[0].WhatIf -and -not $effects.Contains($verb)) { continue }
-    $taken[$verb] = $command[0]
-}
+# Which changes a person can say in one sentence: a command of the noun that takes only its name, and that is either
+# read-only (Get), or says what it would do (-WhatIf), or was observed
 $key = "${head}Name"
+$taken = [ordered]@{}
+$candidates = @($list | Where-Object { $_.Noun -eq $noun } | Sort-Object { $(if ($_.Verb -eq 'Get') { '' } else { $_.Verb }) })
+foreach ($command in $candidates) {
+    $verb = $command.Verb
+    $others = @($command.Parameters | Where-Object { $_.Mandatory -and $_.Name -notin $key, 'InputObject' })
+    if ($others.Count -gt 0 -or ($verb -ne 'Get' -and @($command.Parameters | Where-Object Name -EQ $key).Count -eq 0)) { continue }
+    if ($verb -ne 'Get' -and -not $command.WhatIf -and -not $effects.Contains($verb)) { continue }
+    $taken[$verb] = $command
+}
+
+# Risk, from what was observed: a change that another command undoes (Disable and Enable) is medium; one nothing
+# undoes, or that was never observed, is high; reading is low
+$risk = @{}
+foreach ($verb in $taken.Keys) {
+    if ($verb -eq 'Get') { $risk[$verb] = 'low'; continue }
+    $moves = @(if ($effects.Contains($verb)) { foreach ($before in $effects[$verb].Keys) { $after = $effects[$verb][$before]; if ($after -and $after -ne $before) { [pscustomobject]@{ Before = $before; After = $after } } } })
+    $undone = $moves.Count -gt 0 -and @($effects.Keys | Where-Object {
+            $other = $_
+            $other -ne $verb -and @($moves | Where-Object { $effects[$other].Contains($_.After) -and $effects[$other][$_.After] -ceq $_.Before }).Count -eq $moves.Count
+        }).Count -gt 0
+    $risk[$verb] = $(if ($undone) { 'medium' } else { 'high' })
+}
+
+# Words: the verb of the command; for reading, the words two other packs use to read
+$read = @{}
+foreach ($file in Get-ChildItem -LiteralPath $PacksDirectory -Filter pack.json -Recurse -ErrorAction SilentlyContinue) {
+    $other = Get-Content -LiteralPath $file.FullName -Raw | ConvertFrom-Json -AsHashtable
+    if ($other.Name -eq $Name) { continue }
+    $mine = [System.Collections.Generic.HashSet[string]]::new()
+    foreach ($action in $other.Actions) {
+        if ($action.Risk -ne 'low' -or @($action['Writes']).Count -gt 0) { continue }
+        foreach ($word in @($action.Verbs | Where-Object { $other.Words.ContainsKey('en') -and $other.Words['en'].ContainsKey($_) })) { [void] $mine.Add($word) }
+    }
+    foreach ($word in $mine) { $read[$word] = 1 + $(if ($read.ContainsKey($word)) { $read[$word] } else { 0 }) }
+}
+$readWords = @($read.Keys | Where-Object { $read[$_] -ge 2 } | Sort-Object)
+if ($readWords.Count -eq 0) { $readWords = , 'get' }
+$wordsOf = @{}
+foreach ($verb in $taken.Keys) { $wordsOf[$verb] = $(if ($verb -eq 'Get') { $readWords } else { , $verb.ToLowerInvariant() }) }
 $folder = "${head}Path"
 
 # The module of the pack: the only commands its scripts may call
@@ -183,7 +213,7 @@ $entity = @(
 )
 $dictionary = [ordered]@{ "_${head}_" = @($Type, "$Type $Type^l", "$Type^r $Type") }
 $english = [ordered]@{}
-foreach ($verb in $taken.Keys) { foreach ($word in $verbs[$verb].Words) { $english[$word] = @("s $Type^l") } }
+foreach ($verb in $taken.Keys) { foreach ($word in $wordsOf[$verb]) { $english[$word] = @("s $Type^l") } }
 foreach ($word in $words | Select-Object -SkipLast 1) { $english[$word] = @("$Type $Type^l") }
 $english[$head] = @($Type)
 foreach ($state in $states) { $english[$state.ToLowerInvariant()] = @("$Type $Type^l") }
@@ -193,9 +223,9 @@ $actions = @(foreach ($verb in $taken.Keys) {
         $many = $verb -eq 'Get'
         $action = [ordered]@{
             Id       = "$Name.$(if ($many) { 'list' } else { $lower })"
-            Risk     = $verbs[$verb].Risk
+            Risk     = $risk[$verb]
             Title    = [ordered]@{ en = $(if ($many) { "Show the ${spoken}s and their state" } else { "$verb a $spoken" }) }
-            Verbs    = @($verbs[$verb].Words)
+            Verbs    = @($wordsOf[$verb])
             Examples = [ordered]@{ en = @(if ($many) { "show the ${spoken}s"; "list the disabled ${spoken}s" } else { "$lower the $spoken Backup" }) }
         }
         if ($many) {
