@@ -1,50 +1,3 @@
-function Get-LambekPropertyName {
-    # The names Wikidata gives the properties Lambek read (Data/Knowledge/wikidata.properties.tsv, written by
-    # tools/Get-LambekFacts.ps1): for each language, each name as words are compared (no accents, no case), with the
-    # property it names and whether it is its label. Read once; nothing when the file is not there
-    param([string] $Language)
-    if ($null -eq $script:PropertyNames) {
-        $script:PropertyNames = @{}
-        $path = Join-Path $PSScriptRoot '../Data/Knowledge/wikidata.properties.tsv'
-        if (Test-Path -LiteralPath $path -PathType Leaf) {
-            $small = @{}
-            foreach ($line in [IO.File]::ReadAllLines($path)) {
-                if (-not $line -or $line.StartsWith('#')) { continue }
-                $parts = $line -split "`t"
-                if ($parts.Count -lt 4) { continue }
-                $plain = [LambekFacts]::Plain($parts[3])
-                # (a name of three letters or more that is no small word of the language: "in", "by", "con", "avec"
-                # are other names of properties too, and name nothing in a question)
-                if (-not $plain -or $plain.Length -lt 3) { continue }
-                # (the names of a country's own way of the language are the language's: "pt-br" is "pt")
-                $parts[1] = ($parts[1] -split '-')[0]
-                if ($parts[1] -notin @(Get-LambekAvailableLanguage)) { continue }
-                if (-not $small.ContainsKey($parts[1])) { $small[$parts[1]] = Get-LambekLexicon -Language $parts[1] }
-                $words = $small[$parts[1]]
-                if ($words -and @($plain -split ' ' | Where-Object { -not ($words.StopWords.Contains($_) -or $words.GrammarWords.Contains($_)) }).Count -eq 0) { continue }
-                if (-not $script:PropertyNames.ContainsKey($parts[1])) { $script:PropertyNames[$parts[1]] = [System.Collections.Generic.List[object]]::new() }
-                $script:PropertyNames[$parts[1]].Add([pscustomobject]@{ Property = $parts[0]; Plain = $plain; Label = $parts[2] -eq 'label'; Name = $parts[3] })
-            }
-        }
-    }
-    if ($script:PropertyNames.ContainsKey($Language)) { return $script:PropertyNames[$Language].ToArray() }
-    return @()
-}
-
-function Test-LambekWorldTold {
-    # Whether the user said something of that name (in this conversation or another): what they said is answered
-    # from what they said, never from Wikidata ("Paul est le frere de Julie", then "qui est le frere de Julie ?")
-    param([string] $Name)
-    $plain = " $([LambekFacts]::Plain($Name)) "
-    if ($plain.Trim().Length -eq 0) { return $false }
-    $told = @((Get-LambekTold).ToArray()) + @((Get-LambekToldJournal).ToArray())
-    foreach ($entry in $told) {
-        $text = $(if ($entry -is [System.Collections.IDictionary]) { $entry['Text'] } elseif ($entry.PSObject.Properties['Text']) { $entry.Text } else { $null })
-        if ($text -and " $([LambekFacts]::Plain("$text")) ".Contains($plain)) { return $true }
-    }
-    return $false
-}
-
 function Resolve-LambekWorldQuestion {
     <#
     .SYNOPSIS
@@ -200,21 +153,4 @@ function Resolve-LambekWorldQuestion {
     if ($values.Count -eq 0 -or $values.Count -gt 10) { return $null }
 
     ConvertTo-LambekWorldReply -Language $Language -Thing $self -Id $thing.Id -Property $property -PropertyName $propertyName[0] -Values $values -Day $base.Day -Inverse:$inverse
-}
-
-function ConvertTo-LambekWorldReply {
-    # The answer, then the fact it comes from: the thing, the property, the values, and where and when it was read
-    # (the slice of Wikidata Lambek carries, or Wikidata asked on that day)
-    param([string] $Language, [string] $Thing, [string] $Id, [string] $Property, [string] $PropertyName, [string[]] $Values, [string] $Day, [switch] $Inverse, [switch] $Online)
-    $answer = "$($Values -join ', ')."
-    $shown = $(if ($Inverse) { "$($Values -join ', ') -> $PropertyName -> $Thing" } else { "$Thing -> $PropertyName -> $($Values -join ', ')" })
-    $where = $(if ($Online) { "Wikidata, $Id, $Day" } elseif ($Day) { "Wikidata, $Day" } else { 'Wikidata' })
-    [pscustomobject]@{
-        Language = $Language
-        Reply    = "$($answer.Substring(0, 1).ToUpperInvariant())$($answer.Substring(1))`n- $shown ($where)"
-        Thing    = $Id
-        Property = $Property
-        Inverse  = [bool] $Inverse
-        Online   = [bool] $Online
-    }
 }

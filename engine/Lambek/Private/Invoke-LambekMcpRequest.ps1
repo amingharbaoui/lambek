@@ -60,38 +60,3 @@ function Invoke-LambekMcpRequest {
 
     return [pscustomobject]@{ Id = $id; Result = $null; Error = $null; TimedOut = $true }
 }
-
-function Send-LambekMcpMessage {
-    param(
-        [hashtable] $Connection,
-        [System.Collections.IDictionary] $Message
-    )
-
-    if ($Connection.Process.HasExited) {
-        throw "The MCP server '$($Connection.Name)' has stopped."
-    }
-    $Connection.Process.StandardInput.WriteLine(($Message | ConvertTo-Json -Depth 30 -Compress))
-    $Connection.Process.StandardInput.Flush()
-}
-
-function Receive-LambekMcpLine {
-    param(
-        [hashtable] $Connection,
-        [int] $TimeoutMs
-    )
-
-    # A pending read is kept when it times out, so no line is lost
-    if ($null -eq $Connection.Reader) {
-        $Connection.Reader = $Connection.Process.StandardOutput.ReadLineAsync()
-    }
-    if (-not $Connection.Reader.Wait([math]::Max(0, $TimeoutMs))) {
-        return $null
-    }
-
-    $line = $Connection.Reader.Result
-    $Connection.Reader = $null
-    if ($null -eq $line) {
-        throw "The MCP server '$($Connection.Name)' closed its output."
-    }
-    return $line
-}

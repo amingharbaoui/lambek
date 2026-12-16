@@ -67,32 +67,3 @@ function Get-LambekEntityRule {
     $script:EntityRules = @($rules | Sort-Object { $_.Priority }, { $_.Name })
     return $script:EntityRules
 }
-
-function Edit-LambekPatternGroup {
-    param([string] $Pattern, [string] $Group, [string] $Inner)
-
-    # Replaces what a named group of a pattern matches, its parentheses counted (escaped ones and classes skipped)
-    $start = $Pattern.IndexOf("(?<$Group>")
-    if ($start -lt 0) { return $Pattern }
-    $open = $start + "(?<$Group>".Length
-    $depth = 1
-    $inClass = $false
-    for ($at = $open; $at -lt $Pattern.Length; $at++) {
-        $character = $Pattern[$at]
-        if ($character -eq '\') { $at++; continue }
-        if ($inClass) { if ($character -eq ']') { $inClass = $false }; continue }
-        if ($character -eq '[') { $inClass = $true; continue }
-        if ($character -eq '(') { $depth++ }
-        elseif ($character -eq ')') {
-            $depth--
-            if ($depth -eq 0) { return $Pattern.Substring(0, $open) + $Inner + $Pattern.Substring($at) }
-        }
-    }
-    return $Pattern
-}
-
-function Get-LambekQuantityType {
-    # The kinds of things read that are quantities, a number with or without what it counts ("3", "3 days", "2 km"):
-    # never a thing of the packs (a place, a file), so a sentence with one is told like "3 cats"
-    @(Get-LambekEntityRule | Where-Object { $_.Kind -in 'number', 'unit', 'duration' } | ForEach-Object { "$($_.Name)" }) + @('number') | Select-Object -Unique
-}
