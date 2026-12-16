@@ -1,7 +1,7 @@
 {
   "Name": "code",
   "Version": "0.1.0",
-  "Description": "Code generation: scripts, functions, classes, modules, and tests.",
+  "Description": "Code: generate scripts, functions, classes, modules and tests, read code for errors, outline it and run its tests.",
   "Group": "code",
   "Types": {
     "a": {
@@ -11,6 +11,10 @@
     "n": {
       "en": "What name should it have?",
       "fr": "Quel nom doit-il porter ?"
+    },
+    "o": {
+      "en": "Which files or folders?",
+      "fr": "Quels fichiers ou dossiers ?"
     }
   },
   "Sorts": {
@@ -41,6 +45,9 @@
       ],
       "_quoted_": [
         "n"
+      ],
+      "_path_": [
+        "o"
       ]
     },
     "en": {
@@ -66,7 +73,8 @@
         "a"
       ],
       "test": [
-        "a"
+        "a",
+        "s o^l"
       ],
       "powershell": [
         "a a^l"
@@ -106,6 +114,24 @@
       ],
       "shell": [
         "a a^l"
+      ],
+      "analyze": [
+        "s o^l"
+      ],
+      "analyse": [
+        "s o^l"
+      ],
+      "validate": [
+        "s o^l"
+      ],
+      "outline": [
+        "s o^l"
+      ],
+      "describe": [
+        "s o^l"
+      ],
+      "summarize": [
+        "s o^l"
       ]
     },
     "fr": {
@@ -171,6 +197,36 @@
       ],
       "shell": [
         "a^r a"
+      ],
+      "analyser": [
+        "s o^l"
+      ],
+      "analyse": [
+        "s o^l"
+      ],
+      "valider": [
+        "s o^l"
+      ],
+      "valide": [
+        "s o^l"
+      ],
+      "decrire": [
+        "s o^l"
+      ],
+      "decris": [
+        "s o^l"
+      ],
+      "resumer": [
+        "s o^l"
+      ],
+      "resume": [
+        "s o^l"
+      ],
+      "tester": [
+        "s o^l"
+      ],
+      "teste": [
+        "s o^l"
       ]
     }
   },
@@ -180,7 +236,18 @@
       "generated": "generate",
       "writing": "write",
       "functions": "function",
-      "classes": "class"
+      "classes": "class",
+      "analyzing": "analyze",
+      "analyzed": "analyze",
+      "validating": "validate",
+      "outlining": "outline",
+      "outlined": "outline",
+      "describing": "describe",
+      "described": "describe",
+      "summarizing": "summarize",
+      "summarise": "summarize",
+      "testing": "test",
+      "tested": "test"
     },
     "fr": {
       "genere": "generer",
@@ -189,7 +256,17 @@
       "ecrivez": "ecrire",
       "fonctions": "fonction",
       "nommee": "nomme",
-      "appelee": "appele"
+      "appelee": "appele",
+      "analyse": "analyser",
+      "analysez": "analyser",
+      "valide": "valider",
+      "validez": "valider",
+      "decrivez": "decrire",
+      "resumez": "resumer",
+      "testez": "tester",
+      "resume": "resumer",
+      "decris": "decrire",
+      "teste": "tester"
     }
   },
   "Gloss": {
@@ -214,7 +291,12 @@
       "csharp": "csharp",
       "cs": "cs",
       "rust": "rust",
-      "shell": "shell"
+      "shell": "shell",
+      "analyser": "analyze",
+      "valider": "validate",
+      "decrire": "describe",
+      "resumer": "summarize",
+      "tester": "test"
     }
   },
   "Actions": [
@@ -544,31 +626,205 @@
           "?Name nommé {Name}"
         ]
       }
+    },
+    {
+      "Id": "code.analyze",
+      "Risk": "low",
+      "Title": {
+        "en": "Check code",
+        "fr": "Vérifier du code"
+      },
+      "Verbs": [
+        "analyze",
+        "analyse",
+        "validate",
+        "analyser",
+        "valider"
+      ],
+      "Examples": {
+        "en": [
+          "analyze the file",
+          "validate the folder"
+        ],
+        "fr": [
+          "analyser le fichier",
+          "valider le dossier"
+        ]
+      },
+      "Parameters": [
+        {
+          "Name": "Path",
+          "Entities": [
+            "path"
+          ],
+          "Required": true,
+          "Question": {
+            "en": "Which file or folder?",
+            "fr": "Quel fichier ou dossier ?"
+          }
+        }
+      ],
+      "Output": "command",
+      "Reads": [
+        "Path"
+      ],
+      "Writes": [],
+      "Template": [
+        "Test-LambekCode -Path {{Path}}"
+      ],
+      "Say": {
+        "en": [
+          "check",
+          "{Path}"
+        ],
+        "fr": [
+          "vérifier",
+          "{Path}"
+        ]
+      }
+    },
+    {
+      "Id": "code.explain",
+      "Risk": "low",
+      "Title": {
+        "en": "Outline code",
+        "fr": "Décrire du code"
+      },
+      "Verbs": [
+        "outline",
+        "describe",
+        "summarize",
+        "decrire",
+        "resumer"
+      ],
+      "Examples": {
+        "en": [
+          "outline the file",
+          "summarize the folder"
+        ],
+        "fr": [
+          "decris le fichier",
+          "resume le dossier"
+        ]
+      },
+      "Parameters": [
+        {
+          "Name": "Path",
+          "Entities": [
+            "path"
+          ],
+          "Required": true,
+          "Question": {
+            "en": "Which file or folder?",
+            "fr": "Quel fichier ou dossier ?"
+          }
+        }
+      ],
+      "Output": "command",
+      "Reads": [
+        "Path"
+      ],
+      "Writes": [],
+      "Template": [
+        "Get-LambekCodeOutline -Path {{Path}}"
+      ],
+      "Say": {
+        "en": [
+          "outline",
+          "{Path}"
+        ],
+        "fr": [
+          "décrire",
+          "{Path}"
+        ]
+      }
+    },
+    {
+      "Id": "code.test",
+      "Risk": "medium",
+      "Title": {
+        "en": "Run tests",
+        "fr": "Lancer des tests"
+      },
+      "Verbs": [
+        "test",
+        "tester"
+      ],
+      "Examples": {
+        "en": [
+          "test the folder"
+        ],
+        "fr": [
+          "teste le dossier"
+        ]
+      },
+      "Parameters": [
+        {
+          "Name": "Path",
+          "Entities": [
+            "path"
+          ],
+          "Required": true,
+          "Question": {
+            "en": "Which file or folder?",
+            "fr": "Quel fichier ou dossier ?"
+          }
+        }
+      ],
+      "Output": "command",
+      "Reads": [
+        "Path"
+      ],
+      "Writes": [],
+      "Template": [
+        "$items = Invoke-LambekCodeTest -Path {{Path}}",
+        "$items | Select-Object Framework, Name, Result, Message, File"
+      ],
+      "Say": {
+        "en": [
+          "run the tests of",
+          "{Path}"
+        ],
+        "fr": [
+          "lancer les tests de",
+          "{Path}"
+        ]
+      }
     }
   ],
   "Commands": [
     "Describe",
     "It",
-    "Should"
+    "Should",
+    "Test-LambekCode",
+    "Get-LambekCodeOutline",
+    "Invoke-LambekCodeTest",
+    "Select-Object"
   ],
   "Category": {
     "en": {
       "Title": "Code",
-      "Summary": "Generate functions, scripts, classes, modules and tests in PowerShell, Python, JavaScript, C#, Rust or Bash.",
+      "Summary": "Generate functions, scripts, classes, modules and tests in PowerShell, Python, JavaScript, C#, Rust or Bash, check code files for errors, outline them and run their tests.",
       "Examples": [
         "generate a powershell function named Get-Report",
         "write a script",
         "create a class named \"Invoice\"",
-        "write a rust function named parse_line"
+        "write a rust function named parse_line",
+        "analyze C:\\Scripts\\backup.ps1",
+        "outline C:\\Scripts\\backup.ps1",
+        "test C:\\Projects\\api"
       ]
     },
     "fr": {
       "Title": "Code",
-      "Summary": "Générer des fonctions, scripts, classes, modules et tests en PowerShell, Python, JavaScript, C#, Rust ou Bash.",
+      "Summary": "Générer des fonctions, scripts, classes, modules et tests en PowerShell, Python, JavaScript, C#, Rust ou Bash, vérifier des fichiers de code, les décrire et lancer leurs tests.",
       "Examples": [
         "genere une fonction nommee Get-Report",
         "ecris un script",
-        "ecris une classe python nommee \"Facture\""
+        "ecris une classe python nommee \"Facture\"",
+        "analyser C:\\Scripts\\backup.ps1",
+        "decris C:\\Scripts\\backup.ps1",
+        "teste C:\\Projets\\api"
       ]
     }
   },
@@ -581,5 +837,15 @@
       "Pattern": "(?i)\\bnode\\.js\\b",
       "Replacement": "node"
     }
+  ],
+  "Modules": [
+    "LambekCode.psm1"
+  ],
+  "Programs": [
+    "python3",
+    "python",
+    "bash",
+    "node",
+    "nodejs"
   ]
 }

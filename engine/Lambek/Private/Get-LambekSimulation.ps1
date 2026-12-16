@@ -38,10 +38,15 @@ function Get-LambekSimulation {
             $fingerprint.Add("mcp|$($step.Script)")
         }
         else {
-            # Every command that is not read-only must support -WhatIf
+            # Every command the script calls that is not read-only must support -WhatIf (a pack may list commands that
+            # only the code it generates uses, such as Describe and It of Pester)
             $pack = (Get-LambekAction -Id $step.Action).Pack
             $commands = $pack.Commands
-            foreach ($name in $commands) {
+            $tokens = $null
+            $errors = $null
+            $scriptAst = [System.Management.Automation.Language.Parser]::ParseInput($step.Script, [ref] $tokens, [ref] $errors)
+            $called = @($scriptAst.FindAll({ param($node) $node -is [System.Management.Automation.Language.CommandAst] }, $true) | ForEach-Object { $_.GetCommandName() })
+            foreach ($name in @($commands | Where-Object { $_ -in $called })) {
                 # (path arithmetic and discarding output change nothing either)
                 $isReadOnly = $name -match '^(Get|Select|Where|Sort|Measure|Test|Group|Format)-' -or $name -in 'Join-Path', 'Split-Path', 'Out-Null'
                 $supportsWhatIf = (Get-Command -Name $name).Parameters.ContainsKey('WhatIf')
