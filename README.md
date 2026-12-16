@@ -264,7 +264,6 @@ Not yet available:
 - **Coverage.** On 15 December 2026, Lambek read 77 of 120 real test sentences correctly, left 42 unanswered and was wrong on 1, with no wrong action (zero measurement of 19 October: 65, 48, 7).
 - **Languages.** Coverage differs per language and has not been measured for each one yet.
 - **Learning.** Lambek learns words and phrasings from what it executes. The same request gives the same result with the same learned data and the same date. The benchmarks start from an empty data folder.
-- **Code layout.** 111 of the 214 `.ps1` files of the module contain more than one function.
 - **Platforms.** Windows is the most tested system. Linux is covered by the CI.
 - **Out of scope.** Software installation, users and permissions.
 
