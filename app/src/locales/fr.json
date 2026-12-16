@@ -338,5 +338,15 @@
   "{0} byte": "{0} octet",
   "{0} bytes": "{0} octets",
   "{0} GB": "{0} Go",
-  "{0} TB": "{0} To"
+  "{0} TB": "{0} To",
+  "Let Lambek work in {0} and everything it holds?": "Laisser Lambek travailler dans {0} et tout ce qu'il contient ?",
+  "Let Lambek work in these folders and everything they hold?": "Laisser Lambek travailler dans ces dossiers et tout ce qu'ils contiennent ?",
+  "Always for this folder": "Toujours pour ce dossier",
+  "Always for these folders": "Toujours pour ces dossiers",
+  "No": "Non",
+  "No access given: nothing was read or changed.": "Accès non donné : rien n'a été lu ni changé.",
+  "Folders Lambek may work in": "Dossiers où Lambek peut travailler",
+  "None yet. Lambek asks when a request needs a folder.": "Aucun pour l'instant. Lambek demande quand une demande a besoin d'un dossier.",
+  "Lambek reads and changes nothing on this computer outside these folders.": "Lambek ne lit et ne change rien sur cet ordinateur en dehors de ces dossiers.",
+  "Waiting for access": "En attente d'accès"
 }

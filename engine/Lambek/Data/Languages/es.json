@@ -831,6 +831,8 @@
     "Or": "o",
     "Learned": "Anotado: «{0}» significa «{1}».",
     "Unverified": "Comprobado después: {0} {0:elemento no ha cambiado|elementos no han cambiado} como estaba previsto.",
+    "Unread": "No leído (acceso denegado): {0} {0:carpeta|carpetas}: {1}.",
+    "NoAccess": "Todavía no tengo acceso a {0:esta carpeta|estas carpetas}: {1}. No se leyó ni se cambió nada.",
     "Habit": "He usado {0}, como de costumbre.",
     "Understood": "«{0}»: entendido como {1}.",
     "Count": "Hay {0}.",

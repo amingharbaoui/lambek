@@ -532,7 +532,7 @@ export default function App() {
     const simulation = await work(chatId, messageId, onlyTools ? t("Preparing the call") : t("Checking what will change"), () => lambek("simulate", { id: plan.id, language: uiLanguage }), (simulation, message, ms) => ({
       simulation,
       execution: null,
-      events: [{ stage: "Simulate", label: t("Simulated"), detail: simulationDetail(simulation), ms }],
+      events: [{ stage: "Simulate", label: simulation.status === "NeedsAccess" ? t("Waiting for access") : t("Simulated"), detail: simulationDetail(simulation), ms }],
     }));
     if (simulation?.status === "Ready" && !asks(simulation)) run(chatId, messageId, plan, simulation);
   }
@@ -608,6 +608,29 @@ export default function App() {
     const step = message.plan.steps.find((item) => item.offers?.length > 0);
     return step ? { message, step } : null;
   }, [messages]);
+
+  // The last answer that needs a folder Lambek has no access to yet: it asks over the chat box, as its other questions
+  const granting = useMemo(() => {
+    const message = messages.at(-1);
+    if (message?.role !== "lambek" || message.busy || message.dismissed) return null;
+    const needs = message.execution?.status === "NeedsAccess" ? message.execution : !message.execution && message.simulation?.status === "NeedsAccess" ? message.simulation : null;
+    return needs?.access?.length > 0 ? { message, folders: needs.access } : null;
+  }, [messages]);
+
+  // Access given for good: kept by the engine, then the same plan checked again, as if asked once more
+  async function grant({ message, folders }) {
+    chats.updateMessage(chats.currentId, message.id, { dismissed: true });
+    const said = folders.length === 1 ? t("Always for this folder") : t("Always for these folders");
+    const { chatId } = chats.addMessage({ role: "user", text: said });
+    const { messageId } = chats.addMessage({ role: "lambek", request: said, kind: "edit", plan: message.plan, title: message.title }, chatId);
+    try {
+      for (const path of folders) await lambek("access", { path });
+    } catch (error) {
+      chats.updateMessage(chatId, messageId, { error: String(error) });
+      return;
+    }
+    proceed(chatId, messageId, message.plan);
+  }
 
   // A choice picked: the value set in the plan as it is, or the start of the sentence it stands for put in the chat
   // box, to be finished ("list the .log files in " and the folder); the chat keeps what was picked, as if written
@@ -1089,6 +1112,25 @@ export default function App() {
                   ask(text);
                 }}
                 onCancel={() => chats.updateMessage(chats.currentId, choosing.message.id, { dismissed: true })}
+              />
+            )}
+            {/* A folder Lambek may not work in yet: asked for, for good, or not given (nothing is read then) */}
+            {view === "chat" && granting && !waiting && !busy && (
+              <Choice
+                key={`access-${granting.message.id}`}
+                question={
+                  granting.folders.length === 1
+                    ? t("Let Lambek work in {0} and everything it holds?", granting.folders[0])
+                    : t("Let Lambek work in these folders and everything they hold?")
+                }
+                lines={granting.folders.length === 1 ? [] : granting.folders}
+                choices={[granting.folders.length === 1 ? t("Always for this folder") : t("Always for these folders"), t("No")]}
+                onPick={(index) =>
+                  index === 0
+                    ? grant(granting)
+                    : chats.updateMessage(chats.currentId, granting.message.id, { dismissed: true, note: t("No access given: nothing was read or changed.") })
+                }
+                onCancel={() => chats.updateMessage(chats.currentId, granting.message.id, { dismissed: true, note: t("No access given: nothing was read or changed.") })}
               />
             )}
             {view === "chat" && waiting && !busy && (

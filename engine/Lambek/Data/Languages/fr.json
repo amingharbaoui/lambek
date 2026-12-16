@@ -2407,6 +2407,8 @@
     "Or": "ou",
     "Learned": "Noté : « {0} » veut dire « {1} ».",
     "Unverified": "Vérifié après coup : {0} {0:élément n'a|éléments n'ont} pas changé comme prévu.",
+    "Unread": "Pas lu (accès refusé) : {0} {0:dossier|dossiers} : {1}.",
+    "NoAccess": "Je n'ai pas encore accès à {0:ce dossier|ces dossiers} : {1}. Rien n'a été lu ni changé.",
     "Habit": "J’ai repris {0}, comme d’habitude.",
     "Understood": "« {0} » : compris comme {1}.",
     "Count": "Il y en a {0}.",

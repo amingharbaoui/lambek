@@ -787,6 +787,8 @@
     "Or": "oder",
     "Learned": "Notiert: „{0}“ bedeutet „{1}“.",
     "Unverified": "Nachträglich geprüft: {0} {0:Element hat|Elemente haben} sich nicht wie geplant geändert.",
+    "Unread": "Nicht gelesen (Zugriff verweigert): {0} {0:Ordner|Ordner}: {1}.",
+    "NoAccess": "Ich habe noch keinen Zugriff auf {0:diesen Ordner|diese Ordner}: {1}. Nichts wurde gelesen oder geändert.",
     "Habit": "Ich habe {0} verwendet, wie üblich.",
     "Understood": "„{0}“: verstanden als {1}.",
     "Count": "Es gibt {0}.",

@@ -131,6 +131,8 @@ $script:PropertyNames = $null
 # A bench reads only the answers frozen beside it (WorldCache) and never asks
 $script:WorldOnlinePath = Join-Path $dataFolder 'wikidata'
 $script:SettingsPath = Join-Path $dataFolder 'settings.json'
+# The folders of this computer the user let Lambek work in (Grant-LambekAccess)
+$script:AccessPath = Join-Path $dataFolder 'access.json'
 $script:WorldCache = $null
 $script:CourtesyPatterns = $null
 $script:FactGenders = $null

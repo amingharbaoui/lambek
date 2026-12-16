@@ -101,6 +101,24 @@ Describe 'Invoke-LambekHostRequest' {
         $response.result.name | Should -Contain 'files'
     }
 
+    It 'asks for a folder not given yet, keeps it once given, and takes it back' {
+        $open = $env:LAMBEK_ACCESS
+        $env:LAMBEK_ACCESS = $null
+        try {
+            $ask = Send-HostRequest @{ id = 1; method = 'ask'; params = @{ text = "list the files in ""$source""" } } $audit
+            $simulation = Send-HostRequest @{ id = 2; method = 'simulate'; params = @{ id = $ask.result.id } } $audit
+            $simulation.result.status | Should -Be 'NeedsAccess'
+            $simulation.result.access | Should -Be @($source)
+            $simulation.result.answer | Should -BeLike "*$source*"
+            $granted = Send-HostRequest @{ id = 3; method = 'access'; params = @{ path = $source } } $audit
+            $granted.result.path | Should -Contain $source
+            (Send-HostRequest @{ id = 4; method = 'simulate'; params = @{ id = $ask.result.id } } $audit).result.status | Should -Be 'Ready'
+            $revoked = Send-HostRequest @{ id = 5; method = 'access'; params = @{ path = $source; revoke = $true } } $audit
+            @($revoked.result | Where-Object { $_ -and $_.path -eq $source }) | Should -HaveCount 0
+        }
+        finally { $env:LAMBEK_ACCESS = $open }
+    }
+
     It 'returns a plan with a plain answer' {
         $response = Send-HostRequest @{ id = 2; method = 'ask'; params = @{ text = "delete the .log files in ""$source""" } } $audit
         $response.result.status | Should -Be 'Ready'

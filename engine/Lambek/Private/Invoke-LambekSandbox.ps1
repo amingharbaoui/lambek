@@ -101,8 +101,19 @@ function Invoke-LambekSandbox {
 
         # Items the script worked on
         $items = $null
+        # Folders a listing could not open (the templates collect them in $unread instead of stopping): what could
+        # not be found still stops the step, what could not be read is said next to the result
+        $unread = @()
         if ($runspace.RunspaceStateInfo.State -eq 'Opened') {
             $items = $runspace.SessionStateProxy.GetVariable('items')
+            foreach ($record in @($runspace.SessionStateProxy.GetVariable('unread'))) {
+                if ($record -isnot [System.Management.Automation.ErrorRecord]) { continue }
+                if ($record.CategoryInfo.Category -eq 'ObjectNotFound') {
+                    if (-not $errorMessage) { $errorMessage = $record.ToString() }
+                    continue
+                }
+                $unread += "$($record.TargetObject)"
+            }
         }
 
         return [pscustomobject]@{
@@ -110,6 +121,7 @@ function Invoke-LambekSandbox {
             Error     = $errorMessage
             Output    = $output
             Items     = @($items | Where-Object { $null -ne $_ })
+            Unread    = @($unread | Where-Object { $_ } | Sort-Object -Unique)
             Duration  = $stopwatch.Elapsed
         }
     }

@@ -8,7 +8,7 @@ function Write-LambekAudit {
         [string] $Path,
 
         [Parameter(Mandatory)]
-        [ValidateSet('Simulated', 'Approved', 'Refused', 'StepCompleted', 'StepFailed', 'ServerFailed', 'Completed', 'Failed')]
+        [ValidateSet('Simulated', 'Approved', 'Refused', 'StepCompleted', 'StepFailed', 'ServerFailed', 'Completed', 'Failed', 'Granted', 'Revoked')]
         [string] $EventName,
 
         [string] $PlanHash = '',

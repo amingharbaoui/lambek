@@ -733,6 +733,8 @@
     "Or": "of",
     "Learned": "Genoteerd: “{0}” betekent “{1}”.",
     "Unverified": "Achteraf gecontroleerd: {0} {0:item is|items zijn} niet veranderd zoals gepland.",
+    "Unread": "Niet gelezen (toegang geweigerd): {0} {0:map|mappen}: {1}.",
+    "NoAccess": "Ik heb nog geen toegang tot {0:deze map|deze mappen}: {1}. Er is niets gelezen of gewijzigd.",
     "Habit": "Ik heb {0} gebruikt, zoals gewoonlijk.",
     "Understood": "“{0}”: gelezen als {1}.",
     "Count": "Het zijn er {0}.",

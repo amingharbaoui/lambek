@@ -1980,6 +1980,8 @@
     "Or": "or",
     "Learned": "Noted: \"{0}\" means \"{1}\".",
     "Unverified": "Checked afterwards: {0} {0:item|items} did not change as planned.",
+    "Unread": "Not read (access denied): {0} {0:folder|folders}: {1}.",
+    "NoAccess": "I have no access to {0:this folder|these folders} yet: {1}. Nothing was read or changed.",
     "Habit": "I used {0}, as usual.",
     "Understood": "\"{0}\": read as {1}.",
     "Count": "There are {0}.",

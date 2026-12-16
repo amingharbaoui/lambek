@@ -1,9 +1,21 @@
+import { useEffect, useState } from "react";
 import { chooseLanguage, chosen, LANGUAGES, t } from "../i18n.js";
+import { lambek } from "../lambek.js";
 
 const THEMES = { system: "System", light: "Light", dark: "Dark" };
 
 // The settings of the app, one row each: what it is on the left, its choice on the right
 export default function Settings({ theme, onTheme }) {
+  // The folders of this computer Lambek may work in: given when a request needed them, taken back here
+  const [folders, setFolders] = useState(null);
+  const [problem, setProblem] = useState(null);
+  useEffect(() => {
+    lambek("access", {}).then(setFolders, (error) => setProblem(String(error)));
+  }, []);
+  function revoke(path) {
+    lambek("access", { path, revoke: true }).then(setFolders, (error) => setProblem(String(error)));
+  }
+
   return (
     <section className="tools">
       <div className="tools-inner">
@@ -40,6 +52,26 @@ export default function Settings({ theme, onTheme }) {
               ))}
             </select>
           </div>
+        </section>
+
+        <section className="connector-section">
+          <div className="section-head">
+            <h2>{t("Folders Lambek may work in")}</h2>
+            <p className="lede">
+              {folders?.length === 0
+                ? t("None yet. Lambek asks when a request needs a folder.")
+                : t("Lambek reads and changes nothing on this computer outside these folders.")}
+            </p>
+          </div>
+          {problem && <p className="error">{problem}</p>}
+          {folders?.map((folder) => (
+            <div className="setting-row" key={folder.path}>
+              <span className="path">{folder.path}</span>
+              <button type="button" className="button ghost" onClick={() => revoke(folder.path)}>
+                {t("Remove")}
+              </button>
+            </div>
+          ))}
         </section>
       </div>
     </section>

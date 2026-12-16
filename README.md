@@ -108,6 +108,8 @@ None of this writes the answer; it only helps Lambek read and choose.
 
 The riskier an action is, the surer Lambek must be of its reading: 50 %, 80 % or 95 % for low, medium and high risk. Low risk runs directly, medium risk needs approval, and high risk shows what would be touched before it asks for approval. A deletion goes to Lambek's own trash, and an action that cannot be undone also asks for a confirmation code. An approval is valid for 15 minutes, for that plan only.
 
+Before all of this, Lambek reads and changes nothing on your computer outside the folders you let it work in. When a request needs another folder, it asks first, and the access you give is kept until you take it back.
+
 ## What version 0.13.0 can do
 
 Version `0.13.0`, December 2026.
@@ -174,6 +176,12 @@ Turn a sentence into a plan. Nothing runs at this stage: `Ready` means that Lamb
 ```powershell
 $plan = New-LambekPlan 'delete the .log files older than 30 days in D:\Logs'
 $plan.Status
+```
+
+Lambek works only in the folders you let it work in. Give it the folder once; it keeps it until you take it back with `Revoke-LambekAccess`:
+
+```powershell
+Grant-LambekAccess -Path D:\Logs
 ```
 
 Simulate the plan to see what would happen, then approve it and run it:

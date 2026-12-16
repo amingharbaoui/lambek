@@ -246,6 +246,13 @@ function ConvertTo-LambekAnswer {
                 # The check after the run: only said when something did not change as planned
                 $unverified = @($Execution.Steps | ForEach-Object { if ($_.PSObject.Properties['Unverified']) { $_.Unverified } })
                 if ($unverified.Count -gt 0) { $lines.Add((Format-LambekPlural -Template $answer.Unverified -Language $language -Values @($unverified.Count))) }
+                # Folders the listing could not open: said, never passed over in silence
+                $unread = @($Execution.Steps | ForEach-Object { if ($_.PSObject.Properties['Unread']) { $_.Unread } } | Where-Object { $_ })
+                if ($unread.Count -gt 0) {
+                    $shown = (@($unread | Select-Object -First 3) -join ', ')
+                    if ($unread.Count -gt 3) { $shown += ', ...' }
+                    $lines.Add((Format-LambekPlural -Template $answer.Unread -Language $language -Values @($unread.Count, $shown)))
+                }
                 # Words understood from a rephrasing, learned while the plan ran
                 if ($Execution.PSObject.Properties['Learned']) {
                     foreach ($word in $Execution.Learned) { $lines.Add(($answer.LearnedSeen -f $word.Word, $word.Meaning)) }
@@ -266,6 +273,9 @@ function ConvertTo-LambekAnswer {
             elseif ($Execution.Status -eq 'Refused') {
                 $lines.Add(($answer.Refused -f $Execution.Reason))
             }
+            elseif ($Execution.Status -eq 'NeedsAccess') {
+                $lines.Add((Format-LambekPlural -Template $answer.NoAccess -Language $language -Values @(@($Execution.Access).Count, (@($Execution.Access) -join ', '))))
+            }
             else {
                 $failed = $Execution.Steps | Where-Object Status -EQ 'Failed' | Select-Object -First 1
                 $lines.Add(($answer.Failed -f $failed.Step, (ConvertTo-LambekReason -Text $failed.Error -Language $language)))
@@ -277,8 +287,13 @@ function ConvertTo-LambekAnswer {
             }
         }
         elseif ($Simulation) {
-            $count = ($Simulation.Steps | Measure-Object -Property Count -Sum).Sum
-            $bytes = [long] ($Simulation.Steps | Measure-Object -Property Bytes -Sum).Sum
+            $count = 0
+            $bytes = 0L
+            # (a simulation that did not run, a folder Lambek may not work in yet, has no steps to count)
+            if (@($Simulation.Steps).Count -gt 0) {
+                $count = ($Simulation.Steps | Measure-Object -Property Count -Sum).Sum
+                $bytes = [long] ($Simulation.Steps | Measure-Object -Property Bytes -Sum).Sum
+            }
 
             # MCP calls are shown exactly as they will be sent
             foreach ($step in $mcpSteps) {
@@ -295,7 +310,11 @@ function ConvertTo-LambekAnswer {
             # On servers, a simulation that cannot go on says why, and nothing about files: no server answered (each
             # one said), or a step no server can do
             $remote = $Simulation.PSObject.Properties['Servers'] -and @($Simulation.Servers).Count -gt 0
-            if ($remote -and $Simulation.Status -eq 'Failed') {
+            # (a folder Lambek may not work in yet: it is asked for, nothing is said about files)
+            if ($Simulation.Status -eq 'NeedsAccess') {
+                $lines.Add((Format-LambekPlural -Template $answer.NoAccess -Language $language -Values @(@($Simulation.Access).Count, (@($Simulation.Access) -join ', '))))
+            }
+            elseif ($remote -and $Simulation.Status -eq 'Failed') {
                 if (@($Simulation.Servers | Where-Object Status -EQ 'Ready').Count -eq 0) { & $leftOut $Simulation.Servers $answer.LeftOut @('Ready') }
                 else { foreach ($failed in @($Simulation.Steps | Where-Object Status -EQ 'Failed')) { $lines.Add(($answer.Failed -f $failed.Step, (ConvertTo-LambekReason -Text $failed.Message -Language $language))) } }
             }

@@ -1486,7 +1486,7 @@
         "Path"
       ],
       "Template": [
-        "$items = Get-ChildItem -LiteralPath {{Path}} -File -Recurse",
+        "$items = Get-ChildItem -LiteralPath {{Path}} -File -Recurse -ErrorAction SilentlyContinue -ErrorVariable unread",
         "?Name $items = $items | Where-Object Name -EQ {{Name}}",
         "?Extension $items = $items | Where-Object Extension -In {{Extension}}",
         "?Kind $items = $items | Where-Object Extension -In {{Kind}}",
@@ -1792,8 +1792,8 @@
       ],
       "Writes": [],
       "Template": [
-        "?Path $items = Get-ChildItem -LiteralPath {{Path}} -File -Recurse",
-        "!Path $items = Get-ChildItem -File -Recurse",
+        "?Path $items = Get-ChildItem -LiteralPath {{Path}} -File -Recurse -ErrorAction SilentlyContinue -ErrorVariable unread",
+        "!Path $items = Get-ChildItem -File -Recurse -ErrorAction SilentlyContinue -ErrorVariable unread",
         "?Name $items = $items | Where-Object Name -EQ {{Name}}",
         "?Extension $items = $items | Where-Object Extension -In {{Extension}}",
         "?Kind $items = $items | Where-Object Extension -In {{Kind}}",
@@ -2919,7 +2919,7 @@
         "gone"
       ],
       "Template": [
-        "$items = Get-ChildItem -LiteralPath {{Path}} -File -Recurse",
+        "$items = Get-ChildItem -LiteralPath {{Path}} -File -Recurse -ErrorAction SilentlyContinue -ErrorVariable unread",
         "?Extension $items = $items | Where-Object Extension -In {{Extension}}",
         "?Kind $items = $items | Where-Object Extension -In {{Kind}}",
         "?OlderThan $items = $items | Where-Object LastWriteTime -LT ((Get-Date) - {{OlderThan}})",

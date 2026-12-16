@@ -133,6 +133,11 @@ function Resolve-LambekTurn {
     $ownVerbs = @($request.Words | Where-Object { (Get-LambekActionIndex -Language $request.Language).Known.Contains($_) -and (Test-LambekActionVerb -Word $_) })
     if ($asksCount -and $ownVerbs.Count -eq 0 -and $Plan.Status -eq 'Ready') {
         $simulation = Invoke-LambekPlan -Plan $Plan -Simulate
+        # (a folder Lambek may not work in yet is not counted: it says so)
+        if ($simulation.Status -eq 'NeedsAccess') {
+            $said = Format-LambekPlural -Template $answer.NoAccess -Language $request.Language -Values @(@($simulation.Access).Count, (@($simulation.Access) -join ', '))
+            return [pscustomobject]@{ Kind = 'explain'; Plan = $Plan; Answer = $said }
+        }
         $counted = @($simulation.Steps | Where-Object { $null -ne $_.Count } | Select-Object -Last 1)
         if ($counted.Count -gt 0) {
             return [pscustomobject]@{ Kind = 'explain'; Plan = $Plan; Answer = ($answer.Count -f $counted[0].Count) }

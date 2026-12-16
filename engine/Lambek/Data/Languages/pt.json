@@ -769,6 +769,8 @@
     "Or": "ou",
     "Learned": "Anotado: «{0}» quer dizer «{1}».",
     "Unverified": "Verificado depois: {0} {0:elemento não mudou|elementos não mudaram} como previsto.",
+    "Unread": "Não lido (acesso negado): {0} {0:pasta|pastas}: {1}.",
+    "NoAccess": "Ainda não tenho acesso a {0:esta pasta|estas pastas}: {1}. Nada foi lido nem alterado.",
     "Habit": "Usei {0}, como de costume.",
     "Understood": "«{0}»: entendido como {1}.",
     "Count": "Há {0}.",

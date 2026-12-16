@@ -799,6 +799,8 @@
     "Or": "o",
     "Learned": "Annotato: «{0}» significa «{1}».",
     "Unverified": "Verificato dopo: {0} {0:elemento non è cambiato|elementi non sono cambiati} come previsto.",
+    "Unread": "Non letto (accesso negato): {0} {0:cartella|cartelle}: {1}.",
+    "NoAccess": "Non ho ancora accesso a {0:questa cartella|queste cartelle}: {1}. Non è stato letto né cambiato nulla.",
     "Habit": "Ho usato {0}, come al solito.",
     "Understood": "«{0}»: inteso come {1}.",
     "Count": "In tutto: {0}.",

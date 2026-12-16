@@ -108,6 +108,13 @@ function Invoke-LambekHostRequest {
                 if ($params.ContainsKey('online')) { Save-LambekSetting -Name 'Online' -Value ([bool] $params.online) }
                 $result = [ordered]@{ online = [bool] (Get-LambekSetting -Name 'Online' -Default $true); offline = [bool] $env:LAMBEK_OFFLINE }
             }
+            'access' {
+                # The folders of this computer the user let Lambek work in: one more given (path), one taken back
+                # (revoke), or the list as it is
+                if ($params.ContainsKey('path') -and $params['revoke']) { Revoke-LambekAccess -Path ([string] $params.path) -Confirm:$false }
+                elseif ($params.ContainsKey('path')) { Grant-LambekAccess -Path ([string] $params.path) -Confirm:$false | Out-Null }
+                $result = @(Get-LambekAccessFolder | ForEach-Object { [ordered]@{ path = $_.Path; granted = $_.Granted } })
+            }
             'packs' {
                 $result = @(Get-LambekPack | ForEach-Object {
                         [ordered]@{ name = $_.Name; version = $_.Version; description = $_.Description; actions = @($_.Actions) }
@@ -305,6 +312,8 @@ function Invoke-LambekHostRequest {
                             [ordered]@{ step = $_.Step; action = $_.Action; status = $_.Status; count = $_.Count; affected = @($_.Affected | Select-Object -First 50); message = $_.Message }
                         })
                     servers          = @(if ($simulation.PSObject.Properties['Servers']) { ConvertTo-LambekHostServer -Servers $simulation.Servers -Language (Get-LambekPlanLanguage -Plan $plan) })
+                    # (the folders it would need and has no access to yet: the app asks for them)
+                    access           = @(if ($simulation.PSObject.Properties['Access']) { $simulation.Access })
                 }
             }
             'approve' {
@@ -344,6 +353,7 @@ function Invoke-LambekHostRequest {
                             }
                         })
                     servers = @(if ($execution.PSObject.Properties['Servers']) { ConvertTo-LambekHostServer -Servers $execution.Servers -Language (Get-LambekPlanLanguage -Plan $plan) })
+                    access  = @(if ($execution.PSObject.Properties['Access']) { $execution.Access })
                 }
             }
             'audit' {

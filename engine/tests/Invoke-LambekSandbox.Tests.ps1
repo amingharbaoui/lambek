@@ -69,4 +69,23 @@ Describe 'Invoke-LambekSandbox' {
             $result.Error | Should -BeLike 'Cannot find path*'
         }
     }
+
+    It 'says the folders a listing could not read, and keeps what it could read' {
+        InModuleScope Lambek -Parameters @{ Folder = $folder } {
+            $script = "`$items = Get-ChildItem -LiteralPath '$Folder' -File -ErrorAction SilentlyContinue -ErrorVariable unread`n" +
+                "Write-Error -Message 'Access to the path is denied.' -Category PermissionDenied -TargetObject '$Folder/locked' -ErrorAction SilentlyContinue -ErrorVariable +unread"
+            $result = Invoke-LambekSandbox -Script $script -Commands @('Get-ChildItem', 'Write-Error')
+            $result.Succeeded | Should -BeTrue -Because $result.Error
+            $result.Items.Count | Should -Be 2
+            @($result.Unread) | Should -Be @("$Folder/locked")
+        }
+    }
+
+    It 'still stops when the folder itself does not exist' {
+        InModuleScope Lambek {
+            $result = Invoke-LambekSandbox -Script "`$items = Get-ChildItem -LiteralPath '/no/such/folder' -File -Recurse -ErrorAction SilentlyContinue -ErrorVariable unread" -Commands @('Get-ChildItem')
+            $result.Succeeded | Should -BeFalse
+            $result.Error | Should -BeLike 'Cannot find path*'
+        }
+    }
 }

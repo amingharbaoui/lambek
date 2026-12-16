@@ -76,6 +76,8 @@ if ($Task -eq 'All' -or $Task -eq 'Test') {
     $env:LAMBEK_DATA = Join-Path ([IO.Path]::GetTempPath()) "lambek-tests-$PID"
     # (and Wikidata is never asked: the same answers on every machine, on every day)
     $env:LAMBEK_OFFLINE = '1'
+    # (and every folder is open: the folders the user let Lambek work in are checked by their own tests)
+    $env:LAMBEK_ACCESS = 'open'
 
     $config = New-PesterConfiguration
     $config.Run.Path = Join-Path $engine 'tests'
@@ -94,6 +96,8 @@ if ($Task -eq 'Benchmark') {
     $env:LAMBEK_DATA = Join-Path ([IO.Path]::GetTempPath()) "lambek-benchmark-$PID"
     # (and Wikidata is never asked: the same answers on every machine, on every day)
     $env:LAMBEK_OFFLINE = '1'
+    # (and every folder is open: the folders the user let Lambek work in are checked by their own tests)
+    $env:LAMBEK_ACCESS = 'open'
     Import-Module (Join-Path $engine 'Lambek/Lambek.psd1') -Force
     Import-LambekPack -Path (Join-Path $PSScriptRoot 'dsl/files') | Out-Null
     Import-LambekPack -Path (Join-Path $PSScriptRoot 'dsl/code') | Out-Null
@@ -287,6 +291,8 @@ if ($Task -eq 'Fingerprint') {
     $env:LAMBEK_DATA = Join-Path ([IO.Path]::GetTempPath()) "lambek-fingerprint-$PID"
     # (and Wikidata is never asked: the same answers on every machine, on every day)
     $env:LAMBEK_OFFLINE = '1'
+    # (and every folder is open: the folders the user let Lambek work in are checked by their own tests)
+    $env:LAMBEK_ACCESS = 'open'
     # The rules about another user's folder depend on who runs Lambek: on Windows the benchmark is written for the user folder it was written on
     if ($IsWindows) { $env:LAMBEK_USER_FOLDER = 'C:\Users\Amin' }
     Import-Module (Join-Path $engine 'Lambek/Lambek.psd1') -Force
