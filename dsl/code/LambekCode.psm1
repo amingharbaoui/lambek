@@ -7,13 +7,18 @@
 
 Set-StrictMode -Version Latest
 
-# The analyzer and the test runner of PowerShell, when this machine has them (loaded here, so the scripts of a plan
-# cannot call them)
-if (Get-Module -ListAvailable -Name PSScriptAnalyzer) { Import-Module -Name PSScriptAnalyzer }
-if (Get-Module -ListAvailable -Name Pester) { Import-Module -Name Pester -MinimumVersion 5.0 -ErrorAction SilentlyContinue }
+# The analyzer of PowerShell, when this machine has it (loaded here, so the scripts of a plan cannot call it). The
+# test runner, Pester, is loaded only to run tests (Import-LambekCodePester): where it cannot start, as in a sandbox that
+# hides the programs it looks for, the other actions of the pack still work
+if (Get-Module -ListAvailable -Name PSScriptAnalyzer) {
+    try { Import-Module -Name PSScriptAnalyzer -ErrorAction Stop }
+    catch { Write-Verbose "PSScriptAnalyzer could not be loaded: $($_.Exception.Message)" }
+}
 
 # The most files read when a folder is given
 $script:MostFiles = 200
+# The programs found that really run, by name, once per session (Get-LambekCodeProgram)
+$script:Programs = @{}
 
 # The kind of code of a file, from its extension
 $script:Kinds = @{
@@ -29,12 +34,36 @@ function Get-LambekCodeRow {
     [pscustomobject]@{ File = $File; Line = $Line; Severity = $Severity; Rule = $Rule; Message = $Message }
 }
 
+function Import-LambekCodePester {
+    # Pester 5 or later, loaded the first time tests run; whether it is there and starts
+    if (Get-Command -Name Invoke-Pester -ErrorAction SilentlyContinue) { return $true }
+    if (-not (Get-Module -ListAvailable -Name Pester | Where-Object { $_.Version.Major -ge 5 })) { return $false }
+    try { Import-Module -Name Pester -MinimumVersion 5.0 -ErrorAction Stop }
+    catch {
+        Write-Verbose "Pester could not be loaded: $($_.Exception.Message)"
+        return $false
+    }
+    return [bool] (Get-Command -Name Invoke-Pester -ErrorAction SilentlyContinue)
+}
+
 function Get-LambekCodeProgram {
-    # The program of this name on this machine, or nothing
+    # The program of this name on this machine that really runs, or nothing. A name is not enough: on Windows without
+    # Python, "python" is a shortcut to the Store that runs nothing, and its errors are no error of the file read
     param([string[]] $Name)
     foreach ($one in $Name) {
-        $found = Get-Command -Name $one -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-        if ($found) { return $found.Source }
+        if ($script:Programs.ContainsKey($one)) {
+            if ($script:Programs[$one]) { return $script:Programs[$one] }
+            continue
+        }
+        $script:Programs[$one] = $null
+        foreach ($found in @(Get-Command -Name $one -CommandType Application -ErrorAction SilentlyContinue)) {
+            try {
+                $null = & $found.Source --version 2>&1
+                if ($LASTEXITCODE -eq 0) { $script:Programs[$one] = $found.Source; break }
+            }
+            catch { Write-Verbose "$($found.Source) does not run: $($_.Exception.Message)" }
+        }
+        if ($script:Programs[$one]) { return $script:Programs[$one] }
     }
 }
 
@@ -316,8 +345,8 @@ function Invoke-LambekCodeTest {
         if (-not $PSCmdlet.ShouldProcess($Path, "Run $($found.Pester.Count) Pester test file(s)")) {
             foreach ($file in $found.Pester) { Get-LambekTestRow 'Pester' $file.FullName '' 'WouldRun' '' }
         }
-        elseif (-not (Get-Command -Name Invoke-Pester -ErrorAction SilentlyContinue)) {
-            Get-LambekTestRow 'Pester' $Path '' 'Skipped' 'Pester 5 is not installed here: the PowerShell tests were not run.'
+        elseif (-not (Import-LambekCodePester)) {
+            Get-LambekTestRow 'Pester' $Path '' 'Skipped' 'Pester 5 is not installed here, or cannot start: the PowerShell tests were not run.'
         }
         else {
             $configuration = New-PesterConfiguration

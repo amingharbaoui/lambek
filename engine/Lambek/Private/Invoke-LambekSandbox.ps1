@@ -24,8 +24,10 @@ function Invoke-LambekSandbox {
     $session = [System.Management.Automation.Runspaces.InitialSessionState]::CreateDefault2()
     $session.LanguageMode = [System.Management.Automation.PSLanguageMode]::ConstrainedLanguage
     $session.ImportPSModule([string[]] @('Microsoft.PowerShell.Management', 'Microsoft.PowerShell.Utility'))
-    # (the system log of Windows is read with Get-WinEvent, of this module; hidden from the script like the rest)
-    if ($IsWindows -and $Modules.Count -gt 0) { $session.ImportPSModule([string[]] @('Microsoft.PowerShell.Diagnostics')) }
+    # (the system log of Windows is read with Get-WinEvent, of this module; hidden from the script like the rest. And
+    # CimCmdlets, which Pester needs to start on Windows: without it, it looks for "uname", which Git for Windows puts
+    # on the path as uname.exe, and refuses to load)
+    if ($IsWindows -and $Modules.Count -gt 0) { $session.ImportPSModule([string[]] @('Microsoft.PowerShell.Diagnostics', 'CimCmdlets')) }
     if ($Modules.Count -gt 0) { $session.ImportPSModule([string[]] $Modules) }
 
     # No external programs and no script files

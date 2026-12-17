@@ -201,7 +201,7 @@ function Invoke-LambekPlan {
                 if ($step.Output -eq 'command') { $wrong = @((Test-LambekEffect -Step $step -Items @($run.Items)).Wrong) }
                 $summary = $null
                 if ($step.Output -eq 'command' -and ($run.Items.Count -eq 0 -or (Test-LambekFileItem -Item $run.Items[0]))) { $summary = Get-LambekItemSummary -Items @($run.Items) }
-                $results.Add([pscustomobject]@{ Step = $number; Action = $step.Action; Status = 'Completed'; Output = $run.Output; Error = $null; Count = $run.Items.Count; Unverified = $wrong; Summary = $summary; Unread = @($run.Unread) })
+                $results.Add([pscustomobject]@{ Step = $number; Action = $step.Action; Status = 'Completed'; Output = $run.Output; Error = $null; Count = $run.Items.Count; Unverified = $wrong; Summary = $summary; Unread = @(if ($run.PSObject.Properties['Unread']) { $run.Unread }) })
                 # Remembered for the adaptation: the scorers that agreed with a plan the user ran, the places used
                 Add-LambekHistory -Step $step
                 # And each scorer's bias moves towards what this run showed (Kalman)

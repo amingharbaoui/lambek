@@ -113,13 +113,16 @@ Describe 'code.analyze: what the tools say' {
         $row.Message | Should -Match 'empty'
     }
 
-    It 'says an error in <Name> code<Why>' -ForEach $readers -Skip:$Missing {
+    # (-Skip cannot see the data of -ForEach: a missing tool skips its test from inside it)
+    It 'says an error in <Name> code<Why>' -ForEach $readers {
+        if ($Missing) { Set-ItResult -Skipped -Because "$Name is not installed here"; return }
         $row = (Invoke-Check (Join-Path $folder $Wrong)).Rows[0]
         $row.Severity | Should -Be 'Error'
         $row.Line | Should -BeGreaterThan 0
     }
 
-    It 'says OK for <Name> code that is right<Why>' -ForEach @($readers | Where-Object Right) -Skip:$Missing {
+    It 'says OK for <Name> code that is right<Why>' -ForEach @($readers | Where-Object Right) {
+        if ($Missing) { Set-ItResult -Skipped -Because "$Name is not installed here"; return }
         (Invoke-Check (Join-Path $folder $Right)).Rows[0].Severity | Should -Be 'OK'
     }
 
@@ -189,7 +192,8 @@ Describe 'code.explain: what a file declares' {
         @($result.Rows | Where-Object { $_.Kind -eq 'script' -and $_.Parameters -eq 'Root' }).Count | Should -Be 1
     }
 
-    It 'says the classes, methods and functions of a Python file<Why>' -ForEach @($readers | Where-Object Name -EQ 'Python') -Skip:$Missing {
+    It 'says the classes, methods and functions of a Python file<Why>' -ForEach @($readers | Where-Object Name -EQ 'Python') {
+        if ($Missing) { Set-ItResult -Skipped -Because "$Name is not installed here"; return }
         $rows = (Invoke-Outline (Join-Path $outline 'tool.py')).Rows
         @($rows | Where-Object { $_.Kind -eq 'class' -and $_.Name -eq 'Box' }).Count | Should -Be 1
         @($rows | Where-Object { $_.Kind -eq 'method' -and $_.Name -eq 'Box.open' -and $_.Parameters -eq 'self, size' }).Count | Should -Be 1
