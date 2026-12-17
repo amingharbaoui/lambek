@@ -1,6 +1,5 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Minus, PanelLeft, Plus, Upload, X } from "lucide-react";
-import { ReductionMark } from "./components/Status.jsx";
 import { GhostNodes } from "./components/Icons.jsx";
 import AppMenu from "./components/AppMenu.jsx";
 import WindowControls from "./components/WindowControls.jsx";
@@ -152,7 +151,6 @@ export default function App() {
   const conversation = useRef(null);
   const atBottom = useRef(true);
   const lastTop = useRef(0);
-  const [following, setFollowing] = useState(true);
   const search = useRef(null);
   const peekTimer = useRef(null);
   const running = useRef(null);
@@ -246,7 +244,6 @@ export default function App() {
     shownChat.current = chats.currentId;
     if (opened) {
       atBottom.current = true;
-      setFollowing(true);
     }
     if (atBottom.current) bottom.current?.scrollIntoView({ behavior: opened ? "auto" : "smooth", block: "end" });
   }, [messages.length, lastBusy, busyStage, chats.currentId, view]);
@@ -259,13 +256,6 @@ export default function App() {
     if (near) atBottom.current = true;
     else if (box.scrollTop < lastTop.current - 2) atBottom.current = false;
     lastTop.current = box.scrollTop;
-    setFollowing(atBottom.current);
-  }
-
-  function toBottom() {
-    atBottom.current = true;
-    setFollowing(true);
-    bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }
 
   // Back and forward: every chat or view the user opens is a step
@@ -1084,11 +1074,6 @@ export default function App() {
 
         {!isHome && view !== "tools" && view !== "settings" ? (
           <footer className="dock">
-            {view === "chat" && busy && !following && (
-              <button className="working-pill" onClick={toBottom} aria-label={t("{0}. Show the latest message", busyMessage?.busy.word ?? "Working")}>
-                <ReductionMark />
-              </button>
-            )}
             {/* A question of Lambek waits over the chat box: what a yes would do, and the choices */}
             {view === "chat" && choosing && !waiting && !busy && (
               <Choice

@@ -112,6 +112,20 @@ fn stop(app: AppHandle) -> Result<(), String> {
     Ok(())
 }
 
+/// Writes a chat made into a PDF by the page, to the path the user chose in the save window. Only a .pdf file.
+#[tauri::command]
+fn save_pdf(path: String, bytes: Vec<u8>) -> Result<(), String> {
+    let target = std::path::Path::new(&path);
+    let is_pdf = target
+        .extension()
+        .map(|extension| extension.eq_ignore_ascii_case("pdf"))
+        .unwrap_or(false);
+    if !is_pdf {
+        return Err("Only a .pdf file can be saved here.".into());
+    }
+    std::fs::write(target, bytes).map_err(|e| e.to_string())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -134,7 +148,7 @@ pub fn run() {
             });
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![status, lambek, stop])
+        .invoke_handler(tauri::generate_handler![status, lambek, stop, save_pdf])
         .build(tauri::generate_context!())
         .expect("error while building Lambek")
         .run(|app, event| {

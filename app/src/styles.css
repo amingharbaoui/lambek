@@ -1463,35 +1463,6 @@ kbd {
   color: var(--muted);
 }
 
-/* Lambek at work while the user reads higher up: the mark above the composer */
-.working-pill {
-  position: absolute;
-  bottom: calc(100% + var(--space-2));
-  left: 50%;
-  display: flex;
-  align-items: center;
-  padding: 7px 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-s);
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  color: var(--text-2);
-  font-size: var(--text-s);
-  transform: translateX(-50%);
-  animation: pill-in var(--normal) var(--ease);
-}
-
-.working-pill:hover {
-  color: var(--text);
-}
-
-@keyframes pill-in {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 6px);
-  }
-}
-
 .request-files {
   display: flex;
   flex-wrap: wrap;
@@ -2319,10 +2290,11 @@ tr:last-child td {
   border-radius: var(--radius-s);
   background: transparent;
   color: var(--text);
+  transition: opacity var(--fast) var(--ease);
 }
 
 .stop:hover {
-  background: var(--hover);
+  opacity: 0.7;
 }
 
 .note {

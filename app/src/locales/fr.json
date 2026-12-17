@@ -215,7 +215,6 @@
   "{0} s": "{0} s",
   "{0} tasks": "{0} tâches",
   "{0}, {1}": "{0}, {1}",
-  "{0}. Show the latest message": "{0}. Afficher le dernier message",
   "{0}. Show the nodes.": "{0}. Afficher les nœuds.",
   "{0}: {1}": "{0} : {1}",
   "Plan": "Plan",
@@ -348,5 +347,6 @@
   "Folders Lambek may work in": "Dossiers où Lambek peut travailler",
   "None yet. Lambek asks when a request needs a folder.": "Aucun pour l'instant. Lambek demande quand une demande a besoin d'un dossier.",
   "Lambek reads and changes nothing on this computer outside these folders.": "Lambek ne lit et ne change rien sur cet ordinateur en dehors de ces dossiers.",
-  "Waiting for access": "En attente d'accès"
+  "Waiting for access": "En attente d'accès",
+  "Download PDF": "Télécharger en PDF"
 }

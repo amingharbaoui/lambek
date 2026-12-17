@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { ArrowUp, CircleStop, FileText, Folder, X } from "lucide-react";
+import { ArrowUp, FileText, Folder, Square, X } from "lucide-react";
 import PlusMenu from "./PlusMenu.jsx";
 import { PiArrowElbowDownLeftBold } from "react-icons/pi";
 import { keys } from "../platform.js";
@@ -36,7 +36,8 @@ export default function Composer({ text, onText, busy, onStop, attachments, onAt
   // until something is written: then it is sent after the current answer
   const action = busy && !canSend ? (
     <button className="stop" onClick={onStop} data-tip={t("Stop")} data-keys={keys("Esc")} aria-label={t("Stop")}>
-      <CircleStop size={18} />
+      {/* (a full square alone: no outline, no button around it) */}
+      <Square size={14} fill="currentColor" strokeWidth={0} />
     </button>
   ) : (
     <button className={`send ${compact ? "quiet" : ""}`} onClick={send} disabled={!canSend} data-tip={busy ? t("Send after this answer") : t("Send message")} data-keys={keys("Enter")} aria-label={busy ? t("Send after this answer") : t("Send message")}>

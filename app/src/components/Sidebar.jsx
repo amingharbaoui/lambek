@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, Ellipsis, Info, Keyboard, Link, Pencil, Pin, PinOff, Plug, Plus, RefreshCw, Search, Settings, Trash2 } from "lucide-react";
+import { ChevronDown, Download, Ellipsis, Info, Keyboard, Link, Pencil, Pin, PinOff, Plug, Plus, RefreshCw, Search, Settings, Trash2 } from "lucide-react";
 import { notify } from "./Toast.jsx";
 import { language, t } from "../i18n.js";
+import { saveChatPdf } from "../pdf.js";
 
 const DAY = 86400000;
 const SHOWN = 20;
@@ -30,7 +31,7 @@ function copyLink(chat) {
 }
 
 // The menu of a chat, the same from the sidebar and from the name above the conversation
-export function chatMenuItems(chat, { onUpdate, onRemove, onRename }) {
+export function chatMenuItems(chat, { onUpdate, onRemove, onRename, onPdf }) {
   return [
     {
       label: chat.pinned ? t("Unpin") : t("Pin"),
@@ -40,6 +41,8 @@ export function chatMenuItems(chat, { onUpdate, onRemove, onRename }) {
     },
     { label: t("Rename"), key: "R", icon: <Pencil size={15} />, onSelect: onRename },
     { label: t("Copy link"), key: "C", icon: <Link size={15} />, onSelect: () => copyLink(chat) },
+    // (the whole chat as a PDF file, saved where the user says)
+    { label: t("Download PDF"), key: "F", icon: <Download size={15} />, onSelect: () => onPdf(chat) },
     { separator: "delete" },
     { label: t("Delete"), key: "D", icon: <Trash2 size={15} />, danger: true, onSelect: () => onRemove(chat.id) },
   ];
@@ -247,7 +250,12 @@ export default function Sidebar({ onEnter, onLeave, onNew, onTools, toolsActive,
   }, [accountOpen]);
 
   const menuItems = menu
-    ? chatMenuItems(menu.chat, { onUpdate, onRemove, onRename: () => setRenaming(menu.chat.id) })
+    ? chatMenuItems(menu.chat, {
+        onUpdate,
+        onRemove,
+        onRename: () => setRenaming(menu.chat.id),
+        onPdf: (chat) => saveChatPdf(chatName(chat), chat.messages ?? []).catch((error) => console.error(error)),
+      })
     : [];
 
   const initial = (account.name || "?").charAt(0).toUpperCase();

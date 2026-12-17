@@ -644,12 +644,12 @@
   margin: 0;
 }
 
-/* The steps of the proof, opened: one line each, close together, on the same small sheet as a question of Lambek,
+/* The steps of the proof, opened: one line each, close together, in a frame on the page itself (no sheet under it),
    far enough under the reading that its arcs stay clear of it; each line writes itself after the one before */
 [data-style="editor"] .process {
   margin: var(--space-3) 0 var(--space-2);
   border-color: var(--composer-edge);
-  background: var(--surface);
+  background: transparent;
   font-size: var(--code);
   line-height: var(--code-line);
   animation: none;

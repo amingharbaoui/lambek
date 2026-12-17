@@ -18,6 +18,7 @@
     "core:window:allow-is-fullscreen",
     "core:window:allow-set-theme",
     "dialog:allow-open",
+    "dialog:allow-save",
     {
       "identifier": "opener:allow-open-path",
       "allow": [
