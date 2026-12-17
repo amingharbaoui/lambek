@@ -247,6 +247,8 @@ $script:Pursuit = $null
 
 # The free dictionaries (WordNet, WOLF, Lefff), loaded on first need
 $script:DictionaryPath = Join-Path $PSScriptRoot 'Data/Dictionaries'
+# The definitions written in the language of their words (<language>.definitions.gz), read once each
+$script:OwnDefinitions = @{}
 if ($env:LAMBEK_DICTIONARIES) { $script:DictionaryPath = $env:LAMBEK_DICTIONARIES }
 
 # The GPS fusion of the scorers (fitted on the benchmark), and the drift of each scorer learned from the user's runs

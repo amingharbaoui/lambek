@@ -2465,6 +2465,7 @@
       },
       "Synonyms": "Synonymes : {0}.",
       "Source": "(Définitions de {0}, en anglais.)",
+      "SourceOwn": "(Définitions du {0}.)",
       "Unknown": "Je ne trouve pas « {0} » dans mes dictionnaires."
     },
     "Math": {

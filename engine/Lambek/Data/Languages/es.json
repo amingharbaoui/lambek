@@ -889,6 +889,7 @@
       },
       "Synonyms": "Sinónimos: {0}.",
       "Source": "(Definiciones de {0}, en inglés.)",
+      "SourceOwn": "(Definiciones de {0}.)",
       "Unknown": "No encuentro «{0}» en mis diccionarios."
     },
     "Math": {

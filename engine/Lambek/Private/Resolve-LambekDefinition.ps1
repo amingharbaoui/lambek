@@ -24,6 +24,11 @@ function Resolve-LambekDefinition {
         if ($rest.Count -eq 0 -or $rest.Count -gt 3) { return $null }
         $word = $rest -join ' '
 
+        # The meanings in the language of the question itself, when it has its own dictionary of definitions
+        $written = @(($Text -split '[^\p{L}\p{N}''-]+') | Where-Object { $_ -and (ConvertTo-LambekNormalizedText -Text $_) -eq $word } | Select-Object -First 1)
+        $own = Find-LambekOwnDefinition -Word $word -Language $language -Written $(if ($written.Count -gt 0) { $written[0] } else { $word })
+        if ($own) { return [pscustomobject]@{ Word = $word; Language = $language; Of = $language; Senses = $own.Senses; Source = $own.Source } }
+
         # The language where the word is a lemma as written ("purge" in English, "fichier" in French),
         # the language of the question first on a tie
         $best = $null

@@ -17,6 +17,10 @@ always give the same files. Each file also names its sources in its first lines 
 | `de.dict.gz` | [OdeNet 1.3](https://github.com/hdaSprachtechnologie/odenet) | CC BY-SA 4.0 |
 | `de.dict.gz` | [Collaborative Interlingual Index](https://github.com/globalwordnet/cili) | CC BY 4.0 |
 | `es`, `it`, `pt`, `nl`, `de` | [UniMorph](https://unimorph.github.io), the forms of the words | CC BY-SA 3.0 |
+| `fr.definitions.gz` | [Wiktionnaire](https://fr.wiktionary.org), extracted by [wiktextract](https://kaikki.org/frwiktionary/) (December 2026) | CC BY-SA 4.0 |
 
 Princeton WordNet 3.0 (`index.sense`, WordNet License) is also read while building, only to move WOLF onto the synsets
 of Open English WordNet.
+
+The `*.definitions.gz` files are compiled by `tools/Build-LambekDefinitions.ps1`: the definitions of a Wiktionary,
+written in the language of its words, kept for the words the lexicon of that language already knows.

@@ -857,6 +857,7 @@
       },
       "Synonyms": "Sinonimi: {0}.",
       "Source": "(Definizioni da {0}, in inglese.)",
+      "SourceOwn": "(Definizioni da {0}.)",
       "Unknown": "Non trovo «{0}» nei miei dizionari."
     },
     "Math": {

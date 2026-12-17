@@ -2038,6 +2038,7 @@
       },
       "Synonyms": "Synonyms: {0}.",
       "Source": "(Definitions from {0}.)",
+      "SourceOwn": "(Definitions from {0}.)",
       "Unknown": "I cannot find \"{0}\" in my dictionaries."
     },
     "Math": {

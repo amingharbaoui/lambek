@@ -206,7 +206,8 @@ Describe 'Explaining and defining' {
 
     It 'defines a word from the dictionaries: <Text>' -ForEach @(
         @{ Text = 'what does relocate mean?'; Like = '*move or establish in a new location*' }
-        @{ Text = 'que veut dire purge ?'; Like = '*« purge »*WordNet*' }
+        @{ Text = 'que veut dire purge ?'; Like = '*« purge »*Action de se purger*Wiktionnaire*' }
+        @{ Text = 'que veut dire péché ?'; Like = '*Transgression*Wiktionnaire*' }
         @{ Text = 'que signifie zorblax'; Like = '*Je ne trouve pas « zorblax »*' }
     ) {
         $plan = New-LambekPlan $Text

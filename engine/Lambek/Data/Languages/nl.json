@@ -791,6 +791,7 @@
       },
       "Synonyms": "Synoniemen: {0}.",
       "Source": "(Definities uit {0}, in het Engels.)",
+      "SourceOwn": "(Definities uit {0}.)",
       "Unknown": "Ik vind “{0}” niet in mijn woordenboeken."
     },
     "Math": {
