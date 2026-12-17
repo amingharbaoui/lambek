@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { chatMenuItems, chatName, PointMenu } from "./Sidebar.jsx";
 import { t } from "../i18n.js";
-import { saveChatPdf } from "../pdf.js";
+import { printChat } from "../print.js";
 
 // The name of the chat at the top left: a click renames it, the arrow opens its menu
 export default function ChatHeading({ chat, onUpdate, onRemove }) {
@@ -21,7 +21,7 @@ export default function ChatHeading({ chat, onUpdate, onRemove }) {
     if (value && value.trim() && value.trim() !== name) onUpdate(chat.id, { name: value.trim() });
   }
 
-  const items = chatMenuItems(chat, { onUpdate, onRemove, onRename: rename, onPdf: () => saveChatPdf(name, chat.messages ?? []).catch((error) => console.error(error)) });
+  const items = chatMenuItems(chat, { onUpdate, onRemove, onRename: rename, onPrint: () => printChat(name, chat.messages ?? []) });
 
   return (
     <header className={`chat-heading ${renaming ? "renaming" : ""}`}>

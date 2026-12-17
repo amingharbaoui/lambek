@@ -964,7 +964,7 @@ export default function App() {
           onTools={() => setView(view === "tools" ? "chat" : "tools")}
           toolsActive={view === "tools"}
           chats={chats.chats}
-          currentId={chats.currentId}
+          currentId={view === "chat" ? chats.currentId : null}
           searchRef={search}
           onOpen={(id) => {
             chats.open(id);

@@ -1,0 +1,52 @@
+/* A chat as it is printed: only the chat, black on white, in the font of the system */
+.print-chat {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 20mm;
+  }
+
+  body.printing {
+    background: #ffffff;
+    color: #111111;
+  }
+
+  body.printing > :not(.print-chat) {
+    display: none !important;
+  }
+
+  body.printing > .print-chat {
+    display: block;
+    font: 10pt/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  .print-title {
+    margin: 0 0 2pt;
+    font-size: 16pt;
+    font-weight: 600;
+  }
+
+  .print-date {
+    margin: 0 0 14pt;
+    font-size: 9pt;
+    color: #666666;
+  }
+
+  .print-who {
+    margin: 10pt 0 2pt;
+    font-size: 9pt;
+    font-weight: 600;
+    color: #555555;
+    break-after: avoid;
+  }
+
+  .print-request,
+  .print-answer {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}

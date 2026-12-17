@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, Download, Ellipsis, Info, Keyboard, Link, Pencil, Pin, PinOff, Plug, Plus, RefreshCw, Search, Settings, Trash2 } from "lucide-react";
 import { notify } from "./Toast.jsx";
 import { language, t } from "../i18n.js";
-import { saveChatPdf } from "../pdf.js";
+import { printChat } from "../print.js";
 
 const DAY = 86400000;
 const SHOWN = 20;
@@ -31,7 +31,7 @@ function copyLink(chat) {
 }
 
 // The menu of a chat, the same from the sidebar and from the name above the conversation
-export function chatMenuItems(chat, { onUpdate, onRemove, onRename, onPdf }) {
+export function chatMenuItems(chat, { onUpdate, onRemove, onRename, onPrint }) {
   return [
     {
       label: chat.pinned ? t("Unpin") : t("Pin"),
@@ -41,8 +41,8 @@ export function chatMenuItems(chat, { onUpdate, onRemove, onRename, onPdf }) {
     },
     { label: t("Rename"), key: "R", icon: <Pencil size={15} />, onSelect: onRename },
     { label: t("Copy link"), key: "C", icon: <Link size={15} />, onSelect: () => copyLink(chat) },
-    // (the whole chat as a PDF file, saved where the user says)
-    { label: t("Download PDF"), key: "F", icon: <Download size={15} />, onSelect: () => onPdf(chat) },
+    // (the whole chat in the print window of the system, where it is saved as a PDF file)
+    { label: t("Download PDF"), key: "F", icon: <Download size={15} />, onSelect: () => onPrint(chat) },
     { separator: "delete" },
     { label: t("Delete"), key: "D", icon: <Trash2 size={15} />, danger: true, onSelect: () => onRemove(chat.id) },
   ];
@@ -254,7 +254,7 @@ export default function Sidebar({ onEnter, onLeave, onNew, onTools, toolsActive,
         onUpdate,
         onRemove,
         onRename: () => setRenaming(menu.chat.id),
-        onPdf: (chat) => saveChatPdf(chatName(chat), chat.messages ?? []).catch((error) => console.error(error)),
+        onPrint: (chat) => printChat(chatName(chat), chat.messages ?? []),
       })
     : [];
 
