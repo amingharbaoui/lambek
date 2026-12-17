@@ -238,8 +238,8 @@ function Register-LambekPack {
         foreach ($template in $templates) {
             foreach ($line in $template) {
                 foreach ($placeholder in [regex]::Matches($line, '\{\{(?<name>[A-Za-z]+)!?\}\}|(?<=^(?:[?!][A-Za-z]+(?:=[\w.-]+)? )*)[?!](?<name>[A-Za-z]+)(?:=[\w.-]+)? ')) {
-                    # Trash is a value of the engine: the folder deleted files wait in
-                    if ($placeholder.Groups['name'].Value -notin $parameterNames -and $placeholder.Groups['name'].Value -ne 'Trash') {
+                    # Trash and Data are values of the engine: the folder deleted files wait in, and Lambek's data folder
+                    if ($placeholder.Groups['name'].Value -notin $parameterNames -and $placeholder.Groups['name'].Value -notin 'Trash', 'Data') {
                         throw "Pack '$($data.Name)': template of '$($action.Id)' uses an unknown parameter '$($placeholder.Groups['name'].Value)'."
                     }
                 }

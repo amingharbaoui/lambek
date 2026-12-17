@@ -85,8 +85,10 @@ function Complete-LambekStep {
                 $values[$parameter.Name] = [string[]] @($extensions | Sort-Object -Unique)
             }
         }
-        # Values of the engine the templates may use: Lambek's trash
+        # Values of the engine the templates may use: Lambek's trash, and its data folder (the folders the user let it
+        # work in, and their indexes)
         $values['Trash'] = $Trash
+        $values['Data'] = Split-Path -Path $script:AccessPath -Parent
         $Step.Script = ConvertTo-LambekScript -Template $template -Parameters $values
         $Step.Check = Test-LambekScript -Script $Step.Script -AllowedCommand $definition.Pack.Commands
         # Code in another language is only text to copy: it never runs here, and the PowerShell check cannot read it

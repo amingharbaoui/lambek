@@ -110,6 +110,8 @@ The riskier an action is, the surer Lambek must be of its reading: 50 %, 80 % or
 
 Before all of this, Lambek reads and changes nothing on your computer outside the folders you let it work in. When a request needs another folder, it asks first, and the access you give is kept until you take it back.
 
+A request that names no folder, such as "find the PDF files", looks in all the folders you gave. Lambek keeps an index of them and brings it up to date before each search: only the folders that changed are read again.
+
 ## What version 0.13.0 can do
 
 Version `0.13.0`, December 2026.

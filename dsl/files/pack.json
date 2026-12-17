@@ -1793,7 +1793,7 @@
       "Writes": [],
       "Template": [
         "?Path $items = Get-ChildItem -LiteralPath {{Path}} -File -Recurse -ErrorAction SilentlyContinue -ErrorVariable unread",
-        "!Path $items = Get-ChildItem -File -Recurse -ErrorAction SilentlyContinue -ErrorVariable unread",
+        "!Path $items = Get-LambekIndexedFile -Data {{Data}} -ErrorAction SilentlyContinue -ErrorVariable unread",
         "?Name $items = $items | Where-Object Name -EQ {{Name}}",
         "?Extension $items = $items | Where-Object Extension -In {{Extension}}",
         "?Kind $items = $items | Where-Object Extension -In {{Kind}}",
@@ -3070,8 +3070,12 @@
       }
     }
   ],
+  "Modules": [
+    "LambekFiles.psm1"
+  ],
   "Commands": [
     "Get-ChildItem",
+    "Get-LambekIndexedFile",
     "Where-Object",
     "Get-Date",
     "Select-Object",

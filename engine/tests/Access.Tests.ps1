@@ -91,6 +91,32 @@ Describe 'Access to the folders of this computer' {
         (Invoke-LambekPlan -Plan $plan -Simulate -AuditPath $audit).Status | Should -Be 'Ready'
     }
 
+    It 'asks first for the user folder when no folder is said and none is given yet' {
+        $plan = New-LambekPlan 'list the files'
+        (Invoke-LambekPlan -Plan $plan -Simulate -AuditPath $audit).Access | Should -Be @([Environment]::GetFolderPath('UserProfile'))
+    }
+
+    It 'looks in every folder given, and only there, when no folder is said' {
+        $other = Join-Path $TestDrive ([guid]::NewGuid().ToString())
+        New-Item -Path $other -ItemType Directory -Force | Out-Null
+        Set-Content -Path (Join-Path $other 'b.log') -Value 'b'
+        Grant-LambekAccess -Path $root -Confirm:$false | Out-Null
+        $plan = New-LambekPlan 'list the .log files'
+        $execution = Invoke-LambekPlan -Plan $plan -AuditPath $audit
+        $execution.Status | Should -Be 'Completed'
+        @($execution.Steps[0].Output | ForEach-Object { Split-Path -Path $_.FullName -Leaf }) | Should -Be @('a.log')
+    }
+
+    It 'keeps its index up to date: a file added is found, a file removed is not said' {
+        Grant-LambekAccess -Path $root -Confirm:$false | Out-Null
+        $plan = New-LambekPlan 'list the .log files'
+        (Invoke-LambekPlan -Plan $plan -AuditPath $audit).Steps[0].Output | Should -HaveCount 1
+        Start-Sleep -Milliseconds 20
+        Set-Content -Path (Join-Path $inner 'c.log') -Value 'c'
+        Remove-Item -LiteralPath (Join-Path $inner 'a.log')
+        @((Invoke-LambekPlan -Plan $plan -AuditPath $audit).Steps[0].Output | ForEach-Object { Split-Path -Path $_.FullName -Leaf }) | Should -Be @('c.log')
+    }
+
     It 'works everywhere with LAMBEK_ACCESS=open' {
         $env:LAMBEK_ACCESS = 'open'
         try {

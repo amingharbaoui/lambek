@@ -21,6 +21,12 @@ function Get-LambekAccessNeed {
         $named = @($action.Parameters | Where-Object { @($_['Entities']) -contains 'path' })
         if ($named.Count -eq 0) { continue }
         $paths = @(@($step.Reads) + @($step.Writes) | Where-Object { $_ })
+        # (no folder said: either it looks only in the folders given, through their index, or where Lambek runs)
+        # (with no folder given yet, the first one asked for is the user's own folder)
+        if ($paths.Count -eq 0 -and $step.Script -match 'Get-LambekIndexedFile') {
+            if (@(Get-LambekAccessFolder).Count -gt 0) { continue }
+            $paths = @([Environment]::GetFolderPath('UserProfile'))
+        }
         if ($paths.Count -eq 0) { $paths = @((Get-Location).ProviderPath) }
         foreach ($path in $paths) {
             if (-not [IO.Path]::IsPathFullyQualified($path)) { $path = Join-Path (Get-Location).ProviderPath $path }
