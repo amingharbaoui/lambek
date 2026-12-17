@@ -105,6 +105,15 @@ Describe 'Dialogue act' {
         (($plan | ConvertTo-LambekAnswer) -join ' ') | Should -Match '"rename"'
     }
 
+    It 'says it cannot make what is no file: <Text>' -ForEach @(
+        @{ Text = 'make me a coffee'; Like = 'That I cannot do*' }
+        @{ Text = 'make me a sandwich'; Like = 'That I cannot do*' }
+    ) {
+        $plan = New-LambekPlan $Text
+        @($plan.Steps | Where-Object { $_.Action }).Count | Should -Be 0
+        (($plan | ConvertTo-LambekAnswer) -join ' ') | Should -BeLike $Like
+    }
+
     It 'still reads an order said with a name to call: <Text>' -ForEach @(
         @{ Text = 'Lambek, supprime les logs'; Action = 'files.delete' }
         @{ Text = 'efface les vieux logs'; Action = 'files.delete' }

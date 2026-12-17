@@ -74,6 +74,8 @@ function New-LambekPlan {
             # What the message is (an order, a fact, a question about the world, a story asked...), before any reader
             # reads it: the router of acts only proposes, the readers still decide
             $route = $null
+            # (an order on files the readers set aside because it names no files: "make me a coffee")
+            $setAside = $false
             if (-not $NoRecall) { $route = Get-LambekRoute -Text $Text }
 
             # "que veut dire purge ?", "combien font 3/7 + 2/5": the dictionaries or the calculation answer, nothing is planned
@@ -257,13 +259,22 @@ function New-LambekPlan {
                     Send-LambekProgress -Stage 'Check' -Step ($i + 1) -Percent (100 * (3 + 3 * $i) / $units) -Types (Format-LambekShownType -Step $step)
                     # An action on files needs files (Test-LambekFileObject): "c'est quelle chanson celle-ci", "where is New
                     # Zealand located on a map" plan nothing
-                    if ($step.Status -eq 'Ready' -and $step.Action -and -not (Test-LambekFileObject -Step $step -Request $written -Route $route)) {
+                    # (also an order that only asks what one word means, when nothing in it names files: "make me a
+                    # coffee" asks no name for a file, it is no order on files)
+                    $guessOnly = $false
+                    # (and that the router does not read as an order either: "efface les vieux logs" stays one)
+                    if ($step.Status -in 'NeedsInput', 'Ambiguous' -and @($step.Questions).Count -eq 1 -and $route -and $route.Proposed -and $route.Proposed -ne 'Order') {
+                        $guessed = '^' + [regex]::Escape((Get-LambekLexicon -Language $step.Language).GuessOpenQuestion).Replace('\{0}', '.+') + '$'
+                        $guessOnly = "$(@($step.Questions)[0])" -match $guessed
+                    }
+                    if (($step.Status -eq 'Ready' -or $guessOnly) -and $step.Action -and -not (Test-LambekFileObject -Step $step -Request $written -Route $route)) {
                         Add-LambekTrace -Trace $trace -Clock $clock -Stage 'Match' -Detail "$($step.Action) set aside: no file named" -Step ($i + 1)
                         $step.Action = $null
                         $step.Status = 'Unknown'
                         $step.Confidence = 0.0
                         $step.Parameters = [ordered]@{}
                         $step.Questions = @((Get-LambekLexicon -Language $step.Language).SentenceQuestion)
+                        if ($guessOnly) { $setAside = $true }
                     }
                     $step = Complete-LambekStep -Step $step
 
@@ -347,7 +358,15 @@ function New-LambekPlan {
 
             # Nothing the readers can act on, and the router knows what it is: "raconte-moi une blague", "envoie un mail
             # a Paul", "estoy cansado", a fact said in German. Said as such, rather than "I did not understand"
-            $routed = Get-LambekRouteReply -Route $route -Plan $plan -Text $Text
+            # (when the readers themselves set aside an order on files that names none, the act the router proposes is
+            # taken even where its two readings differ, for an order Lambek has no hold on or cannot do: "make me a
+            # coffee")
+            $routeSaid = $route
+            if ($setAside -and $route -and -not $route.Act -and $route.Proposed -in 'Elsewhere', 'Open') {
+                $routeSaid = $route.PSObject.Copy()
+                $routeSaid.Act = $route.Proposed
+            }
+            $routed = Get-LambekRouteReply -Route $routeSaid -Plan $plan -Text $Text
             if ($routed) {
                 $reply = ConvertTo-LambekReplyPlan -Text $Text -Language $plan.Steps[0].Language
                 $reply.Trace = $trace.ToArray()
