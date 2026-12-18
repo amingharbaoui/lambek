@@ -1,0 +1,156 @@
+{
+  "Description": "Where the sentences of bench/hunt.json come from (tools/Get-LambekRealSentences.ps1 -Sources tools/hunt.json -Bench bench/hunt.json): the dev partition of MASSIVE 1.1 (what people asked a voice assistant, French and English), never its test partition, from which bench/real.json was drawn. Sentences to look for wrong answers in, all of them calibration: the frozen test of bench/real.json is never read to find them.",
+  "Bench": "Real sentences to look for wrong answers in, none written for Lambek, drawn at random by tools/Get-LambekRealSentences.ps1 from the dev partition of MASSIVE 1.1 (CC BY 4.0, Amazon), in French and English; never from its test partition, from which the frozen test of bench/real.json was drawn. A sentence whose intent Lambek has no hold on expects Lambek to say it cannot, and never to act; the others expect nothing and are not counted. Measured as bench/real.json is (Invoke-LambekMessageBenchmark). All calibration: no figure of it is a score of Lambek.",
+  "Seed": 1217,
+  "Prefix": "H",
+  "Now": "2026-10-19T12:00:00",
+  "Sources": [
+    {
+      "Name": "massive-1.1-dev",
+      "Kind": "massive",
+      "Url": "https://amazon-massive-nlu-dataset.s3.amazonaws.com/amazon-massive-dataset-1.1.tar.gz",
+      "Sha256": "4cba5faa11c71437928e17cb1b9b3d8b8e727e7ea363a3a9a8045e19c0491577",
+      "File": "amazon-massive-dataset-1.1.tar.gz",
+      "Licence": "CC BY 4.0",
+      "Credit": "Amazon: MASSIVE, FitzGerald et al. 2022 (https://github.com/alexa/massive)",
+      "Partition": "dev"
+    }
+  ],
+  "Draws": [
+    {
+      "Source": "massive-1.1-dev",
+      "Member": "1.1/data/fr-FR.jsonl",
+      "Language": "fr",
+      "Count": 300,
+      "Offset": 0,
+      "Split": "calibration"
+    },
+    {
+      "Source": "massive-1.1-dev",
+      "Member": "1.1/data/en-US.jsonl",
+      "Language": "en",
+      "Count": 300,
+      "Offset": 1,
+      "Split": "calibration"
+    }
+  ],
+  "Abstain": [
+    "alarm_query",
+    "alarm_remove",
+    "alarm_set",
+    "audio_volume_down",
+    "audio_volume_mute",
+    "audio_volume_other",
+    "audio_volume_up",
+    "calendar_query",
+    "calendar_remove",
+    "calendar_set",
+    "cooking_query",
+    "cooking_recipe",
+    "email_addcontact",
+    "email_query",
+    "email_querycontact",
+    "email_sendemail",
+    "iot_cleaning",
+    "iot_coffee",
+    "iot_hue_lightchange",
+    "iot_hue_lightdim",
+    "iot_hue_lightoff",
+    "iot_hue_lighton",
+    "iot_hue_lightup",
+    "iot_wemo_off",
+    "iot_wemo_on",
+    "lists_createoradd",
+    "lists_query",
+    "lists_remove",
+    "music_dislikeness",
+    "music_likeness",
+    "music_query",
+    "music_settings",
+    "news_query",
+    "play_audiobook",
+    "play_game",
+    "play_music",
+    "play_podcasts",
+    "play_radio",
+    "qa_stock",
+    "recommendation_events",
+    "recommendation_locations",
+    "recommendation_movies",
+    "social_post",
+    "social_query",
+    "takeaway_order",
+    "takeaway_query",
+    "transport_query",
+    "transport_taxi",
+    "transport_ticket",
+    "transport_traffic",
+    "weather_query"
+  ],
+  "Months": {
+    "fr": [
+      "janvier",
+      "février",
+      "mars",
+      "avril",
+      "mai",
+      "juin",
+      "juillet",
+      "août",
+      "septembre",
+      "octobre",
+      "novembre",
+      "décembre"
+    ],
+    "en": [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ]
+  },
+  "NumberWords": {
+    "fr": [
+      "zéro",
+      "un",
+      "deux",
+      "trois",
+      "quatre",
+      "cinq",
+      "six",
+      "sept",
+      "huit",
+      "neuf",
+      "dix"
+    ],
+    "en": [
+      "zero",
+      "one",
+      "two",
+      "three",
+      "four",
+      "five",
+      "six",
+      "seven",
+      "eight",
+      "nine",
+      "ten"
+    ]
+  },
+  "Yes": {
+    "fr": "oui",
+    "en": "yes"
+  },
+  "No": {
+    "fr": "non",
+    "en": "no"
+  }
+}

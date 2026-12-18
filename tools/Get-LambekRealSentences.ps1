@@ -57,9 +57,10 @@ foreach ($source in @($manifest.Sources)) {
     $files[$source.Name] = $file
 }
 
-# The test utterances of MASSIVE in one locale, in the order of their id
+# The test utterances of MASSIVE in one locale, in the order of their id (or those of another partition, "dev", when
+# the source names one: sentences to look for mistakes in, never those of the test)
 function Read-MassiveTest {
-    param([string] $Archive, [string] $Member)
+    param([string] $Archive, [string] $Member, [string] $Partition = 'test')
     $stream = [IO.Compression.GZipStream]::new([IO.File]::OpenRead($Archive), [IO.Compression.CompressionMode]::Decompress)
     $tar = [System.Formats.Tar.TarReader]::new($stream)
     $rows = [System.Collections.Generic.List[object]]::new()
@@ -70,7 +71,7 @@ function Read-MassiveTest {
             while ($null -ne ($line = $reader.ReadLine())) {
                 if (-not $line.Trim()) { continue }
                 $row = $line | ConvertFrom-Json
-                if ($row.partition -eq 'test') { $rows.Add($row) }
+                if ($row.partition -eq $Partition) { $rows.Add($row) }
             }
             break
         }
@@ -150,7 +151,8 @@ foreach ($draw in @($manifest.Draws)) {
     $splitOf = { param($n) if ($draw.PSObject.Properties['Split']) { $draw.Split } elseif ($n % 2 -eq 1) { 'calibration' } else { 'test' } }
     $source = @($manifest.Sources | Where-Object Name -EQ $draw.Source)[0]
     if ($source.Kind -eq 'massive') {
-        $items = @(Read-MassiveTest -Archive $files[$source.Name] -Member $draw.Member | Where-Object { -not $taken.Contains("$($draw.Member)|$($_.id)") })
+        $partition = $(if ($source.PSObject.Properties['Partition']) { [string] $source.Partition } else { 'test' })
+        $items = @(Read-MassiveTest -Archive $files[$source.Name] -Member $draw.Member -Partition $partition | Where-Object { -not $taken.Contains("$($draw.Member)|$($_.id)") })
         $drawn = Select-LambekDraw -Items $items -Count $draw.Count -Seed ([int] $manifest.Seed + [int] $draw.Offset)
         foreach ($row in $drawn) {
             [void] $taken.Add("$($draw.Member)|$($row.id)")
@@ -158,7 +160,7 @@ foreach ($draw in @($manifest.Draws)) {
             $expect = $null
             if ($row.intent -in $elsewhere) { $expect = [ordered]@{ Reply = 'abstain' } }
             $cases.Add([ordered]@{
-                    Id       = 'R{0:000}' -f $number
+                    Id       = $(if ($manifest.PSObject.Properties['Prefix']) { '{0}{1:0000}' -f $manifest.Prefix, $number } else { 'R{0:000}' -f $number })
                     Split    = & $splitOf $number
                     Language = $draw.Language
                     Tags     = @('massive', $row.scenario)

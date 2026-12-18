@@ -7,10 +7,30 @@ function Resolve-LambekRecall {
 
     # "comme la derniere fois", "like last time": which phrase, in which language
     $normalized = " $((ConvertTo-LambekNormalizedText -Text $Text) -replace '[^\p{L}\p{N}]+', ' ') "
+    $languages = @(Get-LambekAvailableLanguage)
+    # (a phrase is not said when a word of it, as typed with its accents, is one its language never writes and another
+    # language does: "repete" is Portuguese for "again", but "repete la chanson" typed with its two accents is French)
+    $writtenElsewhere = {
+        param([string] $Phrase, [string] $Language)
+        $pattern = (ConvertTo-LambekWordPattern -Names @($Phrase)) -replace '\\s\+', '[\s''\u2019-]+'
+        $typed = [regex]::Match($Text, "(?i)(?<![\p{L}\p{N}])$pattern(?![\p{L}\p{N}])").Value
+        foreach ($word in @([regex]::Matches($typed.Normalize([Text.NormalizationForm]::FormC).ToLowerInvariant(), '\p{L}+') | ForEach-Object Value)) {
+            if ($word -match '^[a-z]+$') { continue }
+            $own = Get-LambekFormModel -Language $Language
+            if (-not $own -or $own.Knows($word)) { continue }
+            foreach ($other in $languages) {
+                if ($other -eq $Language) { continue }
+                $model = Get-LambekFormModel -Language $other
+                if ($model -and $model.Knows($word)) { return $true }
+            }
+        }
+        return $false
+    }
     $said = $null
-    foreach ($language in Get-LambekAvailableLanguage) {
+    foreach ($language in $languages) {
         foreach ($phrase in (Get-LambekLexicon -Language $language).Again) {
-            if ($phrase -and $normalized.Contains(" $phrase ") -and (-not $said -or $phrase.Length -gt $said.Phrase.Length)) {
+            if ($phrase -and $normalized.Contains(" $phrase ") -and (-not $said -or $phrase.Length -gt $said.Phrase.Length) -and
+                -not (& $writtenElsewhere $phrase $language)) {
                 $said = [pscustomobject]@{ Phrase = $phrase; Language = $language }
             }
         }

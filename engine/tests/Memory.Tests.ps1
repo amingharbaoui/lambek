@@ -157,6 +157,16 @@ Describe 'Remembering what ran' {
         ConvertTo-LambekAnswer -Plan $plan | Should -Match "Je ne me souviens d'aucune demande"
     }
 
+    It 'does not take a word for "again" in another language when its accents are those of the sentence: <Text>' -ForEach @(
+        # ("repete" is Portuguese for "again"; typed with its accents, "répète" is French, and nothing was asked again)
+        @{ Text = 'répète la chanson'; Recalled = $false }
+        @{ Text = 'repete o último pedido'; Recalled = $true }
+        @{ Text = 'repítelo'; Recalled = $true }
+    ) {
+        $plan = InModuleScope Lambek -Parameters @{ Text = $Text } { param($Text) Resolve-LambekRecall -Text $Text }
+        [bool] $plan | Should -Be $Recalled
+    }
+
     It 'suggests the closest request when nothing is understood, and "oui" takes it' {
         $plan = New-LambekPlan 'suprimer fichers'
         $plan.Suggestion | Should -Be 'supprimer des fichiers'
