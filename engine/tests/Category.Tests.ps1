@@ -28,6 +28,22 @@ Describe 'General rules told in words' {
             Ask 'tous les chats de ma soeur sont noirs' | Should -Be "C'est noté. Tous les chats de votre soeur sont noirs. Je m'en souviendrai."
         }
 
+        It 'notes no words without a verb said in a person: <Text>' -ForEach @(
+            @{ Text = 'ten day forecast' }
+            @{ Text = 'tout nouvel e mail du patron' }
+        ) {
+            $answer = Ask $Text
+            $answer | Should -Not -BeLike 'Noted*'
+            $answer | Should -Not -BeLike "C'est noté*"
+            Ask 'tout chat est noir' | Should -BeLike "C'est noté*"
+            Ask 'every dog barks' | Should -BeLike 'Noted*'
+        }
+
+        It 'takes a verb the dictionary says in a person for one, even when the treebanks guess a participle' {
+            Tell 'keine Katze bellt', 'Tom ist eine Katze'
+            Ask 'bellt Tom?' | Should -BeLike 'Nein.*'
+        }
+
         It 'concludes from a rule about every one, and says what it rests on' {
             Tell 'tous les chats de ma soeur sont noirs', 'Minou est un chat de ma soeur'
             # (in a sentence of its own, read back by a second Lambek; not twice in the same words)

@@ -130,7 +130,8 @@ function New-LambekIntentCard {
             $plainStart = " $(((ConvertTo-LambekNormalizedText -Text "$($request.Original)") -replace '[^\p{L}\p{N}]+', ' ').Trim()) "
             $opens = @($lexicon.Dialogue['QuestionStarts'] | Where-Object { $plainStart.StartsWith(" $_ ") }).Count -gt 0
         }
-        if ($statement -and ("$($request.Original)".TrimEnd() -match '\?$' -or $opens)) {
+        # (nor one whose subject comes after its verb, tied to it: "y a-t-il des restaurants...", read by Test-LambekInversion)
+        if ($statement -and ("$($request.Original)".TrimEnd() -match '\?$' -or $opens -or (Test-LambekInversion -Request $request))) {
             $statement = $null
             $act = [pscustomobject]@{ Kind = 'Question'; Rule = 'mark'; Say = $lexicon.Dialogue.Say['Question']; Subject = $null }
             # (what it tells is what it asks, asked of what was told: "Heidi est une chevre ?" is "est-ce que Heidi est

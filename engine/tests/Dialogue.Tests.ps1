@@ -58,6 +58,27 @@ Describe 'Dialogue act' {
         $card.Action | Should -BeNullOrEmpty
     }
 
+    It 'reads a sentence whose subject comes after its verb as asked, never as told: <Text>' -ForEach @(
+        # (no question mark, no word of a list: the verb tied to its subject, as the model of the language reads them)
+        @{ Text = "qu'est-ce que j'ai comme email" }
+        @{ Text = "y a-t-il des restaurants chinois à Lyon" }
+    ) {
+        $card = Resolve-Text $Text
+        $card.Act | Should -Be 'Question'
+        $card.Statement | Should -BeNullOrEmpty
+        $card.Action | Should -BeNullOrEmpty
+    }
+
+    It 'keeps a verb tied to a pronoun that is no subject an order: <Text>' -ForEach @(
+        @{ Text = 'peux-tu supprimer les fichiers .log dans C:\Temp' }
+        @{ Text = 'dis-moi quels fichiers sont dans C:\Temp' }
+        @{ Text = 'donnez-moi la liste des fichiers .log dans C:\Temp' }
+    ) {
+        InModuleScope Lambek -Parameters @{ Text = $Text } { param($Text) Test-LambekInversion -Request (ConvertTo-LambekRequest $Text) } |
+            Should -Be ($Text -like 'peux-tu*')
+        (Resolve-Text $Text).Act | Should -Be 'Order'
+    }
+
     It 'reads a sentence about something else as such, and chooses no action: <Text>' -ForEach @(
         @{ Text = 'the delete key on my keyboard is broken' }
         @{ Text = 'list three reasons to learn French' }

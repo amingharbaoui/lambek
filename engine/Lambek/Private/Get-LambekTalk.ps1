@@ -61,6 +61,19 @@ function Get-LambekTalk {
         $other++
     }
     if ($other -gt 1) { return $null }
+    # Nor "how are you" said of something named after it by an adposition: the question asks after that thing, not
+    # after Lambek ("quoi de neuf sur le climat", "how is it going with the move")
+    if ($found[0] -eq 'HowAreYou' -and $other -gt 0) {
+        $forms = Get-LambekFormModel -Language $Language
+        for ($i = 0; $forms -and $i -lt $words.Count; $i++) {
+            if ($covered[$i]) { continue }
+            $tags = $null
+            if (-not $forms.Tags.TryGetValue($words[$i], [ref] $tags) -or @($tags | Where-Object { "$_" -match '^ADP\|' }).Count -eq 0) { continue }
+            for ($j = $i + 1; $j -lt $words.Count; $j++) {
+                if (-not $covered[$j] -and $words[$j] -ne 'lambek' -and -not $lexicon.StopWords.Contains($words[$j])) { return $null }
+            }
+        }
+    }
     # Nor a sentence that counts with the words of small talk: a number written in figures ("Tengo 3 gracias": counted
     # things, not thanks), or the words the language asks how many with ("Quante grazie ho?")
     if ($Text -match '\d') { return $null }

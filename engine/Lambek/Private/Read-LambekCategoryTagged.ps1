@@ -448,6 +448,18 @@ function Read-LambekCategoryTagged {
     else {
         $verb = @($verbal | Where-Object { $_ -ge $from })
         if ($verb.Count -eq 0) { return $null }
+        # (told, a sentence has a verb said in a person: one whose every verb its treebanks read as a participle is no
+        # sentence told, "ten day forecast". An infinitive is not counted: in German it is also said of several, "Rex
+        # und Max bellen". Nor a verb the dictionary of the language gives as said in a person, or does not know, whose
+        # reading as a participle is only a guess: "bellt")
+        $participle = {
+            param($index)
+            if ("|$($readings[$index].Feats)|" -notmatch '\|VerbForm=Part\|') { return $false }
+            $entries = $null
+            if (-not $model.Lexicon -or -not $model.Lexicon.TryGet("$($readings[$index].Form)", [ref] $entries)) { return $false }
+            return @($entries | Where-Object { "$($_.Upos)" -in 'VERB', 'AUX' -and "|$($_.Feats)|" -match '\|Person=' }).Count -eq 0
+        }
+        if (-not $asking -and @($verbal | Where-Object { -not (& $participle $_) }).Count -eq 0) { return $null }
         $v = $verb[0]
         # (the one or the kind said with what it does, after a pronoun that says which, before what is said of it: "les
         # chats qui sont noirs aiment le lait", "toute personne qui a le droit de vivre en Europe peut circuler"; the

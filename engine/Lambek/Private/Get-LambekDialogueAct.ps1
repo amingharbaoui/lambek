@@ -25,7 +25,13 @@ function Get-LambekDialogueAct {
     # The verbs of the actions, where they stand: a question word read as a verb is not one of them
     $verbs = @($typed.Keys | Where-Object { $typed[$_] -match '(^|\s)s(\s|$)' -and $words[$_] -notin $lexicon.Interrogatives } | Sort-Object)
     $entities = @($Request.Entities | Where-Object { $_.Type -ne 'number' })
-    $act = { param($kind, $rule, $subject) [pscustomobject]@{ Kind = $kind; Rule = $rule; Say = $dialogue.Say[$kind]; Subject = $subject } }
+    # "y a-t-il...", "qu'est-ce que j'ai...": the subject after its verb asks; what would be read as told is then a question
+    $inverted = Test-LambekInversion -Request $Request
+    $act = {
+        param($kind, $rule, $subject)
+        if ($kind -eq 'Report' -and $inverted) { $kind = 'Question'; $rule = 'inversion' }
+        [pscustomobject]@{ Kind = $kind; Rule = $rule; Say = $dialogue.Say[$kind]; Subject = $subject }
+    }
 
     # "what have I told you": everything told in the conversation is asked for
     $plain = ((ConvertTo-LambekNormalizedText -Text "$($Request.Original)") -replace '[^\p{L}\p{N}]+', ' ').Trim()

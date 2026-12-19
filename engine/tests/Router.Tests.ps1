@@ -84,6 +84,24 @@ Describe 'What the router lets Lambek say' {
         Get-TestAnswer 'bonjour' | Should -Not -BeLike 'Ça, je*'
     }
 
+    It 'thanks for a feeling told, but takes no wish for an action for one: <Text>' -ForEach @(
+        @{ Text = 'je veux écouter du jazz'; Wish = $true }
+        @{ Text = 'i feel like playing chess can you play that'; Wish = $true }
+        @{ Text = 'passer en mode réglage de la veilleuse'; Wish = $true }
+        @{ Text = "j'ai peur de rater"; Wish = $false }
+        @{ Text = 'I feel lonely'; Wish = $false }
+    ) {
+        $answer = Get-TestAnswer $Text
+        if ($Wish) { $answer | Should -Not -BeLike '*ressent*'; $answer | Should -Not -BeLike '*how you feel*' }
+        else { $answer | Should -Not -BeLike "*n'ai pas compris*"; $answer | Should -Not -BeLike '*did not understand*' }
+    }
+
+    It 'says how it is, but not of something named after "how are you"' {
+        Get-TestAnswer 'quoi de neuf' | Should -BeLike 'Très bien, merci*'
+        Get-TestAnswer 'quoi de neuf sur le climat' | Should -Not -BeLike 'Très bien, merci*'
+        Get-TestAnswer 'how is it going with the move' | Should -Not -BeLike "I'm good*"
+    }
+
     It 'still says it did not understand what it cannot place' {
         Get-TestAnswer 'patati et patata' | Should -BeLike "Je n'ai pas compris cette phrase.*"
     }

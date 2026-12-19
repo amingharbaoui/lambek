@@ -81,12 +81,32 @@ function Read-LambekCategorySentence {
         $tagged = Read-LambekCategoryTagged -Sentence $Sentence -Language $Language -Question:$Question -Shape:$Shape
         if ($tagged) { return $tagged }
     }
+    # (what a pattern read as done is read so only when its verb can be one: a word the model of the language never saw
+    # as a verb and its dictionary never gives as one is none, "du" of "tout nouvel e mail du patron", which is "de le".
+    # The verb is the one the reading kept, not the word the pattern first took: "Votre soeur habite" is read from
+    # "soeur" taken first)
+    $model = Get-LambekFormModel -Language $Language
+    $canBeVerb = {
+        param([string] $Word)
+        if (-not $model) { return $true }
+        $word = $Word.ToLowerInvariant()
+        $tags = $null
+        if ($model.Tags.TryGetValue($word, [ref] $tags) -and @($tags | Where-Object { "$_" -match '^(VERB|AUX)\|' }).Count -gt 0) { return $true }
+        $entries = $null
+        if ($model.Lexicon -and $model.Lexicon.TryGet($word, [ref] $entries) -and @($entries | Where-Object { "$($_.Upos)" -in 'VERB', 'AUX' }).Count -gt 0) { return $true }
+        # (a word never seen at all may be a verb: only one seen, and never as a verb, is none)
+        return -not ($null -ne $tags -or $null -ne $entries)
+    }
     foreach ($list in $lists) {
         foreach ($rule in $list) {
             $match = $rule.Regex.Match($Sentence)
             if (-not $match.Success) { continue }
             if ($Shape) { return [pscustomobject]@{ Kind = $rule.Kind } }
             $read = ConvertTo-LambekCategoryItem -Kind $rule.Kind -Match $match -Language $Language -Listener:$Listener -Member:$rule.Member
+            if ($read -and $read.PSObject.Properties['Verb'] -and $read.Verb -and $read.PSObject.Properties['Written'] -and $read.Written) {
+                $said = @([regex]::Matches("$($read.Written.Predicate)", '\p{L}+') | ForEach-Object Value)
+                if ($said.Count -gt 0 -and @($said | Where-Object { & $canBeVerb $_ }).Count -eq 0) { continue }
+            }
             if ($read) { return $read }
         }
     }
