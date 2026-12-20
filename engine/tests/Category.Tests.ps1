@@ -576,6 +576,38 @@ Describe 'General rules told in words' {
             $logic.Kinds[$Some] | Should -Be 'some'
             $logic.Copulas | Should -Contain $Copula
         }
+
+        It 'has the words that say not and those that ask which one of <Language> learned, not written: <Not>, <Which>' -ForEach @(
+            @{ Language = 'fr'; Not = @('pas', 'ne', 'jamais', 'rien'); Which = @('quel', 'quelle'); Neither = @('personne') }
+            @{ Language = 'en'; Not = @('not', 'never', 'don', 't', 'dont', 'cannot'); Which = @('which', 'what'); Neither = @() }
+            @{ Language = 'de'; Not = @('nicht', 'nie', 'kein', 'nichts'); Which = @('welche'); Neither = @('gar', 'besonders', 'uberhaupt') }
+            @{ Language = 'nl'; Not = @('niet', 'nooit', 'geen', 'niets'); Which = @('welk'); Neither = @('helemaal') }
+            @{ Language = 'es'; Not = @('no', 'nunca', 'nada', 'tampoco'); Which = @(); Neither = @('sencillamente') }
+            @{ Language = 'it'; Not = @('non', 'niente', 'nessuno', 'neanche'); Which = @('quale'); Neither = @() }
+            @{ Language = 'pt'; Not = @('nao', 'nunca', 'nada', 'ninguem'); Which = @('qual'); Neither = @() }
+        ) {
+            $logic = InModuleScope Lambek -Parameters @{ Language = $Language } { param($Language) Get-LambekLogicWord -Language $Language }
+            foreach ($word in $Not) { $logic.Denials | Should -Contain $word }
+            foreach ($word in $Which) { $logic.Askers | Should -Contain $word }
+            foreach ($word in $Neither) { $logic.Denials | Should -Not -Contain $word }
+            # ("que" of Spanish, "qué" written plain, is mostly said "that")
+            if ($Language -eq 'es') { $logic.Askers | Should -Not -Contain 'que' }
+        }
+
+        It 'learns a word that says not, and leaves out one met only beside it' {
+            $words = InModuleScope Lambek {
+                $denied = [System.Collections.Generic.List[bool]]::new(); $said = [System.Collections.Generic.List[string[]]]::new()
+                foreach ($i in 1..30) {
+                    $denied.Add($true); $said.Add([string[]] @('ich', 'schlafe', 'nicht'))
+                    $denied.Add($true); $said.Add([string[]] @('das', 'ist', 'gar', 'nicht', 'gut'))
+                    $denied.Add($true); $said.Add([string[]] @('er', 'kommt', 'nie'))
+                    $denied.Add($false); $said.Add([string[]] @('ich', 'schlafe'))
+                    $denied.Add($false); $said.Add([string[]] @('er', 'kommt'))
+                }
+                [LambekLogicWords]::Denials($denied, $said, $null, 20, $true)
+            }
+            @($words | ForEach-Object Word) | Should -Be @('nicht', 'nie')
+        }
     }
 
     Context 'What is told now replaces what cannot be true with it' {

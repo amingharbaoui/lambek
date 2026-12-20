@@ -12,7 +12,9 @@ function Get-LambekSmallWord {
     $words = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     if ($Language -in (Get-LambekAvailableLanguage)) {
         $lexicon = Get-LambekLexicon -Language $Language
-        $lists = @(@($lexicon.StopWords), @($lexicon.Interrogatives), @($lexicon.Negations))
+        # (its own words that say not, not those of every language the guards take: "no" is no small word of French; nor
+        # a letter cut from a word, "n" of "n'aime", "t" of "don't": the router reads no word of one letter)
+        $lists = @(@($lexicon.StopWords), @($lexicon.Interrogatives), @((Get-LambekLogicWord -Language $Language).Denials | Where-Object { $_.Length -gt 1 }))
         # (the words of a dialogue learned are not the router's: it was measured without them)
         if ($lexicon.Dialogue -and -not $lexicon.Dialogue['Learned']) {
             foreach ($name in 'Speakers', 'Addressee', 'Asked', 'Others', 'Articles', 'Determiners') { $lists += , @($lexicon.Dialogue[$name]) }

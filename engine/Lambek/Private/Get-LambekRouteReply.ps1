@@ -37,7 +37,10 @@ function Get-LambekRouteReply {
     # (a question is never thanked for as a feeling told: "Qui etait le seul President a effectuer deux mandats non
     # consecutifs ?")
     # (nor is a wish for an action, which names it with a verb to do: "je veux ecouter du jazz", read by Test-LambekWish)
-    if ($key -eq 'Feeling' -and ("$Text".TrimEnd() -match '[?\uFF1F]$' -or (Test-LambekWish -Text $Text -Language $language))) { $key = $null }
+    # (nor a message the example nearest of all says no feeling of, outvoted by examples farther: the thanks would be
+    # said on a guess, "je veux le statut sur la luminosite de mon ecran" for "je suis triste", "je suis decourage")
+    if ($key -eq 'Feeling' -and ("$Text".TrimEnd() -match '[?\uFF1F]$' -or (Test-LambekWish -Text $Text -Language $language) -or
+            ($Route.PSObject.Properties['Nearest'] -and $Route.Nearest -ne 'Feeling'))) { $key = $null }
     # A fact, a question, a why, a world imagined or a problem, in a language whose sentences Lambek does not read yet
     elseif ($Route.Act -in 'Tell', 'Ask', 'World', 'Why', 'Imagine', 'Problem' -and -not $lexicon.Dialogue) { $key = 'Foreign' }
     if (-not $key -or -not $lexicon.Answer -or -not $lexicon.Answer[$key]) { return $null }

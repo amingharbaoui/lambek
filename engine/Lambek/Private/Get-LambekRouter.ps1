@@ -20,6 +20,7 @@ function Get-LambekRouter {
         Router     = $router
         Neighbours = [int] $data.Router.Neighbours
         Margin     = [double] $data.Router.Margin
+        Similarity = [double] $data.Router.Similarity
         Acts       = @($data.Acts.PSObject.Properties.Name)
     }
     if (-not $Path) { $script:Router = $built }

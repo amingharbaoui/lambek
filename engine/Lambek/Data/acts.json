@@ -17,10 +17,11 @@
     "Open": "a request with no single answer: a story, a poem, advice, an opinion, the future"
   },
   "Router": {
-    "Description": "Set on the calibration split of bench/acts.json: the nearest examples that vote, the passes of the learnt vectors, the margin under which the router abstains, and the weight of each kind of feature",
+    "Description": "Set on the calibration split of bench/acts.json: the nearest examples that vote, the passes of the learnt vectors, the margin under which the router abstains, the similarity of the nearest example under which it abstains (a message like none of its examples), and the weight of each kind of feature",
     "Neighbours": 7,
     "Passes": 12,
     "Margin": 0.02,
+    "Similarity": 0.01,
     "Weights": {
       "c": 1.0,
       "q": 2.0,

@@ -26,6 +26,8 @@ public class LambekRoute
     public string Second;
     public bool Abstained;
     public string[] Neighbours;
+    // The act of the example nearest of all
+    public string Nearest;
 }
 
 public class LambekRouter
@@ -384,7 +386,8 @@ public class LambekRouter
             Similarity = Math.Round(closest[best], 6),
             Margin = Math.Round((votes[best] - second) / total, 6),
             Second = ranked.Count > 1 ? ranked[1] : null,
-            Neighbours = nearest.Take(3).Select(near => examples[near.Item2].Act + " " + near.Item1.ToString("0.000", CultureInfo.InvariantCulture) + " " + examples[near.Item2].Text).ToArray()
+            Neighbours = nearest.Take(3).Select(near => examples[near.Item2].Act + " " + near.Item1.ToString("0.000", CultureInfo.InvariantCulture) + " " + examples[near.Item2].Text).ToArray(),
+            Nearest = examples[nearest[0].Item2].Act
         };
         route.Abstained = route.Similarity < minSimilarity || route.Score < minScore;
         return route;
@@ -393,6 +396,12 @@ public class LambekRouter
     // The act of a message as both ways read it: said only when the nearest examples and the learnt vectors agree,
     // and the second act is no closer than minMargin to the vectors
     public LambekRoute Decide(string[] features, int k, double minMargin)
+    {
+        return Decide(features, k, minMargin, 0);
+    }
+
+    // (and abstained when the example nearest is no more like the message than minSimilarity: like none of them)
+    public LambekRoute Decide(string[] features, int k, double minMargin, double minSimilarity)
     {
         LambekRoute weighed = Weigh(features, 0);
         LambekRoute near = Route(features, k, 0, 0);
@@ -403,9 +412,10 @@ public class LambekRouter
             Similarity = near.Similarity,
             Margin = weighed.Margin,
             Second = near.Act == weighed.Act ? weighed.Second : near.Act,
-            Neighbours = near.Neighbours
+            Neighbours = near.Neighbours,
+            Nearest = near.Nearest
         };
-        route.Abstained = weighed.Act == null || near.Act != weighed.Act || weighed.Margin < minMargin;
+        route.Abstained = weighed.Act == null || near.Act != weighed.Act || weighed.Margin < minMargin || near.Similarity < minSimilarity;
         return route;
     }
 }

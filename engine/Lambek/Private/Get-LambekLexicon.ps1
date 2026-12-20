@@ -24,7 +24,7 @@ function Get-LambekLexicon {
         $data['Dialogue']['Learned'] = $true
     }
     foreach ($key in 'StopWords', 'BaseForms', 'SentenceQuestion', 'AmbiguityQuestion', 'RephraseQuestion',
-        'Negations', 'Exclusions', 'Doubts', 'NegationQuestion', 'ExclusionQuestion', 'DoubtQuestion', 'UnusedQuestion', 'GuessQuestion', 'GuessOpenQuestion', 'Protected', 'Answer', 'FollowUp') {
+        'Exclusions', 'Doubts', 'NegationQuestion', 'ExclusionQuestion', 'DoubtQuestion', 'UnusedQuestion', 'GuessQuestion', 'GuessOpenQuestion', 'Protected', 'Answer', 'FollowUp') {
         if (-not $data.ContainsKey($key)) {
             throw "Language file '$Language' must contain $key."
         }
@@ -126,6 +126,7 @@ function Get-LambekLexicon {
     }
     $signals.UnionWith($grammar)
 
+    $logic = Get-LambekLogicWord -Language $Language
     $lexicon = [pscustomobject]@{
         Language          = $Language
         StopWords         = $stopWords
@@ -135,12 +136,14 @@ function Get-LambekLexicon {
         AmbiguityQuestion = $data.AmbiguityQuestion
         AmbiguityQuestion3 = $data['AmbiguityQuestion3']
         RephraseQuestion  = $data.RephraseQuestion
-        Negations         = @(@($data.Negations) + @($guards.Negations) | Select-Object -Unique)
+        # (the words that say not, learned: tools/Learn-LambekLogicWords.ps1; with those of every other language)
+        Negations         = @(@($logic.Denials) + @($guards.Negations) | Where-Object { $_ } | Select-Object -Unique)
         Exclusions        = @(@($data.Exclusions) + @($guards.Exclusions) | Select-Object -Unique)
         # The words that leave a request unsure ("peut-etre", "maybe", "tal vez"): a change is never made on them
         Doubts            = @(@($data.Doubts) + @($guards.Doubts) | Select-Object -Unique)
         MannerSuffixes    = @($data['MannerSuffixes'])
-        Interrogatives    = @($data['Interrogatives'])
+        # The words that ask which one ("quel", "which"), learned from the treebanks of the language
+        Interrogatives    = @($logic.Askers | Where-Object { $_ })
         Numbers           = $data['Numbers']
         HowMany           = @($data['HowMany'])
         Again             = @($data['Again'])

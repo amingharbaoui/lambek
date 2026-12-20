@@ -119,12 +119,6 @@
   "AmbiguityQuestion": "Voulez-vous dire \"{0}\" ou \"{1}\" ?",
   "AmbiguityQuestion3": "Voulez-vous dire \"{0}\", \"{1}\" ou \"{2}\" ?",
   "RephraseQuestion": "Pouvez-vous le dire autrement ?",
-  "Negations": [
-    "pas",
-    "jamais",
-    "ne",
-    "rien"
-  ],
   "Exclusions": [
     "sauf",
     "excepte",
@@ -528,9 +522,6 @@
       "stp"
     ]
   },
-  "Interrogatives": [
-    "quel"
-  ],
   "NegationQuestion": "Lambek n'agit pas sur une demande négative. Que doit-il faire à la place ?",
   "ExclusionQuestion": "Que faut-il laisser de côté ?",
   "DoubtQuestion": "Vous avez écrit « {0} » : Lambek n'agit pas sur une demande incertaine. Doit-il le faire ?",

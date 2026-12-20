@@ -148,8 +148,8 @@ cloud machine of two cores); a text that changed since gives another notebook, m
 ## Words of logic and copulas (step 3)
 
 The `<language>.logic` files are the words of logic of each language, the words that say of how many things a sentence
-is (`all`: "tous", "chaque"; `some`: "certains"; `no`: "aucun"), and its copulas, the verbs that only join ("être",
-"be"), made by `tools/Learn-LambekLogicWords.ps1`. Nothing is written by hand: the reader of general rules
+is (`all`: "tous", "chaque"; `some`: "certains"; `no`: "aucun"), its copulas, the verbs that only join ("être",
+"be"), its words that say not and those that ask which one, made by `tools/Learn-LambekLogicWords.ps1`. Nothing is written by hand: the reader of general rules
 (`Read-LambekCategoryTagged`) reads a sentence by the tags of its words and these words only, the same in every language.
 
 - The copulas are the lemmas the treebanks of the language tag with the relation `cop`, those of at least a tenth of
@@ -169,6 +169,22 @@ is (`all`: "tous", "chaque"; `some`: "certains"; `no`: "aucun"), and its copulas
   "who" (English is the side every pair is read by). German learns "wer" and "wem", Spanish "quién" and "quiénes",
   Dutch "wie", Portuguese "quem", Italian "chi"; the reader of general rules reads "wer ist ein Tier?" with it. French
   and English keep the patterns written for them.
+- The words that say not (`not`), which the guards read (a request said not is never acted on) and the router of acts
+  reads as small words of their language. For a language other than English, from the same pairs: the English side is
+  denied when its model reads a word `Polarity=Neg` or `PronType=Neg` ("not", "n't", "never", "nothing"). A word of the
+  other language says not when its model reads it as a word of grammar (adverb, particle, pronoun, determiner) in nine
+  of ten of the pairs it is met in, and it is met with a denied English side in at least 20 pairs, two thirds of those
+  where it is met, counted only where no word taken before is (taken from the most met down): "gar" of "gar nicht" and
+  "besonders" of "nicht besonders" are met beside "nicht", and are left out. A word met in two thirds of its pairs with
+  an English word that says not by itself (not "not": "never", "nothing", "nobody", "no") says not too: "jamais", met
+  mostly beside "ne", still says not alone. French learns "pas", "ne", "n'", "jamais", "non", "rien"; German "nicht",
+  "kein", "nie", "nichts", "niemand"...; Dutch "niet", "geen", "nooit", "niets", "niks"; Spanish "no", "nunca", "nada",
+  "nadie", "tampoco"; Italian "non", "niente", "nulla", "nessuno", "neanche"; Portuguese "não", "nunca", "nada",
+  "ninguém". For English, the words of the text of UD English-EWT as Lambek cuts them, met inside a word tagged so in
+  two thirds of the times they are met: "not", "never", "don" and "t" ("don't"), "dont", "cannot", "didn"...
+- The words that ask which one (`which`): the words the treebanks of the language tag as a determiner that asks
+  (`PronType=Int`): "quel", "which", "welche", "welk", "quale", "qual". One written without its accents as a word that
+  does not ask is left out: Spanish "qué" is written "que", mostly said "that".
 
 | Pairs | Licence | Pairs read |
 | --- | --- | --- |

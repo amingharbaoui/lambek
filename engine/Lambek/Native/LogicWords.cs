@@ -38,9 +38,14 @@ public static class LambekLogicWords
 
     public static List<LambekLogicWord> Learn(LambekForms english, LambekForms other, IList<string> englishSide, IList<string> otherSide, int least, int longest)
     {
-        Dictionary<string, int> kinds = new Dictionary<string, int>(StringComparer.Ordinal);
-        Dictionary<string, int> seen = new Dictionary<string, int>(StringComparer.Ordinal);
-        Dictionary<string, int> together = new Dictionary<string, int>(StringComparer.Ordinal);
+        return Learn(other, Read(english, other, englishSide, otherSide, longest), least);
+    }
+
+    // The pairs as the models of their languages read them, both sides at most `longest` words: read once, for the words
+    // of logic and for those that say not
+    public static List<LambekFormReading[][]> Read(LambekForms english, LambekForms other, IList<string> englishSide, IList<string> otherSide, int longest)
+    {
+        List<LambekFormReading[][]> pairs = new List<LambekFormReading[][]>();
         int count = Math.Min(englishSide.Count, otherSide.Count);
         for (int i = 0; i < count; i++)
         {
@@ -48,6 +53,20 @@ public static class LambekLogicWords
             if (first.Length == 0 || first.Length > longest) continue;
             LambekFormReading[] second = other.ReadText(otherSide[i] ?? "");
             if (second.Length == 0 || second.Length > longest) continue;
+            pairs.Add(new[] { first, second });
+        }
+        return pairs;
+    }
+
+    public static List<LambekLogicWord> Learn(LambekForms other, IList<LambekFormReading[][]> pairs, int least)
+    {
+        Dictionary<string, int> kinds = new Dictionary<string, int>(StringComparer.Ordinal);
+        Dictionary<string, int> seen = new Dictionary<string, int>(StringComparer.Ordinal);
+        Dictionary<string, int> together = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (LambekFormReading[][] pair in pairs)
+        {
+            LambekFormReading[] first = pair[0];
+            LambekFormReading[] second = pair[1];
             HashSet<string> found = new HashSet<string>(StringComparer.Ordinal);
             bool denied = first.Any(word => ("|" + (word.Feats ?? "") + "|").Contains("|Polarity=Neg|"));
             foreach (LambekFormReading word in first)
@@ -114,6 +133,138 @@ public static class LambekLogicWords
             }
         }
         return words.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => p.Value).ToList();
+    }
+
+    // The words that say not of a language, learned from sentences translated from and to English: the English side says
+    // whether a sentence is denied (a word its model reads Polarity=Neg or PronType=Neg: "not", "n't", "never", "no",
+    // "nothing"). A word of the other language says not when its model reads it as a word of grammar (an adverb, a
+    // particle, a pronoun or a determiner) in at least nine of ten of the pairs it is met in, and it is met in at least
+    // `least` pairs with a denied English side, in two thirds of those where it is met (Denials below)
+    public static List<LambekLogicWord> Denials(IList<LambekFormReading[][]> pairs, int least)
+    {
+        List<bool> denied = new List<bool>();
+        List<string[]> words = new List<string[]>();
+        List<string[]> grammar = new List<string[]>();
+        foreach (LambekFormReading[][] pair in pairs)
+        {
+            LambekFormReading[] first = pair[0];
+            LambekFormReading[] second = pair[1];
+            denied.Add(first.Any(word => ("|" + (word.Feats ?? "") + "|").Contains("|Polarity=Neg|") || ("|" + (word.Feats ?? "") + "|").Contains("|PronType=Neg|")));
+            HashSet<string> all = new HashSet<string>(StringComparer.Ordinal);
+            HashSet<string> small = new HashSet<string>(StringComparer.Ordinal);
+            foreach (LambekFormReading word in second)
+            {
+                string form = (word.Form ?? "").ToLowerInvariant();
+                if (form.Length == 0 || !form.Any(char.IsLetter)) continue;
+                all.Add(form);
+                if (word.Upos == "ADV" || word.Upos == "PART" || word.Upos == "PRON" || word.Upos == "DET") small.Add(form);
+            }
+            words.Add(all.ToArray());
+            grammar.Add(small.ToArray());
+        }
+        List<LambekLogicWord> found = Denials(denied, words, grammar, least, true);
+        // (and a word that goes with an English word saying not by itself, not "not" said beside a verb: "jamais", the
+        // "never" of "ne ... jamais", is met mostly beside "ne", and still says not alone, "jamais de la vie")
+        Dictionary<string, int> seen = new Dictionary<string, int>(StringComparer.Ordinal);
+        Dictionary<string, int> small2 = new Dictionary<string, int>(StringComparer.Ordinal);
+        Dictionary<string, int> with = new Dictionary<string, int>(StringComparer.Ordinal);
+        for (int i = 0; i < pairs.Count; i++)
+        {
+            HashSet<string> saying = new HashSet<string>(StringComparer.Ordinal);
+            foreach (LambekFormReading word in pairs[i][0])
+            {
+                string feats = "|" + (word.Feats ?? "") + "|";
+                string lemma = (word.Lemma ?? "").ToLowerInvariant();
+                if ((feats.Contains("|Polarity=Neg|") || feats.Contains("|PronType=Neg|")) && lemma != "not") saying.Add(lemma);
+            }
+            foreach (string w in words[i])
+            {
+                int n; seen.TryGetValue(w, out n); seen[w] = n + 1;
+                foreach (string e in saying) { string key = e + "\t" + w; with.TryGetValue(key, out n); with[key] = n + 1; }
+            }
+            foreach (string w in grammar[i]) { int n; small2.TryGetValue(w, out n); small2[w] = n + 1; }
+        }
+        HashSet<string> have = new HashSet<string>(found.Select(w => w.Word), StringComparer.Ordinal);
+        foreach (KeyValuePair<string, int> pair in with.OrderByDescending(p => p.Value).ThenBy(p => p.Key, StringComparer.Ordinal))
+        {
+            string word = pair.Key.Split('\t')[1];
+            int met = seen[word];
+            int grammatical; small2.TryGetValue(word, out grammatical);
+            if (have.Contains(word) || pair.Value < least || 3L * pair.Value < 2L * met || 10L * grammatical < 9L * met) continue;
+            have.Add(word);
+            found.Add(new LambekLogicWord { Kind = "not", Word = word, Together = pair.Value, Seen = met });
+        }
+        return found.OrderBy(w => w.Word, StringComparer.Ordinal).ToList();
+    }
+
+    // The words that say not, from sentences said denied or not and their words (and, when known, those of them read as
+    // words of grammar, in nine of ten of the sentences they are met in). Taken from the most met with a denial down: a
+    // word met with one mostly beside a word already taken does not say not itself ("gar" of "gar nicht", "besonders"
+    // of "nicht besonders"), so each is counted only in the sentences where none taken before is. Not so when what is
+    // said denied is a word itself, not a sentence: "don" and "t" of "don't" both say not
+    public static List<LambekLogicWord> Denials(IList<bool> denied, IList<string[]> words, IList<string[]> grammar, int least, bool aside)
+    {
+        Dictionary<string, int> seen = new Dictionary<string, int>(StringComparer.Ordinal);
+        Dictionary<string, int> small = new Dictionary<string, int>(StringComparer.Ordinal);
+        Dictionary<string, int> together = new Dictionary<string, int>(StringComparer.Ordinal);
+        for (int i = 0; i < words.Count; i++)
+        {
+            foreach (string word in words[i])
+            {
+                int n; seen.TryGetValue(word, out n); seen[word] = n + 1;
+                if (denied[i]) { together.TryGetValue(word, out n); together[word] = n + 1; }
+            }
+            if (grammar == null || grammar[i] == null) continue;
+            foreach (string word in grammar[i]) { int n; small.TryGetValue(word, out n); small[word] = n + 1; }
+        }
+        List<string> candidates = together
+            .Where(p => p.Value >= least && (grammar == null || (small.ContainsKey(p.Key) && 10L * small[p.Key] >= 9L * seen[p.Key])))
+            .OrderByDescending(p => p.Value).ThenBy(p => p.Key, StringComparer.Ordinal).Select(p => p.Key).ToList();
+        List<LambekLogicWord> found = new List<LambekLogicWord>();
+        HashSet<string> taken = new HashSet<string>(StringComparer.Ordinal);
+        foreach (string candidate in candidates)
+        {
+            int alone = 0, aloneDenied = 0;
+            for (int i = 0; i < words.Count; i++)
+            {
+                if (!words[i].Contains(candidate) || (aside && words[i].Any(taken.Contains))) continue;
+                alone++;
+                if (denied[i]) aloneDenied++;
+            }
+            if (aloneDenied < least || 3L * aloneDenied < 2L * alone) continue;
+            taken.Add(candidate);
+            found.Add(new LambekLogicWord { Kind = "not", Word = candidate, Together = aloneDenied, Seen = alone });
+        }
+        return found.OrderBy(w => w.Word, StringComparer.Ordinal).ToList();
+    }
+
+    // The words that ask which one of a language: those its treebanks tag as a determiner that asks (PronType=Int):
+    // "quel", "which", "welche"
+    public static List<LambekLogicWord> Askers(LambekForms model)
+    {
+        SortedSet<string> found = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (KeyValuePair<string, string[]> pair in model.Tags)
+        {
+            foreach (string tag in pair.Value)
+            {
+                if (!tag.StartsWith("DET|", StringComparison.Ordinal)) continue;
+                foreach (string feature in tag.Substring(4).Split('|'))
+                {
+                    if (feature.StartsWith("PronType=", StringComparison.Ordinal) && feature.Substring(9).Split(',').Contains("Int")) found.Add(pair.Key.ToLowerInvariant());
+                }
+            }
+        }
+        // (not one written without its accents as a word that does not ask: "que", the "qu\u00e9" written plain, is mostly said
+        // "that", "quiero que vengas")
+        Func<string, string> plain = word => new string(word.Normalize(System.Text.NormalizationForm.FormD)
+            .Where(c => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark).ToArray())
+            .Normalize(System.Text.NormalizationForm.FormC);
+        return found.Where(word =>
+        {
+            string written = plain(word);
+            string[] tags;
+            return written == word || found.Contains(written) || !model.Tags.TryGetValue(written, out tags);
+        }).Select(word => new LambekLogicWord { Kind = "which", Word = word, Together = 0, Seen = 0 }).ToList();
     }
 
     // The copulas of a language, the verbs that only join what is said to the one it is said of ("est" of "Tom est un

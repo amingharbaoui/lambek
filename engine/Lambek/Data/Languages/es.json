@@ -175,13 +175,6 @@
   "AmbiguityQuestion": "¿Quiere decir \"{0}\" o \"{1}\"?",
   "AmbiguityQuestion3": "¿Quiere decir \"{0}\", \"{1}\" o \"{2}\"?",
   "RephraseQuestion": "¿Puede decirlo de otra manera?",
-  "Negations": [
-    "no",
-    "nunca",
-    "jamas",
-    "nada",
-    "tampoco"
-  ],
   "Exclusions": [
     "excepto",
     "exceptuando",
@@ -615,9 +608,6 @@
       "me"
     ]
   },
-  "Interrogatives": [
-    "cual"
-  ],
   "NegationQuestion": "Lambek no actúa sobre una petición negativa. ¿Qué debe hacer en su lugar?",
   "ExclusionQuestion": "¿Qué hay que dejar fuera?",
   "DoubtQuestion": "Ha escrito «{0}»: Lambek no actúa sobre una petición insegura. ¿Debe hacerlo?",

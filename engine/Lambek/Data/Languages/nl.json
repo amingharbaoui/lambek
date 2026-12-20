@@ -143,13 +143,6 @@
   "AmbiguityQuestion": "Bedoel je “{0}” of “{1}”?",
   "AmbiguityQuestion3": "Bedoel je “{0}”, “{1}” of “{2}”?",
   "RephraseQuestion": "Kun je het anders zeggen?",
-  "Negations": [
-    "niet",
-    "geen",
-    "nooit",
-    "niets",
-    "niks"
-  ],
   "Exclusions": [
     "behalve",
     "uitgezonderd",
@@ -523,10 +516,6 @@
       "me"
     ]
   },
-  "Interrogatives": [
-    "welk",
-    "wat"
-  ],
   "NegationQuestion": "Lambek voert geen negatieve verzoeken uit. Wat moet het in de plaats doen?",
   "ExclusionQuestion": "Wat moet er buiten blijven?",
   "DoubtQuestion": "U schreef \"{0}\": Lambek voert geen onzekere verzoeken uit. Moet het dit doen?",

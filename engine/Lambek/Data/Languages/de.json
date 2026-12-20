@@ -164,15 +164,6 @@
   "AmbiguityQuestion": "Meinen Sie „{0}“ oder „{1}“?",
   "AmbiguityQuestion3": "Meinen Sie „{0}“, „{1}“ oder „{2}“?",
   "RephraseQuestion": "Können Sie das anders formulieren?",
-  "Negations": [
-    "nicht",
-    "kein",
-    "keine",
-    "keinen",
-    "nie",
-    "niemals",
-    "nichts"
-  ],
   "Exclusions": [
     "ausser",
     "ausgenommen",
@@ -558,9 +549,6 @@
       "mir"
     ]
   },
-  "Interrogatives": [
-    "welche"
-  ],
   "NegationQuestion": "Lambek führt verneinte Anfragen nicht aus. Was soll stattdessen geschehen?",
   "ExclusionQuestion": "Was soll ausgelassen werden?",
   "DoubtQuestion": "Sie haben „{0}“ geschrieben: Lambek führt unsichere Anfragen nicht aus. Soll es das tun?",

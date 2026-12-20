@@ -184,17 +184,6 @@
   "AmbiguityQuestion": "Intendi \"{0}\" o \"{1}\"?",
   "AmbiguityQuestion3": "Intendi \"{0}\", \"{1}\" o \"{2}\"?",
   "RephraseQuestion": "Puoi dirlo in un altro modo?",
-  "Negations": [
-    "non",
-    "niente",
-    "nulla",
-    "nessun",
-    "nessuno",
-    "nessuna",
-    "neanche",
-    "nemmeno",
-    "neppure"
-  ],
   "Exclusions": [
     "tranne",
     "eccetto",
@@ -590,9 +579,6 @@
       "mi"
     ]
   },
-  "Interrogatives": [
-    "quale"
-  ],
   "NegationQuestion": "Lambek non agisce su una richiesta negativa. Che cosa deve fare invece?",
   "ExclusionQuestion": "Che cosa bisogna lasciare fuori?",
   "DoubtQuestion": "Ha scritto «{0}»: Lambek non agisce su una richiesta incerta. Deve farlo?",

@@ -153,12 +153,6 @@
   "AmbiguityQuestion": "Quer dizer «{0}» ou «{1}»?",
   "AmbiguityQuestion3": "Quer dizer «{0}», «{1}» ou «{2}»?",
   "RephraseQuestion": "Pode dizê-lo de outra forma?",
-  "Negations": [
-    "nao",
-    "nunca",
-    "nada",
-    "nem"
-  ],
   "Exclusions": [
     "exceto",
     "excepto",
@@ -553,9 +547,6 @@
       "me"
     ]
   },
-  "Interrogatives": [
-    "qual"
-  ],
   "NegationQuestion": "O Lambek não age sobre um pedido negativo. O que deve fazer em vez disso?",
   "ExclusionQuestion": "O que deve ficar de fora?",
   "DoubtQuestion": "Escreveu «{0}»: o Lambek não age sobre um pedido incerto. Deve fazê-lo?",

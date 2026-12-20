@@ -102,6 +102,25 @@ Describe 'What the router lets Lambek say' {
         Get-TestAnswer 'how is it going with the move' | Should -Not -BeLike "I'm good*"
     }
 
+    It 'thanks for no feeling the example nearest says is none, outvoted by examples farther' {
+        Get-TestAnswer 'je veux le statut sur la luminosité de mon écran' | Should -Not -BeLike '*ressent*'
+    }
+
+    It 'acts on no request said not with a word learned: <Text>' -ForEach @(
+        @{ Text = 'supprime jamais les fichiers .tmp' }
+        @{ Text = 'lösche die Dateien nicht' }
+        @{ Text = 'no borres los archivos' }
+        @{ Text = "don't delete the log files" }
+    ) {
+        $plan = New-LambekPlan -Text $Text
+        $plan.Status | Should -Not -Be 'Ready'
+        (ConvertTo-LambekAnswer -Plan $plan) -join ' ' | Should -Match '(négative|negative|verneinte|negativa)'
+    }
+
+    It 'draws to files no request that names none, when the router hesitates: please remove that event' {
+        @((New-LambekPlan -Text 'please remove that event').Steps | ForEach-Object { $_.Action }) | Should -Not -Contain 'files.delete'
+    }
+
     It 'still says it did not understand what it cannot place' {
         Get-TestAnswer 'patati et patata' | Should -BeLike "Je n'ai pas compris cette phrase.*"
     }

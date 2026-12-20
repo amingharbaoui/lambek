@@ -89,16 +89,6 @@
   "AmbiguityQuestion": "Did you mean \"{0}\" or \"{1}\"?",
   "AmbiguityQuestion3": "Did you mean \"{0}\", \"{1}\" or \"{2}\"?",
   "RephraseQuestion": "Could you say it another way?",
-  "Negations": [
-    "not",
-    "dont",
-    "don",
-    "never",
-    "doesn",
-    "didn",
-    "cannot",
-    "nothing"
-  ],
   "Exclusions": [
     "except",
     "excluding",
@@ -489,10 +479,6 @@
       "me"
     ]
   },
-  "Interrogatives": [
-    "which",
-    "what"
-  ],
   "NegationQuestion": "Lambek does not act on negative requests. What should it do instead?",
   "ExclusionQuestion": "What should be left out?",
   "DoubtQuestion": "You wrote \"{0}\": Lambek does not act on an uncertain request. Should it do it?",
