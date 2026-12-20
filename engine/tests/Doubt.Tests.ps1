@@ -22,8 +22,9 @@ Describe 'Get-LambekDoubt' {
         @{ Language = 'fr'; Text = 'supprime peut etre les fichiers .log dans C:\Logs'; Word = 'peut etre'; Without = 'supprime les fichiers .log dans C:\Logs' }
         @{ Language = 'en'; Text = 'delete the .log files in C:\Logs, maybe'; Word = 'maybe'; Without = 'delete the .log files in C:\Logs' }
         @{ Language = 'en'; Text = 'Perhaps, delete the .log files in C:\Logs'; Word = 'Perhaps'; Without = 'delete the .log files in C:\Logs' }
-        @{ Language = 'de'; Text = 'lösche möglicherweise die .log Dateien in C:\Logs'; Word = 'möglicherweise'; Without = 'lösche die .log Dateien in C:\Logs' }
-        @{ Language = 'es'; Text = 'borra a lo mejor los archivos .log en C:\Logs'; Word = 'a lo mejor'; Without = 'borra los archivos .log en C:\Logs' }
+        @{ Language = 'de'; Text = 'lösche vielleicht die .log Dateien in C:\Logs'; Word = 'vielleicht'; Without = 'lösche die .log Dateien in C:\Logs' }
+        @{ Language = 'es'; Text = 'borra quizás los archivos .log en C:\Logs'; Word = 'quizás'; Without = 'borra los archivos .log en C:\Logs' }
+        @{ Language = 'es'; Text = 'borra tal vez los archivos .log en C:\Logs'; Word = 'tal vez'; Without = 'borra los archivos .log en C:\Logs' }
     ) {
         $doubt = & $module { param($t, $l) Get-LambekDoubt -Text $t -Language $l } $Text $Language
         $doubt.Word | Should -BeExactly $Word

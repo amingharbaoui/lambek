@@ -18,6 +18,13 @@
     Lambek cuts them ("don't" is "don" and "t"), those met inside a word tagged so in two thirds of the times they are
     met. The words that ask which one: those the treebanks of the language tag as a determiner that asks.
 
+    The words that say a doubt ("peut-etre", "vielleicht") and those that leave something out ("sauf", "ohne"): no
+    treebank tags them, so a few English words say them (-Doubt, -Except, the only words written); a word of the other
+    language, or two or three one after the other ("tal vez", "a lo mejor"), read as a word of grammar, is one of them
+    when it is at least half as tied to one of those English words as the word most tied to it (Dice), met with it in at
+    least -Least pairs and in a tenth of its own (LambekLogicWords.Anchored). "besides" is
+    no anchor: it mostly says "moreover"; nor "apart", which also says "tell apart" (Italian "a distinguere").
+
     The pairs: Tatoeba, release v2023-04-12 of OPUS (CC BY 2.0 FR), in Moses format, one sentence a line on each side:
       https://object.pouta.csc.fi/OPUS-Tatoeba/v2023-04-12/moses/en-fr.txt.zip (de-en, en-es, en-it, en-nl, en-pt)
 .EXAMPLE
@@ -37,6 +44,11 @@ param(
     # article a negation puts before what is done to ("n'a pas de poils")
     [Parameter(Mandatory)]
     [string[]] $Treebank,
+
+    # The English words that say a doubt and those that leave something out: the only words written, once, for English;
+    # the words of the other languages that say the same are learned from the pairs (no treebank tags a doubt)
+    [string[]] $Doubt = @('maybe', 'perhaps', 'probably', 'possibly'),
+    [string[]] $Except = @('except', 'excluding', 'without'),
 
     # The least pairs a word must be met in with its kind
     [int] $Least = 20,
@@ -114,12 +126,15 @@ if ($Language -eq 'en') {
     }
     $denials = [LambekLogicWords]::Denials($denied, $cut, $null, $Least, $false)
     $askers = [LambekLogicWords]::Askers($englishForms)
+    $anchored = @($Doubt | ForEach-Object { [LambekLogicWord] @{ Kind = 'doubt'; Word = $_; Together = 0; Seen = 0 } }) +
+        @($Except | ForEach-Object { [LambekLogicWord] @{ Kind = 'except'; Word = $_; Together = 0; Seen = 0 } })
 }
 else {
     $denials = [LambekLogicWords]::Denials($pairs, $Least)
     $askers = [LambekLogicWords]::Askers($model)
+    $anchored = @([LambekLogicWords]::Anchored($pairs, 'doubt', [string[]] $Doubt, $Least)) + @([LambekLogicWords]::Anchored($pairs, 'except', [string[]] $Except, $Least))
 }
-$words = [LambekLogicWord[]] @(@($words) + @($denials) + @($askers))
+$words = [LambekLogicWord[]] @(@($words) + @($denials) + @($askers) + @($anchored))
 $copulas = [LambekLogicWords]::Copulas([string[]] $treebanks)
 $negated = [LambekLogicWords]::Negated([string[]] $treebanks, $Least)
 $words = [LambekLogicWord[]] @(@($words) + @($copulas) + @($negated))

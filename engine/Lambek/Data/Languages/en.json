@@ -89,49 +89,6 @@
   "AmbiguityQuestion": "Did you mean \"{0}\" or \"{1}\"?",
   "AmbiguityQuestion3": "Did you mean \"{0}\", \"{1}\" or \"{2}\"?",
   "RephraseQuestion": "Could you say it another way?",
-  "Exclusions": [
-    "except",
-    "excluding",
-    "without",
-    "apart",
-    "besides"
-  ],
-  "Doubts": [
-    "maybe",
-    "perhaps",
-    "probably",
-    "possibly"
-  ],
-  "MannerSuffixes": [
-    "ly"
-  ],
-  "Numbers": {
-    "two": 2,
-    "three": 3,
-    "four": 4,
-    "five": 5,
-    "six": 6,
-    "seven": 7,
-    "eight": 8,
-    "nine": 9,
-    "ten": 10,
-    "eleven": 11,
-    "twelve": 12,
-    "thirteen": 13,
-    "fourteen": 14,
-    "fifteen": 15,
-    "sixteen": 16,
-    "seventeen": 17,
-    "eighteen": 18,
-    "nineteen": 19,
-    "twenty": 20,
-    "thirty": 30,
-    "forty": 40,
-    "fifty": 50,
-    "sixty": 60,
-    "hundred": 100,
-    "thousand": 1000
-  },
   "HowMany": [
     "how many"
   ],

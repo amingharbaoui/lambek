@@ -24,7 +24,7 @@ function Get-LambekLexicon {
         $data['Dialogue']['Learned'] = $true
     }
     foreach ($key in 'StopWords', 'BaseForms', 'SentenceQuestion', 'AmbiguityQuestion', 'RephraseQuestion',
-        'Exclusions', 'Doubts', 'NegationQuestion', 'ExclusionQuestion', 'DoubtQuestion', 'UnusedQuestion', 'GuessQuestion', 'GuessOpenQuestion', 'Protected', 'Answer', 'FollowUp') {
+        'NegationQuestion', 'ExclusionQuestion', 'DoubtQuestion', 'UnusedQuestion', 'GuessQuestion', 'GuessOpenQuestion', 'Protected', 'Answer', 'FollowUp') {
         if (-not $data.ContainsKey($key)) {
             throw "Language file '$Language' must contain $key."
         }
@@ -138,13 +138,15 @@ function Get-LambekLexicon {
         RephraseQuestion  = $data.RephraseQuestion
         # (the words that say not, learned: tools/Learn-LambekLogicWords.ps1; with those of every other language)
         Negations         = @(@($logic.Denials) + @($guards.Negations) | Where-Object { $_ } | Select-Object -Unique)
-        Exclusions        = @(@($data.Exclusions) + @($guards.Exclusions) | Select-Object -Unique)
+        Exclusions        = @(@($logic.Exceptions) + @($guards.Exclusions) | Where-Object { $_ } | Select-Object -Unique)
         # The words that leave a request unsure ("peut-etre", "maybe", "tal vez"): a change is never made on them
-        Doubts            = @(@($data.Doubts) + @($guards.Doubts) | Select-Object -Unique)
-        MannerSuffixes    = @($data['MannerSuffixes'])
+        Doubts            = @(@($logic.Doubts) + @($guards.Doubts) | Where-Object { $_ } | Select-Object -Unique)
+        # The ending of a word of manner ("rapidement"), learned from the treebanks: tools/Learn-LambekMannerSuffix.ps1
+        MannerSuffixes    = @(Get-LambekMannerSuffix -Language $Language)
         # The words that ask which one ("quel", "which"), learned from the treebanks of the language
         Interrogatives    = @($logic.Askers | Where-Object { $_ })
-        Numbers           = $data['Numbers']
+        # (learned from Unicode CLDR: tools/Learn-LambekNumberWords.ps1)
+        Numbers           = Get-LambekNumberWord -Language $Language
         HowMany           = @($data['HowMany'])
         Again             = @($data['Again'])
         Define            = $data['Define']

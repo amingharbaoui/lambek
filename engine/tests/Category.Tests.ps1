@@ -594,6 +594,45 @@ Describe 'General rules told in words' {
             if ($Language -eq 'es') { $logic.Askers | Should -Not -Contain 'que' }
         }
 
+        It 'has the words of doubt and those that leave out of <Language>, learned from a few English words: <Doubt>, <Except>' -ForEach @(
+            @{ Language = 'fr'; Doubt = @('peut-etre', 'probablement'); Except = @('sauf', 'sans') }
+            @{ Language = 'en'; Doubt = @('maybe', 'perhaps', 'probably', 'possibly'); Except = @('except', 'without') }
+            @{ Language = 'de'; Doubt = @('vielleicht'); Except = @('ohne', 'ausser') }
+            @{ Language = 'nl'; Doubt = @('misschien'); Except = @('zonder') }
+            @{ Language = 'es'; Doubt = @('probablemente', 'tal vez'); Except = @('sin', 'excepto') }
+            @{ Language = 'it'; Doubt = @('forse', 'probabilmente'); Except = @('senza', 'tranne') }
+            @{ Language = 'pt'; Doubt = @('talvez', 'provavelmente'); Except = @('sem', 'exceto') }
+        ) {
+            $logic = InModuleScope Lambek -Parameters @{ Language = $Language } { param($Language) Get-LambekLogicWord -Language $Language }
+            foreach ($word in $Doubt) { $logic.Doubts | Should -Contain $word }
+            foreach ($word in $Except) { $logic.Exceptions | Should -Contain $word }
+        }
+
+        It 'has the words of number of <Language> learned from Unicode CLDR, not written: <Said>' -ForEach @(
+            @{ Language = 'fr'; Said = @{ 'deux' = 2; 'dix-sept' = 17; 'septante' = 70; 'quatre-vingts' = 80; 'cent' = 100; 'mille' = 1000 }; Not = @('un') }
+            @{ Language = 'en'; Said = @{ 'two' = 2; 'seventeen' = 17; 'hundred' = 100; 'thousand' = 1000 }; Not = @('one', 'and') }
+            @{ Language = 'de'; Said = @{ 'zwei' = 2; 'funfzehn' = 15; 'hundert' = 100; 'tausend' = 1000 }; Not = @('ein') }
+            @{ Language = 'es'; Said = @{ 'dos' = 2; 'dieciseis' = 16; 'cien' = 100; 'ciento' = 100; 'mil' = 1000 }; Not = @('uno') }
+            @{ Language = 'it'; Said = @{ 'due' = 2; 'sette' = 7; 'cento' = 100 }; Not = @('sei', 'uno') }
+            @{ Language = 'nl'; Said = @{ 'twee' = 2; 'honderd' = 100; 'duizend' = 1000 }; Not = @('honderdeen') }
+            @{ Language = 'pt'; Said = @{ 'dois' = 2; 'duas' = 2; 'dezasseis' = 16; 'dezesseis' = 16; 'cem' = 100 }; Not = @('um') }
+        ) {
+            $numbers = InModuleScope Lambek -Parameters @{ Language = $Language } { param($Language) Get-LambekNumberWord -Language $Language }
+            foreach ($word in $Said.Keys) { $numbers[$word] | Should -Be $Said[$word] }
+            # (a word mostly read as another thing is no number: Italian "sei" is mostly "you are")
+            foreach ($word in $Not) { $numbers.ContainsKey($word) | Should -BeFalse }
+        }
+
+        It 'has the ending of a word of manner of <Language> learned from its treebanks: <Ending>' -ForEach @(
+            @{ Language = 'fr'; Ending = 'ment' }
+            @{ Language = 'en'; Ending = 'ly' }
+            @{ Language = 'es'; Ending = 'mente' }
+            @{ Language = 'de'; Ending = $null }
+        ) {
+            $ending = InModuleScope Lambek -Parameters @{ Language = $Language } { param($Language) @(Get-LambekMannerSuffix -Language $Language) }
+            if ($Ending) { $ending | Should -Be @($Ending) } else { $ending.Count | Should -Be 0 }
+        }
+
         It 'learns a word that says not, and leaves out one met only beside it' {
             $words = InModuleScope Lambek {
                 $denied = [System.Collections.Generic.List[bool]]::new(); $said = [System.Collections.Generic.List[string[]]]::new()

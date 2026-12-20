@@ -164,49 +164,6 @@
   "AmbiguityQuestion": "Meinen Sie „{0}“ oder „{1}“?",
   "AmbiguityQuestion3": "Meinen Sie „{0}“, „{1}“ oder „{2}“?",
   "RephraseQuestion": "Können Sie das anders formulieren?",
-  "Exclusions": [
-    "ausser",
-    "ausgenommen",
-    "ohne",
-    "ausnahme"
-  ],
-  "Doubts": [
-    "vielleicht",
-    "eventuell",
-    "moglicherweise",
-    "wahrscheinlich",
-    "womoglich"
-  ],
-  "MannerSuffixes": [
-    "weise"
-  ],
-  "Numbers": {
-    "zwei": 2,
-    "drei": 3,
-    "vier": 4,
-    "funf": 5,
-    "sechs": 6,
-    "sieben": 7,
-    "acht": 8,
-    "neun": 9,
-    "zehn": 10,
-    "elf": 11,
-    "zwolf": 12,
-    "dreizehn": 13,
-    "vierzehn": 14,
-    "funfzehn": 15,
-    "sechzehn": 16,
-    "siebzehn": 17,
-    "achtzehn": 18,
-    "neunzehn": 19,
-    "zwanzig": 20,
-    "dreissig": 30,
-    "vierzig": 40,
-    "funfzig": 50,
-    "sechzig": 60,
-    "hundert": 100,
-    "tausend": 1000
-  },
   "HowMany": [
     "wie viele",
     "wieviele",

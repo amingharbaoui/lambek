@@ -149,7 +149,8 @@ cloud machine of two cores); a text that changed since gives another notebook, m
 
 The `<language>.logic` files are the words of logic of each language, the words that say of how many things a sentence
 is (`all`: "tous", "chaque"; `some`: "certains"; `no`: "aucun"), its copulas, the verbs that only join ("être",
-"be"), its words that say not and those that ask which one, made by `tools/Learn-LambekLogicWords.ps1`. Nothing is written by hand: the reader of general rules
+"be"), its words that say not, ask which one, say a doubt or leave something out, made by
+`tools/Learn-LambekLogicWords.ps1`. Nothing is written by hand: the reader of general rules
 (`Read-LambekCategoryTagged`) reads a sentence by the tags of its words and these words only, the same in every language.
 
 - The copulas are the lemmas the treebanks of the language tag with the relation `cop`, those of at least a tenth of
@@ -185,6 +186,15 @@ is (`all`: "tous", "chaque"; `some`: "certains"; `no`: "aucun"), its copulas, th
 - The words that ask which one (`which`): the words the treebanks of the language tag as a determiner that asks
   (`PronType=Int`): "quel", "which", "welche", "welk", "quale", "qual". One written without its accents as a word that
   does not ask is left out: Spanish "qué" is written "que", mostly said "that".
+- The words that say a doubt (`doubt`: "peut-être", "vielleicht"), which make Lambek ask before it acts, and those that
+  leave something out (`except`: "sauf", "ohne"), read as the exceptions of a request. No treebank tags them, so a few
+  English words say them, the only words written, once, in the tool: "maybe", "perhaps", "probably", "possibly";
+  "except", "excluding", "without" ("besides" mostly says "moreover", "apart" also "tell apart"). For each of those
+  English words, every word of the other language at least half as tied to it as the most tied (Dice: twice the pairs
+  they are met in together over the pairs each is met in), read as a word of grammar in most of its pairs or two or
+  three words one after the other ("tal vez", "a lo mejor"), met with it in at least 20 pairs and in at least a tenth
+  of the pairs it is met in: French learns "peut-être", "probablement", "sauf", "sans" ("sauf" is met with "except" in
+  a third of its pairs, also "all but").
 
 | Pairs | Licence | Pairs read |
 | --- | --- | --- |
@@ -199,6 +209,24 @@ The sentences of Tatoeba are by its contributors (see https://tatoeba.org/eng/te
 here, only the words learned from them, with the counts they were learned with and the SHA-256 of the files read, in
 the first line of each file. As in the treebanks, the English side anchors what a word means: "another" and "such" are
 tagged PronType=Ind in English-EWT, so "autre" and "telle" are learned as words of `some`.
+
+## Words of number (`<language>.numbers`)
+
+The words that say a number ("deux" 2, "septante" 70, "hundred" 100), made by `tools/Learn-LambekNumberWords.ps1` from
+the spellout rules of [Unicode CLDR](https://cldr.unicode.org) ([Unicode License](https://www.unicode.org/license.txt)),
+as ICU, the library of Unicode that Windows and .NET carry, writes them (ICU 74.2): every cardinal rule set of the
+language and of each place CLDR writes otherwise ("pt_PT" "dezasseis", "fr_BE" "septante"), for 2 to 20, the tens to
+90, 100 and 1000. For 100 and 1000, the last word written and the one written before another number ("ciento" of
+"ciento uno"). A word its treebanks mostly read as another thing than a number (NUM) is left out: Italian "sei" is
+mostly "you are" (12 of 15). The first line of each file names the rule sets read and the SHA-256 of the treebanks.
+
+## Ending of a word of manner (`<language>.manner`)
+
+The ending that makes a word of manner from a word that describes ("rapide", "rapidement"), made by
+`tools/Learn-LambekMannerSuffix.ps1`: each adverb of the treebanks cut two to six letters from its end, after its third
+letter; when what is before the cut is an adjective of the treebanks, the ending counts. The ending counted most is
+kept when it makes at least a tenth of the adverbs: French "ment" (249 of 555), English "ly", Spanish, Italian and
+Portuguese "mente". German and Dutch adverbs are mostly their adjectives: none.
 
 ## The subject left unsaid (`<language>.subject`)
 

@@ -204,6 +204,105 @@ public static class LambekLogicWords
     // said denied is a word itself, not a sentence: "don" and "t" of "don't" both say not
     public static List<LambekLogicWord> Denials(IList<bool> denied, IList<string[]> words, IList<string[]> grammar, int least, bool aside)
     {
+        return Taken("not", denied, words, grammar, least, aside, 9, 10);
+    }
+
+    // The words of a language that say what a few English words say ("maybe", "perhaps": a doubt; "except", "without":
+    // what is left out), from the same pairs: for each of those English words, the word of the other language most tied
+    // to it (the most Dice, twice the pairs they are met in together over the pairs each is met in), met with it in at
+    // least `least` pairs. A word of the other language is one read as a word of grammar (adverb, adposition,
+    // conjunction, particle, pronoun, determiner) in most of the pairs it is met in, or two words one after the other
+    // ("tal vez", "a part"). So "sauf", met with "except" in only a third of its pairs (also "all but"), is still the
+    // word that says it
+    public static List<LambekLogicWord> Anchored(IList<LambekFormReading[][]> pairs, string kind, ICollection<string> anchors, int least)
+    {
+        List<string> said = anchors.Select(a => a.ToLowerInvariant()).Distinct(StringComparer.Ordinal).ToList();
+        Dictionary<string, int> seen = new Dictionary<string, int>(StringComparer.Ordinal);
+        Dictionary<string, int> small = new Dictionary<string, int>(StringComparer.Ordinal);
+        Dictionary<string, int> anchored = new Dictionary<string, int>(StringComparer.Ordinal);
+        Dictionary<string, int> together = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (LambekFormReading[][] pair in pairs)
+        {
+            HashSet<string> marks = new HashSet<string>(StringComparer.Ordinal);
+            foreach (LambekFormReading word in pair[0])
+            {
+                foreach (string anchor in said)
+                {
+                    if (string.Equals((word.Form ?? "").ToLowerInvariant(), anchor, StringComparison.Ordinal) || string.Equals((word.Lemma ?? "").ToLowerInvariant(), anchor, StringComparison.Ordinal)) marks.Add(anchor);
+                }
+            }
+            foreach (string anchor in marks) { int n; anchored.TryGetValue(anchor, out n); anchored[anchor] = n + 1; }
+            HashSet<string> all = new HashSet<string>(StringComparer.Ordinal);
+            HashSet<string> grammatical = new HashSet<string>(StringComparer.Ordinal);
+            string before = null, earlier = null;
+            foreach (LambekFormReading word in pair[1])
+            {
+                string form = (word.Form ?? "").ToLowerInvariant();
+                if (form.Length == 0 || !form.Any(char.IsLetter)) { before = null; earlier = null; continue; }
+                all.Add(form);
+                if (before != null) all.Add(before + " " + form);
+                if (earlier != null) all.Add(earlier + " " + before + " " + form);
+                earlier = before;
+                before = form;
+                if (word.Upos == "ADV" || word.Upos == "ADP" || word.Upos == "SCONJ" || word.Upos == "CCONJ" || word.Upos == "PART" || word.Upos == "PRON" || word.Upos == "DET") grammatical.Add(form);
+            }
+            foreach (string form in all)
+            {
+                int n; seen.TryGetValue(form, out n); seen[form] = n + 1;
+                foreach (string anchor in marks) { string key = anchor + "\t" + form; together.TryGetValue(key, out n); together[key] = n + 1; }
+            }
+            foreach (string form in grammatical) { int n; small.TryGetValue(form, out n); small[form] = n + 1; }
+        }
+        Dictionary<string, LambekLogicWord> found = new Dictionary<string, LambekLogicWord>(StringComparer.Ordinal);
+        foreach (string anchor in said)
+        {
+            int count;
+            if (!anchored.TryGetValue(anchor, out count)) continue;
+            Dictionary<string, double> ties = new Dictionary<string, double>(StringComparer.Ordinal);
+            Dictionary<string, int> with = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (KeyValuePair<string, int> pair in together)
+            {
+                string[] parts = pair.Key.Split('\t');
+                // (and met with it in at least a tenth of the pairs it is met in: "de", the most tied to "apart" of
+                // "apart from", is met in fifty thousand)
+                if (parts[0] != anchor || pair.Value < least || 10L * pair.Value < seen[parts[1]]) continue;
+                string form = parts[1];
+                int grammatical; small.TryGetValue(form, out grammatical);
+                if (!form.Contains(' ') && 2L * grammatical < seen[form]) continue;
+                ties[form] = 2.0 * pair.Value / (count + seen[form]);
+                with[form] = pair.Value;
+            }
+            if (ties.Count == 0) continue;
+            // (every word at least half as tied to it as the most tied: "maybe" is "tal vez" and "quizas"; a word that
+            // only holds one taken already, or is held in one, is the same word: "peut-etre que" is "peut-etre")
+            double most = ties.Values.Max();
+            foreach (KeyValuePair<string, double> tie in ties.OrderByDescending(t => t.Value).ThenBy(t => t.Key, StringComparer.Ordinal))
+            {
+                if (2 * tie.Value < most || found.ContainsKey(tie.Key)) continue;
+                string[] mine = tie.Key.Split(' ');
+                if (found.Keys.Any(other => { string[] theirs = other.Split(' '); return Holds(mine, theirs) || Holds(theirs, mine); })) continue;
+                found[tie.Key] = new LambekLogicWord { Kind = kind, Word = tie.Key, Together = with[tie.Key], Seen = seen[tie.Key] };
+            }
+        }
+        return found.Values.OrderBy(w => w.Word, StringComparer.Ordinal).ToList();
+    }
+
+    // Whether the words of one hold those of another one after the other ("a lo mejor" holds "lo mejor")
+    static bool Holds(string[] longer, string[] shorter)
+    {
+        for (int i = 0; i + shorter.Length <= longer.Length; i++)
+        {
+            bool all = true;
+            for (int j = 0; j < shorter.Length && all; j++) all = longer[i + j] == shorter[j];
+            if (all) return true;
+        }
+        return false;
+    }
+
+    // The words of a kind, from sentences marked or not and their words (and those of them read as words of grammar; two
+    // words one after the other are read as one, none of grammar), taken from the most met with a mark down
+    static List<LambekLogicWord> Taken(string kind, IList<bool> denied, IList<string[]> words, IList<string[]> grammar, int least, bool aside, int share, int of)
+    {
         Dictionary<string, int> seen = new Dictionary<string, int>(StringComparer.Ordinal);
         Dictionary<string, int> small = new Dictionary<string, int>(StringComparer.Ordinal);
         Dictionary<string, int> together = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -218,7 +317,7 @@ public static class LambekLogicWords
             foreach (string word in grammar[i]) { int n; small.TryGetValue(word, out n); small[word] = n + 1; }
         }
         List<string> candidates = together
-            .Where(p => p.Value >= least && (grammar == null || (small.ContainsKey(p.Key) && 10L * small[p.Key] >= 9L * seen[p.Key])))
+            .Where(p => p.Value >= least && (grammar == null || p.Key.Contains(' ') || (small.ContainsKey(p.Key) && (long) of * small[p.Key] >= (long) share * seen[p.Key])))
             .OrderByDescending(p => p.Value).ThenBy(p => p.Key, StringComparer.Ordinal).Select(p => p.Key).ToList();
         List<LambekLogicWord> found = new List<LambekLogicWord>();
         HashSet<string> taken = new HashSet<string>(StringComparer.Ordinal);
@@ -233,7 +332,7 @@ public static class LambekLogicWords
             }
             if (aloneDenied < least || 3L * aloneDenied < 2L * alone) continue;
             taken.Add(candidate);
-            found.Add(new LambekLogicWord { Kind = "not", Word = candidate, Together = aloneDenied, Seen = alone });
+            found.Add(new LambekLogicWord { Kind = kind, Word = candidate, Together = aloneDenied, Seen = alone });
         }
         return found.OrderBy(w => w.Word, StringComparer.Ordinal).ToList();
     }

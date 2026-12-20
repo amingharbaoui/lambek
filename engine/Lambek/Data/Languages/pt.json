@@ -153,55 +153,6 @@
   "AmbiguityQuestion": "Quer dizer «{0}» ou «{1}»?",
   "AmbiguityQuestion3": "Quer dizer «{0}», «{1}» ou «{2}»?",
   "RephraseQuestion": "Pode dizê-lo de outra forma?",
-  "Exclusions": [
-    "exceto",
-    "excepto",
-    "excluindo",
-    "salvo",
-    "sem"
-  ],
-  "Doubts": [
-    "talvez",
-    "provavelmente",
-    "possivelmente",
-    "eventualmente",
-    "quica"
-  ],
-  "MannerSuffixes": [
-    "mente"
-  ],
-  "Numbers": {
-    "dois": 2,
-    "duas": 2,
-    "tres": 3,
-    "quatro": 4,
-    "cinco": 5,
-    "seis": 6,
-    "sete": 7,
-    "oito": 8,
-    "nove": 9,
-    "dez": 10,
-    "onze": 11,
-    "doze": 12,
-    "treze": 13,
-    "catorze": 14,
-    "quatorze": 14,
-    "quinze": 15,
-    "dezasseis": 16,
-    "dezesseis": 16,
-    "dezassete": 17,
-    "dezessete": 17,
-    "dezoito": 18,
-    "dezanove": 19,
-    "dezenove": 19,
-    "vinte": 20,
-    "trinta": 30,
-    "quarenta": 40,
-    "cinquenta": 50,
-    "sessenta": 60,
-    "cem": 100,
-    "mil": 1000
-  },
   "HowMany": [
     "quantos",
     "quantas"
