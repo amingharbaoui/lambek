@@ -1098,7 +1098,15 @@
       "relocate": "move",
       "transfer": "move",
       "displace": "move",
-      "recover": "restore"
+      "recover": "restore",
+      "older": "old",
+      "oldest": "old",
+      "newer": "new",
+      "newest": "new",
+      "bigger": "larger",
+      "biggest": "largest",
+      "big": "large",
+      "smallest": "smaller"
     },
     "fr": {
       "supprime": "supprimer",
@@ -1173,7 +1181,17 @@
       "cloner": "copier",
       "transferer": "deplacer",
       "bouger": "deplacer",
-      "retablir": "restaurer"
+      "retablir": "restaurer",
+      "vieux": "ancien",
+      "vieille": "ancien",
+      "vieilles": "ancien",
+      "anciennes": "ancien",
+      "ancienne": "ancien",
+      "gros": "grand",
+      "grosse": "grand",
+      "grosses": "grand",
+      "grande": "grand",
+      "grandes": "grand"
     }
   },
   "Gloss": {

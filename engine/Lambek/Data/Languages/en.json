@@ -75,16 +75,6 @@
     "know",
     "see"
   ],
-  "BaseForms": {
-    "older": "old",
-    "oldest": "old",
-    "newer": "new",
-    "newest": "new",
-    "bigger": "larger",
-    "biggest": "largest",
-    "big": "large",
-    "smallest": "smaller"
-  },
   "SentenceQuestion": "What do you want to do?",
   "AmbiguityQuestion": "Did you mean \"{0}\" or \"{1}\"?",
   "AmbiguityQuestion3": "Did you mean \"{0}\", \"{1}\" or \"{2}\"?",
@@ -1775,7 +1765,13 @@
       "WhyRead": "I read it in {0} (data read {1}):",
       "WhyCalculated": "And the calculation: {0}.",
       "WhyNothing": "Why what? I did not answer anything from what you told me just before.",
-      "Unproved": "I don't know: I cannot prove it from what you told me."
+      "Unproved": "I don't know: I cannot prove it from what you told me.",
+      "WhyWeakest": "The least sure part is {0}: right in {1} of the {2} cases I checked.",
+      "WhyWeakestUnchecked": "The least sure part is {0}, which I have never checked yet.",
+      "Untrusted": "I don't know: it would rest on {0}, and that is not sure enough (right in only {1} of the {2} cases I checked).",
+      "TrustRead": "what {0} says",
+      "TrustDictionary": "what the dictionary ({0}) says",
+      "TrustWords": "what the words themselves say"
     }
   },
   "Answer": {

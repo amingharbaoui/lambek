@@ -133,22 +133,6 @@
     "ver",
     "conhecer"
   ],
-  "BaseForms": {
-    "antiga": "antigo",
-    "antigos": "antigo",
-    "antigas": "antigo",
-    "velho": "antigo",
-    "velha": "antigo",
-    "velhos": "antigo",
-    "velhas": "antigo",
-    "grandes": "grande",
-    "enorme": "grande",
-    "enormes": "grande",
-    "pesado": "grande",
-    "pesados": "grande",
-    "pesada": "grande",
-    "pesadas": "grande"
-  },
   "SentenceQuestion": "O que quer fazer?",
   "AmbiguityQuestion": "Quer dizer «{0}» ou «{1}»?",
   "AmbiguityQuestion3": "Quer dizer «{0}», «{1}» ou «{2}»?",

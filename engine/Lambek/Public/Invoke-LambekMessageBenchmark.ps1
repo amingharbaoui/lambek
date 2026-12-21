@@ -57,6 +57,7 @@ function Invoke-LambekMessageBenchmark {
         $turns = @(if ($Case.PSObject.Properties['Turns']) { $Case.Turns } else { [pscustomobject]@{ Text = $Case.Text; Expect = $(if ($Case.PSObject.Properties['Expect']) { $Case.Expect }) } })
         $context = $null
         $index = 0
+        $proven = $null
         foreach ($turn in $turns) {
             $index++
             $parameters = [ordered]@{ text = [string] $turn.Text; chat = "bench-$($Case.Id)"; incognito = $true }
@@ -85,6 +86,14 @@ function Invoke-LambekMessageBenchmark {
                 if (-not $reply) { $reply = (@($result['questions']) + @($result['steps'] | ForEach-Object { if ($_) { $_['questions'] } }) | Where-Object { $_ }) -join "`n" }
                 if ($result['id']) { $context = $result['id'] }
             }
+            # What a new answer of this turn rests on (a "pourquoi ?" says again what the turn before rested on), to
+            # measure how often each source is right (tools/Measure-LambekSourceTrust.ps1)
+            $proof = Get-LambekLastProof
+            $rests = @()
+            if ($proof -and -not [object]::ReferenceEquals($proof, $proven) -and $proof.PSObject.Properties['Sources']) {
+                $rests = @($proof.Sources | ForEach-Object { [pscustomobject]@{ Kind = "$($_.Kind)"; Name = "$($_.Name)" } })
+            }
+            $proven = $proof
 
             [pscustomobject]@{
                 Turn     = $index
@@ -96,6 +105,7 @@ function Invoke-LambekMessageBenchmark {
                 Kind     = Get-LambekReplyKind -Text $reply -Templates $templates
                 Composed = $script:SpeechSaid -gt 0
                 Ms       = $elapsed
+                Rests    = $rests
             }
         }
     }
@@ -142,6 +152,7 @@ function Invoke-LambekMessageBenchmark {
                         Kind     = $turn.Kind
                         Composed = $turn.Composed
                         Ms       = $turn.Ms
+                        Rests    = @($turn.Rests)
                         Outcome  = Get-LambekMessageOutcome -Expect $turn.Expect -Turn $turn
                     })
             }

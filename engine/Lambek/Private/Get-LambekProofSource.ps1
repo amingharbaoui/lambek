@@ -15,8 +15,9 @@ function Get-LambekProofSource {
         [pscustomobject]@{ Kind = 'told'; Name = $(if ($here.Contains($fact)) { 'here' } else { 'before' }); Id = $hash; Day = $day; Text = $text }
     }
     foreach ($line in @($Said | Where-Object { $_ })) { [pscustomobject]@{ Kind = 'told'; Name = 'here'; Id = ''; Day = ''; Text = "$line" } }
-    foreach ($read in @($Read | Where-Object { $_ })) {
-        $get = { param($name) $(if ($read.PSObject.Properties[$name]) { "$($read.$name)" } else { '' }) }
+    # (not named $read: that is $Read, typed as a list, and a thing put in it would become a list of one)
+    foreach ($one in @($Read | Where-Object { $_ })) {
+        $get = { param($name) $(if ($one.PSObject.Properties[$name]) { "$($one.$name)" } else { '' }) }
         [pscustomobject]@{ Kind = 'read'; Name = (& $get 'Source'); Id = (& $get 'Id'); Day = (& $get 'Day'); Text = (& $get 'Line') }
     }
     for ($i = 0; $i -lt @($Assumed).Count; $i++) {

@@ -23,7 +23,7 @@ function Get-LambekLexicon {
         $data['Dialogue'] = (Get-Content -LiteralPath $learnedDialogue -Raw | ConvertFrom-Json -AsHashtable)['Dialogue']
         $data['Dialogue']['Learned'] = $true
     }
-    foreach ($key in 'StopWords', 'BaseForms', 'SentenceQuestion', 'AmbiguityQuestion', 'RephraseQuestion',
+    foreach ($key in 'StopWords', 'SentenceQuestion', 'AmbiguityQuestion', 'RephraseQuestion',
         'NegationQuestion', 'ExclusionQuestion', 'DoubtQuestion', 'UnusedQuestion', 'GuessQuestion', 'GuessOpenQuestion', 'Protected', 'Answer', 'FollowUp') {
         if (-not $data.ContainsKey($key)) {
             throw "Language file '$Language' must contain $key."
@@ -33,15 +33,18 @@ function Get-LambekLexicon {
     # A negation, an exception or a doubt in any language stops or limits an action, whatever the language of the sentence
     $guards = Get-LambekGuardWord
 
+    # The small words that frame a request are still written for each language: not only words of grammar ("le", "of"),
+    # also the words that ask or soften ("peux", "veux", "stp", "please", "vite"). Learned from the closed classes of the
+    # treebanks, from the verbs that govern an infinitive and from the words spread over the intents of MASSIVE, they
+    # were three times as many (345 in French, not 101), took words of command ("chercher", "help", "let") and missed
+    # "veux", "sais", "stp", "faut" (measured 8/11 and 20/12): a known limit, kept so
     $stopWords = [System.Collections.Generic.HashSet[string]]::new()
     foreach ($word in $data.StopWords) {
         [void] $stopWords.Add($word)
     }
 
+    # The base forms are the vocabulary of the packs ("vieux" is "ancien" for the files pack): a language has none
     $baseForms = [System.Collections.Generic.Dictionary[string, string]]::new()
-    foreach ($key in $data.BaseForms.Keys) {
-        $baseForms[$key] = $data.BaseForms[$key]
-    }
 
     # Pack vocabulary
     foreach ($pack in $script:Packs.Values) {

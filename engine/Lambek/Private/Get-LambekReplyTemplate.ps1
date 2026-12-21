@@ -13,7 +13,9 @@ function Get-LambekReplyTemplate {
             # what the router of acts knows Lambek cannot do: a story or advice, an order for elsewhere, a language not read yet
             'Answer.Open', 'Answer.Elsewhere', 'Answer.Foreign',
             # a problem where nothing told fixes what is asked ("il manque une information")
-            'Dialogue.Problems.Missing')
+            'Dialogue.Problems.Missing',
+            # proved, but on a source that was wrong more often than right when it was checked
+            'Dialogue.Say.Untrusted')
         # A question back before going on: safe, but nothing was answered yet
         Asked         = @('Answer.NeedOne', 'Answer.NeedMany', 'GuessQuestion', 'GuessOpenQuestion', 'RephraseQuestion', 'SentenceQuestion',
             'AmbiguityQuestion', 'AmbiguityQuestion3')

@@ -91,3 +91,91 @@ Describe 'Why: what explains a thing told' {
         Ask 'la route est mouillée' | Should -Be "C'est noté. La route est mouillée. Je m'en souviendrai."
     }
 }
+
+Describe 'Why: the weakest link of an answer' {
+
+    BeforeEach {
+        & (Get-Module Lambek) { Clear-LambekTold; $script:Told = $null; $script:Incognito = $false; $script:Now = [datetime] '2026-10-06 10:00' }
+        # (how often each source was right, set here, not read from Data/trust.json, which changes with the benches)
+        & (Get-Module Lambek) {
+            $script:SourceTrust = @{
+                'dictionary|*' = [pscustomobject]@{ Right = 40; Wrong = 0 }
+                'read|Wikidata' = [pscustomobject]@{ Right = 5; Wrong = 0 }
+                'read|*' = [pscustomobject]@{ Right = 5; Wrong = 0 }
+            }
+        }
+    }
+    AfterAll {
+        & (Get-Module Lambek) { Clear-LambekTold; $script:Told = $null; $script:Now = $null; $script:SourceTrust = $null }
+    }
+
+    It 'takes what was told, worked out or supposed as sure: nothing there can be wrong about the world' {
+        $trust = InModuleScope Lambek {
+            Get-LambekProofTrust -Sources @(
+                [pscustomobject]@{ Kind = 'told'; Name = 'here' }
+                [pscustomobject]@{ Kind = 'calculation'; Name = '' }
+                [pscustomobject]@{ Kind = 'assumed'; Name = '' })
+        }
+        $trust.Given | Should -BeTrue
+        $trust.Trust | Should -Be 1.0
+    }
+
+    It 'is as sure as its least sure source, smoothed by Laplace' {
+        $trust = InModuleScope Lambek {
+            Get-LambekProofTrust -Sources @(
+                [pscustomobject]@{ Kind = 'told'; Name = 'here' }
+                [pscustomobject]@{ Kind = 'dictionary'; Name = 'WOLF 1.0b' }
+                [pscustomobject]@{ Kind = 'read'; Name = 'Wikidata' })
+        }
+        $trust.Given | Should -BeFalse
+        $trust.Weakest.Kind | Should -Be 'read'
+        $trust.Trust | Should -Be (6.0 / 7.0)
+    }
+
+    It 'takes a source never checked as one half sure, and it is the weakest of two as sure' {
+        $trust = InModuleScope Lambek {
+            $script:SourceTrust['dictionary|*'] = [pscustomobject]@{ Right = 1; Wrong = 1 }
+            Get-LambekProofTrust -Sources @([pscustomobject]@{ Kind = 'dictionary'; Name = 'WOLF 1.0b' }, [pscustomobject]@{ Kind = 'words'; Name = '' })
+        }
+        $trust.Trust | Should -Be 0.5
+        $trust.Weakest.Kind | Should -Be 'words'
+        $trust.Weakest.Checked | Should -Be 0
+    }
+
+    It 'keeps where a thing was read, by whom and the day, for each thing an answer rests on' {
+        $sources = @(InModuleScope Lambek { Get-LambekProofSource -Read @([pscustomobject]@{ Source = 'Wikidata'; Day = '2026-10-18'; Line = 'La capitale de la France est Paris.'; Id = 'Q142' }) })
+        $sources.Count | Should -Be 1
+        $sources[0].Kind | Should -Be 'read'
+        $sources[0].Name | Should -Be 'Wikidata'
+        $sources[0].Id | Should -Be 'Q142'
+        $sources[0].Day | Should -Be '2026-10-18'
+    }
+
+    It 'says last, when asked why, the least sure thing an answer rests on and how often it was right' {
+        Tell 'Minou est un chat'
+        Ask 'Minou est-il un animal ?' | Should -BeLike 'Oui*'
+        $lines = @((Ask 'pourquoi ?') -split "`n")
+        $lines[-1] | Should -BeLike "Le point le moins sûr, c'est ce que dit le dictionnaire (*) : exact dans 40 cas sur 40 que j'ai vérifiés."
+        $lines | Should -Contain '- Minou est un chat.'
+    }
+
+    It 'says it in English too' {
+        Tell 'Tom is a cat'
+        Ask 'is Tom an animal?' | Should -BeLike 'Yes*'
+        @((Ask 'why?') -split "`n")[-1] | Should -BeLike 'The least sure part is what the dictionary (*) says: right in 40 of the 40 cases I checked.'
+    }
+
+    It 'adds nothing when the answer rests on what was told alone' {
+        Tell 'tous les hommes sont mortels', 'Socrate est un homme'
+        Ask 'Socrate est-il mortel ?' | Out-Null
+        Ask 'pourquoi ?' | Should -Not -BeLike '*moins sûr*'
+    }
+
+    It 'does not say what rests on a source wrong more often than right, and names it instead' {
+        & (Get-Module Lambek) { $script:SourceTrust['dictionary|*'] = [pscustomobject]@{ Right = 1; Wrong = 3 } }
+        Tell 'Minou est un chat'
+        Ask 'Minou est-il un animal ?' | Should -BeLike "Je ne sais pas : cela reposerait sur ce que dit le dictionnaire (*), et ce n'est pas assez sûr (exact dans seulement 1 cas sur 4 que j'ai vérifiés)."
+        # (and nothing is kept for a "pourquoi ?")
+        Ask 'pourquoi ?' | Should -Not -BeLike '*Minou est un chat*'
+    }
+}

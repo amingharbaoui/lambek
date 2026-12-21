@@ -12,6 +12,15 @@ function Get-LambekWhyAnswer {
     $proof = Get-LambekLastProof
     if (-not $proof) { return $say['WhyNothing'] }
     $lines = [System.Collections.Generic.List[string]]::new()
+    # Last, the weakest link of the answer and how often it was right when it was checked, when it rests on more than
+    # what was told: what to doubt first
+    $weakest = {
+        if (-not $proof.PSObject.Properties['Sources']) { return }
+        $trust = Get-LambekProofTrust -Sources @($proof.Sources)
+        if ($trust.Given) { return }
+        $line = Format-LambekWeakestLink -Weakest $trust.Weakest -Say $say -Template 'WhyWeakest'
+        if ($line) { $lines.Add($line) }
+    }
     # Read, not told: where it was read, and the day the data was read
     if ($proof.PSObject.Properties['Read'] -and @($proof.Read).Count -gt 0 -and $say['WhyRead']) {
         foreach ($source in @($proof.Read | Group-Object { "$($_.Source)|$($_.Day)" })) {
@@ -23,6 +32,7 @@ function Get-LambekWhyAnswer {
             $lines.Add(($say['WhyRead'] -f $read.Source, $day))
             foreach ($line in $source.Group) { $lines.Add("- $($line.Line) ($($line.Id))") }
         }
+        & $weakest
         return ($lines -join "`n")
     }
     # (a language that has learned no words for it lists what it rests on alone)
@@ -33,5 +43,6 @@ function Get-LambekWhyAnswer {
     # What no one told, said after it and on its own, with the source named, as the answer said it
     if ($proof.PSObject.Properties['Consulted']) { foreach ($line in @($proof.Consulted)) { if ($line) { $lines.Add($line) } } }
     if ($proof.Calculation) { $lines.Add($say['WhyCalculated'] -f $proof.Calculation) }
+    & $weakest
     return ($lines -join "`n")
 }

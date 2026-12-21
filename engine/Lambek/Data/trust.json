@@ -1,0 +1,151 @@
+{
+  "Description": "How often each source an answer can rest on was right, on the calibration splits of messages.json, reasoning.json, mintaka.json, real.json, counted by tools/Measure-LambekSourceTrust.ps1: each answer with a new proof counts for every source it rests on, right or wrong as the bench says. Lambek takes (right + 1) / (checked + 2) as how sure a source is, and the least sure source of an answer as how sure the answer is.",
+  "Sources": [
+    {
+      "Kind": "dictionary",
+      "Name": "Multilingual Central Repository 3.0, Open English WordNet 2022",
+      "Right": 1,
+      "Wrong": 0,
+      "Benches": [
+        "reasoning.json"
+      ]
+    },
+    {
+      "Kind": "dictionary",
+      "Name": "MultiWordNet, Open English WordNet 2022",
+      "Right": 1,
+      "Wrong": 0,
+      "Benches": [
+        "reasoning.json"
+      ]
+    },
+    {
+      "Kind": "dictionary",
+      "Name": "OdeNet 1.3, Open English WordNet 2022",
+      "Right": 1,
+      "Wrong": 0,
+      "Benches": [
+        "reasoning.json"
+      ]
+    },
+    {
+      "Kind": "dictionary",
+      "Name": "Open Dutch WordNet, Open English WordNet 2022",
+      "Right": 1,
+      "Wrong": 0,
+      "Benches": [
+        "reasoning.json"
+      ]
+    },
+    {
+      "Kind": "dictionary",
+      "Name": "Open English WordNet 2022",
+      "Right": 1,
+      "Wrong": 0,
+      "Benches": [
+        "reasoning.json"
+      ]
+    },
+    {
+      "Kind": "dictionary",
+      "Name": "OpenWN-PT, Open English WordNet 2022",
+      "Right": 1,
+      "Wrong": 0,
+      "Benches": [
+        "reasoning.json"
+      ]
+    },
+    {
+      "Kind": "dictionary",
+      "Name": "Wiktionary, Multilingual Central Repository 3.0",
+      "Right": 9,
+      "Wrong": 0,
+      "Benches": [
+        "reasoning.json"
+      ]
+    },
+    {
+      "Kind": "dictionary",
+      "Name": "Wiktionary, MultiWordNet",
+      "Right": 9,
+      "Wrong": 0,
+      "Benches": [
+        "reasoning.json"
+      ]
+    },
+    {
+      "Kind": "dictionary",
+      "Name": "Wiktionary, OdeNet 1.3",
+      "Right": 7,
+      "Wrong": 0,
+      "Benches": [
+        "reasoning.json"
+      ]
+    },
+    {
+      "Kind": "dictionary",
+      "Name": "Wiktionary, Open Dutch WordNet",
+      "Right": 4,
+      "Wrong": 0,
+      "Benches": [
+        "reasoning.json"
+      ]
+    },
+    {
+      "Kind": "dictionary",
+      "Name": "Wiktionary, Open English WordNet 2022",
+      "Right": 13,
+      "Wrong": 0,
+      "Benches": [
+        "reasoning.json"
+      ]
+    },
+    {
+      "Kind": "dictionary",
+      "Name": "Wiktionary, OpenWN-PT",
+      "Right": 9,
+      "Wrong": 0,
+      "Benches": [
+        "reasoning.json"
+      ]
+    },
+    {
+      "Kind": "dictionary",
+      "Name": "Wiktionary, WOLF 1.0b",
+      "Right": 9,
+      "Wrong": 0,
+      "Benches": [
+        "reasoning.json"
+      ]
+    },
+    {
+      "Kind": "dictionary",
+      "Name": "WOLF 1.0b, Open English WordNet 2022",
+      "Right": 1,
+      "Wrong": 0,
+      "Benches": [
+        "reasoning.json"
+      ]
+    },
+    {
+      "Kind": "read",
+      "Name": "Wikidata",
+      "Right": 88,
+      "Wrong": 0,
+      "Benches": [
+        "messages.json",
+        "mintaka.json",
+        "real.json"
+      ]
+    },
+    {
+      "Kind": "words",
+      "Name": "",
+      "Right": 1,
+      "Wrong": 0,
+      "Benches": [
+        "messages.json"
+      ]
+    }
+  ]
+}

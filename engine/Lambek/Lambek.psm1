@@ -254,6 +254,8 @@ if ($env:LAMBEK_DICTIONARIES) { $script:DictionaryPath = $env:LAMBEK_DICTIONARIE
 
 # The GPS fusion of the scorers (fitted on the benchmark), and the drift of each scorer learned from the user's runs
 $script:Fusion = $null
+# How often each source an answer can rest on was right, measured on the benches (Data/trust.json)
+$script:SourceTrust = $null
 $script:DriftPath = Join-Path $dataFolder 'drift.json'
 # What the current conversation believes the user wants (set by the host for each chat)
 $script:Belief = $null

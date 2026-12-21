@@ -103,18 +103,6 @@
     "connaitre",
     "voir"
   ],
-  "BaseForms": {
-    "vieux": "ancien",
-    "vieille": "ancien",
-    "vieilles": "ancien",
-    "anciennes": "ancien",
-    "ancienne": "ancien",
-    "gros": "grand",
-    "grosse": "grand",
-    "grosses": "grand",
-    "grande": "grand",
-    "grandes": "grand"
-  },
   "SentenceQuestion": "Que voulez-vous faire ?",
   "AmbiguityQuestion": "Voulez-vous dire \"{0}\" ou \"{1}\" ?",
   "AmbiguityQuestion3": "Voulez-vous dire \"{0}\", \"{1}\" ou \"{2}\" ?",
@@ -2208,7 +2196,13 @@
       "WhyRead": "Je l'ai lu dans {0} (données lues {1}) :",
       "WhyCalculated": "Et le calcul : {0}.",
       "WhyNothing": "Pourquoi quoi ? Je n'ai rien répondu à partir de ce que vous m'avez dit juste avant.",
-      "Unproved": "Je ne sais pas : je ne peux pas le prouver avec ce que vous m'avez dit."
+      "Unproved": "Je ne sais pas : je ne peux pas le prouver avec ce que vous m'avez dit.",
+      "WhyWeakest": "Le point le moins sûr, c'est {0} : exact dans {1} cas sur {2} que j'ai vérifiés.",
+      "WhyWeakestUnchecked": "Le point le moins sûr, c'est {0}, que je n'ai encore jamais vérifié.",
+      "Untrusted": "Je ne sais pas : cela reposerait sur {0}, et ce n'est pas assez sûr (exact dans seulement {1} cas sur {2} que j'ai vérifiés).",
+      "TrustRead": "ce que dit {0}",
+      "TrustDictionary": "ce que dit le dictionnaire ({0})",
+      "TrustWords": "ce que disent les mots eux-mêmes"
     }
   },
   "Answer": {

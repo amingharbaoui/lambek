@@ -228,11 +228,15 @@ Describe 'What Lambek knows of the world' {
 
     It 'says where each fact of a question made of several was read when asked why' {
         Ask 'où est né le réalisateur de Titanic ?' | Out-Null
-        Ask 'pourquoi ?' | Should -Be (@(
-                'Je l''ai lu dans Wikidata (données lues le 18 octobre 2026) :'
-                '- C''est James Cameron qui a réalisé Titanic. (Q44578)'
-                '- James Cameron est né à Kapuskasing. (Q42574)'
-            ) -join "`n")
+        $lines = @((Ask 'pourquoi ?') -split "`n")
+        $lines[0..2] | Should -Be @(
+            'Je l''ai lu dans Wikidata (données lues le 18 octobre 2026) :'
+            '- C''est James Cameron qui a réalisé Titanic. (Q44578)'
+            '- James Cameron est né à Kapuskasing. (Q42574)'
+        )
+        # (and last, how often what Wikidata says was right when it was checked: one source, said once)
+        $lines.Count | Should -Be 4
+        $lines[3] | Should -BeLike "Le point le moins sûr, c'est ce que dit Wikidata*"
     }
 
     It 'never takes what is told for a question about the world' {
@@ -316,10 +320,12 @@ Describe 'What Lambek knows of the world' {
 
     It 'says where it read an answer when asked why' {
         Ask 'quelle est la capitale de la France ?' | Out-Null
-        Ask 'pourquoi ?' | Should -Be (@(
-                'Je l''ai lu dans Wikidata (données lues le 18 octobre 2026) :'
-                '- La capitale de la France est Paris. (Q142)'
-            ) -join "`n")
+        $lines = @((Ask 'pourquoi ?') -split "`n")
+        $lines[0..1] | Should -Be @(
+            'Je l''ai lu dans Wikidata (données lues le 18 octobre 2026) :'
+            '- La capitale de la France est Paris. (Q142)'
+        )
+        $lines[2] | Should -BeLike "Le point le moins sûr, c'est ce que dit Wikidata*"
     }
 
     It 'says what the user told first, then what it read' {

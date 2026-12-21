@@ -92,7 +92,7 @@ function New-LambekPlan {
                 # and says what was told about it)
                 if (-not $told -or ($told.Asked.PSObject.Properties['Kind'] -and $told.Asked.Kind -eq 'count')) {
                     $fact = Resolve-LambekFact -Text $Text
-                    if ($fact) { return ConvertTo-LambekReplyPlan -Text $Text -Language $fact.Language -Reply $fact.Reply -Spoken }
+                    if ($fact) { return ConvertTo-LambekReplyPlan -Text $Text -Language $fact.Language -Reply (Confirm-LambekProof -Reply $fact.Reply -Language $fact.Language) -Spoken }
                 }
                 # "Marie a 2 ans de plus que Paul... quel age a Marie ?", "qui est au milieu ?": solved and checked
                 $problem = Resolve-LambekProblem -Text $Text
