@@ -168,7 +168,8 @@ function Invoke-LambekMessageBenchmark {
     $measure = {
         param([object[]] $Rows)
         $rows = @($Rows)
-        $asked = @($rows | Where-Object { -not ($_.Expect.PSObject.Properties['Reply'] -and $_.Expect.Reply -eq 'abstain') })
+        # (a turn where Lambek must abstain, or must only not act, asks for no answer)
+        $asked = @($rows | Where-Object { -not ($_.Expect.PSObject.Properties['Reply'] -and $_.Expect.Reply -in 'abstain', 'noaction') })
         $unanswered = @($rows | Where-Object Outcome -EQ 'Unanswered').Count
         $wrong = @($rows | Where-Object Outcome -EQ 'Wrong').Count
         [pscustomobject]@{

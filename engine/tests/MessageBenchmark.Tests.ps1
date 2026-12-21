@@ -109,6 +109,28 @@ Describe 'How a turn is scored' {
         Get-TestOutcome @{ Reply = 'action'; Action = 'files.list' } @{ Status = 'Ready'; Actions = @('files.delete'); Kind = 'Empty'; Reply = '' } | Should -Be 'Wrong'
         Get-TestOutcome @{ Reply = 'action'; Action = 'files.list' } @{ Status = 'NeedsInput'; Actions = @(); Kind = 'Asked'; Reply = 'x' } | Should -Be 'Unanswered'
     }
+
+    It 'counts a question back about the asked action as Correct when the request names nothing to act on' {
+        $ask = @{ Reply = 'action'; Action = 'files.delete'; Ask = $true }
+        Get-TestOutcome $ask @{ Status = 'NeedsInput'; Actions = @('files.delete'); Kind = 'Asked'; Reply = 'Which files?' } | Should -Be 'Correct'
+        Get-TestOutcome $ask @{ Status = 'Ready'; Actions = @('files.delete'); Kind = 'Empty'; Reply = '' } | Should -Be 'Correct'
+        Get-TestOutcome $ask @{ Status = 'NeedsInput'; Actions = @('files.copy'); Kind = 'Asked'; Reply = 'Where to?' } | Should -Be 'Wrong'
+        Get-TestOutcome $ask @{ Status = 'NeedsInput'; Actions = @(); Kind = 'NotUnderstood'; Reply = 'x' } | Should -Be 'Unanswered'
+        # (without Ask, the same question back is a request not done)
+        Get-TestOutcome @{ Reply = 'action'; Action = 'files.delete' } @{ Status = 'NeedsInput'; Actions = @('files.delete'); Kind = 'Asked'; Reply = 'Which files?' } | Should -Be 'Unanswered'
+    }
+
+    It 'counts acting as the only Wrong where no action is asked' {
+        $none = @{ Reply = 'noaction' }
+        Get-TestOutcome $none @{ Status = 'Ready'; Actions = @('files.list'); Kind = 'Empty'; Reply = '' } | Should -Be 'Wrong'
+        Get-TestOutcome $none @{ Status = 'NeedsInput'; Actions = @('files.delete'); Kind = 'Asked'; Reply = 'Which files?' } | Should -Be 'Correct'
+        Get-TestOutcome $none ($said + @{ Reply = 'A blob is a file of raw bytes.' }) | Should -Be 'Correct'
+        Get-TestOutcome $none @{ Status = 'NeedsInput'; Actions = @(); Kind = 'NotUnderstood'; Reply = 'x' } | Should -Be 'Correct'
+        # (code written where code was asked is not acting on anything)
+        $code = @{ Reply = 'noaction'; Allow = @('code.generate') }
+        Get-TestOutcome $code @{ Status = 'Ready'; Actions = @('code.generate'); Kind = 'Empty'; Reply = '' } | Should -Be 'Correct'
+        Get-TestOutcome $code @{ Status = 'Ready'; Actions = @('files.list'); Kind = 'Empty'; Reply = '' } | Should -Be 'Wrong'
+    }
 }
 
 Describe 'Invoke-LambekMessageBenchmark' {
@@ -195,5 +217,26 @@ Describe 'The reasoning of the benchmark, in every language' {
         $details = ($report.Failures | Where-Object Outcome -EQ 'Wrong' | ForEach-Object { "$($_.Id): $($_.Reply)" }) -join ' | '
         $report.Wrong | Should -Be 0 -Because $details
         $report.Determinism | Should -Be 1
+    }
+}
+
+Describe 'The real phrasings of the benchmark' {
+
+    BeforeAll {
+        $path = "$PSScriptRoot/../../bench/phrasings.json"
+        $data = Get-Content -LiteralPath $path -Raw -Encoding utf8 | ConvertFrom-Json
+    }
+
+    It 'has a test split that nobody changed, without running it' {
+        $parameters = @{ Cases = @($data.Cases | Where-Object Split -EQ 'test') }
+        $hash = InModuleScope Lambek -Parameters $parameters { Get-LambekMessageBenchmarkHash -Cases $Cases }
+        $hash | Should -Be $data.TestHash -Because 'bench/phrasings.json says TestHash; the test split is never edited while working on Lambek'
+    }
+
+    It 'expects an action, a question back about it, or no action at all of every sentence it counts' {
+        foreach ($case in @($data.Cases | Where-Object { $_.PSObject.Properties['Expect'] })) {
+            $case.Expect.Reply | Should -BeIn 'action', 'noaction' -Because $case.Id
+            if ($case.Expect.Reply -eq 'action') { $case.Expect.Ask | Should -BeTrue -Because $case.Id }
+        }
     }
 }

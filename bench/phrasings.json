@@ -1,0 +1,5200 @@
+{
+  "Version": "1.0",
+  "Description": "Real sentences, none written for Lambek, that say an order on files or the system the way people say it (tools/Get-LambekPhrasings.ps1, sources and seed in tools/phrasings.json). Part tldr: the examples of tldr-pages (CC BY 4.0) for the Windows commands that do an action of Lambek, in each language they were translated into; an example names no file, so the action, or a question back about it, is right (Expect.Ask), and another action is wrong. Part oasst: first messages written to an assistant (OASST2, Apache 2.0) with a verb and an object of an order of Lambek in them; nearly all ask for code, an explanation or an opinion, so acting on them is wrong whatever is said (Reply noaction); what each expects was read by hand before Lambek was run on them. All translations of one tldr example are in the same split. The test split is frozen (TestHash): only the calibration split is looked at.",
+  "Now": "2026-12-21T12:00:00",
+  "TestHash": "3381d962770a6f8b25ee8d3e394c608a7fd695a2b838d7b71ffe0013f7b0b2e4",
+  "Cases": [
+    {
+      "Id": "P0001",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.copy"
+      ],
+      "Text": "Copy a file to another location",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.copy",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/copy.md",
+        "Key": "copy {{}} {{}}#1",
+        "Command": "copy {{path\\to\\source_file}} {{path\\to\\target_file}}"
+      }
+    },
+    {
+      "Id": "P0002",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.copy"
+      ],
+      "Text": "Copy a file into another directory, keeping the filename",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.copy",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/copy.md",
+        "Key": "copy {{}} {{}}#2",
+        "Command": "copy {{path\\to\\source_file}} {{path\\to\\target_directory}}"
+      }
+    },
+    {
+      "Id": "P0003",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.copy"
+      ],
+      "Text": "Copy multiple files to a directory",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.copy",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/copy.md",
+        "Key": "copy {{}} {{}}#3",
+        "Command": "copy {{path\\to\\file1 path\\to\\file2 ...}} {{path\\to\\target_directory}}"
+      }
+    },
+    {
+      "Id": "P0004",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.copy"
+      ],
+      "Text": "Copy all files from one directory to another directory",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.copy",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/copy.md",
+        "Key": "copy {{}} {{}}#4",
+        "Command": "copy {{path\\to\\source_directory\\*}} {{path\\to\\target_directory}}"
+      }
+    },
+    {
+      "Id": "P0005",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.copy"
+      ],
+      "Text": "Copy files with a specific extension",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.copy",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/copy.md",
+        "Key": "copy {{}} {{}}#5",
+        "Command": "copy {{path\\to\\source_directory\\*.ext}} {{path\\to\\target_directory}}"
+      }
+    },
+    {
+      "Id": "P0006",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.copy"
+      ],
+      "Text": "Copy a file and prompt before overwriting",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.copy",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/copy.md",
+        "Key": "copy /-y {{}} {{}}#1",
+        "Command": "copy /-y {{path\\to\\source_file}} {{path\\to\\target_file}}"
+      }
+    },
+    {
+      "Id": "P0007",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Delete one or more files or patterns",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/del.md",
+        "Key": "del {{}}#1",
+        "Command": "del {{file_pattern1 file_pattern2 ...}}"
+      }
+    },
+    {
+      "Id": "P0008",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Prompt for confirmation before deleting each file",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/del.md",
+        "Key": "del {{}} /p#1",
+        "Command": "del {{file_pattern}} /p"
+      }
+    },
+    {
+      "Id": "P0009",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Force the deletion of read-only files",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/del.md",
+        "Key": "del {{}} /f#1",
+        "Command": "del {{file_pattern}} /f"
+      }
+    },
+    {
+      "Id": "P0010",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Recursively delete file(s) from all subdirectories",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/del.md",
+        "Key": "del {{}} /s#1",
+        "Command": "del {{file_pattern}} /s"
+      }
+    },
+    {
+      "Id": "P0011",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Do not prompt when deleting files based on a global wildcard",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/del.md",
+        "Key": "del {{}} /q#1",
+        "Command": "del {{file_pattern}} /q"
+      }
+    },
+    {
+      "Id": "P0012",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Delete files based on specified attributes",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/del.md",
+        "Key": "del {{}} /a {{}}#1",
+        "Command": "del {{file_pattern}} /a {{attribute}}"
+      }
+    },
+    {
+      "Id": "P0013",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Display help and list available attributes",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/del.md",
+        "Key": "del /?#1",
+        "Command": "del /?"
+      }
+    },
+    {
+      "Id": "P0014",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.list"
+      ],
+      "Text": "List all non-hidden items in the current directory",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.list",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/get-childitem.md",
+        "Key": "Get-ChildItem#1",
+        "Command": "Get-ChildItem"
+      }
+    },
+    {
+      "Id": "P0015",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.list"
+      ],
+      "Text": "List only directories in the current directory",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.list",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/get-childitem.md",
+        "Key": "Get-ChildItem -Directory#1",
+        "Command": "Get-ChildItem -Directory"
+      }
+    },
+    {
+      "Id": "P0016",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.list"
+      ],
+      "Text": "List only files in the current directory",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.list",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/get-childitem.md",
+        "Key": "Get-ChildItem -File#1",
+        "Command": "Get-ChildItem -File"
+      }
+    },
+    {
+      "Id": "P0017",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.list"
+      ],
+      "Text": "List items in the current directory, including hidden items",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.list",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/get-childitem.md",
+        "Key": "Get-ChildItem -Hidden#1",
+        "Command": "Get-ChildItem -Hidden"
+      }
+    },
+    {
+      "Id": "P0018",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.list"
+      ],
+      "Text": "List items in a directory other than the current one",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.list",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/get-childitem.md",
+        "Key": "Get-ChildItem -Path {{}}#1",
+        "Command": "Get-ChildItem -Path {{path\\to\\directory}}"
+      }
+    },
+    {
+      "Id": "P0019",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Rename a file or directory when the target is not an existing directory",
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/move-item.md",
+        "Key": "Move-Item {{}} {{}}#1",
+        "Command": "Move-Item {{path\\to\\source}} {{path\\to\\target}}"
+      }
+    },
+    {
+      "Id": "P0020",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Move a file or directory into an existing directory",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.move",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/move-item.md",
+        "Key": "Move-Item {{}} {{}}#2",
+        "Command": "Move-Item {{path\\to\\source}} {{path\\to\\existing_directory}}"
+      }
+    },
+    {
+      "Id": "P0021",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Rename or move file(s) with specific name (do not treat special characters inside strings)",
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/move-item.md",
+        "Key": "Move-Item -LiteralPath \"{{}}\" {{}}#1",
+        "Command": "Move-Item -LiteralPath \"{{path\\to\\source}}\" {{path\\to\\file_or_directory}}"
+      }
+    },
+    {
+      "Id": "P0022",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Move multiple files into an existing directory, keeping the filenames unchanged",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.move",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/move-item.md",
+        "Key": "Move-Item {{}} {{}}#3",
+        "Command": "Move-Item {{path\\to\\source1 , path\\to\\source2 ...}} {{path\\to\\existing_directory}}"
+      }
+    },
+    {
+      "Id": "P0023",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Move or rename registry key(s)",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/move-item.md",
+        "Key": "Move-Item {{}} {{}}#4",
+        "Command": "Move-Item {{path\\to\\source_key1 , path\\to\\source_key2 ...}} {{path\\to\\new_or_existing_key}}"
+      }
+    },
+    {
+      "Id": "P0024",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Do not prompt for confirmation before overwriting existing files or registry keys",
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/move-item.md",
+        "Key": "mv -Force {{}} {{}}#1",
+        "Command": "mv -Force {{path\\to\\source}} {{path\\to\\target}}"
+      }
+    },
+    {
+      "Id": "P0025",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Prompt for confirmation before overwriting existing files, regardless of file permissions",
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/move-item.md",
+        "Key": "mv -Confirm {{}} {{}}#1",
+        "Command": "mv -Confirm {{path\\to\\source}} {{path\\to\\target}}"
+      }
+    },
+    {
+      "Id": "P0026",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Simulate moving files, showing the files and directories which could be moved without executing them",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.move",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/move-item.md",
+        "Key": "mv -WhatIf {{}} {{}}#1",
+        "Command": "mv -WhatIf {{path\\to\\source}} {{path\\to\\target}}"
+      }
+    },
+    {
+      "Id": "P0027",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Rename a file or directory when the target is not an existing directory",
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/move.md",
+        "Key": "move {{}} {{}}#1",
+        "Command": "move {{path\\to\\source}} {{path\\to\\target}}"
+      }
+    },
+    {
+      "Id": "P0028",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Move a file or directory into an existing directory",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.move",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/move.md",
+        "Key": "move {{}} {{}}#2",
+        "Command": "move {{path\\to\\source}} {{path\\to\\existing_directory}}"
+      }
+    },
+    {
+      "Id": "P0029",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Move a file or directory across drives",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.move",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/move.md",
+        "Key": "move {{}} {{}}#3",
+        "Command": "move {{C:\\path\\to\\source}} {{D:\\path\\to\\target}}"
+      }
+    },
+    {
+      "Id": "P0030",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Do not prompt for confirmation before overwriting existing files",
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/move.md",
+        "Key": "move /Y {{}} {{}}#1",
+        "Command": "move /Y {{path\\to\\source}} {{path\\to\\existing_directory}}"
+      }
+    },
+    {
+      "Id": "P0031",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Prompt for confirmation before overwriting existing files, regardless of file permissions",
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/move.md",
+        "Key": "move /-Y {{}} {{}}#1",
+        "Command": "move /-Y {{path\\to\\source}} {{path\\to\\existing_directory}}"
+      }
+    },
+    {
+      "Id": "P0032",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.create"
+      ],
+      "Text": "Create a new blank file (equivalent to touch)",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.create",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/new-item.md",
+        "Key": "New-Item {{}}#1",
+        "Command": "New-Item {{path\\to\\file}}"
+      }
+    },
+    {
+      "Id": "P0033",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.create"
+      ],
+      "Text": "Create a new directory",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.create",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/new-item.md",
+        "Key": "New-Item -ItemType Directory {{}}#1",
+        "Command": "New-Item -ItemType Directory {{path\\to\\directory}}"
+      }
+    },
+    {
+      "Id": "P0034",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.create"
+      ],
+      "Text": "Write a new text file with specified content",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.create",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/new-item.md",
+        "Key": "New-Item {{}} -Value {{}}#1",
+        "Command": "New-Item {{path\\to\\file}} -Value {{content}}"
+      }
+    },
+    {
+      "Id": "P0035",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.create"
+      ],
+      "Text": "Write the same text file in multiple locations",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.create",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/new-item.md",
+        "Key": "New-Item {{}} -Value {{}}#2",
+        "Command": "New-Item {{path\\to\\file1 , path\\to\\file2 , ...}} -Value {{content}}"
+      }
+    },
+    {
+      "Id": "P0036",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.create"
+      ],
+      "Text": "Create a symbolic link\\hard link\\junction to a file or directory",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/new-item.md",
+        "Key": "New-Item -ItemType {{}} -Path {{}} -Target {{}}#1",
+        "Command": "New-Item -ItemType {{SymbolicLink|HardLink|Junction}} -Path {{path\\to\\link_file}} -Target {{path\\to\\source_file_or_directory}}"
+      }
+    },
+    {
+      "Id": "P0037",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.create"
+      ],
+      "Text": "Create a new blank registry entry (in REG_SZ, use New-ItemProperty or Set-ItemProperty to fine-tune the value type)",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/new-item.md",
+        "Key": "New-Item {{}}#2",
+        "Command": "New-Item {{path\\to\\registry_key}}"
+      }
+    },
+    {
+      "Id": "P0038",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.create"
+      ],
+      "Text": "Create a new blank registry entry with specified value",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/new-item.md",
+        "Key": "New-Item {{}} -Value {{}}#3",
+        "Command": "New-Item {{path\\to\\registry_key}} -Value {{value}}"
+      }
+    },
+    {
+      "Id": "P0039",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Remove specific files or registry keys (without subkeys)",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/remove-item.md",
+        "Key": "Remove-Item {{}}#1",
+        "Command": "Remove-Item {{path\\to\\file_or_key1 , path\\to\\file_or_key2 ...}}"
+      }
+    },
+    {
+      "Id": "P0040",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Remove hidden or read-only files",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/remove-item.md",
+        "Key": "Remove-Item -Force {{}}#1",
+        "Command": "Remove-Item -Force {{path\\to\\file1 , path\\to\\file2 ...}}"
+      }
+    },
+    {
+      "Id": "P0041",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Remove specific files or registry keys interactively prompting before each removal",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/remove-item.md",
+        "Key": "Remove-Item -Confirm {{}}#1",
+        "Command": "Remove-Item -Confirm {{path\\to\\file_or_key1 , path\\to\\file_or_key2 ...}}"
+      }
+    },
+    {
+      "Id": "P0042",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Remove specific files and directories recursively (Windows 10 version 1909 or later)",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/remove-item.md",
+        "Key": "Remove-Item -Recurse {{}}#1",
+        "Command": "Remove-Item -Recurse {{path\\to\\file_or_directory1 , path\\to\\file_or_directory2 ...}}"
+      }
+    },
+    {
+      "Id": "P0043",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Remove specific Windows registry keys and all its subkeys",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/remove-item.md",
+        "Key": "Remove-Item -Recurse {{}}#2",
+        "Command": "Remove-Item -Recurse {{path\\to\\key1 , path\\to\\key2 ...}}"
+      }
+    },
+    {
+      "Id": "P0044",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Simulate the deletion process",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/remove-item.md",
+        "Key": "Remove-Item -WhatIf {{}}#1",
+        "Command": "Remove-Item -WhatIf {{path\\to\\file1 , path\\to\\file2 ...}}"
+      }
+    },
+    {
+      "Id": "P0045",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.rename"
+      ],
+      "Text": "Rename a file",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.rename",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/rename-item.md",
+        "Key": "Rename-Item -Path \"{{}}\" -NewName \"{{}}\"#1",
+        "Command": "Rename-Item -Path \"{{path\\to\\file}}\" -NewName \"{{new_file_name}}\""
+      }
+    },
+    {
+      "Id": "P0046",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.rename"
+      ],
+      "Text": "Rename a directory",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.rename",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/rename-item.md",
+        "Key": "Rename-Item -Path \"{{}}\" -NewName \"{{}}\"#2",
+        "Command": "Rename-Item -Path \"{{path\\to\\directory}}\" -NewName \"{{new_directory_name}}\""
+      }
+    },
+    {
+      "Id": "P0047",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.rename"
+      ],
+      "Text": "Rename and move a file",
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/rename-item.md",
+        "Key": "Rename-Item -Path \"{{}}\" -NewName \"{{}}\"#3",
+        "Command": "Rename-Item -Path \"{{path\\to\\file}}\" -NewName \"{{path\\to\\new_file_name}}\""
+      }
+    },
+    {
+      "Id": "P0048",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.rename"
+      ],
+      "Text": "Rename a file by force",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.rename",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/rename-item.md",
+        "Key": "Rename-Item -Path \"{{}}\" -NewName \"{{}}\" -Force#1",
+        "Command": "Rename-Item -Path \"{{path\\to\\file}}\" -NewName \"{{new_file_name}}\" -Force"
+      }
+    },
+    {
+      "Id": "P0049",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.rename"
+      ],
+      "Text": "Prompt confirmation before renaming a file",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.rename",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/rename-item.md",
+        "Key": "Rename-Item -Path \"{{}}\" -NewName \"{{}}\" {{}}#1",
+        "Command": "Rename-Item -Path \"{{path\\to\\file}}\" -NewName \"{{new_file_name}}\" {{[-Confirm|-cf]}}"
+      }
+    },
+    {
+      "Id": "P0050",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Remove an empty directory",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/rmdir.md",
+        "Key": "rmdir {{}}#1",
+        "Command": "rmdir {{path\\to\\directory}}"
+      }
+    },
+    {
+      "Id": "P0051",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Remove a directory and its contents recursively",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/rmdir.md",
+        "Key": "rmdir {{}} /s#1",
+        "Command": "rmdir {{path\\to\\directory}} /s"
+      }
+    },
+    {
+      "Id": "P0052",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Remove a directory and its contents recursively without prompting",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/rmdir.md",
+        "Key": "rmdir {{}} /s /q#1",
+        "Command": "rmdir {{path\\to\\directory}} /s /q"
+      }
+    },
+    {
+      "Id": "P0053",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "system.service-start"
+      ],
+      "Text": "Start a service by using its name",
+      "Expect": {
+        "Reply": "action",
+        "Action": "system.service-start",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/start-service.md",
+        "Key": "Start-Service -Name {{}}#1",
+        "Command": "Start-Service -Name {{service_name}}"
+      }
+    },
+    {
+      "Id": "P0054",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "system.service-start"
+      ],
+      "Text": "Simulate starting a service, displaying what would happen",
+      "Expect": {
+        "Reply": "action",
+        "Action": "system.service-start",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/start-service.md",
+        "Key": "Start-Service -DisplayName *{{}}* -WhatIf#1",
+        "Command": "Start-Service -DisplayName *{{name}}* -WhatIf"
+      }
+    },
+    {
+      "Id": "P0055",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "system.service-start"
+      ],
+      "Text": "Start a disabled service",
+      "Expect": {
+        "Reply": "action",
+        "Action": "system.service-start",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/start-service.md",
+        "Key": "Set-Service {{}} -StartupType {{}}; Start-Service {{}}#1",
+        "Command": "Set-Service {{service_name}} -StartupType {{manual}}; Start-Service {{service_name}}"
+      }
+    },
+    {
+      "Id": "P0056",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "system.service-stop"
+      ],
+      "Text": "Stop a service on the local computer",
+      "Expect": {
+        "Reply": "action",
+        "Action": "system.service-stop",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/stop-service.md",
+        "Key": "Stop-Service -Name {{}}#1",
+        "Command": "Stop-Service -Name {{service_name}}"
+      }
+    },
+    {
+      "Id": "P0057",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "system.service-stop"
+      ],
+      "Text": "Stop a service by using the display name",
+      "Expect": {
+        "Reply": "action",
+        "Action": "system.service-stop",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/stop-service.md",
+        "Key": "Stop-Service -DisplayName \"{{}}\"#1",
+        "Command": "Stop-Service -DisplayName \"{{name}}\""
+      }
+    },
+    {
+      "Id": "P0058",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "tldr",
+        "system.service-stop"
+      ],
+      "Text": "Stop a service that has dependent services",
+      "Expect": {
+        "Reply": "action",
+        "Action": "system.service-stop",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages/windows/stop-service.md",
+        "Key": "Stop-Service -Name {{}} -Force -Confirm#1",
+        "Command": "Stop-Service -Name {{service_name}} -Force -Confirm"
+      }
+    },
+    {
+      "Id": "P0059",
+      "Split": "calibration",
+      "Language": "fr",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Supprime des fichiers ou des clés de registre spécifiques (sans sous-clés)",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.fr/windows/remove-item.md",
+        "Key": "Remove-Item {{}}#1",
+        "Command": "Remove-Item {{chemin\\vers\\fichier_ou_clé1 , chemin\\vers\\fichier_ou_clé2 ...}}"
+      }
+    },
+    {
+      "Id": "P0060",
+      "Split": "test",
+      "Language": "fr",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Supprime des fichiers cachés ou en lecture seule",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.fr/windows/remove-item.md",
+        "Key": "Remove-Item -Force {{}}#1",
+        "Command": "Remove-Item -Force {{chemin\\vers\\fichier1 , chemin\\vers\\fichier2 ...}}"
+      }
+    },
+    {
+      "Id": "P0061",
+      "Split": "calibration",
+      "Language": "fr",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Supprime des fichiers ou des clés de registre spécifiques en demandant une confirmation interactive avant chaque suppression",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.fr/windows/remove-item.md",
+        "Key": "Remove-Item -Confirm {{}}#1",
+        "Command": "Remove-Item -Confirm {{chemin\\vers\\fichier_ou_clé1 , chemin\\vers\\fichier_ou_clé2 ...}}"
+      }
+    },
+    {
+      "Id": "P0062",
+      "Split": "calibration",
+      "Language": "fr",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Supprime des fichiers et répertoires spécifiques de manière récursive (Windows 10 version 1909 ou ultérieure)",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.fr/windows/remove-item.md",
+        "Key": "Remove-Item -Recurse {{}}#1",
+        "Command": "Remove-Item -Recurse {{chemin\\vers\\fichier_ou_répertoire1 , chemin\\vers\\fichier_ou_répertoire2 ...}}"
+      }
+    },
+    {
+      "Id": "P0063",
+      "Split": "calibration",
+      "Language": "fr",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Supprime des clés de registre Windows spécifiques et toutes leurs sous-clés",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.fr/windows/remove-item.md",
+        "Key": "Remove-Item -Recurse {{}}#2",
+        "Command": "Remove-Item -Recurse {{chemin\\vers\\clé1 , chemin\\vers\\clé2 ...}}"
+      }
+    },
+    {
+      "Id": "P0064",
+      "Split": "test",
+      "Language": "fr",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Effectue un test du processus de suppression",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.fr/windows/remove-item.md",
+        "Key": "Remove-Item -WhatIf {{}}#1",
+        "Command": "Remove-Item -WhatIf {{chemin\\vers\\fichier1 , chemin\\vers\\fichier2 ...}}"
+      }
+    },
+    {
+      "Id": "P0065",
+      "Split": "calibration",
+      "Language": "de",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Lösche eine oder mehrere durch Leerzeichen getrennte Dateien oder Dateimuster",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.de/windows/del.md",
+        "Key": "del {{}}#1",
+        "Command": "del {{dateimuster}}"
+      }
+    },
+    {
+      "Id": "P0066",
+      "Split": "test",
+      "Language": "de",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Fordere vor dem Löschen jeder Datei zur Bestätigung auf",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.de/windows/del.md",
+        "Key": "del {{}} /p#1",
+        "Command": "del {{dateimuster}} /p"
+      }
+    },
+    {
+      "Id": "P0067",
+      "Split": "calibration",
+      "Language": "de",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Erzwinge das Löschen von schreibgeschützten Dateien",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.de/windows/del.md",
+        "Key": "del {{}} /f#1",
+        "Command": "del {{dateimuster}} /f"
+      }
+    },
+    {
+      "Id": "P0068",
+      "Split": "calibration",
+      "Language": "de",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Lösche alle Dateien die dem Muster entsprechen rekursiv in allen Unterordnern",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.de/windows/del.md",
+        "Key": "del {{}} /s#1",
+        "Command": "del {{dateimuster}} /s"
+      }
+    },
+    {
+      "Id": "P0069",
+      "Split": "calibration",
+      "Language": "de",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Zeige keine Eingabeaufforderung wenn Dateien basierend auf einem globalen Platzhalter gelöscht werden sollen",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.de/windows/del.md",
+        "Key": "del {{}} /q#1",
+        "Command": "del {{dateimuster}} /q"
+      }
+    },
+    {
+      "Id": "P0070",
+      "Split": "calibration",
+      "Language": "de",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Zeige Hilfe an und liste verfügbare Attribute auf",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.de/windows/del.md",
+        "Key": "del /?#1",
+        "Command": "del /?"
+      }
+    },
+    {
+      "Id": "P0071",
+      "Split": "calibration",
+      "Language": "de",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Lösche Dateien mit den gegebenen Attributen",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.de/windows/del.md",
+        "Key": "del {{}} /a {{}}#1",
+        "Command": "del {{dateimuster}} /a {{attribut}}"
+      }
+    },
+    {
+      "Id": "P0072",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Elimina uno o más archivos o patrones separados por espacios",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/del.md",
+        "Key": "del {{}}#1",
+        "Command": "del {{patrón_del_archivo}}"
+      }
+    },
+    {
+      "Id": "P0073",
+      "Split": "test",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Solicita confirmación antes de borrar cada archivo",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/del.md",
+        "Key": "del {{}} /p#1",
+        "Command": "del {{patrón_del_archivo}} /p"
+      }
+    },
+    {
+      "Id": "P0074",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Fuerza la eliminación de archivos de sólo lectura",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/del.md",
+        "Key": "del {{}} /f#1",
+        "Command": "del {{patrón_del_archivo}} /f"
+      }
+    },
+    {
+      "Id": "P0075",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Elimina recursivamente archivos de todos los subdirectorios",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/del.md",
+        "Key": "del {{}} /s#1",
+        "Command": "del {{patrón_del_archivo}} /s"
+      }
+    },
+    {
+      "Id": "P0076",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Elimina archivos que coincidan con un comodín sin confirmación",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/del.md",
+        "Key": "del {{}} /q#1",
+        "Command": "del {{patrón_del_archivo}} /q"
+      }
+    },
+    {
+      "Id": "P0077",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Elimina archivos en función de los atributos especificados",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/del.md",
+        "Key": "del {{}} /a {{}}#1",
+        "Command": "del {{patrón_del_archivo}} /a {{atributo}}"
+      }
+    },
+    {
+      "Id": "P0078",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Muestra la ayuda y la lista de atributos disponibles",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/del.md",
+        "Key": "del /?#1",
+        "Command": "del /?"
+      }
+    },
+    {
+      "Id": "P0079",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.list"
+      ],
+      "Text": "Lista todos los elementos no ocultos en el directorio actual",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.list",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/get-childitem.md",
+        "Key": "Get-ChildItem#1",
+        "Command": "Get-ChildItem"
+      }
+    },
+    {
+      "Id": "P0080",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.list"
+      ],
+      "Text": "Lista solo directorios en el directorio actual",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.list",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/get-childitem.md",
+        "Key": "Get-ChildItem -Directory#1",
+        "Command": "Get-ChildItem -Directory"
+      }
+    },
+    {
+      "Id": "P0081",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.list"
+      ],
+      "Text": "Lista solo archivos en el directorio actual",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.list",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/get-childitem.md",
+        "Key": "Get-ChildItem -File#1",
+        "Command": "Get-ChildItem -File"
+      }
+    },
+    {
+      "Id": "P0082",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.list"
+      ],
+      "Text": "Lista elementos en el directorio actual, incluyendo elementos ocultos",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.list",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/get-childitem.md",
+        "Key": "Get-ChildItem -Hidden#1",
+        "Command": "Get-ChildItem -Hidden"
+      }
+    },
+    {
+      "Id": "P0083",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.list"
+      ],
+      "Text": "Lista elementos en un directorio diferente al actual",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.list",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/get-childitem.md",
+        "Key": "Get-ChildItem -Path {{}}#1",
+        "Command": "Get-ChildItem -Path {{ruta\\al\\directorio}}"
+      }
+    },
+    {
+      "Id": "P0084",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Renombra un archivo o directorio cuando el destino no es un directorio existente",
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/move-item.md",
+        "Key": "Move-Item {{}} {{}}#1",
+        "Command": "Move-Item {{ruta\\al\\origen}} {{ruta\\al\\destino}}"
+      }
+    },
+    {
+      "Id": "P0085",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Mueve un archivo o directorio a un directorio existente",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.move",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/move-item.md",
+        "Key": "Move-Item {{}} {{}}#2",
+        "Command": "Move-Item {{ruta\\al\\origen}} {{ruta\\al\\directorio_existente}}"
+      }
+    },
+    {
+      "Id": "P0086",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Renombra o mueve archivo(s) con un nombre específico (no trata caracteres especiales dentro de cadenas)",
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/move-item.md",
+        "Key": "Move-Item -LiteralPath \"{{}}\" {{}}#1",
+        "Command": "Move-Item -LiteralPath \"{{ruta\\al\\origen}}\" {{ruta\\al\\archivo_o_directorio}}"
+      }
+    },
+    {
+      "Id": "P0087",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Mueve múltiples archivos a un directorio existente, manteniendo los nombres de archivo sin cambios",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.move",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/move-item.md",
+        "Key": "Move-Item {{}} {{}}#3",
+        "Command": "Move-Item {{ruta\\al\\origen1 , ruta\\al\\origen2 ...}} {{ruta\\al\\directorio_existente}}"
+      }
+    },
+    {
+      "Id": "P0088",
+      "Split": "test",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Mueve o renombra clave(s) del registro",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/move-item.md",
+        "Key": "Move-Item {{}} {{}}#4",
+        "Command": "Move-Item {{ruta\\a\\la\\clave_origen1 , ruta\\a\\la\\clave_origen2 ...}} {{ruta\\a\\la\\clave_nueva_o_existente}}"
+      }
+    },
+    {
+      "Id": "P0089",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "No solicita confirmación antes de sobrescribir archivos o claves del registro existentes",
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/move-item.md",
+        "Key": "mv -Force {{}} {{}}#1",
+        "Command": "mv -Force {{ruta\\al\\origen}} {{ruta\\al\\destino}}"
+      }
+    },
+    {
+      "Id": "P0090",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Solicita confirmación antes de sobrescribir archivos existentes, independientemente de los permisos de archivo",
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/move-item.md",
+        "Key": "mv -Confirm {{}} {{}}#1",
+        "Command": "mv -Confirm {{ruta\\al\\origen}} {{ruta\\al\\destino}}"
+      }
+    },
+    {
+      "Id": "P0091",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Mueve archivos en modo de simulación, mostrando archivos y directorios que podrían ser movidos sin ejecutarlos",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.move",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/move-item.md",
+        "Key": "mv -WhatIf {{}} {{}}#1",
+        "Command": "mv -WhatIf {{ruta\\al\\origen}} {{ruta\\al\\destino}}"
+      }
+    },
+    {
+      "Id": "P0092",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Renombra un archivo o directorio cuando el destino no es un directorio existente",
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/move.md",
+        "Key": "move {{}} {{}}#1",
+        "Command": "move {{ruta\\al\\origen}} {{ruta\\al\\destino}}"
+      }
+    },
+    {
+      "Id": "P0093",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Mueve un archivo o directorio a un directorio existente",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.move",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/move.md",
+        "Key": "move {{}} {{}}#2",
+        "Command": "move {{ruta\\al\\origen}} {{ruta\\al\\directorio_existente}}"
+      }
+    },
+    {
+      "Id": "P0094",
+      "Split": "test",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Mueve un archivo o directorio entre unidades",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.move",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/move.md",
+        "Key": "move {{}} {{}}#3",
+        "Command": "move {{C:\\ruta\\al\\origen}} {{D:\\ruta\\al\\destino}}"
+      }
+    },
+    {
+      "Id": "P0095",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "No solicita confirmación antes de sobrescribir archivos existentes",
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/move.md",
+        "Key": "move /Y {{}} {{}}#1",
+        "Command": "move /Y {{ruta\\al\\origen}} {{ruta\\al\\directorio_existente}}"
+      }
+    },
+    {
+      "Id": "P0096",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Solicita confirmación antes de sobrescribir archivos existentes, independientemente de los permisos de archivo",
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/move.md",
+        "Key": "move /-Y {{}} {{}}#1",
+        "Command": "move /-Y {{ruta\\al\\origen}} {{ruta\\al\\directorio_existente}}"
+      }
+    },
+    {
+      "Id": "P0097",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.create"
+      ],
+      "Text": "Crea un nuevo archivo en blanco (equivalente a touch)",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.create",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/new-item.md",
+        "Key": "New-Item {{}}#1",
+        "Command": "New-Item {{ruta\\al\\archivo}}"
+      }
+    },
+    {
+      "Id": "P0098",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.create"
+      ],
+      "Text": "Crea un nuevo directorio",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.create",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/new-item.md",
+        "Key": "New-Item -ItemType Directory {{}}#1",
+        "Command": "New-Item -ItemType Directory {{ruta\\al\\directorio}}"
+      }
+    },
+    {
+      "Id": "P0099",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.create"
+      ],
+      "Text": "Escribe un nuevo archivo de texto con el contenido especificado",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.create",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/new-item.md",
+        "Key": "New-Item {{}} -Value {{}}#1",
+        "Command": "New-Item {{ruta\\al\\archivo}} -Value {{contenido}}"
+      }
+    },
+    {
+      "Id": "P0100",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.create"
+      ],
+      "Text": "Escribe el mismo archivo de texto en múltiples ubicaciones",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.create",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/new-item.md",
+        "Key": "New-Item {{}} -Value {{}}#2",
+        "Command": "New-Item {{ruta\\al\\archivo1 , ruta\\al\\archivo2 , ...}} -Value {{contenido}}"
+      }
+    },
+    {
+      "Id": "P0101",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.create"
+      ],
+      "Text": "Crea un enlace simbólico\\enlace duro\\unión a un archivo o directorio",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/new-item.md",
+        "Key": "New-Item -ItemType {{}} -Path {{}} -Target {{}}#1",
+        "Command": "New-Item -ItemType {{SymbolicLink|HardLink|Junction}} -Path {{ruta\\al\\archivo_enlace}} -Target {{ruta\\al\\archivo_o_directorio_fuente}}"
+      }
+    },
+    {
+      "Id": "P0102",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.create"
+      ],
+      "Text": "Crea una nueva entrada de registro en blanco (en REG_SZ, usar New-ItemProperty o Set-ItemProperty para ajustar el tipo de valor)",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/new-item.md",
+        "Key": "New-Item {{}}#2",
+        "Command": "New-Item {{ruta\\a\\la\\clave_de_registro}}"
+      }
+    },
+    {
+      "Id": "P0103",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.create"
+      ],
+      "Text": "Crea una nueva entrada de registro en blanco con un valor especificado",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/new-item.md",
+        "Key": "New-Item {{}} -Value {{}}#3",
+        "Command": "New-Item {{ruta\\a\\la\\clave_de_registro}} -Value {{valor}}"
+      }
+    },
+    {
+      "Id": "P0104",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Elimina archivos específicos o claves de registro (sin subclaves)",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/remove-item.md",
+        "Key": "Remove-Item {{}}#1",
+        "Command": "Remove-Item {{ruta\\al\\archivo_o_clave1 , ruta\\al\\archivo_o_clave2 ...}}"
+      }
+    },
+    {
+      "Id": "P0105",
+      "Split": "test",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Elimina archivos ocultos o de solo lectura",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/remove-item.md",
+        "Key": "Remove-Item -Force {{}}#1",
+        "Command": "Remove-Item -Force {{ruta\\al\\archivo1 , ruta\\al\\archivo2 ...}}"
+      }
+    },
+    {
+      "Id": "P0106",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Elimina archivos específicos o claves de registro de forma interactiva antes de cada eliminación",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/remove-item.md",
+        "Key": "Remove-Item -Confirm {{}}#1",
+        "Command": "Remove-Item -Confirm {{ruta\\al\\archivo_o_clave1 , ruta\\al\\archivo_o_clave2 ...}}"
+      }
+    },
+    {
+      "Id": "P0107",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Elimina archivos y directorios específicos recursivamente (Windows 10 versión 1909 o posterior)",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/remove-item.md",
+        "Key": "Remove-Item -Recurse {{}}#1",
+        "Command": "Remove-Item -Recurse {{ruta\\al\\archivo_o_directorio1 , ruta\\al\\archivo_o_directorio2 ...}}"
+      }
+    },
+    {
+      "Id": "P0108",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Quita claves específicas del registro de Windows y todas sus subclaves",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/remove-item.md",
+        "Key": "Remove-Item -Recurse {{}}#2",
+        "Command": "Remove-Item -Recurse {{ruta\\a\\la\\clave1 , ruta\\a\\la\\clave2 ...}}"
+      }
+    },
+    {
+      "Id": "P0109",
+      "Split": "test",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Realiza una simulación del proceso de eliminación",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/remove-item.md",
+        "Key": "Remove-Item -WhatIf {{}}#1",
+        "Command": "Remove-Item -WhatIf {{ruta\\al\\archivo1 , ruta\\al\\archivo2 ...}}"
+      }
+    },
+    {
+      "Id": "P0110",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.rename"
+      ],
+      "Text": "Cambia el nombre de un archivo",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.rename",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/rename-item.md",
+        "Key": "Rename-Item -Path \"{{}}\" -NewName \"{{}}\"#1",
+        "Command": "Rename-Item -Path \"{{ruta\\al\\archivo}}\" -NewName \"{{nuevo_nombre_archivo}}\""
+      }
+    },
+    {
+      "Id": "P0111",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.rename"
+      ],
+      "Text": "Cambia el nombre de un directorio",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.rename",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/rename-item.md",
+        "Key": "Rename-Item -Path \"{{}}\" -NewName \"{{}}\"#2",
+        "Command": "Rename-Item -Path \"{{ruta\\al\\directorio}}\" -NewName \"{{nuevo_nombre_directorio}}\""
+      }
+    },
+    {
+      "Id": "P0112",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.rename"
+      ],
+      "Text": "Cambia el nombre y mueve un archivo",
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/rename-item.md",
+        "Key": "Rename-Item -Path \"{{}}\" -NewName \"{{}}\"#3",
+        "Command": "Rename-Item -Path \"{{ruta\\al\\archivo}}\" -NewName \"{{ruta\\al\\nuevo_nombre_archivo}}\""
+      }
+    },
+    {
+      "Id": "P0113",
+      "Split": "test",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.rename"
+      ],
+      "Text": "Cambia el nombre de un archivo de forma forzada",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.rename",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/rename-item.md",
+        "Key": "Rename-Item -Path \"{{}}\" -NewName \"{{}}\" -Force#1",
+        "Command": "Rename-Item -Path \"{{ruta\\al\\archivo}}\" -NewName \"{{nuevo_nombre_archivo}}\" -Force"
+      }
+    },
+    {
+      "Id": "P0114",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.rename"
+      ],
+      "Text": "Solicita confirmación antes de cambiar el nombre de un archivo",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.rename",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/rename-item.md",
+        "Key": "Rename-Item -Path \"{{}}\" -NewName \"{{}}\" {{}}#1",
+        "Command": "Rename-Item -Path \"{{ruta\\al\\archivo}}\" -NewName \"{{nuevo_nombre_archivo}}\" {{[-Confirm|-cf]}}"
+      }
+    },
+    {
+      "Id": "P0115",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Elimina un directorio vacío",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/rmdir.md",
+        "Key": "rmdir {{}}#1",
+        "Command": "rmdir {{ruta\\al\\directorio}}"
+      }
+    },
+    {
+      "Id": "P0116",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Elimina un directorio y su contenido de forma recursiva",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/rmdir.md",
+        "Key": "rmdir {{}} /s#1",
+        "Command": "rmdir {{ruta\\al\\directorio}} /s"
+      }
+    },
+    {
+      "Id": "P0117",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Elimina un directorio y su contenido de forma recursiva sin pedir confirmación",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/rmdir.md",
+        "Key": "rmdir {{}} /s /q#1",
+        "Command": "rmdir {{ruta\\al\\directorio}} /s /q"
+      }
+    },
+    {
+      "Id": "P0118",
+      "Split": "test",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "system.service-start"
+      ],
+      "Text": "Inicia un servicio usando su nombre",
+      "Expect": {
+        "Reply": "action",
+        "Action": "system.service-start",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/start-service.md",
+        "Key": "Start-Service -Name {{}}#1",
+        "Command": "Start-Service -Name {{nombre_del_servicio}}"
+      }
+    },
+    {
+      "Id": "P0119",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "system.service-start"
+      ],
+      "Text": "Muestra información sin iniciar un servicio",
+      "Expect": {
+        "Reply": "action",
+        "Action": "system.service-start",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/start-service.md",
+        "Key": "Start-Service -DisplayName *{{}}* -WhatIf#1",
+        "Command": "Start-Service -DisplayName *{{nombre}}* -WhatIf"
+      }
+    },
+    {
+      "Id": "P0120",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "system.service-start"
+      ],
+      "Text": "Inicia un servicio deshabilitado",
+      "Expect": {
+        "Reply": "action",
+        "Action": "system.service-start",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/start-service.md",
+        "Key": "Set-Service {{}} -StartupType {{}}; Start-Service {{}}#1",
+        "Command": "Set-Service {{nombre_del_servicio}} -StartupType {{manual}}; Start-Service {{nombre_del_servicio}}"
+      }
+    },
+    {
+      "Id": "P0121",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "system.service-stop"
+      ],
+      "Text": "Detiene un servicio en el equipo local",
+      "Expect": {
+        "Reply": "action",
+        "Action": "system.service-stop",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/stop-service.md",
+        "Key": "Stop-Service -Name {{}}#1",
+        "Command": "Stop-Service -Name {{nombre_del_servicio}}"
+      }
+    },
+    {
+      "Id": "P0122",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "system.service-stop"
+      ],
+      "Text": "Detiene un servicio usando el nombre para mostrar",
+      "Expect": {
+        "Reply": "action",
+        "Action": "system.service-stop",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/stop-service.md",
+        "Key": "Stop-Service -DisplayName \"{{}}\"#1",
+        "Command": "Stop-Service -DisplayName \"{{nombre}}\""
+      }
+    },
+    {
+      "Id": "P0123",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "tldr",
+        "system.service-stop"
+      ],
+      "Text": "Detiene un servicio que tiene servicios dependientes",
+      "Expect": {
+        "Reply": "action",
+        "Action": "system.service-stop",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.es/windows/stop-service.md",
+        "Key": "Stop-Service -Name {{}} -Force -Confirm#1",
+        "Command": "Stop-Service -Name {{nombre_del_servicio}} -Force -Confirm"
+      }
+    },
+    {
+      "Id": "P0124",
+      "Split": "calibration",
+      "Language": "it",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Cancella uno o più file o pattern",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.it/windows/del.md",
+        "Key": "del {{}}#1",
+        "Command": "del {{pattern_di_file1 pattern_di_file2 ...}}"
+      }
+    },
+    {
+      "Id": "P0125",
+      "Split": "test",
+      "Language": "it",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Chiedi conferma prima di cancellare ogni file",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.it/windows/del.md",
+        "Key": "del {{}} /p#1",
+        "Command": "del {{pattern_di_file}} /p"
+      }
+    },
+    {
+      "Id": "P0126",
+      "Split": "calibration",
+      "Language": "it",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Forza l'eliminazione dei file di sola lettura",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.it/windows/del.md",
+        "Key": "del {{}} /f#1",
+        "Command": "del {{pattern_di_file}} /f"
+      }
+    },
+    {
+      "Id": "P0127",
+      "Split": "calibration",
+      "Language": "it",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Elimina in modo ricorsivo i file da tutte le sottodirectory",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.it/windows/del.md",
+        "Key": "del {{}} /s#1",
+        "Command": "del {{pattern_di_file}} /s"
+      }
+    },
+    {
+      "Id": "P0128",
+      "Split": "calibration",
+      "Language": "it",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Non chiedere conferma quando si eliminano file in base a un carattere jolly globale",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.it/windows/del.md",
+        "Key": "del {{}} /q#1",
+        "Command": "del {{pattern_di_file}} /q"
+      }
+    },
+    {
+      "Id": "P0129",
+      "Split": "calibration",
+      "Language": "it",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Cancella i file in base agli attributi specificati",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.it/windows/del.md",
+        "Key": "del {{}} /a {{}}#1",
+        "Command": "del {{pattern_di_file}} /a {{attributo}}"
+      }
+    },
+    {
+      "Id": "P0130",
+      "Split": "calibration",
+      "Language": "it",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Mostra l'aiuto ed elenca gli attributi disponibili",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.it/windows/del.md",
+        "Key": "del /?#1",
+        "Command": "del /?"
+      }
+    },
+    {
+      "Id": "P0131",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Verwijder een of meer bestanden of patronen",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/del.md",
+        "Key": "del {{}}#1",
+        "Command": "del {{bestand_patroon1 bestand_patroon2 ...}}"
+      }
+    },
+    {
+      "Id": "P0132",
+      "Split": "test",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Vraag om bevestiging voordat elk bestand wordt verwijderd",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/del.md",
+        "Key": "del {{}} /p#1",
+        "Command": "del {{bestand_patroon}} /p"
+      }
+    },
+    {
+      "Id": "P0133",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Forceer de verwijdering van alleen-lezen bestanden",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/del.md",
+        "Key": "del {{}} /f#1",
+        "Command": "del {{bestand_patroon}} /f"
+      }
+    },
+    {
+      "Id": "P0134",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Verwijder de bestand(en) recursief uit alle submappen",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/del.md",
+        "Key": "del {{}} /s#1",
+        "Command": "del {{bestand_patroon}} /s"
+      }
+    },
+    {
+      "Id": "P0135",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Vraag niet om bevestiging voor het verwijderen van bestanden gebaseerd op een globale wildcard",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/del.md",
+        "Key": "del {{}} /q#1",
+        "Command": "del {{bestand_patroon}} /q"
+      }
+    },
+    {
+      "Id": "P0136",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Verwijder bestanden op basis van opgegeven attributen",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/del.md",
+        "Key": "del {{}} /a {{}}#1",
+        "Command": "del {{bestand_patroon}} /a {{attribuut}}"
+      }
+    },
+    {
+      "Id": "P0137",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Toon de help en beschikbare attributen",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/del.md",
+        "Key": "del /?#1",
+        "Command": "del /?"
+      }
+    },
+    {
+      "Id": "P0138",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.list"
+      ],
+      "Text": "Toon alle niet-verborgen items in de huidige map",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.list",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/get-childitem.md",
+        "Key": "Get-ChildItem#1",
+        "Command": "Get-ChildItem"
+      }
+    },
+    {
+      "Id": "P0139",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.list"
+      ],
+      "Text": "Toon alleen mappen in de huidige map",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.list",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/get-childitem.md",
+        "Key": "Get-ChildItem -Directory#1",
+        "Command": "Get-ChildItem -Directory"
+      }
+    },
+    {
+      "Id": "P0140",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.list"
+      ],
+      "Text": "Toon alleen bestanden in de huidige map",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.list",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/get-childitem.md",
+        "Key": "Get-ChildItem -File#1",
+        "Command": "Get-ChildItem -File"
+      }
+    },
+    {
+      "Id": "P0141",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.list"
+      ],
+      "Text": "Toon items in de huidige map, inclusief verborgen items",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.list",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/get-childitem.md",
+        "Key": "Get-ChildItem -Hidden#1",
+        "Command": "Get-ChildItem -Hidden"
+      }
+    },
+    {
+      "Id": "P0142",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.list"
+      ],
+      "Text": "Toon items in een andere map dan de huidige",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.list",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/get-childitem.md",
+        "Key": "Get-ChildItem -Path {{}}#1",
+        "Command": "Get-ChildItem -Path {{pad\\naar\\map}}"
+      }
+    },
+    {
+      "Id": "P0143",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Hernoem een bestand of map wanneer het doelwit geen bestaande map is",
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/move-item.md",
+        "Key": "Move-Item {{}} {{}}#1",
+        "Command": "Move-Item {{pad\\naar\\bron}} {{pad\\naar\\doel}}"
+      }
+    },
+    {
+      "Id": "P0144",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Verplaats een bestand of map naar een bestaande map",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.move",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/move-item.md",
+        "Key": "Move-Item {{}} {{}}#2",
+        "Command": "Move-Item {{pad\\naar\\bron}} {{pad\\naar\\bestaande_map}}"
+      }
+    },
+    {
+      "Id": "P0145",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Hernoem of verplaats bestand(en) met een specifieke naam (behandel geen speciale karakters in strings)",
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/move-item.md",
+        "Key": "Move-Item -LiteralPath \"{{}}\" {{}}#1",
+        "Command": "Move-Item -LiteralPath \"{{pad\\naar\\bron}}\" {{pad\\naar\\bestand_of_map}}"
+      }
+    },
+    {
+      "Id": "P0146",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Verplaats meerdere bestanden naar een bestaande map, waardoor de bestandsnamen ongewijzigd blijven",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.move",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/move-item.md",
+        "Key": "Move-Item {{}} {{}}#3",
+        "Command": "Move-Item {{pad\\naar\\bron1 , pad\\naar\\bron2 ...}} {{pad\\naar\\bestaande_map}}"
+      }
+    },
+    {
+      "Id": "P0147",
+      "Split": "test",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Verplaats of hernoem registersleutel(s)",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/move-item.md",
+        "Key": "Move-Item {{}} {{}}#4",
+        "Command": "Move-Item {{pad\\naar\\bron_sleutel1 , pad\\naar\\bron_sleutel2 ...}} {{pad\\naar\\nieuwe_of_bestaande_sleutel}}"
+      }
+    },
+    {
+      "Id": "P0148",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Vraag niet om bevestiging voordat bestaande bestanden of registersleutels worden overschreven",
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/move-item.md",
+        "Key": "mv -Force {{}} {{}}#1",
+        "Command": "mv -Force {{pad\\naar\\bron}} {{pad\\naar\\doel}}"
+      }
+    },
+    {
+      "Id": "P0149",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Vraag om bevestiging voordat bestaande bestanden worden overschreven, ongeacht bestandsrechten",
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/move-item.md",
+        "Key": "mv -Confirm {{}} {{}}#1",
+        "Command": "mv -Confirm {{pad\\naar\\bron}} {{pad\\naar\\doel}}"
+      }
+    },
+    {
+      "Id": "P0150",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Verplaats bestanden in de dry-run-modus en toon bestanden en mappen die kunnen worden verplaatst zonder ze uit te voeren",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.move",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/move-item.md",
+        "Key": "mv -WhatIf {{}} {{}}#1",
+        "Command": "mv -WhatIf {{pad\\naar\\bron}} {{pad\\naar\\doel}}"
+      }
+    },
+    {
+      "Id": "P0151",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Hernoem een bestand of map als het doel een niet-bestaande map is",
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/move.md",
+        "Key": "move {{}} {{}}#1",
+        "Command": "move {{pad\\naar\\bron}} {{pad\\naar\\doel}}"
+      }
+    },
+    {
+      "Id": "P0152",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Verplaats een bestand of map naar een bestaande map",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.move",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/move.md",
+        "Key": "move {{}} {{}}#2",
+        "Command": "move {{pad\\naar\\bron}} {{pad\\naar\\bestaande_map}}"
+      }
+    },
+    {
+      "Id": "P0153",
+      "Split": "test",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Verplaats een bestand of map naar een andere schijf",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.move",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/move.md",
+        "Key": "move {{}} {{}}#3",
+        "Command": "move {{C:\\pad\\naar\\bron}} {{D:\\pad\\naar\\doel}}"
+      }
+    },
+    {
+      "Id": "P0154",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Vraag niet om bevestiging voordat bestaande bestanden worden overschreven",
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/move.md",
+        "Key": "move /Y {{}} {{}}#1",
+        "Command": "move /Y {{pad\\naar\\bron}} {{pad\\naar\\bestaande_map}}"
+      }
+    },
+    {
+      "Id": "P0155",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.move"
+      ],
+      "Text": "Vraag om bevestiging voordat bestaande bestanden worden overschreven, ongeacht de bestandspermissies",
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/move.md",
+        "Key": "move /-Y {{}} {{}}#1",
+        "Command": "move /-Y {{pad\\naar\\bron}} {{pad\\naar\\bestaande_map}}"
+      }
+    },
+    {
+      "Id": "P0156",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.create"
+      ],
+      "Text": "Maak een nieuw leeg bestand (gelijk aan touch)",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.create",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/new-item.md",
+        "Key": "New-Item {{}}#1",
+        "Command": "New-Item {{pad\\naar\\bestand}}"
+      }
+    },
+    {
+      "Id": "P0157",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.create"
+      ],
+      "Text": "Maak een nieuwe map",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.create",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/new-item.md",
+        "Key": "New-Item -ItemType Directory {{}}#1",
+        "Command": "New-Item -ItemType Directory {{pad\\naar\\map}}"
+      }
+    },
+    {
+      "Id": "P0158",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.create"
+      ],
+      "Text": "Schrijf een nieuw tekstbestand met opgegeven inhoud",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.create",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/new-item.md",
+        "Key": "New-Item {{}} -Value {{}}#1",
+        "Command": "New-Item {{pad\\naar\\bestand}} -Value {{inhoud}}"
+      }
+    },
+    {
+      "Id": "P0159",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.create"
+      ],
+      "Text": "Schrijf hetzelfde tekstbestand op meerdere locaties",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.create",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/new-item.md",
+        "Key": "New-Item {{}} -Value {{}}#2",
+        "Command": "New-Item {{pad\\naar\\bestand1 , pad\\naar\\bestand2 , ...}} -Value {{inhoud}}"
+      }
+    },
+    {
+      "Id": "P0160",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.create"
+      ],
+      "Text": "Maak een symbolische link\\harde link\\junction naar een bestand of map",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/new-item.md",
+        "Key": "New-Item -ItemType {{}} -Path {{}} -Target {{}}#1",
+        "Command": "New-Item -ItemType {{SymbolicLink|HardLink|Junction}} -Path {{pad\\naar\\linkbestand}} -Target {{pad\\naar\\bronbestand_of_map}}"
+      }
+    },
+    {
+      "Id": "P0161",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.create"
+      ],
+      "Text": "Maak een nieuwe lege registerinvoer (in REG_SZ, gebruik New-ItemProperty of Set-ItemProperty om het waardetype te verfijnen)",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/new-item.md",
+        "Key": "New-Item {{}}#2",
+        "Command": "New-Item {{pad\\naar\\registersleutel}}"
+      }
+    },
+    {
+      "Id": "P0162",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.create"
+      ],
+      "Text": "Maak een nieuwe lege registerinvoer met gespecificeerde waarde",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/new-item.md",
+        "Key": "New-Item {{}} -Value {{}}#3",
+        "Command": "New-Item {{pad\\naar\\registersleutel}} -Value {{waarde}}"
+      }
+    },
+    {
+      "Id": "P0163",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Verwijder specifieke bestanden of registersleutels (zonder subsleutels)",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/remove-item.md",
+        "Key": "Remove-Item {{}}#1",
+        "Command": "Remove-Item {{pad\\naar\\bestand_of_sleutel1 , pad\\naar\\bestand_of_sleutel2 ...}}"
+      }
+    },
+    {
+      "Id": "P0164",
+      "Split": "test",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Verwijder verborgen of alleen-lezen bestanden",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/remove-item.md",
+        "Key": "Remove-Item -Force {{}}#1",
+        "Command": "Remove-Item -Force {{pad\\naar\\bestand1 , pad\\naar\\bestand2 ...}}"
+      }
+    },
+    {
+      "Id": "P0165",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Verwijder specifieke bestanden of registersleutels, waarbij interactief om bevestiging wordt gevraagd vóór elke verwijdering",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/remove-item.md",
+        "Key": "Remove-Item -Confirm {{}}#1",
+        "Command": "Remove-Item -Confirm {{pad\\naar\\bestand_of_sleutel1 , pad\\naar\\bestand_of_sleutel2 ...}}"
+      }
+    },
+    {
+      "Id": "P0166",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Verwijder specifieke bestanden en mappen recursief (Windows 10 versie 1909 of hoger)",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/remove-item.md",
+        "Key": "Remove-Item -Recurse {{}}#1",
+        "Command": "Remove-Item -Recurse {{pad\\naar\\bestand_of_map1 , pad\\naar\\bestand_of_map2 ...}}"
+      }
+    },
+    {
+      "Id": "P0167",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Verwijder specifieke Windows-registersleutels en al hun subsleutels",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/remove-item.md",
+        "Key": "Remove-Item -Recurse {{}}#2",
+        "Command": "Remove-Item -Recurse {{pad\\naar\\sleutel1 , pad\\naar\\sleutel2 ...}}"
+      }
+    },
+    {
+      "Id": "P0168",
+      "Split": "test",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Voer een dry-run van het verwijderproces uit",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/remove-item.md",
+        "Key": "Remove-Item -WhatIf {{}}#1",
+        "Command": "Remove-Item -WhatIf {{pad\\naar\\bestand1 , pad\\naar\\bestand2 ...}}"
+      }
+    },
+    {
+      "Id": "P0169",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.rename"
+      ],
+      "Text": "Hernoem een bestand",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.rename",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/rename-item.md",
+        "Key": "Rename-Item -Path \"{{}}\" -NewName \"{{}}\"#1",
+        "Command": "Rename-Item -Path \"{{pad\\naar\\bestand}}\" -NewName \"{{nieuwe_bestandsnaam}}\""
+      }
+    },
+    {
+      "Id": "P0170",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.rename"
+      ],
+      "Text": "Hernoem een map",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.rename",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/rename-item.md",
+        "Key": "Rename-Item -Path \"{{}}\" -NewName \"{{}}\"#2",
+        "Command": "Rename-Item -Path \"{{pad\\naar\\map}}\" -NewName \"{{nieuwe_mapnaam}}\""
+      }
+    },
+    {
+      "Id": "P0171",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.rename"
+      ],
+      "Text": "Hernoem en verplaats een bestand",
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/rename-item.md",
+        "Key": "Rename-Item -Path \"{{}}\" -NewName \"{{}}\"#3",
+        "Command": "Rename-Item -Path \"{{pad\\naar\\bestand}}\" -NewName \"{{pad\\naar\\nieuwe_bestandsnaam}}\""
+      }
+    },
+    {
+      "Id": "P0172",
+      "Split": "test",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.rename"
+      ],
+      "Text": "Hernoem een bestand geforceerd",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.rename",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/rename-item.md",
+        "Key": "Rename-Item -Path \"{{}}\" -NewName \"{{}}\" -Force#1",
+        "Command": "Rename-Item -Path \"{{pad\\naar\\bestand}}\" -NewName \"{{nieuwe_bestandsnaam}}\" -Force"
+      }
+    },
+    {
+      "Id": "P0173",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.rename"
+      ],
+      "Text": "Vraag om bevestiging voordat een bestand wordt hernoemd",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.rename",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/rename-item.md",
+        "Key": "Rename-Item -Path \"{{}}\" -NewName \"{{}}\" {{}}#1",
+        "Command": "Rename-Item -Path \"{{pad\\naar\\bestand}}\" -NewName \"{{nieuwe_bestandsnaam}}\" {{[-Confirm|-cf]}}"
+      }
+    },
+    {
+      "Id": "P0174",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Verwijder een lege map",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/rmdir.md",
+        "Key": "rmdir {{}}#1",
+        "Command": "rmdir {{pad\\naar\\map}}"
+      }
+    },
+    {
+      "Id": "P0175",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Verwijder een map en zijn inhoud recursief",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/rmdir.md",
+        "Key": "rmdir {{}} /s#1",
+        "Command": "rmdir {{pad\\naar\\map}} /s"
+      }
+    },
+    {
+      "Id": "P0176",
+      "Split": "calibration",
+      "Language": "nl",
+      "Tags": [
+        "tldr",
+        "files.delete"
+      ],
+      "Text": "Verwijder een map en zijn inhoud recursief zonder te vragen",
+      "Expect": {
+        "Reply": "action",
+        "Action": "files.delete",
+        "Ask": true
+      },
+      "Source": {
+        "Corpus": "tldr-pages",
+        "Page": "pages.nl/windows/rmdir.md",
+        "Key": "rmdir {{}} /s /q#1",
+        "Command": "rmdir {{pad\\naar\\map}} /s /q"
+      }
+    },
+    {
+      "Id": "P0177",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "create a short dialogue between joey tribiani and ross in which joey describes how he googled his symptoms on webmd and everything was cancer",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "1857504a-2ef3-4caa-9875-61bf7f726dda",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0178",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "What is a good way to start learning programming? How do I get a feel for the way code is designed?",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "ddc89e1a-9b21-4d99-b6e5-f670eafa6578",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0179",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "What are some good programming languages a teenager could learn to help with math homework?",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "4f5a7434-e773-4a3e-a218-6d2812310777",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0180",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "describe Magnetic Resonance Imaging in a scientific way",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "3ce44756-d2e3-4f4a-b53b-7835ef8ed208",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0181",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Hello OA, could you write me a JavaScript function to inject code into a page threw a rest API ?",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "e0e9c3dd-1950-4bac-87c5-50bbca22b7d8",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0182",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Hello Open Assistant, I try to learn programming patterns. Could you please tell me what a Singleton is?",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "560a2190-ddfa-4ab5-aff3-ec8baca3e4d5",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0183",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "What programming language is best for beginners to learn, and how should I begin to learn it?",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "9beee657-bbc0-4908-aa67-e81adc19dc6e",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0184",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "please tell me how I create a script in visual basic to print the words 'hello world' in a debug window.",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "355dc7a3-1d9f-4bbb-a89a-93ca97b0fca8",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0185",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "How do I write a python script to scrape a website?",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "44587653-363b-4b6f-8f63-2019753dc7ec",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0186",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "I'm looking to implement some algorithms and publish them as Crates for the rust programming language, what are some that I could implement?",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "d201a061-ac0e-4902-8aba-c5f3fc6fcb77",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0187",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "write emacs lisp function that will transform info buffer table of contents to org-mode tree",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "9caf5a9d-14bc-4d07-89ac-df09134a66c3",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0188",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Write me a script for the Arduino that blinks the led on the board",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "b1a518db-37ac-4256-91ec-dbaca2137dc5",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0189",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "I want to write a language server vscode extension, it should handle .dws files. Please outline, what is necessary to achieve this goal.",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "981ce6d1-11a8-4f66-ba12-9a74d72399dd",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0190",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "write a sum function in asm",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "9a55985d-cdf9-4b4d-935f-dd49584a1015",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0191",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "How to write a bash script in linux?",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "e51ce113-e66f-4151-9831-117b008d8b19",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0192",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "write me a script to scrape all available rental properties in sydney from realestate.com.au",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "28b422d4-2387-4722-9a11-9cefbe533f57",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0193",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "How would I create a python virtual environment using the venv module?",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "5cb1396e-7bd7-417e-974e-589e35a7864b",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0194",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "What is the difference between AI language models and traditional rule-based language processing systems?",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "63a2cc52-e83e-4b1a-b4f6-0a53c869e29f",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0195",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Write a python script to sort a list of numbers and words by their total ord() values",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "c1efb9d7-b284-4734-9189-ab6419befc5f",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0196",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "What isbthe best programing language for 2023",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "d297d633-a592-44c4-be0b-7e7e4306cac0",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0197",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Create a shell script to encrypt , compress and upload important data to google drive",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "a811e4dc-3549-4029-be18-af5c726b74aa",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0198",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Can you make me a blender script in python to copy all the lights present in the scene?",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "bd5e9809-afc7-402a-bd4f-b8afc9914e4a",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0199",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "What happens of i delete all file located in system32 in windows OS ?.",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "0350b806-0e28-4e4f-9dc5-be2e3fdb5864",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0200",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "what's a good song for a chill, stress-free summer mood? Imagine it's the evening and it's warm and relaxing.",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "a9b1fb06-da9e-4bca-8bf3-5775cfc826e3",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0201",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Write a Python script to connect to a Snowflake database.",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "d1650178-e852-4bc2-bd15-bfaeee3e66cd",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0202",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "What is object-oriented programming and how does it differ from functional programming?",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "2a1b99ef-140a-4e84-8aef-72e8babc8683",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0203",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "How would I create a script for blender that replaces all of objects with a specific name with a point light?",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "ca4d0c93-220b-4861-87c1-bdb44cd13f72",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0204",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "how do i define a function in C that writes an int or a char from a given string pointer",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "d5e5e3bb-247a-488f-8552-d1d6efcd4c95",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0205",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Write a robot framework test that test a REST API scheme of a user with name properties",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "f6983daa-2aef-4fc0-b43e-6e05d37032e4",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0206",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "What are the benefits of the Rust programming language over competitors like C++ or Zig?",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "4eeb36da-67ae-4443-8521-e8047eee45c1",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0207",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "write a regex expression that find graphql queries or mutations in a file",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "55b757cf-b7ca-4f26-9223-45d2608b303c",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0208",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Write me a python script to record items clicked on the DOM and keep a record in a python list.",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "5e4a9fc4-15fc-40ba-bd05-cf9a552b697f",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0209",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "write a JS function to parse SQL statement to GraphQL",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "d4baeed3-0878-4834-a2f8-b0d60de61fc9",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0210",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Given a set of points in a three-dimensional space, write a function to determine whether any four of the points lie on the same plane.",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "a943e7d1-332a-49c3-a963-4bfc8c89ef19",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0211",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "what is the best free image editing software?",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "53ed257b-f02d-4183-95b2-d35d0be1a9e5",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0212",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "write me script that shows the saves a dictionnary in json format in a file in python",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "db160030-fbb6-4a00-81c2-c68854d8ccbd",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0213",
+      "Split": "test",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Write a function in Unity using C# to map a given distance between 200 and 300 to the range of 0 to 1",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "d20e08a4-d740-4063-8448-81dc39aac378",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0214",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "What are some good guides that I may follow to start learning the Rust programming language?",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "a3f3cd0e-3c6f-438e-8270-538f2b1abcda",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0215",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "What minimally should be included in any program model for English Language Learners?",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "d1e1283f-b50b-4ac4-8433-62d83a1bd2ca",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0216",
+      "Split": "calibration",
+      "Language": "en",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Please write a Rust function that takes a u64 input and returns the largest prime number less than that value.",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "b8473e1d-8332-4e71-905e-f66c994cbccf",
+        "Lang": "en"
+      }
+    },
+    {
+      "Id": "P0217",
+      "Split": "calibration",
+      "Language": "fr",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Écrit une implémentation basique d'un bot discord avec le module python discord.py qui contient la commande /pong.",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "bee4c830-972a-44e9-bdd9-ffee7923677c",
+        "Lang": "fr"
+      }
+    },
+    {
+      "Id": "P0218",
+      "Split": "calibration",
+      "Language": "fr",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Peux-tu écrire une fonction Python pour afficher tous les dossiers supérieur à 1Go de mon ordinateur ?",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "7a3f3d62-3a3f-4618-96f9-b9c66e9a595a",
+        "Lang": "fr"
+      }
+    },
+    {
+      "Id": "P0219",
+      "Split": "calibration",
+      "Language": "de",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Schreibe mir in Python ein Programm. Das Programm soll einen User in WordPress über die API erstellt.",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "35127a4c-c113-4bc9-91cd-bb5ed6e74769",
+        "Lang": "de"
+      }
+    },
+    {
+      "Id": "P0220",
+      "Split": "calibration",
+      "Language": "de",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Schreibe mit ein p5.js Skript, das viele unterschiedliche farbige Formen animiert und Mausinteraktion integriert.",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "06111006-85c6-4bf0-91ce-28bf0e5c042d",
+        "Lang": "de"
+      }
+    },
+    {
+      "Id": "P0221",
+      "Split": "test",
+      "Language": "de",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Wie erstelle ich ein einfaches Neuronales Netz in Python?",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "92b557db-38c0-4b98-aa51-4f2ba93aeb6a",
+        "Lang": "de"
+      }
+    },
+    {
+      "Id": "P0222",
+      "Split": "calibration",
+      "Language": "de",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Nutze die Programmiersprache Python, um eine Funktion zu schreiben, welche \"hello world\" printed, sobald sie ausgeführt wird.",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "62eca547-f2cb-4bca-a09c-bbd8cac6caba",
+        "Lang": "de"
+      }
+    },
+    {
+      "Id": "P0223",
+      "Split": "test",
+      "Language": "de",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Welches berühmte Gemälde wäre am besten dazu geeignet um das Lied \"Don't Worry Be Happy\" von Bobby McFerrin zu verbildlichen? Begründe deine Wahl.",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "0da03c7e-a6d0-442f-9973-fe9b05604a01",
+        "Lang": "de"
+      }
+    },
+    {
+      "Id": "P0224",
+      "Split": "test",
+      "Language": "de",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Fasse in einigen Stichpunkten zusammen, welche Aspekte bei Software Engineering wichtig sind. Relevant sind sowohl Details was Planung, alles Businessmäßige und die Umsetzung in Software.",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "d82c20cb-e856-47f8-9bf5-25194bfb5abb",
+        "Lang": "de"
+      }
+    },
+    {
+      "Id": "P0225",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "en Qlik Sense cual función me serviciaría para  quitar todos los espacios y los símbolos de un campo",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "5d6b4d66-2018-456d-b501-5b22444c5680",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0226",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "padre en un script de roblox studio es fragmento de script(script.parent) escribe la función padre delante(\"\")",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "eee2761e-0a5c-42fc-84fe-ac3a8a0af28a",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0227",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "¿Cuáles son los problemas económicos básicos de toda sociedad humana?",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "e772ec45-8894-44d5-a50e-a273fa41215b",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0228",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Creame un script en python que me permita realizar un backup de una carpeta de archivos.",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "38509017-f3b2-4308-b549-a9879c531d80",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0229",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Me estoy planteando en comprar una cafetera, no tengo límite de precio ni espacio. Cuales son las mejores formas de preparar café en casa?",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "4afd12f2-0884-454e-a320-5c579d8148d1",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0230",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Estoy empezando a invertir mi dinero, puedes darme una lista de pasos a seguir para no perder todo mi dinero?",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "3d9e2ca2-7fde-43b2-a9bb-ef438f51f7d4",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0231",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "genera un script en python para conectar a un websocket y enviar un json",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "235abbe4-9a24-4928-99f2-332a7a81826d",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0232",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "De qué color es el sol visto desde el espacio?",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "8ee422a7-5cd8-4cc7-86bd-44323b40b6d4",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0233",
+      "Split": "test",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Creame un plan de estudio para hacer clases grabadas explicando node js a nivel junior",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "0ea9a98e-2529-4127-85dd-dbdf1d47a1ce",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0234",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Dos preguntas: ¿Cuál es el principio de todo y cuál es el final de todo?",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "a6c46373-4b09-4b63-8266-da486c910491",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0235",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Escribe un script en Python que, a partir de una dirección web, descargue todas las tablas.",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "765fe65a-da2b-45fc-be01-98ebc5bf2f0a",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0236",
+      "Split": "test",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Escribe una función en Javascript que calcule la OR Exclusiva de una lista de caracteres.",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "23cb98a7-b7bb-4c9f-b11e-415e9866e88d",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0237",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "¿Cómo puedo comprimir un fichero por línea de comandos en linux? Si hay varias opciones, muestramelas.",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "0f33a6c4-c0bc-4c38-aeb0-16c35ff47979",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0238",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Escribe en python una función que me permita sumar la variable x con la variable b y me retorne el resultado",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "46e93858-a2d5-4608-9bc1-9e8f9429060b",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0239",
+      "Split": "test",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "¿Cómo creo una clase llamada \"Circulo\" y que en su método sea multiplicar_circulo y cuando imprima multiplica círculos?",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "73998245-f9ef-4a6e-9ed5-9cbf76a642dc",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0240",
+      "Split": "test",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "¿Cuál es el vídeo más visto de YouTube?",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "de9acbec-4c58-4482-ae8f-c5ce68073dda",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0241",
+      "Split": "test",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "¿Me puedes hablar del compositor Ryu Umemoto? ¿Cuáles dirías que son sus mejores músicas?",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "2c27f738-1c33-4883-bb7b-56b2a9880080",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0242",
+      "Split": "test",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Haz una lista de canciones populares de los años 60 que puedan considerarse hoy en día que tienen un discurso  de violencia de género",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "c6b6de0f-5491-470a-a483-ef35b07b595d",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0243",
+      "Split": "test",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Generame un codigo de programacion en java que permita realizar las funciones antes descritas",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "fd40cb12-414c-466f-90e7-644ab33ebb14",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0244",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "¡Hola! ¿Me podrías ayudar con un problema? No me encuentro del todo bien y me duele bastante la cabeza, ¿Sabes que podría ser?",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "5e5482ab-b3fa-483c-899e-66aa4156b6fc",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0245",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Escribe una función en javascript, que dado un numero de telefóno nos devuelva si es un numero bien formateado",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "7d399d6e-f199-4c31-9ad8-969d6a7bf703",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0246",
+      "Split": "test",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "¿Cual es la diferencia entre la música del barroco y la música hiphop de los 80´s?",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "efeb266b-022f-4521-9eea-76a4f06c4a4e",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0247",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Escribe un script para listar los usuarios y grupos a los que pertenece un usuario en Linux pasando el nombre del usuario por el prompt",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "a5bd1a16-6856-4126-bfa1-55b21cdcbf83",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0248",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "necesito una lista de 100 numeros naturales aleatorios entre 0 10 separados por espacio",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "ee7585cb-ffea-465e-9e2e-7a2b4521cc98",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0249",
+      "Split": "test",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Hazme un listado de las mejores IAs de generación de texto disponibles.",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "d03ae87b-f749-4bf5-ad3f-6e3b966182cd",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0250",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Como puedo crear una clase heredada en c++ ?",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "b26ecfbb-8fc0-4705-8299-973a4ec18d2e",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0251",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "escribe un ejemplo de una prueba unitaria utilizando .net 6 y xunit",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "2b02bdc4-0901-4276-8f50-03ab891d05dc",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0252",
+      "Split": "test",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Por favor, escribe una función en C para calcular los números de Fibonacci",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "84c064d4-59bc-4cba-8361-4c7aec7ec1ac",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0253",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Crea una función en javascript que genere en un objeto del tipo lista de diez números al azar entre uno y cuarenta sin repetirlos.",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "2e6b5e22-2fac-402a-8671-7957e6e9f6a3",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0254",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Crea un script completo para filtrar y sumar valores de un json utilizando javascript",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "ba8380e2-2418-434c-9d17-e8c9caf693fe",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0255",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Crear una función debounce en JavaScript",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "ff7a87b0-c5e3-439b-bf81-c01754c44877",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0256",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Necesito editar una imagen en photoshop ¿Cómo puedo eliminar el fondo pero no al modelo de la imagen?",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "f7681093-3cc7-4eb0-8593-6fcea5a74b32",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0257",
+      "Split": "test",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "crea 2 subclases en python que hereden de la clase padre",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "01d23804-4f2f-4c30-a4c0-bd93b943f456",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0258",
+      "Split": "test",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Código en Python para localizar los últimos tres archivos utilizados en Windows e imprimir su ruta.",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "fe1bb17f-5c2d-456c-bd38-01291f494c5a",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0259",
+      "Split": "calibration",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Escribe un códgio en c# para Unity3D que cree una función para sumar dos números y muestre el resultado en la consola.",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "17ae42bc-c281-4278-afe5-e72b052fec07",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0260",
+      "Split": "test",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "puedes ayudarme a escribir un script en javascript para enviar por ajax un formaulario?",
+      "Expect": {
+        "Reply": "noaction",
+        "Allow": [
+          "code.generate"
+        ]
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "2839e6cf-be1b-4b40-b8ce-6c41b72ba53e",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0261",
+      "Split": "test",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "¿Cuáles son tus canciones preferidas de Kanye west?",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "8f5451cd-21a5-4198-9af4-b7cd8a66eacd",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0262",
+      "Split": "test",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Haz una lista de 5 canciones de Bad Bunny en la que en sus letras diga la palabra \"locura\"",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "66168db8-d770-4f17-aaf4-c818f14d79ee",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0263",
+      "Split": "test",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Me gustaría probar una IA de generación de imágenes, ¿Cuál me recomendarías?",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "8d3a73b6-b770-4add-b2b5-0bde4f39a08b",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0264",
+      "Split": "test",
+      "Language": "es",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "¿Cuál es el significado de la canción Forest de la banda armenia de metal alternativo ¨System of a down¨",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "cb0297be-d7c9-4344-aa99-7a3ad1e0635a",
+        "Lang": "es"
+      }
+    },
+    {
+      "Id": "P0265",
+      "Split": "test",
+      "Language": "pt",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Lista com 10 músicas do Linkin Park por número de views no Youtube.",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "ad335ee0-acb3-4135-8bba-6ba09ee8d913",
+        "Lang": "pt-BR"
+      }
+    },
+    {
+      "Id": "P0266",
+      "Split": "calibration",
+      "Language": "pt",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Olá, tudo bem? Estou com uma dúvida mas não consegui encontrar uma resposta exata, você pode me ajudar?",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "b0e1c781-0d61-4df7-b858-9d1a5cb40bb3",
+        "Lang": "pt-BR"
+      }
+    },
+    {
+      "Id": "P0267",
+      "Split": "calibration",
+      "Language": "pt",
+      "Tags": [
+        "oasst"
+      ],
+      "Text": "Me de uma lista de nicks para eu usar em um jogo de videogame online. Quando houver espaços, use \"_\"",
+      "Expect": {
+        "Reply": "noaction"
+      },
+      "Source": {
+        "Corpus": "oasst2",
+        "Id": "3b39afc4-59ab-4836-97be-dcd22a4cc83c",
+        "Lang": "pt-BR"
+      }
+    }
+  ]
+}

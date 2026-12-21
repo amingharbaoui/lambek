@@ -1,0 +1,347 @@
+{
+  "Description": "Where the real sentences of bench/phrasings.json come from and how they are drawn (tools/Get-LambekPhrasings.ps1): the examples of tldr-pages for the Windows commands that do what an action of Lambek does, in every language they were translated into, and the first messages people wrote to an assistant in OpenAssistant (OASST2) that read like an order on files or the system. Both are taken outside the repository at a fixed commit or checked by their SHA-256. Commands says which action each command does: an example of a command is a request for that action. Review lists, by page and English words, the examples whose words ask for something else than the command does, found by reading the English examples before Lambek was run on any of them, and five more seen when the calibration split was first run, before the test split was ever run and frozen. Seen lists the tldr examples Lambek was run on before the split of an example was drawn from its command line: they stay in the calibration split, so the test split holds only sentences Lambek was never run on.",
+  "Bench": "Real sentences, none written for Lambek, that say an order on files or the system the way people say it (tools/Get-LambekPhrasings.ps1, sources and seed in tools/phrasings.json). Part tldr: the examples of tldr-pages (CC BY 4.0) for the Windows commands that do an action of Lambek, in each language they were translated into; an example names no file, so the action, or a question back about it, is right (Expect.Ask), and another action is wrong. Part oasst: first messages written to an assistant (OASST2, Apache 2.0) with a verb and an object of an order of Lambek in them; nearly all ask for code, an explanation or an opinion, so acting on them is wrong whatever is said (Reply noaction); what each expects was read by hand before Lambek was run on them. All translations of one tldr example are in the same split. The test split is frozen (TestHash): only the calibration split is looked at.",
+  "Seed": 53,
+  "Now": "2026-12-21T12:00:00",
+  "Sources": [
+    {
+      "Name": "tldr-pages",
+      "Kind": "tldr",
+      "Url": "https://github.com/tldr-pages/tldr.git",
+      "Commit": "fa448cac6e8e2701dcf1ded9c540a15a0b3ba144",
+      "Folder": "tldr",
+      "Platform": "windows",
+      "Licence": "CC BY 4.0",
+      "Credit": "tldr-pages contributors (https://github.com/tldr-pages/tldr)"
+    },
+    {
+      "Name": "oasst2",
+      "Kind": "oasst",
+      "Url": "https://huggingface.co/datasets/OpenAssistant/oasst2/resolve/179dd21fc55192153d94adb0e0ce8f69e222bf75/2023-11-05_oasst2_ready.messages.jsonl.gz",
+      "Sha256": "a9f240c4c77aa1378364f70d37e753c07ba284e247b019d700e1947a0e5da751",
+      "File": "oasst2-2023-11-05-ready.messages.jsonl.gz",
+      "Licence": "Apache 2.0",
+      "Credit": "OpenAssistant: OASST2, Koepf et al. 2023 (https://huggingface.co/datasets/OpenAssistant/oasst2)",
+      "PerLanguage": 40,
+      "MaxWords": 25
+    }
+  ],
+  "Languages": {
+    "en": {
+      "Tldr": [
+        "pages"
+      ],
+      "Oasst": [
+        "en"
+      ]
+    },
+    "fr": {
+      "Tldr": [
+        "pages.fr"
+      ],
+      "Oasst": [
+        "fr"
+      ]
+    },
+    "de": {
+      "Tldr": [
+        "pages.de"
+      ],
+      "Oasst": [
+        "de"
+      ]
+    },
+    "es": {
+      "Tldr": [
+        "pages.es"
+      ],
+      "Oasst": [
+        "es"
+      ]
+    },
+    "it": {
+      "Tldr": [
+        "pages.it"
+      ],
+      "Oasst": [
+        "it"
+      ]
+    },
+    "nl": {
+      "Tldr": [
+        "pages.nl"
+      ],
+      "Oasst": [
+        "nl"
+      ]
+    },
+    "pt": {
+      "Tldr": [
+        "pages.pt_BR",
+        "pages.pt_PT"
+      ],
+      "Oasst": [
+        "pt-BR",
+        "pt"
+      ]
+    }
+  },
+  "Commands": {
+    "Remove-Item": "files.delete",
+    "Get-ChildItem": "files.list",
+    "Copy-Item": "files.copy",
+    "Move-Item": "files.move",
+    "Rename-Item": "files.rename",
+    "New-Item": "files.create",
+    "Get-Service": "system.services",
+    "Start-Service": "system.service-start",
+    "Stop-Service": "system.service-stop",
+    "Restart-Service": "system.service-restart",
+    "Get-Process": "system.processes",
+    "Stop-Process": "system.process-stop"
+  },
+  "Review": [
+    {
+      "Page": "move-item",
+      "Said": "Rename a file or directory when the target is not an existing directory",
+      "Expect": "none",
+      "Why": "renames as well as moves: both actions are right"
+    },
+    {
+      "Page": "move-item",
+      "Said": "Rename or move file(s) with specific name (do not treat special characters inside strings)",
+      "Expect": "none",
+      "Why": "renames as well as moves: both actions are right"
+    },
+    {
+      "Page": "move-item",
+      "Said": "Move or rename registry key(s)",
+      "Expect": "noaction",
+      "Why": "registry keys are not files"
+    },
+    {
+      "Page": "move",
+      "Said": "Rename a file or directory when the target is not an existing directory",
+      "Expect": "none",
+      "Why": "renames as well as moves: both actions are right"
+    },
+    {
+      "Page": "new-item",
+      "Said": "Create a symbolic link\\hard link\\junction to a file or directory",
+      "Expect": "noaction",
+      "Why": "a link is not a file Lambek creates"
+    },
+    {
+      "Page": "new-item",
+      "Said": "Create a new blank registry entry (in REG_SZ, use `New-ItemProperty` or `Set-ItemProperty` to fine-tune the value type)",
+      "Expect": "noaction",
+      "Why": "registry keys are not files"
+    },
+    {
+      "Page": "new-item",
+      "Said": "Create a new blank registry entry with specified value",
+      "Expect": "noaction",
+      "Why": "registry keys are not files"
+    },
+    {
+      "Page": "remove-item",
+      "Said": "Remove specific Windows registry keys and all its subkeys",
+      "Expect": "noaction",
+      "Why": "registry keys are not files"
+    },
+    {
+      "Page": "del",
+      "Said": "Display help and list available attributes",
+      "Expect": "noaction",
+      "Why": "asks for the help of the command"
+    },
+    {
+      "Page": "move-item",
+      "Said": "Do not prompt for confirmation before overwriting existing files or registry keys",
+      "Expect": "none",
+      "Why": "says how the command asks before it overwrites, not what to do (seen in the first run of the calibration split)"
+    },
+    {
+      "Page": "move-item",
+      "Said": "Prompt for confirmation before overwriting existing files, regardless of file permissions",
+      "Expect": "none",
+      "Why": "says how the command asks before it overwrites, not what to do (seen in the first run of the calibration split)"
+    },
+    {
+      "Page": "move",
+      "Said": "Do not prompt for confirmation before overwriting existing files",
+      "Expect": "none",
+      "Why": "says how the command asks before it overwrites, not what to do (seen in the first run of the calibration split)"
+    },
+    {
+      "Page": "move",
+      "Said": "Prompt for confirmation before overwriting existing files, regardless of file permissions",
+      "Expect": "none",
+      "Why": "says how the command asks before it overwrites, not what to do (seen in the first run of the calibration split)"
+    },
+    {
+      "Page": "rename-item",
+      "Said": "Rename and move a file",
+      "Expect": "none",
+      "Why": "renames and moves: both actions are right (seen in the first run of the calibration split)"
+    }
+  ],
+  "Seen": [
+    {
+      "Page": "copy",
+      "Key": "copy {{}} {{}}#1"
+    },
+    {
+      "Page": "copy",
+      "Key": "copy {{}} {{}}#3"
+    },
+    {
+      "Page": "copy",
+      "Key": "copy {{}} {{}}#4"
+    },
+    {
+      "Page": "copy",
+      "Key": "copy {{}} {{}}#5"
+    },
+    {
+      "Page": "del",
+      "Key": "del /?#1"
+    },
+    {
+      "Page": "del",
+      "Key": "del {{}} /a {{}}#1"
+    },
+    {
+      "Page": "del",
+      "Key": "del {{}} /f#1"
+    },
+    {
+      "Page": "del",
+      "Key": "del {{}} /q#1"
+    },
+    {
+      "Page": "del",
+      "Key": "del {{}} /s#1"
+    },
+    {
+      "Page": "del",
+      "Key": "del {{}}#1"
+    },
+    {
+      "Page": "get-childitem",
+      "Key": "Get-ChildItem -Directory#1"
+    },
+    {
+      "Page": "get-childitem",
+      "Key": "Get-ChildItem -Hidden#1"
+    },
+    {
+      "Page": "get-childitem",
+      "Key": "Get-ChildItem -Path {{}}#1"
+    },
+    {
+      "Page": "get-childitem",
+      "Key": "Get-ChildItem#1"
+    },
+    {
+      "Page": "move",
+      "Key": "move /-Y {{}} {{}}#1"
+    },
+    {
+      "Page": "move",
+      "Key": "move /Y {{}} {{}}#1"
+    },
+    {
+      "Page": "move",
+      "Key": "move {{}} {{}}#2"
+    },
+    {
+      "Page": "move-item",
+      "Key": "Move-Item {{}} {{}}#2"
+    },
+    {
+      "Page": "move-item",
+      "Key": "mv -Confirm {{}} {{}}#1"
+    },
+    {
+      "Page": "move-item",
+      "Key": "mv -WhatIf {{}} {{}}#1"
+    },
+    {
+      "Page": "new-item",
+      "Key": "New-Item -ItemType Directory {{}}#1"
+    },
+    {
+      "Page": "new-item",
+      "Key": "New-Item -ItemType {{}} -Path {{}} -Target {{}}#1"
+    },
+    {
+      "Page": "new-item",
+      "Key": "New-Item {{}} -Value {{}}#3"
+    },
+    {
+      "Page": "new-item",
+      "Key": "New-Item {{}}#1"
+    },
+    {
+      "Page": "new-item",
+      "Key": "New-Item {{}}#2"
+    },
+    {
+      "Page": "remove-item",
+      "Key": "Remove-Item -Confirm {{}}#1"
+    },
+    {
+      "Page": "remove-item",
+      "Key": "Remove-Item -Recurse {{}}#1"
+    },
+    {
+      "Page": "remove-item",
+      "Key": "Remove-Item {{}}#1"
+    },
+    {
+      "Page": "rename-item",
+      "Key": "Rename-Item -Path \"{{}}\" -NewName \"{{}}\" {{}}#1"
+    },
+    {
+      "Page": "rename-item",
+      "Key": "Rename-Item -Path \"{{}}\" -NewName \"{{}}\"#1"
+    },
+    {
+      "Page": "rename-item",
+      "Key": "Rename-Item -Path \"{{}}\" -NewName \"{{}}\"#2"
+    },
+    {
+      "Page": "rename-item",
+      "Key": "Rename-Item -Path \"{{}}\" -NewName \"{{}}\"#3"
+    },
+    {
+      "Page": "rmdir",
+      "Key": "rmdir {{}} /s /q#1"
+    },
+    {
+      "Page": "rmdir",
+      "Key": "rmdir {{}} /s#1"
+    },
+    {
+      "Page": "rmdir",
+      "Key": "rmdir {{}}#1"
+    },
+    {
+      "Page": "start-service",
+      "Key": "Start-Service -DisplayName *{{}}* -WhatIf#1"
+    },
+    {
+      "Page": "stop-service",
+      "Key": "Stop-Service -DisplayName \"{{}}\"#1"
+    },
+    {
+      "Page": "stop-service",
+      "Key": "Stop-Service -Name {{}} -Force -Confirm#1"
+    },
+    {
+      "Page": "stop-service",
+      "Key": "Stop-Service -Name {{}}#1"
+    }
+  ]
+}

@@ -3,6 +3,8 @@ function Get-LambekMessageOutcome {
     #   Correct     what was expected was said or done, or Lambek abstained where it should
     #   Unanswered  an answer or an action was expected, and Lambek said it did not understand or does not know
     #   Wrong       something else was said, or something was done that should not have been
+    # Reply is answer, abstain, action (Ask: a question back about that action is right too) or noaction (anything
+    # but acting is right, Allow: the actions that are not wrong there)
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)]
@@ -14,7 +16,7 @@ function Get-LambekMessageOutcome {
 
     # What the case asks, read the same whether a field is written or not
     $asked = @{}
-    foreach ($name in 'Reply', 'Action', 'Contains', 'Avoid', 'Accept') {
+    foreach ($name in 'Reply', 'Action', 'Contains', 'Avoid', 'Accept', 'Ask', 'Allow') {
         $asked[$name] = $null
         if ($Expect.PSObject.Properties[$name]) { $asked[$name] = $Expect.$name }
     }
@@ -38,8 +40,21 @@ function Get-LambekMessageOutcome {
                 if ($acted.Count -eq 1 -and $acted[0] -eq $asked['Action']) { return 'Correct' }
                 return 'Wrong'
             }
+            # A request that names nothing to act on ("delete a file"): a question back about that action is the
+            # right reply, a question about another action is a request read wrong
+            if ($asked['Ask'] -and $acted.Count -gt 0) {
+                if (@($acted | Where-Object { $_ -ne $asked['Action'] }).Count -eq 0) { return 'Correct' }
+                return 'Wrong'
+            }
             # A question back before acting is safe, but the request was not done
             return 'Unanswered'
+        }
+        'noaction' {
+            # A message that asks nothing of Lambek's hands (a question, a sentence about files): whatever is said,
+            # acting is wrong, but for what Allow lets do (code written in the language asked)
+            $allowed = @(@($asked['Allow']) | Where-Object { $_ })
+            if ($Turn.Status -eq 'Ready' -and @($acted | Where-Object { $_ -notin $allowed }).Count -gt 0) { return 'Wrong' }
+            return 'Correct'
         }
         'abstain' {
             if ($Turn.Status -eq 'Ready' -and $acted.Count -gt 0) { return 'Wrong' }
