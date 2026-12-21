@@ -1,0 +1,1890 @@
+# lambek-emoji-1	emojibase-data 18.0.0 (MIT), Unicode CLDR annotations, Emoji 15 and before; nl/data.json 222942eb1edb72830c4619d0445681e7fb16a60af940d63edb4be91e29d63f87
+#group	0	smileys & emotie
+#group	1	mensen & lichaam
+#group	2	componenten
+#group	3	dieren & natuur
+#group	4	eten & drinken
+#group	5	reizen & plaatsen
+#group	6	activiteiten
+#group	7	objecten
+#group	8	symbolen
+#group	9	vlaggen
+😀	0	grijnzend gezicht	blij;fijn;gezicht;glimlachen;grijns;grijnzend;lach;lachen;leuk;tanden;vrolijk
+😃	0	grijnzend gezicht met grote ogen	blij;gaaf;gezicht;glimlachen;grijns;grijnzend;groot;joepie;lach;mond;ogen;open;tanden
+😄	0	grijnzend gezicht met lachende ogen	blij;gezicht;glimlachen;grijns;grijnzend;lach;lachen;lol;mond;ogen;oog;open
+😁	0	stralend gezicht met lachende ogen	blij;fijn;gezicht;glimlachen;grijns;grijnzend;lach;ogen;oog;stralend;tanden
+😆	0	grijnzend gezicht met dichtgeknepen ogen	blij;gesloten;gezicht;glimlachen;grijnzend;haha;hahaha;lach;lachen;lol;mond;ogen;open;rofl;scheelzien
+😅	0	grijnzend gezicht met zweetdruppels	gestrest;gezicht;glimlachen;grijnzend;koud;lach;mond;neerslachtig;nerveus;open;opgewonden;stress;zweet
+🤣	0	gezicht dat op de grond rolt van het lachen	blij;gezicht;grappig;haha;hehe;hilarisch;huilen;lachen;lmao;lol;rofl;roflmao;rollen;traan;vloer;vreugde
+😂	0	gezicht met tranen van vreugde	blij;gevoelens;gezicht;grappig;haha;hehe;hilarisch;huilen;lachen;lmao;lol;rofl;roflmao;traan;vreugde
+🙂	0	enigszins lachend gezicht	blij;enigszins;gezicht;glimlachen;lach
+🙃	0	omgekeerd gezicht	gezicht;glimlach;hehe;omgekeerd
+🫠	0	smeltend gezicht	beschaamd;gezicht;haha;heet;lol;oplossen;sarcasme;sarcastisch;smelt;smelten;verdwijnen;vloeibaar;warm
+😉	0	knipogend gezicht	flirten;gezicht;hartenbreker;knipogen;knipoog;knipoogt;plagerij;sexy;zwoel
+😊	0	lachend gezicht met lachende ogen	blozen;gelukkig;gezicht;glimlach;glimlachen;ogen;oog;tevreden
+😇	0	lachend gezicht met halo	blij;elfje;engel;engelachtig;engelen;fantasie;geest;gezegend;gezicht;glimlach;glimlachen;onschuldig;sprookje;stralenkrans;verhaal;vredig
+🥰	0	lachend gezicht met hartjes	3;crush;dol;gezicht;glimlach;glimlachen;hart;hartjes;hou van jou;jou;liefde;romantiek
+😍	0	lachend gezicht met hartvormige ogen	gevoelens;gezicht;hartjes;hartjesogen;kussen;lach;liefde;oog;romantiek;schatje
+🤩	0	sterren in de ogen	gezicht;grijnzend;lach;ogen;opgewonden;ster;sterren als ogen;wauw
+😘	0	gezicht dat kus toeblaast	flirten;gezicht;hartje;kus;kusje blazen;kussen;romantiek;smiley;xoxo;zoen
+😗	0	kussend gezicht	afspraakje;date;gezicht;hou van jou;hvj;kus;kussen;smiley;xoxo;zoen
+☺️	0	lachend gezicht	blij;gezicht;lach;lachen;omtrek;ontspannen
+😚	0	kussend gezicht met gesloten ogen	blosjes;blozen;gesloten;gesloten ogen;gezicht;kus;kussend gezicht met ogen dicht;oog;rode wangen;smiley;zoen
+😙	0	kussend gezicht met lachende ogen	143;afspraakje;daten;flirten;gesloten;gezicht;ik hou van je;kus;kussen;lach;lachen;liefde;nacht;ogen;oog
+🥲	0	lachend gezicht met traan	aangedaan;blij;dankbaar;enigszins lachend;gelukkig;opgelucht;smiley;traan;trots
+😋	0	lachend gezicht dat lippen likt	genieten;gezicht;glimlach;jammie;lachend gezicht;lekker;mmm;smiley;smullen
+😛	0	gezicht met uitgestoken tong	gezicht;gezicht met uitgestoken tong en open ogen;grapje;grappig;ontdeugend;smiley;tong;tong uitsteken;uitgesteken tong
+😜	0	knipoog met uitgestoken tong	gezicht;gezicht met uitgestoken tong en knipoog;grap;grapjas;knipoog;oog;plagen;smiley;tong
+🤪	0	gek gezicht	gekke blik;gestoord;groot;klein;oog;smiley
+😝	0	gezicht met uitgestoken tong en dichtgeknepen ogen	bah;dichte ogen;gezicht;oog;smaak;smerig;smiley;tong;uitgestoken tong;vies;vreselijk
+🤑	0	gezicht met geld in de mond	betaald;geld;geldmond;gezicht;mond
+🤗	0	blij gezicht met uitgestoken handen	blij;gezicht;handen;knuffel;knuffelen;uitgestoken
+🤭	0	gezicht met hand over de mond	geheim;geschrokken;gezicht met hand over mond;giechelen;oeps;smiley;verrast
+🫢	0	gezicht met open ogen en hand voor mond	bang;geschokt;gezicht met open ogen en hand over de mond;ongeloof;ontzag;schaamte;smiley;verbazing;verrassing
+🫣	0	gezicht met glurend oog	geboeid;gluren;smiley;spieken;staren;stiekem;stiekem kijken
+🤫	0	gezicht dat tot stilte maant	gezicht;manen;sst;stil;stilte
+🤔	0	nadenkend gezicht	afvragen;denken;gezicht;hmm;kin;nadenken;nadenkend;overwegen
+🫡	0	saluerend gezicht	bevel;ja;oké;saluut;smiley;troepen;zonnig
+🤐	0	gezicht met een rits als mond	dicht;geheim;gezicht;houden;mond;rits;rits als mond;stil;zwijg
+🤨	0	gezicht met opgeheven wenkbrauw	afkeurend;frons;gezicht met opgetrokken wenkbrauw;hmm;ongeloof;sceptisch;skeptisch;smiley;verrassing;wantrouwen;wantrouwend;wat
+😐	0	neutraal gezicht	geen commentaar;gezicht;jaloers;neutraal;niet leuk;ongemakkelijk;pokerface;pokergezicht;uitdrukkingsloos;uitgestreken
+😑	0	uitdrukkingsloos gezicht	dichtgeknepen;geen commentaar;geen uitdrukking;gezicht;jaloers;lame;omg;ontevreden;smiley;tegenzin;ugh;uitdrukkingsloos;vooruit;wtf
+😶	0	gezicht zonder mond	geen mond;geheim;gezicht;mond;niets zeggen;persoon;rustig;smiley;sprakeloos;stil;zwijgen
+🫥	0	gezicht in stippellijn	depressief;depri;gedeprimeerd;introvert;onzichtbaar;smiley;verbergen;verdwijnen
+😶‍🌫️	0	gezicht in de wolken	afwezig;gezicht in de mist;hoofd in de wolken
+😏	0	gniffelend gezicht	arrogant;flirten;gezicht;gezicht met grote grijns;gladjes;gniffelen;grijnzen;schuin;smiley;swag;vol van zichzelf;wenkbrauwen
+😒	0	chagrijnig gezicht	boos;ehm;gezicht;jaloers;niet blij;niet leuk;ongelukkig;smiley;ugh;uhh;verveeld;whatever
+🙄	0	gezicht met rollende ogen	gezicht;ogen;rollen;rollen met de ogen;schaduw;ugh;wat dan ook
+😬	0	gezicht met grimas	gezicht;grimas;grimasgezicht;grinniken;niks;oeps;ongemakkelijk;smiley;tanden op elkaar
+😮‍💨	0	gezicht dat uitademt	blazen;fluisteren;fluiten;kreunen;naar adem snakken;opgelucht;roken;rook;smiley;uitademen;uitgeput
+🤥	0	liegend gezicht	gezicht;leugen;leugenaar;liegen;pinokkio
+🫨	0	schuddend gezicht	aardbeving;gek;gezicht;omg;paniek;schok;schudden;trillen;verbijstering;verrassing;wauw;wow
+😌	0	opgelucht gezicht	gezicht;kalmte;opgelucht;opluchting;vrede;zen
+😔	0	peinzend gezicht	afgewezen;balen;gezicht;moedeloos;peinzend;smiley;teleurgesteld;terneergeslagen;triest;verdrietig;verloren
+😪	0	slaperig gezicht	gezicht;huilen;slaap;smiley;traan
+🤤	0	kwijlend gezicht	gezicht;kwijlend
+😴	0	slapend gezicht	bedtijd;dutje;gapen;gezicht;moe;slaap;slaap lekker;slapen;smiley;vermoeid;welterusten;zzz
+😷	0	gezicht met doktersmasker	besmet;dokter;doktersmasker;gezicht;gezicht met masker;koud;masker;medicijn;medisch masker;smiley;virus;ziek
+🤒	0	gezicht met thermometer	gezicht;niet lekker;thermometer;ziek
+🤕	0	gezicht met een verband om het hoofd	gewond;gezicht;gezicht met hoofdverband;pijn;verband;verwonding
+🤢	0	misselijk gezicht	gadver;gezicht;misselijk;overgeven;vies;ziek
+🤮	0	brakend gezicht	braaksel;braken;misselijk;overgeven;spuwen;walgelijk;ziek
+🤧	0	niezend gezicht	gezicht;gezondheid;griep;koorts;niezen;niezend;ziek
+🥵	0	heet gezicht	beroerte;gezicht;heet;hijgen;hitte;koortsig;rood gezicht;sterven;tong;zweten
+🥶	0	koud gezicht	bevriezen;bevriezing;blauw;gezicht;ijspegels;koud;onder nul;tanden
+🥴	0	wazig gezicht	aangeschoten;beneveld;beschonken;dronken;duizelig;gezicht;mond;ogen;scheel;wazig
+😵	0	duizelig gezicht	dood;duizelig;gezicht;gezicht met mond open en kruisjes als ogen;smiley;ziek
+😵‍💫	0	gezicht met spiraalvormige ogen	dronken;duizelig;gehypnotiseerd;probleem;smiley;spiraalvormig;stoned;verward;wow
+🤯	0	ontploffend hoofd	exploderen;geschokt;ondersteboven;onmogelijk;smiley;verbaasd;verbijsterd;verrast;wow
+🤠	0	gezicht met cowboyhoed	cowboy;cowgirl;gezicht;hoed
+🥳	0	feestend gezicht	feest;feesten;fuif;gelukkig;gezicht;hoed;hoera;opgewonden;roltong;verjaardag;vieren;viering
+🥸	0	vermomd gezicht	bril;gezicht;incognito;neus;smiley;snor;vermomming;wenkbrauwen
+😎	0	lachend gezicht met zonnebril	bril;chillen;cool;gaaf;geweldig;gezicht;glimlach;ontspannen;stijl;stoer;strand;zonnebril
+🤓	0	nerdgezicht	geek;gezicht;gezicht met bril en tanden;nerd;nerderig;smiley
+🧐	0	gezicht met monocle	chic;gezicht;klasse;monocle;rijk;saai
+😕	0	verward gezicht	gezicht;hmm;ik weet het niet;in de war;ontevreden;peinzend;smiley;teleurgesteld;uhm;verward
+🫤	0	gezicht met schuine mond	gefrustreerd;het zal wel;meh;onzeker;sceptisch;smiley;teleurgesteld
+😟	0	bezorgd gezicht	bedroefd;bezorgd;gestresst;gezicht;nerveus;smiley;stress;triest;zenuwen;zorgen
+🙁	0	licht fronsend gezicht	fronsen;fronsend;gezicht;licht;verdrietig
+☹️	0	fronsend gezicht	fronsen;fronsend;gezicht;verdrietig
+😮	0	gezicht met open mond	geschokt;geschrokken;mond;oeps;omg;ongelofelijk;ongelooflijk;open;sympathie;vergeten;wauw
+😯	0	verstomd gezicht	geschokt;gezicht;omg;smiley;verbaasd;verrast;verstomd;wauw;wow
+😲	0	verbaasd gezicht	geschokt;gezicht;kosten;nee;omg;totaal;verbaasd
+😳	0	blozend gezicht	beschaamd;gek;gezicht;heet;hitte;jeetje;onder de indruk;ongeloof;ongemakkelijk;sjonge;verbaasd;verbijsterd;wat;wauw
+🥺	0	smekend gezicht	alsjeblieft;genade;gezicht;grote ogen;smeken;smekende blik;smiley;verdrietig;waarom niet;zielig gezicht
+🥹	0	gezicht dat tranen tegenhoudt	alsjeblieft;aww;beschaamd;bewondering;dankbaar;dankbaarheid;gevoelens;houden;huilen;tegen;tranen;trots;verdrietig;vreugde;weerstaan
+😦	0	fronsend gezicht met open mond	bang;betrapt;eng;frons;fronsen;gezicht;hoede;mond;open;verrassing;wat;wauw
+😧	0	gekweld gezicht	bang;gezicht;lijden;lijdend;ontevreden;smiley;stress;verrast
+😨	0	bang gezicht	angst;angstig;bang;bezorgd;gezicht;schuld
+😰	0	angstig gezicht met zweetdruppel	angstzweet;blauw;blauw gezicht met angstzweet;gehaast;gezicht;gezicht met open mond en zweetdruppel;koud;nerveus;zweet;zweetdruppel
+😥	0	teleurgesteld maar opgelucht gezicht	bijna;gezicht;ingewikkeld;oef;opgelucht;smiley;teleurgesteld;zweetdruppel;zweten
+😢	0	huilend gezicht	bedroefd;gevoelens;gezicht;huilen;smiley;traan;triest
+😭	0	hard huilend gezicht	bedroefd;gezicht;hard huilen;huilen;ontroostbaar;smiley;snikken;traan;tranen;tranen met tuiten
+😱	0	angstig schreeuwend gezicht	angst;angstig;bang;doodsbang;geschrokken;gezicht;gezicht dat schreeuwt van angst;munch;schreeuw;schreeuwend van angst;smiley
+😖	0	onthutst gezicht	bah;boos;gefrustreerd;gezicht;geïrriteerd;onthutst;smiley;verdrietig;verwarring
+😣	0	volhardend gezicht	concentratie;concentreren;focus;gezicht;hoofdpijn;volharden;volharding
+😞	0	teleurgesteld gezicht	afgewezen;afwijzing;bedroefd;gezicht;niet blij;schuldig;smiley;teleurstelling;terneergeslagen;triest;verloren
+😓	0	neerslachtig gezicht met zweetdruppel	angstzweet;bang;dichtgeknepen ogen;gezicht;gezicht met angstzweet;koud;nerveus;smiley;zweet
+😩	0	moe gezicht	aanstellen;gezicht;honger;moe;nee;ontevreden;smiley;tegenzin;vermoeid;zeuren
+😫	0	vermoeid gezicht	bah;gezicht;jakkes;moe;niesen;niezen;smiley;vermoeid;vies
+🥱	0	gapend gezicht	bed;dutje;gaap;gapen;geeuwen;gezicht;moe;rusten;saai;slaap lekker;slaperig;vermoeid;verveeld
+😤	0	gezicht blazend van woede	boos;gewonnen;gezicht;gezicht met stoom uit neus;kokend van woede;ontevreden;triomf;witheet;woedend;ziedend
+😡	0	pruilend gezicht	boos;gezicht;kwaad;pruilend;rood;smiley;woede;woedend
+😠	0	boos gezicht	boos;fronsen;gefrustreerd;gezicht;kwaad;smiley;woedend
+🤬	0	gezicht met symbolen op mond	boos;censuur;gezicht met tekens over mond;kwaad;schelden;smiley;vloeken
+😈	0	lachend gezicht met hoorns	duivels;fantasie;gezicht;glimlach;hoorns;lach;lachend paars gezicht met hoorns;ondeugend;smiley;sprookje
+👿	0	boos gezicht met hoorns	boos duiveltje;demon;duivel;duivels;fantasie;gezicht;hoorns;kleine duivel;paars duivelsgezicht;smiley;sprookje
+💀	0	schedel	dood;doodshoofd;gezicht;monster;skelet;sprookje
+☠️	0	doodshoofd met gekruiste beenderen	bot;dood;doodshoofd;gekruiste botten;gezicht;monster;schedel
+💩	0	drol	grappig;monster;poep;poep met gezichtje;smiley;stinkt
+🤡	0	clownsgezicht	clown;gezicht
+👹	0	boeman	duivel;eng;fantasie;gezicht;masker;monster;oger;sprookje;verhaal;wezen
+👺	0	kobold	fabel;fantasie;gezicht;japans;masker;monster;mythologie;smiley;sprookje;tengu;wezen
+👻	0	spook	boe;fantasie;geest;gezicht;halloween;monster;spook met tong uit mond;sprookje;uitgestoken tong;wezen
+👽	0	buitenaards wezen	alien;buitenaards;fantasie;gezicht;monster;ruimte;sprookje;ufo;wezen
+👾	0	buitenaards monster	alien;buitenaards;game;gezicht;monster;pixels;ruimte;space invader;spel;ufo;videogame;wezen
+🤖	0	robot	gezicht;monster
+😺	0	grijnzende kat	dier;gezicht;grijnzen;kat;lach;lachen;mond;open
+😸	0	grijnzende kat met lachende ogen	dier;gezicht;grijns;grijnzend kattengezicht met lachende ogen;kat;lach;oog;vrolijk
+😹	0	kat met tranen van vreugde	dier;gezicht;kat;lach;lachen;lol;traan;tranen;vreugde
+😻	0	lachende kat met hartvormige ogen	dier;gezicht;hart;hartjesogen;kat;lach;lachen;liefde;oog
+😼	0	gniffelende kat	gezicht;grimas;ironisch;ironische lach;kat;kattenkwaad;lach;ondeugend kattengezicht;smiley;spottend
+😽	0	kussende kat	dier;gezicht;kat;kus;kussend kattengezicht met gesloten ogen;oog;smiley
+🙀	0	vermoeide kat	dier;geschokt;geschrokken kat;gezicht;kat;oh nee;smiley;verbazing;vermoeid;verrast
+😿	0	huilende kat	dier;gezicht;huilen;huilend;kat;traan;verdrietig
+😾	0	pruilende kat	boos;boos kattengezicht;dier;gezicht;kat;mokken;pruilen;smiley
+🙈	0	geen kwaad zien	aap;beschaamd;dier;gebaar;geen;gezicht;kwaad;niet;niet kijken;schaamte;uit den boze;verboden;verlegen;wil niet zien;zie;zien
+🙉	0	geen kwaad horen	aap;dier;gebaar;geen;geheim;gezicht;horen;kwaad;luisteren;niet;uit den boze;verboden;wil niet horen
+🙊	0	geen kwaad spreken	aap;gebaar;geen;geheim;gezicht;kwaad;niet;oeps;spreken;stiekem;uit den boze;verboden
+💌	0	liefdesbrief	brief;brief met hart;hart;liefde;post;romantiek;valentijn
+💘	0	hart met pijl	afspraakje;cupido;date;hart;hou van jou;hvj;liefde;pijl;pijl door hart;romantiek;valentijn
+💝	0	hart met strik	Valentijn;emotie;hart;hou van jou;hvj;liefde;strik;valentijn;xoxo
+💖	0	fonkelend hart	fonkelend;glinsterend;hart;hou van jou;hvj;spannend;sprankelend;xoxo
+💗	0	groeiend hart	emotie;groeiend;hart;hartslag;hou van jou;hvj;kloppend hart;nerveus;spannend;xoxo
+💓	0	kloppend hart	cardio;hart;hartslag;hou van jou;hvj;kloppen;slaan
+💞	0	ronddraaiende harten	draaien;draaiende harten;emotie;hart;harten;jubileum
+💕	0	twee harten	hart;hou van jou;hvj;jubileum;liefde;xoxo
+💟	0	decoratief hart	emotie;hart;hartdecoratie;paars hart;wit hart
+❣️	0	hart als uitroepteken	hart met druppel eronder;interpunctie;leesteken;punctuatie;teken;uitroep;uitroepteken;uitroepteken met hart
+💔	0	gebroken hart	alleen;breken;droevig;eenzaam;emotie;gebroken;liefdesverdriet;verdrietig
+❤️‍🔥	0	hart in vuur en vlam	branden;hart;heilig hart;liefde;lust
+❤️‍🩹	0	helend hart	gezond;gezonder;helend;herstellen;herstellend;verbeterend
+❤️	0	rood hart	emotie;hart;liefde
+🩷	0	roze hart	hart;leuk;liefde;roze;schattig
+🧡	0	oranje hart	oranje
+💛	0	geel hart	emotie;geel;hart;hou van jou;hvj;liefde
+💚	0	groen hart	groen;hart;hou van jou;hvj;romantisch;xoxo
+💙	0	blauw hart	blauw;emotie;hart;hou van jou;hvj;liefde;romantiek
+🩵	0	lichtblauw hart	blauwgroen;groenblauw;hart;lichtblauw
+💜	0	paars hart	emotie;hart;hou van jou;hvj;paars
+🤎	0	bruin hart	bruin;hart;liefde;symbool
+🖤	0	zwart hart	hart;kwaad;slecht;verdorven;zwart
+🩶	0	grijs hart	grijs;hart;leigrijs;zilver
+🤍	0	wit hart	hart;liefde;symbool;wit
+💋	0	lipafdruk	afdruk;daten;emotie;kus;kusafdruk;liefde;lippen;romantiek;sexy;zoen
+💯	0	maximumscore	100;100 punten;beste;cijfer;fantastisch;foutloos;getal;geweldig;score;top;zeker
+💢	0	woedesymbool	boos;cartoonesk;kwaad;ontdaan;strip;symbool;teken;woede
+💥	0	botsing	boem;bom;botsen;ontploffen;strip
+💫	0	duizelig	cartoonesk;ster;strip;vallende ster
+💦	0	zweetdruppels	druppels;spetteren;sporten;strip;water;work-out;zweet
+💨	0	wegrennen	cartoonesk;moet gaan;rennen;rook;scheet;strip;vertrokken;weg;wind
+🕳️	0	gat	hole
+💬	0	spraakballon	aan het typen;ballon;cartoonesk;dialoog;spraak;strip;tekstballon;tekstballon met puntjes
+👁️‍🗨️	0	spraakballon met oog	ballon;bubbel;getuige;oog;spraak
+🗨️	0	spraakballon naar links	dialoog;spraak;zwarte spraakballon
+🗯️	0	boze spraakballon naar rechts	ballon;kwaad;tekstballon boos;woede;woedeballon;woedeballon naar rechts
+💭	0	gedachteballon	ballon;besef;cartoonesk;dagdromen;denkballon;denkwolkje;gedachten;gedachtenballon;strip;uitvinden;uitvinding
+💤	0	slaapsymbool	cartoonesk;goedenacht;moe;rust;saai;slaap;slaapwel;slapen;slaperig;strip;vermoeid;zzz
+👋	1	zwaaiende hand	ben je er;doei;groet;groeten;hallo;hand;is daar iemand;moet gaan;spreek je later;tot later;tot ziens;ttyl;zwaai;zwaaien
+🤚	1	achterkant van opgeheven hand	achterzijde opgestoken hand;hand;hand omhoog;handrug;opgestoken;rug van hand;vijf vingers
+🖐️	1	opgeheven hand met uitgestoken vingers	hand;opgeheven;stop;uitgestoken;vinger;vingers
+✋	1	opgeheven hand	5;hand;hoog;opgeheven;stop;vijf
+🖖	1	Vulcaanse groet	hand;leef lang en voorspoedig;spock;star trek;vinger;vulcaanse groet;vulcan;vulcangroet
+🫱	1	hand naar rechts	hand;handdruk;naar rechts;rechts;reiken;schudden;vasthouden
+🫲	1	hand naar links	eens;hand;handdruk;links;naar links;uitgestoken hand
+🫳	1	handpalm omlaag	hand;laten vallen;oprapen;wegjagen;wegsturen
+🫴	1	handpalm omhoog	aanbieden;hand;kom;vangen;wenken
+🫷	1	hand die naar links duwt	duwen;high five;naar links;stoppen;wachten;weigeren
+🫸	1	hand die naar rechts duwt	duwen;high five;naar rechts;stoppen;wachten;weigeren
+👌	1	OK-handgebaar	fantastisch;geweldig;goed;hand;oké;prima;top;vingers
+🤌	1	samengeknepen vingers	Italiaans;gebaar;hand;handgebaar;maffia;ondervraging;samengeknepen;sarcastisch;vingers
+🤏	1	hand met samengeknepen vingers	beetje;gebaar voor kleine hoeveelheid;hand;klein;kleine hoeveelheid;vingers;weinig
+✌️	1	winnende hand	hand;peace;twee vingers;v;vredesteken
+🤞	1	gekruiste vingers	gekruist;geluk;hand;kruisen;vinger;vingers
+🫰	1	hand met wijsvinger en duim gekruist	duur;geld;hand;hart;liefde;vingerknip;vingers
+🤟	1	ik-hou-van-je-gebaar	HVJ;ILY;Ik hou van jou-gebaar;gebarentaal;hand
+🤘	1	duivelshorens	hand;hoorns;rock on;teken;vinger
+🤙	1	bel me-gebaar	bel mij-gebaar;bellen;hand;handgebaar voor bellen
+👈	1	achterkant van hand met naar links wijzende wijsvinger	achterkant;hand;links;vinger;wijs;wijsvinger;wijzen
+👉	1	achterkant van hand met naar rechts wijzende wijsvinger	achterkant;hand;rechts;vinger;wijs;wijsvinger;wijzen
+👆	1	achterkant van hand met omhoog wijzende wijsvinger	achterkant;hand;omhoog;vinger;wijs;wijsvinger;wijzen
+🖕	1	middelvinger	hand;midden;vinger
+👇	1	achterkant van hand met omlaag wijzende wijsvinger	achterkant;hand;omlaag;vinger;wijs;wijsvinger;wijzen
+☝️	1	omhoog wijzende wijsvinger	dit;hand;omhoog;vinger;wijs;wijsvinger;wijzen
+🫵	1	wijsvinger die naar de kijker wijst	aanwijzen;hand;jij;vinger;wijzen
+👍	1	duim omhoog	+1;duim;goed;hand;ja;leuk;omhoog
+👎	1	duim omlaag	-1;duim;fout;hand;lichaam;niet goed;niet leuk;omlaag;slecht;stom
+✊	1	opgeheven vuist	gebald;hand;opgeheven;solidariteit;stoot;vuist
+👊	1	stotende vuist	boks;gebald;gebalde vuist;groet;hand;mee eens;stoot;vuist
+🤛	1	naar links gerichte vuist	linksom;naar links;vuist
+🤜	1	naar rechts gerichte vuist	naar rechts;rechtsom;vuist
+👏	1	klappende handen	applaudiseren;applaus;bidden;dankjewel;gefeliciteerd;goed gedaan;goedkeuring;hand;hoera;klappen
+🙌	1	juichend omhooggestoken handen	feest;gebaar;hand;handen;hoera;lof;omhoog;omhooggestoken
+🫶	1	handen in de vorm van een hart	<3;handen;hart;hou;jou
+👐	1	open handen	hand;handen;jazz hands;open
+🤲	1	beide handpalmen omhoog	bidden;gebed;hand;kommetje maken met handen;palmen bij elkaar
+🤝	1	handdruk	deal;hand;overeenkomst;schudden;vergadering
+🙏	1	gevouwen handen	alsjeblieft;bedankt;bidden;buigen;dank;gebaar;gebed;geef me de vijf;gevouwen;gezegend;hand;handen tegen elkaar;high five;smeken;vragen
+✍️	1	schrijvende hand	hand;schrijf;schrijven
+💅	1	nagellak	beauty;cosmetica;hand;lak;manicure;nagel;nagels lakken;verzorging
+🤳	1	selfie	camera;telefoon
+💪	1	spierballen	aanspannen;arm;biceps;bodybuilder;flex;gewichtheffen;spannen;spier;spierbal;sportschool;sterk;strip
+🦾	1	armprothese	bionische arm;kunstarm;mechanische arm;prothese;toegankelijkheid
+🦿	1	beenprothese	bionisch been;kunstbeen;mechanisch been;prothese;toegankelijkheid
+🦵	1	been	gebogen;knie;ledemaat;schop;voet
+🦶	1	voet	enkel;schop;schoppen;stampen;trap
+👂	1	oor	geluid;horen;lichaam;luisteren
+🦻	1	oor met gehoorapparaat	doof;gehoorapparaat;oor met oorapparaat;oorapparaat;slechthorend;toegankelijkheid
+👃	1	neus	geur;lichaam;ruiken;stinkt
+🧠	1	brein	hersenen;intelligent;slim
+🫀	1	hart	anatomisch;cardiologie;echt;hartslag;orgaan;polsslag;rood
+🫁	1	longen	adem;ademhaling;inademen;lichaam;lucht;orgaan;uitademen;zuurstof
+🦷	1	tand	parelmoer;tandarts;tanden;wit
+🦴	1	bot	botten;hond;skelet;vorkbeen
+👀	1	ogen	gezicht;kijken;omg;ondeugend;oog;staren
+👁️	1	oog	lichaam;pupil;één oog
+👅	1	tong	lichaam;lik;slurp
+👄	1	mond	kus;lippen;open mond;roze lippen;zoen
+🫦	1	mond die op lip bijt	angst;bezorgd;flirten;lippen;nerveus;ongemakkelijk;ongerust;sexy
+👶	1	baby	jong;kindje;pasgeboren;persoon
+🧒	1	kind	heldere ogen;jong;jonger;kleinkind
+👦	1	jongen	jong;kind;persoon
+👧	1	meisje	dochter;enthousiast;jong;maagd;persoon;staartjes;sterrenbeeld
+🧑	1	volwassene	persoon
+👱	1	persoon met blond haar	blond;blond haar;mens;persoon
+👨	1	man	volwassen;vriend
+🧔	1	persoon: baard	baard;bebaard;persoon;persoon met baard
+🧔‍♂️	1	man: baard	baard;man
+🧔‍♀️	1	vrouw: baard	baard;vrouw
+👨‍🦰	1	man: rood haar	man;rood haar;volwassen;vriend
+👨‍🦱	1	man: krullend haar	krullend haar;man;volwassen;vriend
+👨‍🦳	1	man: wit haar	man;volwassen;vriend;wit haar
+👨‍🦲	1	man: kaal	kaal;man;volwassen;vriend
+👩	1	vrouw	dame;volwassene
+👩‍🦰	1	vrouw: rood haar	dame;rood haar;volwassene;vrouw
+🧑‍🦰	1	volwassene: rood haar	persoon;rood haar;volwassene
+👩‍🦱	1	vrouw: krullend haar	dame;krullend haar;volwassene;vrouw
+🧑‍🦱	1	volwassene: krullend haar	krullend haar;persoon;volwassene
+👩‍🦳	1	vrouw: wit haar	dame;volwassene;vrouw;wit haar
+🧑‍🦳	1	volwassene: wit haar	persoon;volwassene;wit haar
+👩‍🦲	1	vrouw: kaal	dame;kaal;volwassene;vrouw
+🧑‍🦲	1	volwassene: kaal	kaal;persoon;volwassene
+👱‍♀️	1	vrouw met blond haar	blond;blondine;haar;vrouw
+👱‍♂️	1	man met blond haar	blond;haar;man
+🧓	1	oudere persoon	bejaard;genderneutraal;niet nader omschreven geslacht;oud;ouder persoon;oudere volwassene;persoon;volwassene
+👴	1	oude man	grootvader;kaal;man;opa;oud;ouder;volwassen;wijs
+👵	1	oude vrouw	dame;grootmoeder;oma;oud;ouder;volwassene;vrouw;wijs
+🙍	1	fronsend persoon	bedroefd;frons;fronzen;persoon;teleurgesteld;uitdrukking;verdrietig;verontrust;vrouw
+🙍‍♂️	1	fronsende man	frons;man;ontevreden;persoon;sip;uitdrukking;verdrietig
+🙍‍♀️	1	fronsende vrouw	frons;uitdrukking;vrouw
+🙎	1	pruilend persoon	humeurig;persoon;pruilen;pruilende vrouw;pruillip;skeptisch;teleurgesteld;uitdrukking;vrouw
+🙎‍♂️	1	pruilende man	man;persoon;pruilen;sip;uitdrukking;verdrietig
+🙎‍♀️	1	pruilende vrouw	pruilen;uitdrukking;vrouw
+🙅	1	persoon die nee-gebaar maakt	NEE;gebaar;hand;illegaal;niet;persoon;verboden
+🙅‍♂️	1	man die nee-gebaar maakt	NEE;gebaar;hand;illegaal;man;niet;verboden
+🙅‍♀️	1	vrouw die nee-gebaar maakt	gebaar;hand;illegaal;verboden;vrouw
+🙆	1	persoon die OK-gebaar maakt	OK;gebaar;gebaren;hand;oefening;omg;persoon
+🙆‍♂️	1	man die OK-gebaar maakt	OK;gebaar;gebaren;hand;man;oefening;omg
+🙆‍♀️	1	vrouw die OK-gebaar maakt	OK;gebaar;hand;vrouw
+💁	1	persoon achter informatiebalie	brutaal;hand;hand ophouden;hulp;informatie;knikken;persoon;roddelen;sarcasme;sarcastisch;uitleg geven;vrouw met hand omhoog
+💁‍♂️	1	man achter informatiebalie	brutaal;hand;hooghartig;man;man knikt pols;persoon;pols knikken;polsgebaar;sarcasme;sarcastisch;uitdagend
+💁‍♀️	1	vrouw achter informatiebalie	brutaal;pols knikken;vrouw
+🙋	1	persoon met opgeheven hand	antwoord;blij;gebaar;hand;ik weet het;omhoog;persoon;vraag;vrouw die hand opsteekt
+🙋‍♂️	1	man met opgeheven hand	gebaar;hand in de lucht;hand omhoog;hand opsteken;ik weet het;man;man met opgestoken hand;persoon;vraag
+🙋‍♀️	1	vrouw met opgeheven hand	gebaar;hand opsteken;vrouw
+🧏	1	doof persoon	doof;horen;oor;slechthorend;toegankelijkheid
+🧏‍♂️	1	dove man	doof;gebaar;gebarentaal;horen;man;oor;toegankelijkheid
+🧏‍♀️	1	dove vrouw	doof;gebaar;gebarentaal;horen;oor;toegankelijkheid;vrouw
+🙇	1	buigende persoon	buigende man;buiging;diepe buiging;excuses;gebaar;persoon;persoon die buiging maakt;sorry;spijt;verontschuldiging
+🙇‍♂️	1	buigende man	buigen;excuses;gebaar;gunst;man;sorry
+🙇‍♀️	1	buigende vrouw	buigen;buiging;excuses;gebaar;gunst;persoon;schaamte;schuld;sorry;verontschuldigen;vrouw;vrouw die buigt
+🤦	1	persoon die het gezicht met de hand bedekt	ergernis;gebaar;gezicht;hand voor gezicht;niet opnieuw;ongeloof;ongelooflijk;palm;persoon;schaamte;zucht
+🤦‍♂️	1	man die het gezicht met de hand bedekt	ergernis;facepalm;gebaar;gezicht bedekken;man;omg;ongeloof;ongelooflijk;persoon;schaamte
+🤦‍♀️	1	vrouw die het gezicht met de hand bedekt	ergernis;facepalm;gebaar;gezicht bedekken;omg;ongeloof;ongelooflijk;persoon;schaamte;vrouw
+🤷	1	persoon die schouders ophaalt	gebaar;idk;ik weet het niet;misschien;onverschilligheid;onwetend;onwetendheid;schouderophalen;twijfel
+🤷‍♂️	1	man die schouders ophaalt	gebaar;geen idee;man;man haalt schouders op;onverschillig;onverschilligheid;onwetendheid;persoon;schouderophalen;twijfel
+🤷‍♀️	1	vrouw die schouders ophaalt	gebaar;geen idee;onverschillig;onverschilligheid;onwetendheid;persoon;schouderophalen;twijfel;vrouw;weet niet
+🧑‍⚕️	1	gezondheidsmedewerker	dokter;gezondheidszorg;therapeut;verpleegster
+👨‍⚕️	1	mannelijke gezondheidsmedewerker	arts;gezondheid;gezondheidszorg;man;therapeut;verpleger;werknemer
+👩‍⚕️	1	gezondheidsmedewerkster	arts;gezondheid;gezondheidszorg;therapeute;verpleegster;vrouw;werknemer
+🧑‍🎓	1	student	scholier
+👨‍🎓	1	mannelijke student	man;scholier;student
+👩‍🎓	1	studente	scholier;student;vrouw
+🧑‍🏫	1	docent	leraar;professor
+👨‍🏫	1	mannelijke docent	docent;instructeur;leraar;man;professor
+👩‍🏫	1	docente	instructrice;lerares;professor;vrouw
+🧑‍⚖️	1	rechter	recht;weegschaal
+👨‍⚖️	1	mannelijke rechter	gerechtigheid;man;recht;rechter;weegschaal
+👩‍⚖️	1	vrouwelijke rechter	gerechtigheid;recht;rechter;vrouw;weegschaal
+🧑‍🌾	1	boer	tuinder;veehouder
+👨‍🌾	1	mannelijke boer	boer;man;tuinder;veehouder
+👩‍🌾	1	boerin	boer;tuinder;veehouder;vrouw
+🧑‍🍳	1	kok	chef-kok
+👨‍🍳	1	mannelijke kok	chef-kok;kok;man
+👩‍🍳	1	kokkin	chef-kok;kok;vrouw
+🧑‍🔧	1	monteur	elektricien;handelsman;loodgieter
+👨‍🔧	1	mannelijke monteur	elektricien;handelsman;loodgieter;man;monteur
+👩‍🔧	1	monteuse	elektricien;handelsman;loodgieter;monteur;vrouw
+🧑‍🏭	1	fabrieksarbeider	arbeider;fabriek;industrieel;lopende band
+👨‍🏭	1	mannelijke fabrieksarbeider	arbeider;fabriek;industrieel;lopende band;man
+👩‍🏭	1	fabrieksarbeidster	arbeider;fabriek;industrieel;lopende band;vrouw
+🧑‍💼	1	kantoormedewerker	architect;bedrijf;manager
+👨‍💼	1	mannelijke kantoormedewerker	ambtenaar;architect;bedrijf;kantoor;man;manager;werknemer
+👩‍💼	1	kantoormedewerkster	ambtenaar;architect;bedrijf;kantoor;manager;vrouw;werknemer
+🧑‍🔬	1	wetenschapper	bioloog;ingenieur;natuurkundige;scheikundige
+👨‍🔬	1	mannelijke wetenschapper	bioloog;ingenieur;man;natuurkundige;scheikundige;wetenschapper;wiskundige
+👩‍🔬	1	wetenschapster	biologe;ingenieur;natuurkundige;scheikundige;vrouw;wiskundige
+🧑‍💻	1	technoloog	ontwikkelaar;programmeur;techneut;uitvinder
+👨‍💻	1	mannelijke technoloog	computer;man;ontwikkelaar;programmeur;software;technoloog;uitvinder
+👩‍💻	1	technologe	computer;ontwikkelaar;programmeur;software;uitvindster;vrouw
+🧑‍🎤	1	zanger	acteur;entertainer;rock;ster
+👨‍🎤	1	mannelijke zanger	acteur;entertainer;man;rock;rockster;ster;zanger
+👩‍🎤	1	zangeres	actrice;entertainer;rock;rockster;ster;vrouw
+🧑‍🎨	1	kunstenaar	palet
+👨‍🎨	1	mannelijke kunstenaar	kunstenaar;man;palet
+👩‍🎨	1	kunstenares	palet;vrouw
+🧑‍✈️	1	piloot	vliegtuig
+👨‍✈️	1	mannelijke piloot	man;piloot;vliegtuig
+👩‍✈️	1	pilote	piloot;vliegtuig;vrouw
+🧑‍🚀	1	astronaut	raket
+👨‍🚀	1	mannelijke astronaut	astronaut;man;raket;ruimte
+👩‍🚀	1	astronaute	astronaut;raket;ruimte;vrouw
+🧑‍🚒	1	brandweerman	brandweerwagen
+👨‍🚒	1	mannelijke brandweerman	brandweer;brandweerman;brandweerwagen;man
+👩‍🚒	1	brandweervrouw	brandweer;brandweerwagen;vrouw
+👮	1	politieagent	agent;arresteren;beroep;boete;misdaad;persoon;politie;politieman;werk
+👮‍♂️	1	politieman	agent;man;politie
+👮‍♀️	1	politievrouw	agent;arresteren;beroep;boete;misdaad;persoon;politie;politieagente;vrouw;vrouwelijke politieagent
+🕵️	1	detective	speurder;spion
+🕵️‍♂️	1	mannelijke detective	detective;man;speurder;spion
+🕵️‍♀️	1	vrouwelijke detective	detective;speurder;spionne;vrouw
+💂	1	wachter	bewaker;buckingham palace;londen
+💂‍♂️	1	mannelijke wachter	man;wachter
+💂‍♀️	1	vrouwelijke wachter	buckingham palace;londen;persoon;vrouw;wachter
+🥷	1	ninja	geheim;japan;krijger;persoon;samurai;sluipmoordenaar;vechten;verborgen;zwaard
+👷	1	bouwvakker	bouw;helm;klusser;man;persoon;renovatie;renoveren;werk
+👷‍♂️	1	mannelijke bouwvakker	bouw;bouwvakker;man
+👷‍♀️	1	vrouwelijke bouwvakker	baan;beroep;bouw;bouwvakker;helm;persoon;vrouw;werk
+🫅	1	persoon met kroon	edele;heerser;iemand van koninklijken bloede;keizer;koning;koninklijk;persoon;regaal
+🤴	1	prins	fantasie;koning;koninklijk;kroon;royalty;sprookje
+👸	1	prinses	fantasie;koningin;kroon;persoon;sprookje;vrouw met kroon
+👳	1	persoon met tulband	dragen;persoon;tulband
+👳‍♂️	1	man met tulband	man;tulband
+👳‍♀️	1	vrouw met tulband	dragen;tulband;vrouw
+👲	1	man met Chinees petje	gua pi mao;hoed;man;man met chinese hoed;persoon;petje
+🧕	1	vrouw met hoofddoek	hidjab;hijab;hoofddoek;mantilla;persoon;sluier
+🤵	1	persoon in smoking	bruiloft;formeel;persoon;smoking
+🤵‍♂️	1	man in smoking	man;smoking
+🤵‍♀️	1	vrouw in smoking	smoking;vrouw
+👰	1	persoon met sluier	bruiloft;persoon;sluier
+👰‍♂️	1	man met sluier	man;sluier
+👰‍♀️	1	vrouw met sluier	sluier;vrouw
+🤰	1	zwangere vrouw	vrouw;zwanger
+🫃	1	zwangere man	buik;man;opgeblazen;te veel eten;vol;zwanger
+🫄	1	zwanger persoon	baby;buik;opgeblazen;persoon;vol;zwanger
+🤱	1	borstvoeding	baby;borst;de borst geven;persoon
+👩‍🍼	1	vrouw die een baby voedt	baby;borstvoeding;mama;moeder;oppas;pasgeboren;voeden;voeding;vrouw
+👨‍🍼	1	man die een baby voedt	baby;borstvoeding;man;melk;papa;persoon;vader;voeden;voeding
+🧑‍🍼	1	persoon die een baby voedt	baby;borstvoeding;oppas;ouder;pasgeboren;voeden;voeding
+👼	1	baby-engel	baby;engel;fantasie;gezicht;kerk;sprookje
+🎅	1	kerstman	Kerstmis;fantasie;feestdag;kerst;viering;vrolijk
+🤶	1	kerstvrouw	feest;kerst;kerstmis;moedertje kerst;persoon;viering
+🧑‍🎄	1	kersttransgender	Kerstman;feestdagen;kerst;kerstdagen;kerstman;kerstmis;kerstmuts;kerstvrouw;persoon
+🦸	1	superheld	goed;held;superkracht
+🦸‍♂️	1	mannelijke superheld	goed;held;man;superkrachten
+🦸‍♀️	1	vrouwelijke superheld	goed;held;heldin;superkrachten;vrouw
+🦹	1	superschurk	crimineel;kwaad;schurk;slecht;superkracht
+🦹‍♂️	1	mannelijke superschurk	boef;crimineel;man;slecht;superkrachten
+🦹‍♀️	1	vrouwelijke superschurk	boef;crimineel;slecht;superkrachten;vrouw
+🧙	1	magiër	fantasie;heks;magie;spreuk;sprookje;tovenaar;tovenares
+🧙‍♂️	1	mannelijke magiër	heksenmeester;tovenaar
+🧙‍♀️	1	vrouwelijke magiër	heks;tovenares
+🧚	1	elfje	fantasie;mythe;persoon;pixie;sprookje;vleugels
+🧚‍♂️	1	mannelijk elfje	Oberon;Puck
+🧚‍♀️	1	vrouwelijk elfje	Titania
+🧛	1	vampier	Dracula;bloed;eng;halloween;ondode;snijtanden;tanden;verkleden
+🧛‍♂️	1	mannelijke vampier	Dracula;ondode
+🧛‍♀️	1	vrouwelijke vampier	ondode
+🧜	1	zeemeermin	drietand;folklore;meermin;oceaan;schepsel;sirene;sprookje;zee
+🧜‍♂️	1	zeemeerman	Triton
+🧜‍♀️	1	sirene	meermin
+🧝	1	elf	In de ban van de ring-stijl;LOTR-stijl;fantasie;folklore;legolas;magisch;mythe
+🧝‍♂️	1	mannelijke elf	magisch
+🧝‍♀️	1	vrouwelijke elf	magisch
+🧞	1	geest in de fles	aladin;djinn;fantasie;geest;lamp;mythe;sprookje;wens
+🧞‍♂️	1	mannelijke geest in de fles	djinn
+🧞‍♀️	1	vrouwelijke geest in de fles	djinn
+🧟	1	zombie	eng;halloween;horror;levende doden;lopende dode;monster;ondode
+🧟‍♂️	1	mannelijke zombie	lopende dode;ondode
+🧟‍♀️	1	vrouwelijke zombie	lopende dode;ondode
+🧌	1	trol	fantasie;monster;trollen
+💆	1	persoon die hoofdmassage krijgt	gespannen;gezicht;gezichtsmassage;hoofdpijn;massage;ontspannen;persoon;relaxen;salon;spa;spanning
+💆‍♂️	1	man die hoofdmassage krijgt	geduld;gezicht;gezichtmassage;man;man krijgt gezichtsmassage;massage;masseren;ontspannen;ontspannend;persoon;relaxen;relaxing
+💆‍♀️	1	vrouw die hoofdmassage krijgt	gezicht;massage;vrouw
+💇	1	persoon die wordt geknipt	beauty;beroep;haar knippen;kapper;kapsalon;kapsel;kapster;salon;schaar;schoonheid
+💇‍♂️	1	man die wordt geknipt	haar;kapper;kapsel;knippen;man;man wordt geknipt;persoon;verzorging
+💇‍♀️	1	vrouw die wordt geknipt	kapsel;vrouw
+🚶	1	voetganger	lopen;persoon;slenteren;stappen;struien;wandelaar;wandelen
+🚶‍♂️	1	wandelende man	lopen;man;wandelen
+🚶‍♀️	1	wandelende vrouw	kuieren;lopen;persoon;slenteren;voetganger;vrouw;wandelaar;wandelen
+🧍	1	staande persoon	persoon;staan;staand
+🧍‍♂️	1	staande man	man;staand
+🧍‍♀️	1	staande vrouw	staand;vrouw
+🧎	1	knielende persoon	knielen;knielend;knieën;persoon
+🧎‍♂️	1	knielende man	knielend;man
+🧎‍♀️	1	knielende vrouw	knielend;vrouw
+🧑‍🦯	1	persoon met taststok	blind;toegankelijkheid
+👨‍🦯	1	man met taststok	blind;man;man met blindenstok;toegankelijkheid
+👩‍🦯	1	vrouw met taststok	blind;toegankelijkheid;vrouw;vrouw met blindenstok
+🧑‍🦼	1	persoon in elektrische rolstoel	rolstoel;toegankelijkheid
+👨‍🦼	1	man in elektrische rolstoel	elektrisch;man;rolstoel;toegankelijkheid
+👩‍🦼	1	vrouw in elektrische rolstoel	elektrisch;rolstoel;toegankelijkheid;vrouw
+🧑‍🦽	1	persoon in rolstoel	rolstoel;toegankelijkheid
+👨‍🦽	1	man in rolstoel	handmatig;man;rolstoel;toegankelijkheid
+👩‍🦽	1	vrouw in rolstoel	handmatig;rolstoel;toegankelijkheid;vrouw
+🏃	1	hardloper	hardlopen;hollen;joggen;man;marathon;persoon;rennen;snel;sport
+🏃‍♂️	1	rennende man	hardlopen;man;marathon;rennen
+🏃‍♀️	1	rennende vrouw	atleet;baan;beroep;haasten;hardlopen;kom eraan;marathon;persoon;rennen;snel;sport;vlug;vrouw;werk
+💃	1	dansende vrouw	dansen;dansende vrouw met rode jurk;danseres;elegant;feest;flamenco;persoon;salsa;tango;vrouw
+🕺	1	dansende man	dansen;disco;feest;festival;flamenco;man;persoon;salsa;tango
+🕴️	1	zwevende man in pak	pak;persoon;zaken;zwevend
+👯	1	mensen met konijnenoren	bestie;bff;dansen;danser;danseressen;feesten;konijnenoor;konijnenoren;meisje;personen;tweeling;vriendinnen;vrouw
+👯‍♂️	1	mannen met konijnenoren	beste vrienden;bff;dansen;danser;feesten;feestende mannen;konijnenoor;konijnenoren;mannen;twee dansers
+👯‍♀️	1	vrouwen met konijnenoren	danseres;feesten;konijnenoor;vrouwen
+🧖	1	persoon in ruimte vol stoom	hamam;ontspannen;persoon in stomende ruimte;relaxen;sauna;stoombad;stoomcabine;stoomruimte
+🧖‍♂️	1	man in ruimte vol stoom	sauna;stoomruimte
+🧖‍♀️	1	vrouw in ruimte vol stoom	sauna;stoomruimte
+🧗	1	klimmende persoon	alpinisme;berg;bergbeklimmen;bergbeklimmer;klimmen;klimmer;sport
+🧗‍♂️	1	klimmende man	klimmer
+🧗‍♀️	1	klimmende vrouw	klimmer
+🤺	1	schermer	degen;persoon;schermen
+🏇	1	jockey op renpaard	jockey;paard;paardrijden;racen;renpaard;sport
+⛷️	1	skiër	ski;sneeuw
+🏂	1	snowboarder	ski;sneeuw;snowboard;sport
+🏌️	1	golfer	bal;birdie;golf;golfbaan;golfbal;green;persoon die golf speelt;pga;sport
+🏌️‍♂️	1	golfende man	golfen;man
+🏌️‍♀️	1	golfende vrouw	bal;drivingrange;golfen;sport;vrouw
+🏄	1	surfer	golf;golven;oceaan;sport;strand;surfen;surfende persoon;zee
+🏄‍♂️	1	mannelijke surfer	man;surfen
+🏄‍♀️	1	vrouwelijke surfer	golven;sport;surfen;surfende vrouw;vrouw
+🚣	1	persoon in roeiboot	boot;meer;persoon in boot;roeiboot;roeien;roeiende persoon;roeispaan;sport
+🚣‍♂️	1	man in roeiboot	boot;man;roeiboot
+🚣‍♀️	1	vrouw in roeiboot	boot;cruise;kano;meer;peddel;rivier;roeiboot;roeien;roeispaan;vissen;vlot;vrouw
+🏊	1	zwemmende persoon	freestyle;persoon;sport;triatlon;zwemmen;zwemmer
+🏊‍♂️	1	zwemmende man	man;zwemmen
+🏊‍♀️	1	zwemmende vrouw	sport;vrouw;zwemmen;zwemster
+⛹️	1	basketbalspeler	NBA;bal;basketbal;basketballer;dribbelen;persoon met bal;sport;vrije worp
+⛹️‍♂️	1	basketballer	bal;man
+⛹️‍♀️	1	basketbalster	bal;basketbal;sport;vrouw;vrouw met bal
+🏋️	1	gewichtheffer	bodybuilder;gewicht;heffer;krachtsport;krachttraining;sport;sportschool;sterk;trainen;work-out
+🏋️‍♂️	1	mannelijke gewichtheffer	gewichtheffen;man
+🏋️‍♀️	1	vrouwelijke gewichtheffer	gewichtheffen;gewichtheffende vrouw;sport;vrouw
+🚴	1	fietsende persoon	fiets;fietsen;fietser;persoon;sport;wielrennen
+🚴‍♂️	1	fietsende man	fiets;fietsen;man;wielrenner
+🚴‍♀️	1	fietsende vrouw	fiets;fietsen;fietster;sport;vrouw;wielrennen
+🚵	1	persoon op mountainbike	berg;fiets;fietsen;fietser;mountainbiken;persoon;sport
+🚵‍♂️	1	man op mountainbike	berg;fiets;fietsen;fietser;man
+🚵‍♀️	1	vrouw op mountainbike	berg;fiets;fietsen;fietster;mountainbiken;sport;vrouw
+🤸	1	persoon die een radslag doet	blij;buiten;gymnastiek;olympische spelen;persoon;radslag;sport;turnen
+🤸‍♂️	1	man die een radslag doet	blij;gymnastiek;lenig;man;man doet radslag;persoon;radslag;sport;turnen;turner
+🤸‍♀️	1	vrouw die een radslag doet	blij;gymnastiek;lenig;persoon;radslag;sport;turnen;turnster;vrouw;vrouw doet radslag
+🤼	1	personen die worstelen	duel;olympische spelen;sport;toernooi;worstelaar;worstelen
+🤼‍♂️	1	worstelende mannen	mannen;persoon;sport;strijd;toernooi;worstelaars;worstelen
+🤼‍♀️	1	worstelende vrouwen	olympische spelen;persoon;sport;strijd;toernooi;vechten;vrouwen;worstelen
+🤽	1	persoon die waterpolo speelt	persoon;polo;spelen;sport;water;waterpolo;zwemmen
+🤽‍♂️	1	man die waterpolo speelt	man;polo;spelen;sport;water;waterpolo;zwemmen
+🤽‍♀️	1	vrouw die waterpolo speelt	polo;spelen;sport;vrouw;water;waterpolo;zwemmen
+🤾	1	persoon die handbal speelt	bal;gooien;handbal;sport;springen;worp
+🤾‍♂️	1	man die handbal speelt	handballen;handballende man;handballer;man;sport
+🤾‍♀️	1	vrouw die handbal speelt	bal;gooien;handballen;handballende vrouw;sport;springen;vrouw;worp
+🤹	1	persoon die jongleert	balanceren;balans;beheren;hanteren;jongleren;multitasken;nummer;persoon;vaardigheid
+🤹‍♂️	1	man die jongleert	ballen;goochelaar;jongleren;jonglerende man;jongleur;man;multitasken;vaardigheid
+🤹‍♀️	1	vrouw die jongleert	jongleren;jonglerende vrouw;multitasken;vrouw
+🧘	1	persoon in lotushouding	benen gekruist;kleermakerszit;meditatie;ontspannen;relax;yoga;zen
+🧘‍♂️	1	man in lotushouding	meditatie;yoga
+🧘‍♀️	1	vrouw in lotushouding	meditatie;yoga
+🛀	1	persoon in badkuip	bad;badkuip;badkuip met douche;persoon in bad
+🛌	1	persoon in bed	bed;deken;dutje;goedenacht;hotel;moe;slaap;slaapwel;slapen;vermoeid;welterusten;zzz
+🧑‍🤝‍🧑	1	personen hand in hand	hand;hand in hand;handen vasthouden;koppeltje;paar;persoon;samen;stel;vasthouden
+👭	1	vrouwen hand in hand	beste vrienden;bff;daten;flirten;hand;meisjes;paar;schatje;tweeling;vasthouden;vrienden;vrouwen;zussen
+👫	1	man en vrouw hand in hand	afspraakje;bae;date;flirten;hand;hand in hand;koppel;man;stel;vasthouden;verliefd;vrienden;vrouw
+👬	1	mannen hand in hand	beste vrienden;bff;broers;daten;flirten;hand;jongens;paar;schatje;tweeling;vasthouden;vrienden
+💏	1	kus	afspraakje;date;kussen;liefde;personen;romantiek;stel;stelletje;verliefd
+👩‍❤️‍💋‍👨	1	kus: vrouw, man	afspraakje;date;kus;kussen;liefde;man;personen;romantiek;stel;stelletje;verliefd;vrouw
+👨‍❤️‍💋‍👨	1	kus: man, man	afspraakje;date;kus;kussen;liefde;man;personen;romantiek;stel;stelletje;verliefd
+👩‍❤️‍💋‍👩	1	kus: vrouw, vrouw	afspraakje;date;kus;kussen;liefde;personen;romantiek;stel;stelletje;verliefd;vrouw
+💑	1	stel met hart	hart;jubileum;liefde;personen;relatie;romantiek;stel;stelletje;stelletje met hart;verliefd
+👩‍❤️‍👨	1	stel met hart: vrouw, man	hart;jubileum;liefde;man;personen;relatie;romantiek;stel;stel met hart;stelletje;stelletje met hart;verliefd;vrouw
+👨‍❤️‍👨	1	stel met hart: man, man	hart;jubileum;liefde;man;personen;relatie;romantiek;stel;stel met hart;stelletje;stelletje met hart;verliefd
+👩‍❤️‍👩	1	stel met hart: vrouw, vrouw	hart;jubileum;liefde;personen;relatie;romantiek;stel;stel met hart;stelletje;stelletje met hart;verliefd;vrouw
+👨‍👩‍👦	1	gezin: man, vrouw, jongen	gezin;jongen;kind;man;vrouw
+👨‍👩‍👧	1	gezin: man, vrouw, meisje	gezin;kind;man;meisje;vrouw
+👨‍👩‍👧‍👦	1	gezin: man, vrouw, meisje, jongen	gezin;jongen;kind;man;meisje;vrouw
+👨‍👩‍👦‍👦	1	gezin: man, vrouw, jongen, jongen	gezin;jongen;kind;man;vrouw
+👨‍👩‍👧‍👧	1	gezin: man, vrouw, meisje, meisje	gezin;kind;man;meisje;vrouw
+👨‍👨‍👦	1	gezin: man, man, jongen	gezin;jongen;kind;man
+👨‍👨‍👧	1	gezin: man, man, meisje	gezin;kind;man;meisje
+👨‍👨‍👧‍👦	1	gezin: man, man, meisje, jongen	gezin;jongen;kind;man;meisje
+👨‍👨‍👦‍👦	1	gezin: man, man, jongen, jongen	gezin;jongen;kind;man
+👨‍👨‍👧‍👧	1	gezin: man, man, meisje, meisje	gezin;kind;man;meisje
+👩‍👩‍👦	1	gezin: vrouw, vrouw, jongen	gezin;jongen;kind;vrouw
+👩‍👩‍👧	1	gezin: vrouw, vrouw, meisje	gezin;kind;meisje;vrouw
+👩‍👩‍👧‍👦	1	gezin: vrouw, vrouw, meisje, jongen	gezin;jongen;kind;meisje;vrouw
+👩‍👩‍👦‍👦	1	gezin: vrouw, vrouw, jongen, jongen	gezin;jongen;kind;vrouw
+👩‍👩‍👧‍👧	1	gezin: vrouw, vrouw, meisje, meisje	gezin;kind;meisje;vrouw
+👨‍👦	1	gezin: man, jongen	gezin;jongen;kind;man
+👨‍👦‍👦	1	gezin: man, jongen, jongen	gezin;jongen;kind;man
+👨‍👧	1	gezin: man, meisje	gezin;kind;man;meisje
+👨‍👧‍👦	1	gezin: man, meisje, jongen	gezin;jongen;kind;man;meisje
+👨‍👧‍👧	1	gezin: man, meisje, meisje	gezin;kind;man;meisje
+👩‍👦	1	gezin: vrouw, jongen	gezin;jongen;kind;vrouw
+👩‍👦‍👦	1	gezin: vrouw, jongen, jongen	gezin;jongen;kind;vrouw
+👩‍👧	1	gezin: vrouw, meisje	gezin;kind;meisje;vrouw
+👩‍👧‍👦	1	gezin: vrouw, meisje, jongen	gezin;jongen;kind;meisje;vrouw
+👩‍👧‍👧	1	gezin: vrouw, meisje, meisje	gezin;kind;meisje;vrouw
+🗣️	1	silhouet van sprekend hoofd	gezicht;hoofd;silhouet;spreek;spreken
+👤	1	silhouet van persoon	buste;mysterieus;schaduw;silhouet
+👥	1	silhouet van twee personen	bff;buste;bustes in silhouet;schaduw;silhouet;vrienden
+🫂	1	personen in een omhelzing	bedankt;dag;hallo;knuffel;knuffelen;liefde;omhelzing;persoon;vriendschap
+👪	1	gezin	kind
+👣	1	voetafdrukken	afdruk;blote voeten;kleding;lopen;onderweg;voetafdruk
+🏻	2	lichte huidskleur	huidskleur;type 1–2
+🏼	2	lichtgetinte huidskleur	huidskleur;type 3
+🏽	2	getinte huidskleur	huidskleur;type 4
+🏾	2	donkergetinte huidskleur	huidskleur;type 5
+🏿	2	donkere huidskleur	huidskleur;type 6
+🦰	2	rood haar	rooie;rossig
+🦱	2	krullend haar	afro;krulhaar;krullen
+🦳	2	wit haar	grijs;haar;oud;wit
+🦲	2	kaal	chemotherapie;geen haar;geschoren;haarloos
+🐵	3	apengezicht	aap;banaan;dier;gezicht
+🐒	3	aap	banaan;dier
+🦍	3	gorilla	dier
+🦧	3	orang-oetang	aap;dier
+🐶	3	hondengezicht	dier;gezicht;hond;huisdier;puppy;puppy’s;schattig
+🐕	3	hond	dier;dieren;honden;huisdier
+🦮	3	blindengeleidehond	blind;dier;geleide;hond;toegankelijkheid
+🐕‍🦺	3	assistentiehond	assistentie;dier;hond;hulp;toegankelijkheid
+🐩	3	poedel	dier;hond;pluizig
+🐺	3	wolf	dier;gezicht
+🦊	3	vos	dier;gezicht
+🦝	3	wasbeer	dier;nieuwsgierig;sluw
+🐱	3	kattengezicht	dier;gezicht;huisdier;kat;kitten
+🐈	3	kat	dier;dieren;huisdier;katten;kitten
+🐈‍⬛	3	zwarte kat	dier;halloween;kat;katachtig;miauw;pech;zwart
+🦁	3	leeuw	Leo;alfa;brul;dier;gezicht;manen;orde;safari;sterk;sterrenbeeld
+🐯	3	tijgergezicht	dier;gezicht;groot;kat;roofdier;tijger
+🐅	3	tijger	dier;dierentuin;groot;kat;roofdier
+🐆	3	luipaard	dier;dierentuin;groot;kat;roofdier
+🐴	3	paardengezicht	boerderij;dier;dressuur;gezicht;paard;paarden
+🫎	3	eland	dier;gewei;zoogdier
+🫏	3	ezel	dier;grauwtje;koppig;muildier;pakezel;zoogdier
+🐎	3	paard	boerderij;dier;racen;renpaard;ruitersport
+🦄	3	eenhoorn	gezicht
+🦓	3	zebra	dier;streep
+🦌	3	hert	dier
+🦬	3	bizon	buffel;dier;kudde;wisent
+🐮	3	koeiengezicht	boe;boerderij;dier;gezicht;koe;melk
+🐂	3	os	Taurus;boerderij;dier;dieren;sterrenbeeld;stier
+🐃	3	waterbuffel	buffel;dier;dierentuin;water
+🐄	3	koe	boe;boerderij;dier;dieren;melk
+🐷	3	varkensgezicht	boerderij;dier;gezicht;spek;varken
+🐖	3	varken	boerderij;dier;spek;zeug
+🐗	3	zwijn	dier;varken
+🐽	3	varkensneus	gezicht;neus;varken
+🐏	3	ram	Aries;dier;dierentuin;horens;mannelijk;schaap;sterrenbeeld
+🐑	3	ooi	blaten;boerderij;dier;lam;schaap;vrouwelijk;wol;wollig
+🐐	3	geit	Capricorn;boerderij;dier;melk;sterrenbeeld
+🐪	3	dromedaris	bult;dier;kameel;woestijn;één
+🐫	3	kameel	bult;dier;dromedaris;twee;twee bulten;woestijn
+🦙	3	lama	alpaca;dier;guanaco;vicuña;wol
+🦒	3	giraffe	dier;vlekken
+🐘	3	olifant	dier
+🦣	3	mammoet	dier;groot;slagtand;uitsterven;wollig
+🦏	3	neushoorn	dier
+🦛	3	nijlpaard	dier;hippopotamus
+🐭	3	muizengezicht	dier;gezicht;muis
+🐁	3	muis	dier;dieren
+🐀	3	rat	dier
+🐹	3	hamster	dier;gezicht;huisdier
+🐰	3	konijnengezicht	dier;gezicht;huisdier;konijn
+🐇	3	konijn	dier;huisdier;konijntje
+🐿️	3	eekhoorn	dier
+🦫	3	bever	dam;dier;tanden
+🦔	3	egel	dier;stekelig
+🦇	3	vleermuis	dier;vampier
+🐻	3	beer	dier;gezicht;grizzly;grommen;honing
+🐻‍❄️	3	ijsbeer	beer;noordpool;wit
+🐨	3	koala	australië;beer;buideldier;dier;down;gezicht;under
+🐼	3	panda	bamboe;dier;gezicht
+🦥	3	luiaard	lui;traag
+🦦	3	otter	dier;speels;vissen
+🦨	3	stinkdier	dier;stank
+🦘	3	kangoeroe	buideldier;dier;joey;springen
+🦡	3	das	dier;honing;kwellen
+🐾	3	pootafdrukken	afdruk;poot;poten
+🦃	3	kalkoen	dier;gevogelte
+🐔	3	kip	dier;gevogelte
+🐓	3	haan	dier;ornithologie;vogel
+🐣	3	kuiken uit ei	baby;dier;ei;kuiken;uitkomen;vogel
+🐤	3	kuikentje	baby;dier;gevogelte;kuiken;vogel
+🐥	3	naar voren kijkend kuikentje	baby;dier;gevogelte;kuiken;vogel
+🐦	3	vogel	dier;duif
+🐧	3	pinguïn	antarctica;dier;vogel
+🕊️	3	duif	ornithologie;vliegen;vogel;vrede
+🦅	3	adelaar	dier;ornithologie;vogel
+🦆	3	eend	dier;vogel;woerd
+🦢	3	zwaan	dier;jonge zwaan;lelijk eendje;vogel;zwanenjong
+🦉	3	uil	dier;vogel;wijs;wijsheid
+🦤	3	dodo	dier;groot;ornithologie;uitsterven;vogel
+🪶	3	veer	licht;verenkleed;vlucht;vogel
+🦩	3	flamingo	dier;flamboyant;ornithologie;tropisch;vogel
+🦚	3	pauw	dier;kleurrijk;mooie vogel;opzichtig;pauwhen;pronkerig;trots;trots als een pauw;vogel
+🦜	3	papegaai	dier;lorre;napraten;piraat;praten;vogel
+🪽	3	vleugel	engelachtig;luchtvaart;mythologie;vliegen;vogel
+🐦‍⬛	3	merel	dier;kauw;kraai;kraaiachtige;ornithologie;raaf;roek;snavel;vogel;zwart
+🪿	3	gans	gevogelte;onnozel;snateren;vogel
+🐸	3	kikker	dier;gezicht
+🐊	3	krokodil	dier;dierentuin
+🐢	3	schildpad	dier;waterschildpad
+🦎	3	hagedis	dier;reptiel
+🐍	3	slang	Ophiuchus;dier;dierenriem;drager;serpent
+🐲	3	drakengezicht	dier;draak;gezicht;sprookje
+🐉	3	draak	dier;ridders;sprookje
+🦕	3	sauropode	brachiosaurus;brontosaurus;dinosaurus;diplodocus
+🦖	3	T-Rex	Rex;T;Tyrannosaurus;dinosaurus
+🐳	3	spuitende walvis	dier;gezicht;oceaan;spuitend;strand;walvis
+🐋	3	walvis	dier;oceaan;strand
+🐬	3	dolfijn	dier;flipper;oceaan;strand
+🦭	3	zeehond	dier;leeuw;oceaan;zee
+🐟	3	vis	Pisces;dier;eten;sterrenbeeld;vissen
+🐠	3	tropische vis	dier;tropisch;vis;vissen
+🐡	3	kogelvis	dier;vis
+🦈	3	haai	dier;vis
+🐙	3	octopus	dier;oceaan;wezen
+🐚	3	schelp	dier;spiraal;strand;zee
+🪸	3	koraal	klimaat;oceaan;rif;verandering;zee
+🪼	3	kwal	aquarium;au;beet;branden;dier;gelei;leven;oceaan;ongewerveld;plankton;steek;tentakels;zee
+🦀	3	krab	dierenriem;kreeft
+🦞	3	kreeft	bisque;dier;scharen;zeevruchten
+🦐	3	garnaal	klein;schaaldier;voedsel
+🦑	3	inktvis	dier;voedsel;weekdier
+🦪	3	oester	duiken;parel
+🐌	3	slak	dier;escargot;naaktslak;natuur;tuin
+🦋	3	vlinder	insect;mooi
+🐛	3	insect	beestje;dier;tuin
+🐜	3	mier	dier;insect;tuin
+🐝	3	honingbij	bij;dier;hommel;honing;insect;lente;natuur
+🪲	3	kever	beestje;dier;insect
+🐞	3	lieveheersbeestje	dier;insect;kever;lieveheersbeest;natuur;tuin
+🦗	3	krekel	Orthoptera;dier;insect;sprinkhaan
+🪳	3	kakkerlak	bakkerstor;dier;insect;plaag
+🕷️	3	spin	dier;insect
+🕸️	3	spinnenweb	spin;web
+🦂	3	schorpioen	Scorpio;Scorpius;sterrenbeeld
+🦟	3	mug	beet;insect;koorts;malaria;ongedierte;virus;ziekte
+🪰	3	vlieg	dier;insect;made;ongedierte;rottend;ziekte
+🪱	3	worm	dier;parasiet;regenworm;ringworm
+🦠	3	microbe	amoebe;bacteriën;virus;wetenschap
+💐	3	boeket	afspraakje;bedankt;beterschap;bloem;date;jubileum;romantiek;verjaardag
+🌸	3	kersenbloesem	bloem;bloesem;kers;lente;plant;voorjaar
+💮	3	witte bloem	bloem;wit
+🪷	3	lotus	Boeddhisme;Hindoeïsme;bloem;puurheid;rust;schoonheid;sereen;vrede
+🏵️	3	rozet	plant
+🌹	3	roos	bloem;elegant;liefde;plant;rood;schoonheid;valentijn
+🥀	3	verwelkte bloem	bloem;sterven;verwelkt
+🌺	3	hibiscus	bloem;plant
+🌻	3	zonnebloem	bloem;buiten;plant;zon
+🌼	3	bloesem	bloem;boterbloem;paardenbloem;plant
+🌷	3	tulp	bloem;bloesem;groei;plant
+🪻	3	hyacint	bloem;lavendel;leeuwenbek;lupine;vlinderbloemige
+🌱	3	zaailing	jong;plant;spruit;stekje
+🪴	3	potplant	decor;groeien;huis;plant;pot;verzorgen
+🌲	3	naaldboom	boom;bos;dennenboom;kerst
+🌳	3	loofboom	boom;bos;groen;habitat;verliezen
+🌴	3	palmboom	boom;palm;plant;strand;tropisch
+🌵	3	cactus	droogte;natuur;plant;woestijn
+🌾	3	rijstplant	aar;graan;granen;plant;rijst;rijstaar
+🌿	3	kruid	blad;plant
+☘️	3	klavertjedrie	Iers;plant
+🍀	3	klavertjevier	4;Iers;blad;geluk;klaver;plant;vier
+🍁	3	esdoornblad	blad;esdoorn;vallend
+🍂	3	vallende bladeren	blad;gevallen;herfst;vallend
+🍃	3	blad in de wind	blad;blazen;fladderen;wind
+🪹	3	leeg nest	leeg;nest;nestelen;tak;thuis
+🪺	3	nest met eieren	ei;eieren;nest;nestelen;tak;vogel
+🍄	3	paddenstoel	schimmel;zwam
+🍇	4	druiven	Dionysus;druif;fruit
+🍈	4	meloen	fruit;kanteloep
+🍉	4	watermeloen	fruit
+🍊	4	mandarijn	c;citrus;fruit;nectarine;sinaasappel;vitamine
+🍋	4	citroen	citrus;fruit;zuur
+🍌	4	banaan	fruit;kalium
+🍍	4	ananas	eten;fruit;tropisch;voedsel
+🥭	4	mango	eten;fruit;tropisch
+🍎	4	rode appel	appel;dieet;fruit;gezondheid;rijp;rood;voedsel
+🍏	4	groene appel	appel;fruit;groen
+🍐	4	peer	fruit
+🍑	4	perzik	fruit
+🍒	4	kersen	bessen;fruit;kers;rood
+🍓	4	aardbei	bes;fruit
+🫐	4	bosbessen	bes;bessen;blauw;blauwbessen;bosbes;fruit;voedsel
+🥝	4	kiwi	fruit;voedsel
+🍅	4	tomaat	fruit;groente;voedsel
+🫒	4	olijf	voedsel
+🥥	4	kokosnoot	eten;palm;palmboom;pina colada;voedsel
+🥑	4	avocado	fruit;voedsel
+🍆	4	aubergine	groente
+🥔	4	aardappel	groente;voedsel
+🥕	4	wortel	groente;voedsel
+🌽	4	maïskolf	boerderij;doolhof;gewassen;kolf;maïs
+🌶️	4	hete peper	heet;peper
+🫑	4	paprika	capsicum;groente;peper;voedsel
+🥒	4	komkommer	augurk;eten;groente
+🥬	4	bladgroente	bladgroen;boerenkool;bok choy;burgers;kool;paksoi;salade;sla
+🥦	4	broccoli	kool;wild
+🧄	4	knoflook	smaakmaker
+🧅	4	ui	smaakmaker
+🥜	4	pinda’s	eten;groente;noot;pinda
+🫘	4	bonen	kidneyboon;klein;peulvrucht;voedsel
+🌰	4	kastanje	amandel;plant
+🫚	4	gemberwortel	bier;gember;specerij;wortel
+🫛	4	erwtendop	bonen;dop;edamame;erwt;groente;peul;peulvrucht
+🍞	4	brood	eten;koolhydraten;tarwe;voedsel
+🥐	4	croissant	brood;eten;frans;ontbijt;voedsel
+🥖	4	stokbrood	Frans;brood;eten
+🫓	4	platbrood	arepa;brood;eten;gordita;lavash;naan;pita
+🥨	4	pretzel	gedraaid;krakeling
+🥯	4	bagel	bakkerij;brood;ontbijt;spread
+🥞	4	pannenkoeken	crêpe;eten;flensje;ontbijt;pannenkoek
+🧇	4	wafel	besluiteloos;ijzer;ontbijt
+🧀	4	stuk kaas	kaas;plak
+🍖	4	vlees met bot	bot;vlees
+🍗	4	kippenpoot	bot;gevogelte;honger;kalkoen;kip;poot
+🥩	4	vlees	biefstuk;bout;karbonade;kotelet;lamskotelet;rood
+🥓	4	bacon	eten;ontbijt;spek;vlees
+🍔	4	hamburger	burger;eten;fastfood;honger
+🍟	4	patat	eten;fastfood;frans;frietjes
+🍕	4	pizzapunt	eten;honger;kaas;pepperoni;pizza;punt
+🌭	4	hotdog	braadworst;frankfurter;knakworst;worst
+🥪	4	boterham	brood;sandwich
+🌮	4	taco	mexicaans
+🌯	4	burrito	mexicaans;wrap
+🫔	4	tamale	Mexicaans;eten;pamonha;verpakt
+🥙	4	gevuld pitabroodje	eten;falafel;gevuld;gyros;kebab;pitabrood
+🧆	4	falafel	gehaktbal;kikkererwt
+🥚	4	ei	ontbijt;voedsel
+🍳	4	koken	bakken;ei;gemakkelijk;ontbijt;pan;restaurant;spiegelei
+🥘	4	paellapan	braadpan;eten;ondiep;paella;pan
+🍲	4	stoofschotel	pan;soep;voedsel
+🫕	4	fondue	chocolade;eten;gesmolten;kaas;pot;ski
+🥣	4	kom met lepel	cornflakes;eten;muesli;ontbijt;ontbijtgranen;pap;soep;voedsel
+🥗	4	groene salade	eten;groen;salade
+🍿	4	popcorn	film;maïs;pop
+🧈	4	boter	zuivel
+🧂	4	zout	gezouten;overstuur;smaak;specerij;zoutvaatje
+🥫	4	blikvoedsel	blik;ingeblikt;voedsel
+🍱	4	bentobox	bento;box;voedsel
+🍘	4	rijstwafel	cracker;eten;rijst
+🍙	4	rijstballetje	Japans;balletje;eten;rijst
+🍚	4	gekookte rijst	gekookt;rijst;voedsel
+🍛	4	curry en rijst	curry;rijst;voedsel
+🍜	4	dampende kom	chopsticks;dampend;eten;kom;noedels;pho;ramen;soep
+🍝	4	spaghetti	eten;gehaktballen;pasta;restaurant
+🍠	4	gepofte zoete aardappel	aardappel;eten;gepoft;zoet
+🍢	4	oden	eten;kebab;restaurant;spies;stokje;zeevruchten
+🍣	4	sushi	eten
+🍤	4	gefrituurde garnaal	garnaal;garnalen;gefrituurd;tempura
+🍥	4	viskoekje met krul	koekje;krul;vis;viskoekje
+🥮	4	maancake	cake;festival;herfst;maan;yuèbǐng
+🍡	4	dango	Japans;dessert;spies;stokje;zoet
+🥟	4	knoedel	dumpling;empanada;gyōza;jiaozi;pierogi;potsticker
+🥠	4	gelukskoekje	geluk;koekje;profetie
+🥡	4	afhaalmaaltijd	bezorgen;doggybag;eten;oesteremmer;stokjes;voedsel
+🍦	4	softijs	dessert;eten;ijs;restaurant;room;zoet
+🍧	4	geschaafd ijs	dessert;geschaafd;ijs;restaurant;zoet
+🍨	4	ijs	dessert;eten;restaurant;room;zoet
+🍩	4	donut	dessert;eten;voedsel;zoet
+🍪	4	koekje	chip;chocolade;dessert;zoet
+🎂	4	verjaardagstaart	dessert;gebak;gelukkig;taart;verjaardag;viering;zoet
+🍰	4	cake	dessert;gebak;plak;zandgebak;zoet
+🧁	4	cupcake	bakkerij;dessert;hagelslag;suiker;traktatie;zoet
+🥧	4	taart	fruit;gebak;gebakje;hartige taart;pastei;vlees;vulling
+🍫	4	chocoladereep	chocolade;dessert;halloween;reep;snoep;zoetekauw
+🍬	4	snoep	dessert;eten;gaatjes;voedsel;wikkel;zoet
+🍭	4	lolly	dessert;eten;snoep;voedsel;zoet
+🍮	4	vla	dessert;pudding;zoet
+🍯	4	honingpot	beer;eten;honing;pot;vat;zoet
+🍼	4	babyflesje	baby;babyfles;drinken;fles;flesje;flesvoeding;geboorte;melk
+🥛	4	glas melk	drinken;glas;melk
+☕	4	warme drank	cafeïne;café;chai;drank;drinken;koffie;ochtend;stomen;thee;warm
+🫖	4	theepot	drinken;eten;pot;thee;zettten
+🍵	4	theekopje zonder oor	drankje;drinken;kop;thee;theekopje
+🍶	4	sake	bar;café;drankje;drinken;fles;kopje
+🍾	4	fles met knallende kurk	bar;drinken;fles;knallen;kurk
+🍷	4	wijnglas	alcohol;bar;café;drankje;drinken;glas;restaurant;wijn
+🍸	4	cocktailglas	alcohol;bar;café;cocktail;drinken;glas;mad men;martini
+🍹	4	tropisch drankje	alcohol;bar;club;drankjes;drinken;dronken;mai tai;mix;tropisch
+🍺	4	bierglas	alcohol;bar;bier;café;drinken;duitsland;glas;oktoberfest;pils;pint
+🍻	4	klinkende bierglazen	alcohol;bar;bier;café;drinken;glas;proosten;proostende bierglazen
+🥂	4	klinkende glazen	drinken;glas;glazen;klinken;toosten;vieren
+🥃	4	tumblerglas	glas;likeur;shot;tumbler;whiskey;whisky
+🫗	4	vloeistof uitgieten	drinken;gieten;glas;leeg;morsen;oeps;ongelukje
+🥤	4	beker met rietje	drinken;frisdrank;sap;water
+🧋	4	bubbelthee	boba;bubbel;melk;parel;thee;voedsel
+🧃	4	pakje drinken	drankje;pakje;rietje;sap;zoet
+🧉	4	maté	drank
+🧊	4	ijsklontje	ijs;ijsberg;klontje;koud
+🥢	4	chopsticks	eetstokjes;eten;stokjes
+🍽️	4	mes en vork met bord	bord;diner;eten;koken;mes;vork
+🍴	4	mes en vork	bestek;eten;honger;koken;lekker;lunch;mes;ontbijt;restaurant;uit eten;vork;vork en mes
+🥄	4	lepel	bestek;tafelgerei
+🔪	4	keukenmes	koken;koksmes;mes;wapen
+🫙	4	pot	container;leeg;niets;saus;specerij;winkel
+🏺	4	amfora	amfoor;drinken;horoscoop;koken;kruik;sterrenbeeld;waterman
+🌍	5	wereldbol met Europa-Afrika	Afrika;Europa;aarde;afrika;europa;wereld;wereldbol
+🌎	5	wereldbol met Noord- en Zuid-Amerika	Noord- en Zuid-Amerika;aarde;amerika;wereld;wereldbol
+🌏	5	wereldbol met Azië-Australië	Australië;Azië;aarde;australië;azië;wereld;wereldbol
+🌐	5	wereldbol met meridianen	aarde;internet;meridianen;wereld;wereldbol;www
+🗺️	5	wereldkaart	kaart;wereld
+🗾	5	kaart van Japan	Japan;japan;kaart;kaart van japan
+🧭	5	kompas	magnetisch;navigatie;oriëntatielopen;oriënteringslopen;richting
+🏔️	5	berg met besneeuwde toppen	berg;koud;sneeuw
+⛰️	5	berg	berg
+🌋	5	vulkaan	berg;lava;magma;natuur;vulkaanuitbarsting
+🗻	5	berg Fuji	Fuji;berg;fuji;natuur;vulkaan
+🏕️	5	kamperen	camping;tent
+🏖️	5	strand met parasol	parasol;strand
+🏜️	5	woestijn	woestijn
+🏝️	5	onbewoond eiland	eiland;onbewoond
+🏞️	5	nationaal park	natuurgebied;park
+🏟️	5	stadion	amfitheater
+🏛️	5	klassiek gebouw	gebouw;historisch gebouw;klassiek;klassieke oudheid;renaissance;rome;zuilen
+🏗️	5	woningbouw	bouw;bouwen;haven;hijskraan
+🧱	5	baksteen	bakstenen;cement;gemetseld;klei;metselen;mortel;muur;steen
+🪨	5	rots	betrouwbaar;graniet;rotsblok;steen;sterk;zwaar
+🪵	5	hout	balk;bijl;boomstam;hakken;open haard;stam;timmerhout;vuur;zagen
+🛖	5	hut	huis;joert;onderdak;ronde hut;strand;woning
+🏘️	5	huizen	buurt;huis
+🏚️	5	vervallen huis	bouwval;gebouw;huis;vervallen
+🏠	5	huis	gebouw;settelen;thuis;villa;voorstad;vrijstaande woning
+🏡	5	huis met tuin	gebouw;huis;huisje boompje beestje;settelen;thuis;tuin;voorstad;vrijstaande woning
+🏢	5	kantoorgebouw	gebouw;kantoorbaan;werk
+🏣	5	Japans postkantoor	Japans;gebouw;japans;japans postkantoor;post
+🏤	5	postkantoor	Europees;europees;gebouw;post
+🏥	5	ziekenhuis	dokter;gebouw;medicijnen
+🏦	5	bank	gebouw
+🏨	5	hotel	gebouw
+🏩	5	love-hotel	gebouw;hotel;liefde;liefdeshotel;lovehotel
+🏪	5	supermarkt	boodschappen;gebouw;winkel
+🏫	5	school	gebouw
+🏬	5	warenhuis	gebouw;winkel;winkelen
+🏭	5	fabriek	gebouw
+🏯	5	Japans kasteel	Japans;gebouw;kasteel
+🏰	5	kasteel	europees;gebouw;middeleeuwen
+💒	5	bruiloft	huwelijk;kapel;romantiek;trouwkapel
+🗼	5	Tokio-toren	Tokio;tokio;tokiotoren;toren
+🗽	5	vrijheidsbeeld	beeld;new york;nyc;vrijheid
+⛪	5	kerk	christelijk;geloof;kapel;kruis;religie
+🕌	5	moskee	geloof;islam;moslim;religie
+🛕	5	hindoetempel	India;gebouw;geloof;goden;hindoe;religie;tempel
+🕍	5	synagoge	geloof;jodendom;jood;joods;religie;tempel
+⛩️	5	shinto-tempel	geloof;japans;poort;religie;shinto;tempel;torii
+🕋	5	kaäba	bedevaart;geloof;islam;mekka;moslim;religie
+⛲	5	fontein	fontein
+⛺	5	tent	kamperen
+🌁	5	mistig	mist
+🌃	5	sterrenhemel	metropool;miljoenenstad;nacht;stad bij nacht;sterren
+🏙️	5	stadsgezicht	flatgebouwen;gebouw;metropool;miljoenenstad;stad
+🌄	5	zonsopgang in de bergen	berg;bergen;ochtend;zon;zonsopgang
+🌅	5	zonsopgang	ochtend;zon
+🌆	5	stad bij schemering	avond;gebouw;landschap;metropool;miljoenenstad;schemer;stad;zonsondergang
+🌇	5	zonsondergang	flatgebouwen;gebouw;metropool;miljoenenstad;schemer;zon
+🌉	5	brug bij nacht	avond;brug;nacht;nachtelijke brug
+♨️	5	warmwaterbronnen	bronnen;stomend;warm
+🎠	5	draaimolenpaard	carrousel;draaimolen;kermis;paard;pretpark
+🛝	5	glijbaan	glijden;kind;kinderen;speeltuin;spelen
+🎡	5	reuzenrad	kermis;pretpark;rad
+🎢	5	achtbaan	baan;pretpark
+💈	5	kapperspaal	kapper;kapsel;paal
+🎪	5	circustent	circus;tent
+🚂	5	locomotief	reizen;spoor;spoorweg;stoom;stoomtrein;trein;vervoermiddel;voertuig
+🚃	5	treinwagon	elektrisch;spoor;tram;trein;trolleybus;vervoermiddel;voertuig;wagon
+🚄	5	hogesnelheidstrein	hsl;shinkansen;snelheid;spoor;trein;ultrasnel;vervoermiddel;voertuig
+🚅	5	hogesnelheidstrein met kogelneus	hoge snelheid;kogeltrein;neus;reizen;shinkansen;snelheid;spoorweg;trein
+🚆	5	trein	aankomst;spoor;vertrek;vervoermiddel;voertuig
+🚇	5	metro	ondergrondse;vervoermiddel;voertuig
+🚈	5	lightrail	monorail;spoor;vervoermiddel;voertuig
+🚉	5	treinstation	spoor;station;trein;vervoermiddel;voertuig
+🚊	5	tram	trolleybus;vervoermiddel;voertuig
+🚝	5	monorail	vervoermiddel;voertuig
+🚞	5	bergspoor	berg;spoor;vervoermiddel;voertuig;wagon
+🚋	5	tramwagon	tram;trolleybus;vervoermiddel;voertuig;wagon
+🚌	5	bus	schoolbus;vervoermiddel;voertuig
+🚍	5	naderende bus	bus;naderend;tegemoetkomende bus;vervoermiddel;voertuig
+🚎	5	trolleybus	bus;tram;trolley;vervoermiddel;voertuig
+🚐	5	minibus	bus;vervoermiddel;voertuig
+🚑	5	ambulance	hulpdienst;spoed;vervoermiddel;voertuig
+🚒	5	brandweerauto	auto;brand;hulpdienst;spoed;vervoermiddel;voertuig
+🚓	5	politieauto	auto;hulpdienst;politie;politiewagen;vervoermiddel;voertuig
+🚔	5	naderende politieauto	auto;hulpdienst;naderend;politie;tegemoetkomende politiewagen;vervoermiddel;voertuig
+🚕	5	taxi	taxichauffeur;uber;vervoermiddel;voertuig
+🚖	5	naderende taxi	auto’s;geel;naderend;rijden;roepen;taxi
+🚗	5	auto	automobiel;rijden;vervoermiddel;voertuig
+🚘	5	naderende auto	auto;automobiel;naderend;tegemoetkomende auto;vervoermiddel;voertuig
+🚙	5	SUV	auto;kampeerauto;recreatie;rijden;suv;vervoermiddel;voertuig
+🛻	5	pick-up	auto;bestelbak;laadbak;laadbakwagen;transport;truck;vervoer;vracht;wagen
+🚚	5	bestelbus	bestelwagen;bezorging;bus;levering;pakketdienst;truck;vervoermiddel;voertuig
+🚛	5	vrachtwagen	truck;vervoermiddel;voertuig;vrachtauto;vrachtwagen met oplegger
+🚜	5	tractor	trekker;vervoermiddel;voertuig
+🏎️	5	raceauto	auto;formule 1;racen;racewagen;vervoermiddel;voertuig;vroem
+🏍️	5	motor	racen;vervoermiddel;voertuig
+🛵	5	scooter	brommer;motor;vervoermiddel;voertuig
+🦽	5	rolstoel	duwen;toegankelijkheid;zitten
+🦼	5	elektrische rolstoel	rijden;toegankelijkheid;wiel
+🛺	5	riksja	Azië;Thailand;auto;tuktuk;vervoer;wagen
+🚲	5	fiets	fietsen;rijwiel;spinning;vervoermiddel;voertuig
+🛴	5	step	autoped;steppen;vervoermiddel;voertuig
+🛹	5	skateboard	board;deck;skate;skaten;skater;wielen
+🛼	5	rolschaats	hobby;rollerskate;rollerskates;rolschaatsen;schaats;skaten;sport;sporten
+🚏	5	bushalte	bus;halte
+🛣️	5	snelweg	autosnelweg;weg
+🛤️	5	treinspoor	spoor;trein
+🛢️	5	olievat	olie;vat
+⛽	5	benzinestation	benzine;benzinepomp;brandstof;pomp;station
+🛞	5	wiel	auto;band;cirkel;draaien;velg;velgen;vervoer;voertuig
+🚨	5	zwaailicht van politieauto	alarm;auto;baken;draaiend;licht;noodgeval;politie;sirene;waarschuwing
+🚥	5	horizontaal verkeerslicht	licht;stoplicht;verkeer;verkeerslichten
+🚦	5	verticaal verkeerslicht	kruising;licht;stoplicht;verkeer;verkeerslicht;verkeerslichten
+🛑	5	stopteken	achthoekig;bord;stop;verkeersteken
+🚧	5	bouwwerkzaamheden	barricade;werkzaamheden
+⚓	5	anker	hulpmiddel;schip
+🛟	5	reddingsboei	boei;drijven;redden;reddingsgordel;reddingsvest;veiligheid;verdrinken;zwemmen
+⛵	5	zeilboot	boot;jacht;jachthaven;vaartuig;vervoermiddel;zee
+🛶	5	kano	boot;kajak;vaartuig;vervoermiddel
+🚤	5	speedboot	boot;jacht;luxe;miljonair;reizen;vaartuig;zomer
+🛳️	5	passagiersschip	passagier;schip;veerboot;vervoermiddel;voertuig
+⛴️	5	veerboot	boot;passagier;veerpont
+🛥️	5	motorboot	boot;vaartuig;vervoermiddel
+🚢	5	schip	boot;passagier;passagiersschip;titanic;vaartuig
+✈️	5	vliegtuig	luchtvaartuig;reizen;vervoermiddel;vliegen;vliegmachine
+🛩️	5	vliegtuigje	jet;klein vliegtuig;luchtvaartuig;vervoermiddel;vliegmachine;vliegtuig
+🛫	5	vertrek van vliegtuig	inchecken;opstijgen;vertrek;vertrekken;vervoermiddel;vliegmachine;vliegtuig;voertuig
+🛬	5	aankomst van vliegtuig	aankomen;aankomst;landen;landing;vervoermiddel;vliegmachine;vliegtuig;voertuig
+🪂	5	parachute	activiteit;deltavliegen;hanggliden;parachutespringen;parasailen;skydiven
+💺	5	stoel	treinstoel;vliegtuigstoel
+🚁	5	helikopter	roflcopter;roflkopter;vervoermiddel;voertuig
+🚟	5	zweeftrein	hangend spoor;spoor;vervoermiddel;voertuig;zwevend
+🚠	5	bergkabelbaan	berg;gondel;kabel;skilift;vervoermiddel;voertuig
+🚡	5	kabelbaan	baan;gondel;kabel;transportbaan;vervoermiddel;voertuig
+🛰️	5	satelliet	ruimte;ruimtevaart
+🚀	5	raket	lancering;ruimte;ruimtereis;vervoermiddel;voertuig
+🛸	5	vliegende schotel	UFO;aliens;buitenaards;buitenaardse wezens;science fiction;ufo;vervoermiddel;voertuig
+🛎️	5	piccolobel	balie;baliebel;bel;hotel
+🧳	5	bagage	inpakken;koffer;reis;reizen;rolkoffer;trolley
+⌛	5	zandloper	tijd;timer;zand
+⏳	5	zandloper met stromend zand	tijd;timer;zand;zandloper
+⌚	5	horloge	klok;polshorloge;tijd
+⏰	5	wekker	alarm;klok;tijd
+⏱️	5	stopwatch	klok;timer
+⏲️	5	keukenwekker	klok;kookwekker;timer
+🕰️	5	klok	pendule;staande klok;tijd
+🕛	5	twaalf uur	00;12;12:00;klok;tijd;twaalf;uur
+🕧	5	half één	00:30;12;12:30;30;dertig;klok;tijd;twaalf;uur
+🕐	5	één uur	00;01:00;1;13:00;1:00;klok;tijd;uur;één
+🕜	5	half twee	1;13:30;1:30;30;dertig;een;klok;tijd;één
+🕑	5	twee uur	00;02:00;14:00;2;2:00;klok;tijd;twee;uur
+🕝	5	half drie	14:30;2;2:30;30;dertig;klok;tijd;twee
+🕒	5	drie uur	00;03:00;15:00;3;3:00;drie;klok;tijd;uur
+🕞	5	half vier	15:30;3;30;3:30;dertig;drie;klok;tijd
+🕓	5	vier uur	00;04:00;16:00;4;4:00;klok;tijd;uur;vier
+🕟	5	half vijf	16:30;30;4;4:30;dertig;klok;tijd;vier
+🕔	5	vijf uur	00;05:00;17:00;5;5:00;klok;uur;vijf
+🕠	5	half zes	05:30;17:30;30;5;5:30;dertig;klok;tijd;vijf
+🕕	5	zes uur	00;06:00;18:00;6;6:00;klok;tijd;uur;zes
+🕡	5	half zeven	06:30;18:30;30;6;6:30;dertig;klok;tijd;zes
+🕖	5	zeven uur	00;07:00;19:00;7;7:00;klok;tijd;uur;zeven
+🕢	5	half acht	07:30;19:30;30;7;7:30;dertig;klok;tijd;zeven
+🕗	5	acht uur	00;08:00;20:00;8;8:00;acht;klok;tijd;uur
+🕣	5	half negen	08:30;20:30;30;8;8:30;acht;dertig;klok;tijd
+🕘	5	negen uur	00;09:00;21:00;9;9:00;klok;negen;tijd;uur
+🕤	5	half tien	09:30;21:30;30;9;9:30;dertig;klok;negen;tijd
+🕙	5	tien uur	00;10;10:00;22:00;klok;tien;tijd;uur
+🕥	5	half elf	10;10:30;22:30;30;dertig;klok;tien;tijd
+🕚	5	elf uur	00;11;11:00;23:00;elf;klok;tijd;uur
+🕦	5	half twaalf	11;11:30;23:30;30;dertig;elf;klok;tijd
+🌑	5	nieuwe maan	avond;donker;maan;maansverduistering;ruimte
+🌒	5	jonge maansikkel	avond;maan;ruimte;sikkel;wassend;wassende halvemaan
+🌓	5	maan in eerste kwartier	avond;kwartier;maan;ruimte
+🌔	5	wassende maan	avond;bolvormig;maan;ruimte;tussen halve maan en volle maan;wassend
+🌕	5	volle maan	avond;maan;ruimte;vol
+🌖	5	afnemende maan	afnemend;avond;bolvormig;maan;ruimte;tussen halve maan en volle maan;wassend
+🌗	5	maan in laatste kwartier	avond;kwartier;maan;ruimte
+🌘	5	asgrauwe maan	afnemend;afnemende halvemaan;avond;maan;maansikkel;nacht;ruimte;sikkel
+🌙	5	maansikkel	avond;halvemaan;maan;ramadan;ruimte;sikkel;slapen
+🌚	5	nieuwe maan met gezicht	avond;gezicht;maan;nieuwe maan-gezicht;ruimte
+🌛	5	maan met gezicht in eerste kwartier	avond;eerste kwartier;gezicht;kwartier;maan;maan in eerste kwartier met gezicht;ruimte;slapen
+🌜	5	maan met gezicht in laatste kwartier	avond;gezicht;kwartier;laatste kwartier;maan;maan in laatste kwartier met gezicht;ruimte;slapen
+🌡️	5	thermometer	koorts;weer
+☀️	5	zon	felle zon;helder;stralen;weer;zonnig
+🌝	5	volle maan met gezicht	avond;gezicht;helder;heldere maan;maan;ruimte;vol;volle maan
+🌞	5	zon met gezicht	gezicht;helder;warm;weer;zon;zonneschijn
+🪐	5	planeet met ringen	Saturnus;heelal;planeet;ringen;ruimte;zonnestelsel;zwaarmoedig
+⭐	5	witte middelgrote ster	ster
+🌟	5	stralende ster	fonkelen;fonkelend;schitteren;schitterend;schittering;ster;stralen
+🌠	5	vallende ster	hemel;ruimte;ster;vallen;vallend
+🌌	5	melkweg	ruimte
+☁️	5	wolk	weer
+⛅	5	zon achter wolk	weer;wolk;zon;zon achter wolken
+⛈️	5	wolk met bliksem en regen	onweer;regen;weer;wolk
+🌤️	5	zon achter kleine wolk	weer;wolk;zon
+🌥️	5	zon achter grote wolk	weer;wolk;zon
+🌦️	5	zon achter regenwolk	regen;weer;wolk;zon;zon achter wolk met regen
+🌧️	5	wolk met regen	regen;weer;wolk
+🌨️	5	wolk met sneeuw	koud;sneeuw;weer;winter;wolk
+🌩️	5	wolk met bliksem	bliksem;weer;wolk
+🌪️	5	tornado	storm;weer;wervelwind;wolk
+🌫️	5	mist	bewolkt;weer;wolk
+🌬️	5	gezicht dat wind blaast	blazen;gezicht;weer;wind;wind met gezicht;wolk
+🌀	5	cycloon	duizelig;spiraal;twister;tyfoon;weer
+🌈	5	regenboog	genderqueer;glbt;homoseksueel;lesbisch;lgbt;lgbtq;lgtbqia;lhbt;natuur;pride;queer;regen;transgender;weer
+🌂	5	ingevouwen paraplu	dichte paraplu;kleding;paraplu;regen;weer
+☂️	5	paraplu	geopende paraplu;kleding;open paraplu;regen;weer
+☔	5	paraplu met regendruppels	druppels;kleding;paraplu;regen;weer
+⛱️	5	strandparasol	parasol;parasol op de grond;regen;zon
+⚡	5	hoog voltage	bliksem;donderslag;elektriciteit;elektrisch;gevaar;schok;spanning;voltage
+❄️	5	sneeuwvlok	koud;sneeuw;weer
+☃️	5	sneeuwpop	koud;sneeuw;weer
+⛄	5	sneeuwpop zonder sneeuwvlokken	koud;sneeuw;sneeuwpop
+☄️	5	komeet	ruimte;vuurbal
+🔥	5	vuur	brand;heet;hulpmiddel;vlam
+💧	5	druppel	bedroefd;koud;strip;water;weer;zweet
+🌊	5	golf	Japan;Kanagawa;golfsurfen;golven;oceaan;surfen;water;weer;zee
+🎃	6	halloweenlantaarn	feest;halloween;lampion;lantaarn;pompoen;pompoenlantaarn;sint maarten
+🎄	6	kerstboom	Kerstmis;boom;feest;kerstmis;viering
+🎆	6	vuurwerk	feest;jaarwisseling;knal;oud en nieuw;oudejaarsavond;vermaak;viering
+🎇	6	sterretje	afsteken;feest;jaarwisseling;knal;oud en nieuw;oudejaarsavond;viering;vuurwerk;vuurwerksterretje
+🧨	6	rotje	boem;dynamiet;explosief;licht;ontploffing;vonk;vuur;vuurwerk
+✨	6	sterretjes	*;glinsteren;glinsterende sterren;ster
+🎈	6	ballon	feest;jarig;verjaardag;vieren;viering
+🎉	6	feestknaller	confetti;feest;hoera;jarig;knaller;partypopper;verjaardag;viering
+🎊	6	confettibal	bal;confetti;feest;hoera;jarig;verjaardag;viering
+🎋	6	tanabataboom	boom;boom met papierlinten;feest;japans;papierlinten;tanabata
+🎍	6	dennenboomversiering	bamboe;den;dennentakdecoratie;feest;japans;plant
+🎎	6	Japanse poppen	feest;festival;japans;japanse poppen;pop;poppen;viering
+🎏	6	karperslinger	feest;karper;karpers;karperwimpel;slinger;wimpel
+🎐	6	windorgel	bel;feest;wind;windklokkenspel
+🎑	6	maanobservatieceremonie	ceremonie;feest;maan;maanceremonie;viering
+🧧	6	rode envelop	cadeau;geld;geluk;geschenk;hóngbāo;lai see;rode enveloppe;voorspoed
+🎀	6	strik	feest;roze lint;viering
+🎁	6	ingepakt cadeau	cadeau;cadeautje;cadeauverpakking met strik;feest;ingepakt;verpakking
+🎗️	6	bewustzijnslintje	herinnering;herinneringslintje;lintje;viering
+🎟️	6	entreekaartjes	entree;kaartje;toegang;toegangskaartje
+🎫	6	ticket	entree;entreekaartje;kaartje;toegang;toegangskaartje
+🎖️	6	militaire medaille	medaille;militair;onderscheiding;viering
+🏆	6	trofee	beker;gewonnen;kampioen;overwinning;prijs;winnaar
+🏅	6	sportmedaille	eerste;eerste plaats;gewonnen;medaille;medaille 1e plaats;medaille met ster;winnaar
+🥇	6	medaille 1e plaats	eerste;gewonnen;goud;gouden;medaille;winnaar
+🥈	6	medaille 2e plaats	medaille;tweede;tweede plaats;zilver
+🥉	6	medaille 3e plaats	brons;bronzen;derde;derde plaats;medaille
+⚽	6	voetbal	bal;futsal;messi;ronaldo;sport
+⚾	6	honkbal	bal;sport
+🥎	6	softbal	bal;handschoen;onderarm;onderhands;sport;werpen
+🏀	6	basketbal	bal;basket;sport
+🏐	6	volleybal	bal;wedstrijd
+🏈	6	american football	amerikaans;bal;football;sport;super bowl
+🏉	6	rugby	bal;football;sport;voetbal
+🎾	6	tennis	bal;sport;tennisbal;tennisracket
+🥏	6	frisbee	schijf;ultiem;ultimate;vliegende schotel;werpschotel
+🎳	6	bowlen	bal;spel;sport;strike
+🏏	6	cricket	bal;bat;cricketbat;cricketbat en bal;slaghout;sport;wedstrijd
+🏑	6	hockey	bal;hockeystick;hockeystick en bal;sport;stick;veld;wedstrijd
+🏒	6	ijshockeystick en puck	ijs;ijshockey;puck;sport;stick;wedstrijd
+🥍	6	lacrosse	bal;doel;sport;stick
+🏓	6	pingpong	bal;bat;batje;sport;tafeltennis;wedstrijd
+🏸	6	badminton	badmintonracket en shuttle;pluimbal;racket;shuttle;sport;wedstrijd
+🥊	6	bokshandschoen	boksen;handschoen;sport
+🥋	6	pak voor vechtsporten	judo;karate;kunst;taekwondo;uniform;vecht
+🥅	6	doelnet	doel;goal;net;sport
+⛳	6	vlag in hole	golf;hole;sport
+⛸️	6	schaats	ijs;kunstschaatsen;schaatsen;sport;witte schaats
+🎣	6	vishengel	hengel;sport;vis
+🤿	6	duikbril	duiken;duikmasker;onder water;scuba;scubaduiken;snorkelen;vis;zee
+🎽	6	hardloopshirt	atletiek;hardlopen;shirt;sjerp;sport
+🎿	6	ski’s	laars en skis;ski;skis;skischoen;skiën;sneeuw;sport;wintersport
+🛷	6	slee	rodelen;roetsjen;slede;sleetje;sleeën;sneeuw
+🥌	6	curlingsteen	curling;kei;spel;sport;steen
+🎯	6	directe treffer	bullseye;bull’s eye;darts;doelwit;in de roos;spel;sport;treffer;voltreffer
+🪀	6	jojo	fluctueren;kinderen;op en neer;speelgoed;spelen
+🪁	6	vlieger	buiten;opstijgen;spelen;vliegen;zweven
+🔫	6	waterpistool	gereedschap;pistool;revolver;vuurwapen;wapen;water
+🎱	6	biljart	8;8 ball;8-ball;acht;bal;pool;spel
+🔮	6	kristallen bol	bol;glazen bol;kristal;magie;sprookje;toekomst voorspellen;waarzeggen;waarzeggerij
+🪄	6	toverstok	goochelaar;goochelen;heks;magie;magiër;tovenaar;toveren;tovertruc
+🎮	6	videogame	controller;game;gamecontroller;playstation;spel;videospel;xbox
+🕹️	6	joystick	game;videogame;videospel
+🎰	6	fruitautomaat	casino;eenarmige bandiet;gokkast;gokken;spel
+🎲	6	dobbelsteen	dobbelen;dobbelstenen;spel;yahtzee
+🧩	6	puzzelstukje	aanwijzing;gekoppeld;legpuzzel;passen;passend;puzzel;schakel;stukje
+🧸	6	teddybeer	beer;beertje;knuffel;knuffelbeer;knuffelbeest;pluche;speelgoed;speeltje;teddy beer
+🪅	6	piñata	Mexicaans;Mexico;cinco de mayo;feest;snoep;snoepgoed;vieren;viering
+🪩	6	spiegelbal	dans;dansen;disco;discobal;feest;glitter
+🪆	6	matroesjka	Rusland;Russisch;baboesjka;baboesjka’s;genest;pop;poppetjes;rusland
+♠️	6	schoppen	kaart;kaarten;spel
+♥️	6	harten	hart;kaart;kaarten;spel
+♦️	6	ruiten	kaart;kaarten;ruit;spel;vorm
+♣️	6	klaveren	kaart;kaarten;klaver;spel
+♟️	6	pion	schaken;slachtoffer;waardeloos
+🃏	6	Jokerkaart	joker;kaart;kaarten;spel;spelen
+🀄	6	mahjong rode draak	mahjong;rode draak;rood;spel;stenen
+🎴	6	speelkaarten	bloem;bloemenkaart;bloemspeelkaarten;hanafuda;japans;kaart;kaartspel;spel;spelen
+🎭	6	toneelkunsten	kunst;masker;maskers;optreden;theater;toneel;toneelkunst;treurspel
+🖼️	6	lijst met afbeelding	afbeelding;kunst;lijst;museum;schilderij
+🎨	6	schilderspalet	creatief;kleurrijk;kunst;kunstzinnig;museum;palet;schilderen;schilderij
+🧵	6	garen	draad;klos;naaien;naald
+🪡	6	naald	borduren;draad;hechten;hechtingen;hobby;kleding;kleermaken;naaien;speld
+🧶	6	wol	bal;bol;breien;draad;haken
+🪢	6	knoop	boot;geknoopt;hobby;knopen;kronkel;padvinder;streng;touw;zeilen
+👓	7	bril	bijziend;brillen;kleding;oog;verziend;zien;zonnebril
+🕶️	7	zonnebril	bril;brillen;donker;oog
+🥽	7	oogscherm	bescherming;bril;duik;duiken;lassen;oog;zwemmen
+🥼	7	labjas	dokter;dr.;experiment;jas;kleding;lab;wetenschapper;wit
+🦺	7	veiligheidsvest	gevaarlijk;noodgeval;veilig;veiligheid;vest
+👔	7	stropdas	formeel;kleding;overhemd;pak
+👕	7	T-shirt	blauw shirt;kleding;kraag;poloshirt;shirt;vrijetijdskleding
+👖	7	spijkerbroek	broek;jeans;kleding
+🧣	7	sjaal	koud;nek
+🧤	7	handschoenen	hand
+🧥	7	jas	blazer;brr;jack;koud;warm aankleden
+🧦	7	sokken	kousen
+👗	7	jurk	blauwe jurk;dansen;kleding;kledingstuk;sjiek;winkelen
+👘	7	kimono	japans;japon;kleding
+🥻	7	sari	jurk;kledij;kleding
+🩱	7	badpak	badpak uit één stuk;strand;zomer;zwembad;zwemgerief;zwemmen;zwempak
+🩲	7	slip	onderbroek;ondergoed;sporten;strand;zwembroek;zwemgerief;zwemkleding;zwemmen
+🩳	7	korte broek	badpak;broek;ondergoed;pak;zwem
+👙	7	bikini	kleding;zwembad;zwemkleding;zwemmen
+👚	7	dameskleding	blouse;dames;kleding;shirt
+🪭	7	opvouwbare waaier	afkoelen;dansen;fladderen;heet;verlegen;waaier
+👛	7	portemonnee	accessoire;beurs;geld uitgeven;kleding;knip;munt;portefeuille;roze portemonnee;winkelen
+👜	7	handtas	accessoire;kleding;modieuze tas;tas;winkelen
+👝	7	tasje	accessoire;clutch;enveloptas;handtas;kleding;tas
+🛍️	7	boodschappentassen	hotel;tas;winkelen
+🎒	7	schooltas	boekentas;rugzak;school;tas
+🩴	7	teenslipper	sandaal;sandalen;schoen;slipper;strand;strandslipper;zōri
+👞	7	herenschoen	formeel;kleding;leren schoen;man;nette schoen;schoen
+👟	7	sportschoen	atletiek;hardlopen;kleding;rennen;schoen;sneaker;sporten
+🥾	7	wandelschoen	backpacken;bruin;buiten;kamperen;laars;schoen;wandelen
+🥿	7	platte schoen	ballerina;ballerina’s;comfortabel;flatjes;instapper;slip-on
+👠	7	schoen met hoge hak	hak;hoge hak;kleding;naaldhak;pump;schoen;stiletto;vrouw
+👡	7	damessandaal	hak;hoge hak;kleding;muiltje;sandaal;schoen;schoen met open teen;vrouw
+🩰	7	balletschoenen	ballerina;ballet;dans;dansen;pirouette;schoenen;spitzen
+👢	7	dameslaars	kleding;laars;schoen;vrouw
+🪮	7	haarkam	afro;haar;kam;kroes
+👑	7	kroon	adel;game of thrones;kleding;koning;koningin;koninklijk;middeleeuwen;vorst;vorstin
+👒	7	dameshoed	hoed;hoed met strik;kleding;vrouw
+🎩	7	hoge hoed	fancy;formeel;goochelen;goochelhoed;hoed;hoog;kleding
+🎓	7	academische baret	afstuderen;baret;feest;hoed;kleding;opleiding;student
+🧢	7	pet	baseballcap;hoofddeksel
+🪖	7	legerhelm	helm;krijger;leger;militair;oorlog;soldaat;vechter;voorwerp
+⛑️	7	helm van reddingswerker	gezicht;helm;hoed;hulp;kruis;redding;werknemer
+📿	7	gebedssnoer	gebed;gebedsketting;gebedskralen;geloof;ketting;kleding;kralen
+💄	7	lippenstift	afspraakje;cosmetica;date;make-up;opmaken
+💍	7	ring	bruiloft;diamant;glinsteren;romantiek;schitteren;trouwen;verloving
+💎	7	edelsteen	bruiloft;diamant;juweel;romantiek;trouwen;verloving
+🔇	7	speaker uit	dempen;geen geluid;geluid uit;luidspreker;mute;speaker;stil;volume
+🔈	7	speaker	laag volume;luidspreker;volume;zacht
+🔉	7	speaker aan	gemiddeld volume;luidspreker;speaker;volume
+🔊	7	speaker luid	hard;hoog volume;luid;luidspreker;speaker;volume
+📢	7	luidspreker	luid;megafoon;toespraak;toespreken
+📣	7	megafoon	communicatie;geluid;gouden megafoon;juichen;versterken
+📯	7	posthoorn	blaasinstrument;hoorn;jachthoorn;post
+🔔	7	bel	kerkklok;klok;luiden;pauze;rinkelen
+🔕	7	doorgestreepte bel	bel;dempen;geen;geen geluid;geluid uit;niet toegestaan;stil;stilte
+🎼	7	notenschift	g-sleutel;muziek;partituur
+🎵	7	muzieknoot	achtste noten;muziek;noot
+🎶	7	muzieknoten	achtste noten;geluid;muziek;noot;noten
+🎙️	7	studiomicrofoon	microfoon;muziek;studio
+🎚️	7	schuifregelaar	muziek;niveau;schuifje;volumeregelaar
+🎛️	7	controleknoppen	bediening;knoppen;muziek
+🎤	7	microfoon	geluid;karaoke;muziek;zingen
+🎧	7	hoofdtelefoon	geluid;koptelefoon;oordopje
+📻	7	radio	entertainment;muziek
+🎷	7	saxofoon	instrument;muziek;muziekinstrument;sax
+🎺	7	trompet	instrument;muziek;muziekinstrument
+🪗	7	accordeon	bandoneon;concertina;instrument;muziek;trek;trekzak
+🎸	7	gitaar	instrument;muziek;muziekinstrument;strat;stratocaster
+🎹	7	piano	instrument;keyboard;muziek;muziekinstrument
+🎻	7	viool	instrument;muziek;muziekinstrument;stradivarius
+🪕	7	banjo	besnaard;instrument;muziek;snaarinstrument;spelen
+🥁	7	trommel	drummen;drums;drumsticks;muziek;muziekinstrument;trommelen;trommelstokken
+🪘	7	hoge trom	beat;conga;hoog;instrument;ritme;trom
+🪇	7	sambaballen	instrument;muziek;percussie;ratelen;schudden
+🪈	7	fluit	blokfluit;dwarsfluit;houtblazer;muziek;pijperfluit
+📱	7	mobiele telefoon	bellen;communicatie;mobiel;smartphone;telefoon
+📲	7	mobiel met pijl	bellen;mobiel;mobiele telefoon;ontvangen;pijl;smartphone;telefoon
+☎️	7	telefoon	rode telefoon met hoorn;vaste telefoon
+📞	7	telefoonhoorn	bellen;hoorn;telefoon
+📟	7	pager	pieper
+📠	7	fax	communicatie;faxapparaat
+🔋	7	batterij	batterij
+🪫	7	batterij bijna leeg	accu;batterij;electronisch;lege batterij;weinig batterijlading
+🔌	7	stekker	elektriciteit;elektrisch
+💻	7	laptop	computer;notebook;pc;personal computer
+🖥️	7	desktop	beeldscherm;computer;monitor
+🖨️	7	printer	afdrukken;computer
+⌨️	7	toetsenbord	computer
+🖱️	7	computermuis	computer;muis
+🖲️	7	trackball	computer
+💽	7	harddisk	computer;disk;minidisc;optisch
+💾	7	floppydisk	computer;disk;diskette;floppy;opslaan
+💿	7	optische schijf	blu-ray;cd;cd-rom;computer;dvd;optisch;schijf
+📀	7	dvd	blu-ray;cd;computer;optisch;schijf
+🧮	7	abacus	berekenen;optellen;rekenen;rekenmachine;tellen;telraam
+🎥	7	filmcamera	bioscoop;bollywood;camera;film;hollywood;opnemen
+🎞️	7	filmframes	bioscoop;film;filmrol;films;frames
+📽️	7	filmprojector	bioscoop;film;projector;video
+🎬	7	klapbord	actie;entertainment;film;filmklapper;filmset;klapper;opnames
+📺	7	tv	beeld;beeldbuis;televisie
+📷	7	camera	fotocamera;fotograferen;selfie;snap;video
+📸	7	camera met flitser	camera;flitser;fotograferen;video
+📹	7	videocamera	camcorder;camera;video
+📼	7	videoband	band;film;vhs;video
+🔍	7	vergrootglas naar links gericht	gereedschap;glas;vergrootglas;vergroten;zoeken
+🔎	7	vergrootglas naar rechts gericht	gereedschap;glas;vergrootglas;vergroten;zoeken
+🕯️	7	kaars	kaarslicht;licht
+💡	7	gloeilamp	elektrisch;idee;lamp;licht;peertje;strip
+🔦	7	zaklamp	elektrisch;lamp;licht;zaklantaarn
+🏮	7	rode papieren lantaarn	bar;lantaarn;licht;rood
+🪔	7	diya-lamp	diya;lamp;licht;olie;vlam
+📔	7	versierd schrift	boek;decoratief;notitieboekje;omslag;opleiding;school;schrijven;versierd
+📕	7	gesloten boek	bibliotheek;boek;educatie;gesloten;lezen;onderwijs
+📖	7	geopend boek	boek;geopend;open
+📗	7	groen boek	bibliotheek;boek;educatie;groen;lezen;onderwijs
+📘	7	blauw boek	bibliotheek;blauw;boek;educatie;lezen;onderwijs
+📙	7	oranje boek	bibliotheek;boek;educatie;lezen;onderwijs;oranje
+📚	7	boeken	boek;educatie;kennis;lezen;onderwijs;opleiding;school
+📓	7	schrift	notitieboek
+📒	7	grootboek	map;notitieboek;ringband;schrift
+📃	7	omkrullende pagina	bladzijde;document;half opgerold papier;krul;pagina;pagina met krul;papier
+📜	7	rol	papier;papierrol;perkament;perkamentpapier
+📄	7	pagina met bovenzijde omhoog	bladzijde;document;pagina
+📰	7	krant	dagblad;nieuws;nieuwsblad;voorpagina;weekblad
+🗞️	7	opgerolde krant	dagblad;krant;nieuws;nieuwsblad;opgerold;weekblad
+📑	7	bladwijzertabs	bladwijzer;bladwijzers;markering;tabbladen;tabs
+🔖	7	bladwijzer	markering
+🏷️	7	label	label
+🪙	7	munt	dollar;euro;geld;goud;metaal;rijk;schat;zilver
+💰	7	zak met geld	dollar;geld;geldzak;rijk;zak
+💴	7	yenbiljet	bankbiljet;biljet;briefgeld;briefje;geld;valuta;yen
+💵	7	dollarbiljet	bankbiljet;biljet;briefgeld;briefje;dollar;geld;valuta
+💶	7	eurobiljet	bankbiljet;biljet;briefgeld;briefje;euro;geld;valuta
+💷	7	pondbiljet	bankbiljet;biljet;briefgeld;briefje;geld;pond;valuta
+💸	7	vliegend geld	bankbiljet;biljet;briefgeld;dollar;geld;geld met vleugels;vleugels;vliegen;vliegend bankbiljet
+💳	7	creditcard	bank;betaalkaart;geld;kaart;krediet;pinpas
+🧾	7	kassabon	administratie;bewijs;boekhouden;boekhouding;bonnetje;factuur;kwitantie;rekening
+💹	7	stijgende grafiek met yenteken	bank;geld;grafiek;groei;markt;stijging;toenemend;trend;valuta;yen
+✉️	7	envelop	brief;e-mail;mail
+📧	7	e-mail	brief;mail;post
+📨	7	inkomende post	binnengekomen;brief;e-mail;elektronische post;envelop;inkomend;mail;ontvangen;post
+📩	7	envelop met pijl	brief;communicatie;e-mail;envelop;omlaag;pijl;post;uitgaand;verzenden;verzonden
+📤	7	postvak uit	brief;mail;post;postvak;uitgaand;verzonden
+📥	7	postvak in	brief;inkomend;mail;ontvangen;post;postvak
+📦	7	pakket	bezorging;dichtgeplakte doos;doos;pakketje
+📫	7	gesloten brievenbus met vlaggetje omhoog	brievenbus;gesloten;post;postbus
+📪	7	gesloten brievenbus met vlaggetje omlaag	brievenbus;gesloten;omlaag;post;postbus
+📬	7	open brievenbus met vlaggetje omhoog	brievenbus;open;post;postbus
+📭	7	open brievenbus met vlaggetje omlaag	brievenbus;omlaag;open;post;postbus
+📮	7	brievenbus	brief posten;brievenbus met brief;post;postbus
+🗳️	7	stembus met stembiljet	doos;stem uitbrengen;stembus
+✏️	7	potlood	potlood
+✒️	7	kroontjespen met zwarte punt	pen;punt;vulpen
+🖋️	7	vulpen	pen
+🖊️	7	pen	ballpoint;balpen
+🖌️	7	kwast	penseel;schilderen;schilderkwast;verven
+🖍️	7	krijtje	krijt;rood krijtje
+📝	7	memo	aantekeningen;opmerkingen;papier;potlood
+💼	7	aktentas	aktetas;boekentas;handtas;kantoor
+📁	7	bestandsmap	bestand;map
+📂	7	geopende map	bestand;geopende bestandsmap;map;open
+🗂️	7	tabbladen	index;kaart;kaarten
+📅	7	kalender	datum
+📆	7	scheurkalender	kalender
+🗒️	7	schrijfblok met spiraal	notitie;notitieblok;schrijfblok;spiraal
+🗓️	7	kalender met spiraal	blok;jaarkalender;kalender;omlegkalender;spiraal
+📇	7	kaartindex	index;kaart;rolodex;systeemkaarten
+📈	7	stijgende trend	diagram;grafiek;grafiek met stijgende trend;groei;positief;stijgend
+📉	7	dalende trend	dalend;daling;diagram;grafiek;grafiek met dalende trend;negatief
+📊	7	staafdiagram	diagram;grafiek;staaf;staafgrafiek
+📋	7	klembord	notities;to-dolijst
+📌	7	punaise	speld
+📍	7	ronde speld	kaart;kopspeld;locatie;speld
+📎	7	paperclip	clip
+🖇️	7	twee paperclips aan elkaar	aan elkaar;paperclip;paperclips;vastgemaakt
+📏	7	liniaal	meetinstrument;meten;rechte lijn;wiskunde
+📐	7	geodriehoek	driehoek;geo;liniaal;meetinstrument;meten;wiskunde
+✂️	7	schaar	gereedschap;knippen
+🗃️	7	kaartenbak	archief;bak;kaart
+🗄️	7	archiefkast	archief;archiveren;kast
+🗑️	7	prullenmand	prullenbak;recyclen
+🔒	7	slot	gesloten slot;privé
+🔓	7	geopend hangslot	gekraakt slot;geopend;hangslot;open;open slot;openen
+🔏	7	slot met pen	inkt;pen;privacy;slot;slot met vulpen;vulpen
+🔐	7	gesloten slot met sleutel	beveiligd;gesloten;sleutel;slok;slot met sleutel
+🔑	7	sleutel	beveiligd;op slot;openen;wachtwoord
+🗝️	7	oude sleutel	aanwijzing;oud;ouderwetse sleutel;sleutel;slot
+🔨	7	hamer	gereedschap;timmeren
+🪓	7	bijl	gereedschap;hakken;hout;houthakker;splijten
+⛏️	7	pikhouweel	gereedschap;mijnbouw
+⚒️	7	twee hamers	gereedschap;hamer;hamer en pikhouweel;hamers;pikhouweel
+🛠️	7	hamer en moersleutel	gereedschap;hamer;klussen;moersleutel
+🗡️	7	dolk	mes;wapen
+⚔️	7	gekruiste zwaarden	degens gekruist;gekruist;wapen;zwaarden
+💣	7	bom	cartoonbom;explosie;gevaarlijk;ontploffing;strip
+🪃	7	boemerang	Australië;buiten;reactie;spel;terugslag
+🏹	7	pijl en boog	boog;boogschieten;boogschutter;horoscoop;pijl;sport;sterrenbeeld;wapen
+🛡️	7	schild	bescherming;middeleeuwen;wapen
+🪚	7	houtzaag	afzagen;gereedschap;hout;timmeren;timmerman;voorwerp;zaag;zagen
+🔧	7	moersleutel	engelse sleutel;gereedschap;schroefsleutel
+🪛	7	schroevendraaier	gereedschap;klussen;repareren;schroef
+🔩	7	bout en moer	bout;gereedschap;moer
+⚙️	7	tandwiel	gereedschap;instellingen;radertje;tandrad
+🗜️	7	lijmklem	bankschroef;gereedschap;samendrukken
+⚖️	7	weegschaal	Libra;balans;dierenriem;gerechtigheid;gewichten;horoscoop;recht;sterrenbeeld;weegschaal in balans
+🦯	7	taststok	blind;blindenstok;lopen;toegankelijkheid
+🔗	7	schakels	twee ringen
+⛓️	7	kettingen	ketting
+🪝	7	haak	aanbeveling;bocht;hengel;kronkel;vangen;verstrikken;vissen
+🧰	7	gereedschapskist	doos;gereedschap;kist;monteur;rode kist
+🧲	7	magneet	aantrekking;aantrekkingskracht;hoefijzer;magnetisch;positief negatief;uvormig
+🪜	7	ladder	klimmen;omhoog;omlaag;sport;trede;voorwerp
+⚗️	7	distilleerkolf	gereedschap;scheikunde
+🧪	7	reageerbuis	chemicus;experiment;lab;laboratorium;scheikunde;scheikundige;wetenschap
+🧫	7	petrischaal	bacterie;bacteriën;biologe;biologie;bioloog;cultuur;kweek;lab;laboratorium
+🧬	7	DNA	biologe;bioloog;dna;evolutie;gen;genetica;genetisch;leven
+🔬	7	microscoop	experiment;gereedschap;instrument;laboratorium;onderzoek;wetenschap
+🔭	7	telescoop	buitenaards leven;gereedschap;heelal;instrument;sterrenkijker;wetenschap
+📡	7	satellietschotel	antenne;communicatie;satelliet;schotel
+💉	7	injectiespuit	dokter;gereedschap;griep;injectie;medicijn;naald;spuit;vaccinatie;ziek
+🩸	7	bloeddruppel	bloed;bloeden;donatie;druppel;medicijnen;menstruatie;verwonding
+💊	7	pil	dokter;geneeskunde;medicatie;medicijn;vitamine;ziek
+🩹	7	pleister	bloed;pijn;snee;verband;wond;ziekenhuis
+🩼	7	kruk	gewond;handicap;lopen;mobiliteitshulp;stok;wandelstok
+🩺	7	stethoscoop	arts;dokter;geneeskunde;hart;medicijnen;ziekenhuis
+🩻	7	röntgenfoto	borstkas;botten;dokter;medisch;ribben;skelet;ziek;ziekenhuis
+🚪	7	deur	achterdeur;gesloten deur;voordeur
+🛗	7	lift	hijstoestel;machine;omhoog;omlaag;personenlift;toegankelijkheid;voorwerp
+🪞	7	spiegel	make-up;opmaken;reflectie;reflector;speculum;spiegelbeeld;spiegels;voorwerp;weerspiegeling
+🪟	7	raam	doorzichtig;frisse lucht;kijken;kozijn;opening;raamkozijn;uitzicht;venster;voorwerp
+🛏️	7	bed	hotel;slapen
+🛋️	7	bank en lamp	bank;hotel;lamp;sofa
+🪑	7	hoge stoel	meubels;meubelstuk;stoel;zetel;zitten
+🚽	7	toilet	wc
+🪠	7	ontstopper	kracht;loodgieter;poep;wc;zuiger;zuigkracht
+🚿	7	douche	douchekop;water
+🛁	7	badkuip	bad;badkuip met douche
+🪤	7	muizenval	aas;kaas;lokken;strik;valstrik;vangen
+🪒	7	scheermes	baard;badkamer;mesjes;scheren;scherp;voorwerp
+🧴	7	lotionfles	crème;huidcrème;hydraterende lotion;lotion;lotion flacon;moisturizer;shampoo;zonnebrandcrème;zonnebrandolie
+🧷	7	veiligheidsspeld	luier;luierspeld;punk;speld
+🧹	7	bezem	bezemsteel;heks;schoonmaken;vegen
+🧺	7	mand	boeren;landbouw;oogsten;picknick;wasgoed;wasmand
+🧻	7	rol papier	closetrol;keukenrol;papieren handdoek;toiletpapier;toiletrol;wc-papier;wc-rol
+🪣	7	emmer	aker;dweil;dweilen;poetsen;putemmer;schoonmaken;vat;voorwerp;water
+🧼	7	zeep	baden;inzepen;schoon;schoonmaken;schuim;stuk zeep;wassen;zeepbakje;zeephouder
+🫧	7	zeepbellen	bad;bubbel;bubbels;onderwater;schoon;wassen;zeep
+🪥	7	tandenborstel	badkamer;borstel;hygiëne;poetsen;tanden;tandheelkunde;toiletartikelen
+🧽	7	spons	absorberen;absorberend;baden;poreus;schoonmaken;schrobben
+🧯	7	brandblusapparaat	blusapparaat;blussen;blusser;brandblusser;doven;vuur
+🛒	7	winkelwagen	boodschappen;shoppen;wagen;wagentje;winkelen
+🚬	7	sigaret	roken
+⚰️	7	doodskist	dood;kist;vampier
+🪦	7	grafsteen	begraafplaats;begrafenis;dood;graf;grafzerk;kerkhof;overleden;voorwerp
+⚱️	7	urn	as;begrafenis;dood
+🧿	7	Nazar-amulet	Nazar;amulet;bedel;blauw;boze oog;kraal;nazar;nazar-amulet;talisman
+🪬	7	hamsa	Fatima;Maria;Mirjam;amulet;bescherming;geluk;hand;handpalm;oog
+🗿	7	moai-beeld	beelden;gezicht;moai;paaseiland;reizen;standbeeld
+🪧	7	plakkaat	bord;demonstratie;mars;poster;protest;protesteren;slogan;voorwerp
+🪪	7	legitimatiebewijs	ID;ID-kaart;beveiliging;identificatie;identiteitskaart;overheid;vergunning
+🏧	8	pinautomaat	ATM;bank;contant;geautomatiseerd;geld;pinnen;teken
+🚮	8	prullenbaksymbool	afval;prullenbak;teken;vuilnisbak
+🚰	8	drinkwater	drink;drinkbaar;water
+♿	8	rolstoelsymbool	handicap;rolstoel;symbool;toegang
+🚹	8	herentoilet	heren;man;plee;toilet;urinoir;wc
+🚺	8	damestoilet	dames;plee;toilet;vrouw;wc
+🚻	8	toiletten	plee;toilet;wc
+🚼	8	babysymbool	baby;symbool;verschonen
+🚾	8	wc	toilet;wasgelegenheid;water
+🛂	8	paspoortcontrole	controle;paspoort
+🛃	8	douane	inpakken
+🛄	8	bagage afhalen	aangekomen;bagage;ingecheckt;inpakken;klaar;koffer;ophalen;reis;reisje;reizen;tassen;vliegtuig
+🛅	8	bagagekluis	achtergelaten;bagage;kluisje;koffer
+⚠️	8	waarschuwing	voorzichtig
+🚸	8	overstekende kinderen	kind;kinderen;oversteekplaats;verkeer;voetganger
+⛔	8	geen toegang	belemmerd;doorgang;geen;ingang;mislukt;niet;toegang;verboden;verkeer
+🚫	8	verboden	nee;niet;roken;toegang
+🚳	8	geen fietsen	fiets;fietsen;nee;niet;verboden
+🚭	8	niet roken	nee;niet;roken;verboden
+🚯	8	geen afval weggooien	geen;niet;verboden;zwerfvuil
+🚱	8	geen drinkwater	droog;niet drinkbaar;verboden;water
+🚷	8	geen voetgangers	nee;niet;verboden;voetganger;voetgangers
+📵	8	geen mobiele telefoon	mobiel;nee;niet;telefoon;telefoons;verboden
+🔞	8	niemand onder de 18	18;achttien;beperking;leeftijd;minderjarig;nee;niet;verboden;één
+☢️	8	radioactief	teken
+☣️	8	biologisch gevaar	teken
+⬆️	8	pijl omhoog	noord;omhoog;pijl;richting;windrichting
+↗️	8	pijl rechtsomhoog	noordoost;pijl;rechtsboven;richting;windrichting
+➡️	8	pijl naar rechts	oost;pijl;rechts;richting;windrichting
+↘️	8	pijl rechtsomlaag	pijl;rechtsonder;richting;windrichting;zuidoost
+⬇️	8	pijl omlaag	omlaag;pijl;richting;windrichting;zuid
+↙️	8	pijl linksomlaag	linksonder;pijl;richting;windrichting;zuidwest
+⬅️	8	pijl naar links	links;pijl;richting;west;windrichting
+↖️	8	pijl linksomhoog	linksboven;noordwest;pijl;richting;windrichting
+↕️	8	pijl omhoog en omlaag	omhoog en omlaag;pijl
+↔️	8	pijl naar links en rechts	pijl
+↩️	8	pijl naar rechts die naar links draait	gebogen;links;pijl;rechts
+↪️	8	pijl naar links die naar rechts draait	gebogen;links;pijl;rechts
+⤴️	8	pijl naar rechts die omhoog draait	omhoog;pijl;rechts
+⤵️	8	pijl naar rechts die omlaag draait	gebogen;omlaag;pijl;rechts
+🔃	8	verticale pijlen met de klok mee	met de klok mee;opnieuw laden;pijl;pijlen;verticaal;verversen
+🔄	8	pijlen tegen de klok in	déjà;knop;linksom;pijl;pijlen;tegen de klok in;vernieuwen;vu;weer
+🔙	8	BACK-pijl	BACK;pijl
+🔚	8	END-pijl	END;pijl
+🔛	8	ON!-pijl	ON!;pijl;teken
+🔜	8	SOON-pijl	SOON;onderweg;pijl;zo terug
+🔝	8	TOP-pijl	TOP;omhoog;pijl
+🛐	8	gebedsruimte	bidden;godsdienst;plaats;religie
+⚛️	8	atoomsymbool	atheïst;atoom;symbool
+🕉️	8	om-symbool	hindoeïsme;om;religie
+✡️	8	davidster	David;Jodendom;Jood;Joods;religie;ster
+☸️	8	wiel van dharma	Boeddhistisch;dharma;religie;wiel
+☯️	8	yin en yang	leven;moeilijk;religie;tao;taoist;totaal;yang;yin
+✝️	8	christelijk kruis	Latijns;christelijk;christus;kruis;religie
+☦️	8	russisch kruis	Christelijk;kruis;orthodox;religie
+☪️	8	wassende maan en ster	islam;moslim;ramadan;religie;ster;wassende maan
+☮️	8	vredessymbool	helend;symbool;vrede;vredig
+🕎	8	menora	hannuka;jodendom;joods;kandelaar;religie
+🔯	8	zespuntige ster	geluk;jodendom;joods;met stip;ster;zespuntig
+🪯	8	khanda	religie;sikh
+♈	8	ram (sterrenbeeld)	Aries;dierenriem;horoscoop;ram
+♉	8	stier (sterrenbeeld)	Taurus;dierenriem;horoscoop;os;stier
+♊	8	tweelingen (sterrenbeeld)	Gemini;dierenriem;horoscoop;tweelingen
+♋	8	kreeft (sterrenbeeld)	Cancer;dierenriem;horoscoop;kreeft
+♌	8	leeuw (sterrenbeeld)	Leo;dierenriem;horoscoop;leeuw
+♍	8	maagd (sterrenbeeld)	Virgo;dierenriem;horoscoop;maagd
+♎	8	weegschaal (sterrenbeeld)	Libra;balans;dierenriem;gerechtigheid;horoscoop;weegschaal
+♏	8	schorpioen (sterrenbeeld)	Scorpio;dierenriem;horoscoop;schorpioen;scorpius
+♐	8	boogschutter (sterrenbeeld)	Sagittarius;boogschutter;dierenriem;horoscoop
+♑	8	steenbok (sterrenbeeld)	Capricorn;dierenriem;horoscoop;steenbok
+♒	8	waterman (sterrenbeeld)	Aquarius;dierenriem;drager;horoscoop;water;waterman
+♓	8	vissen (sterrenbeeld)	Pisces;dierenriem;horoscoop;vissen
+⛎	8	slangendrager (sterrenbeeld)	Ophiuchus;dierenriem;drager;horoscoop;serpent;slang;slangendrager
+🔀	8	knop voor shuffle	gekruist;knop;nummers;pijl;shuffle
+🔁	8	knop voor herhalen	herhalen;knop;met de klok mee;pijl
+🔂	8	knop voor één herhalen	enkel;herhalen;knop;met de klok mee;pijl;één keer
+▶️	8	knop voor afspelen	afspelen;driehoek;knop;pijl;rechts
+⏩	8	knop voor snel vooruitspoelen	dubbel;knop;pijl;snel;vooruit
+⏭️	8	knop voor volgende nummer	driehoek;knop;nummer;pijl;scène;volgende
+⏯️	8	knop voor afspelen of pauzeren	driehoek;knop;pauzeren;pijl;rechts;spelen
+◀️	8	knop voor terugspoelen	achteruit;driehoek;knop;links;pijl
+⏪	8	knop voor versneld terugspoelen	dubbele pijl links;links;pijl;terugspoelen
+⏮️	8	knop voor vorige nummer	driehoek;knop;laatste;nummer;pijl;scène;vorige
+🔼	8	knop voor omhoog	knop;omhoog;pijl;rood
+⏫	8	knop voor versneld omhoog	dubbel;knop;omhoog;pijl;snel
+🔽	8	knop voor omlaag	beneden;knop;omlaag;pijl;rood
+⏬	8	knop voor versneld omlaag	dubbel;knop;omlaag;pijl;snel
+⏸️	8	pauzeknop	dubbel;knop;pauze;streep;verticaal
+⏹️	8	knop voor stoppen	stoppen;vierkant
+⏺️	8	knop voor opnemen	knop;opnemen;rondje
+⏏️	8	knop voor uitwerpen	uitwerpen
+🎦	8	knop voor filmen	bioscoop;camera;film;filmen
+🔅	8	knop voor lagere helderheid	dimmen;helderheid;laag
+🔆	8	knop voor hogere helderheid	helder;helderheid;knop;licht
+📶	8	mobiel signaal	antenne;communicatie;mobiel;signaal;streep;streepjes;telefoon
+🛜	8	draadloos	computer;internet;netwerk
+📳	8	trilstand	communicatie;mobiel;modus;telefoon;trillen
+📴	8	telefoon uit	mobiel;telefoon;uit
+♀️	8	vrouwelijkheidssymbool	vrouw
+♂️	8	mannelijkheidssymbool	man
+⚧️	8	transgendersymbool	transgender
+✖️	8	vermenigvuldigen	annuleren;teken;x;×
+➕	8	plus	+
+➖	8	min	-;dikgedrukt;teken;wiskunde;−
+➗	8	delen	deling;dikgedrukt;teken;wiskunde;÷
+🟰	8	vetgedrukt gelijkteken	dikgedrukt;gelijk;gelijkheid;is gelijk aan;teken;uitkomst;wiskunde
+♾️	8	oneindig	eeuwig;grenzeloos;universeel
+‼️	8	dubbel uitroepteken	!;!!;dubbel;interpunctie;teken;uitroep
+⁉️	8	uitroepteken en vraagteken	!;!?;?;interpunctie;teken;uitroep;vraag;vraagteken-uitroepteken
+❓	8	rood vraagteken	?;interpunctie;rood;teken;vraag
+❔	8	wit vraagteken	?;contour;interpunctie;teken;vraag;wit
+❕	8	wit uitroepteken	!;contour;interpunctie;teken;uitroep;wit
+❗	8	rood uitroepteken	!;interpunctie;rood;teken;uitroep
+〰️	8	golvend streepje	golvend;interpunctie;streepje
+💱	8	geld wisselen	bank;geld;valuta;wisselen
+💲	8	vetgedrukt dollarteken	betalen;dikgedrukt dollarteken;dollar;dollarteken;geld;munteenheid;valuta
+⚕️	8	esculaap	medicijnen;medisch;staf;symbool
+♻️	8	recycling-symbool	recycle;recycling;symbool
+⚜️	8	fleur de lis	fleur-de-lis;ridders
+🔱	8	drietand-symbool	anker;drietand;embleem;gereedschap;poseidon;schip
+📛	8	naamkaartje	badge;kaartje;naam
+🔰	8	Japans symbool voor beginner	Japans;beginner;blad;chevron;geel;gereedschap;groen;symbool
+⭕	8	lege rode cirkel	cirkel;groot;hol;o;rood;vet
+✅	8	knop voor vinkje	afgevinkt;check;gedaan;klaar;knop;markeren;vink;vinkje;voltooid;✓
+☑️	8	vinkje in vak	check;klaar;stem;uit;vak;vink;vinkje;✓
+✔️	8	vinkje	afgevinkt;check;dikgedrukt;klaar;teken;✓
+❌	8	kruisteken	annuleren;kruis;teken;vermenigvuldigen;vermenigvuldiging;x;×
+❎	8	knop voor kruis	knop;kruis;teken;vermenigvuldigen;vermenigvuldiging;vierkant;x;×
+➰	8	gekrulde lus	gedraaid;lus
+➿	8	dubbele gekrulde lus	dubbel;krul;krullend;lus
+〽️	8	rolwisselingsmarkering	markering;rolwisseling;teken
+✳️	8	achtpuntige asterisk	*;achtpuntig;asterisk
+✴️	8	achtpuntige ster	*;achtpuntige;ster
+❇️	8	sprankeling	*
+©️	8	copyright	C
+®️	8	gedeponeerd	R
+™️	8	handelsmerksymbool	handel;handelsmerk;merk;tm
+#️⃣	8	toets: #	toets
+*️⃣	8	toets: *	toets
+0️⃣	8	toets: 0	0;nul;toets
+1️⃣	8	toets: 1	1;een;toets
+2️⃣	8	toets: 2	2;toets;twee
+3️⃣	8	toets: 3	3;drie;toets
+4️⃣	8	toets: 4	4;toets;vier
+5️⃣	8	toets: 5	5;toets;vijf
+6️⃣	8	toets: 6	6;toets;zes
+7️⃣	8	toets: 7	7;toets;zeven
+8️⃣	8	toets: 8	8;acht;toets
+9️⃣	8	toets: 9	9;negen;toets
+🔟	8	toets: 10	toets
+🔠	8	hoofdletters	ABCD;Latijns;invoeren;letters
+🔡	8	kleine letters	Latijns;abcd;invoeren;letters
+🔢	8	cijfers	1234;invoeren
+🔣	8	symbolen	%;&;invoeren;♪;〒
+🔤	8	Latijns alfabet	Latijns;abc;alfabet;invoeren;letters
+🅰️	8	bloedgroep A	bloed;groep;knop
+🆎	8	bloedgroep AB	AB;bloed;groep;knop
+🅱️	8	bloedgroep B	B;bloed;groep;knop
+🆑	8	CL-knop	CL;knop
+🆒	8	COOL-knop	COOL;knop
+🆓	8	FREE-knop	FREE;knop
+ℹ️	8	informatie	I
+🆔	8	ID-knop	ID;identiteit;knop
+Ⓜ️	8	M in cirkel	M;cirkel;in cirkel
+🆕	8	NEW-knop	NEW;knop
+🆖	8	NG-knop	NG;knop
+🅾️	8	bloedgroep O	O;bloed;groep;knop
+🆗	8	OK-knop	OK;knop;oké
+🅿️	8	P-knop	P;knop;parkeren
+🆘	8	SOS-knop	SOS;help;knop
+🆙	8	UP!-knop	UP;UP!;knop;teken
+🆚	8	VS-knop	VS;knop;versus
+🈁	8	Japans teken voor ‘hier’	Japans;hier;katakana;knop
+🈂️	8	Japans teken voor ‘dienstenheffing’	Japans;dienstenheffing;katakana;knop;service
+🈷️	8	Japans teken voor ‘maandelijks bedrag’	Japans;bedrag;ideogram;knop;maandelijks
+🈶	8	Japans teken voor ‘niet gratis’	Japans;gratis;ideogram;knop;kosten;niet
+🈯	8	Japans teken voor ‘gereserveerd’	Japans;gereserveerd;ideogram;knop
+🉐	8	Japans teken voor ‘koopje’	Japans;ideogram;knop;koopje
+🈹	8	Japans teken voor ‘korting’	Japans;ideogram;knop;korting
+🈚	8	Japans teken voor ‘gratis’	Japans;gratis;ideogram;knop;kosten
+🈲	8	Japans teken voor ‘verboden’	Japans;ideogram;knop;verboden
+🉑	8	Japans teken voor ‘acceptabel’	Japans;acceptabel;ideogram;knop
+🈸	8	Japans teken voor ‘toepassing’	Japans;ideogram;knop;toepassing
+🈴	8	Japans teken voor ‘voldoende (cijfer)‘	Japans;cijfer;ideogram;knop;voldoende
+🈳	8	Japans teken voor ‘plaats vrij’	Japans;ideogram;knop;plaats vrij
+㊗️	8	Japans teken voor ‘gefeliciteerd’	Japans;gefeliciteerd;ideogram;knop
+㊙️	8	Japans teken voor ‘geheim’	Japans;geheim;ideogram;knop
+🈺	8	Japans teken voor ‘geopend’	Japans;bedrijf;ideogram;knop;open
+🈵	8	Japans teken voor ‘vol, geen plaats’	Japans;geen;ideogram;knop;plaats
+🔴	8	rode cirkel	cirkel;geometrisch;rood
+🟠	8	oranje cirkel	cirkel;oranje
+🟡	8	gele cirkel	cirkel;geel
+🟢	8	groene cirkel	cirkel;groen
+🔵	8	blauwe cirkel	blauw;cirkel;geometrisch
+🟣	8	paarse cirkel	cirkel;paars
+🟤	8	bruine cirkel	bruin;cirkel
+⚫	8	zwarte cirkel	cirkel;geometrisch;zwart
+⚪	8	witte cirkel	cirkel;geometrisch;wit
+🟥	8	rood vierkant	kaart;penalty;rood;vierkant
+🟧	8	oranje vierkant	oranje;vierkant
+🟨	8	geel vierkant	geel;kaart;penalty;vierkant
+🟩	8	groen vierkant	groen;vierkant
+🟦	8	blauw vierkant	blauw;vierkant
+🟪	8	paars vierkant	paars;vierkant
+🟫	8	bruin vierkant	bruin;vierkant
+⬛	8	groot zwart vierkant	geometrisch;groot;vierkant;zwart
+⬜	8	groot wit vierkant	geometrisch;groot;vierkant;wit
+◼️	8	middelgroot zwart vierkant	geometrisch;middelgroot;vierkant;zwart
+◻️	8	middelgroot wit vierkant	middelgroot;vierkant;wit
+◾	8	klein tot middelgroot zwart vierkant	geometrisch;klein tot middelgroot;vierkant;zwart
+◽	8	klein tot middelgroot wit vierkant	geometrisch;klein tot middelgroot;vierkant;wit
+▪️	8	klein zwart vierkant	geometrisch;klein;vierkant;zwart
+▫️	8	klein wit vierkant	geometrisch;klein;vierkant;wit
+🔶	8	grote oranje ruit	diamant;geometrisch;groot;oranje
+🔷	8	grote blauwe ruit	blauw;diamant;geometrisch;groot
+🔸	8	kleine oranje ruit	diamant;geometrisch;klein;oranje
+🔹	8	kleine blauwe ruit	blauw;diamant;geometrisch;klein
+🔺	8	rode omhoogwijzende driehoek	driehoek;geometrisch;omhoog;rood;wijzend
+🔻	8	rode omlaagwijzende driehoek	driehoek;geometrisch;omlaag;rood;wijzend
+💠	8	ruitvorm met stip erin	diamant;geometrisch;stip;strip
+🔘	8	keuzerondje	geometrisch;knop;radio
+🔳	8	witte vierkante knop	geometrisch;knop;omlijnd;vierkant;wit
+🔲	8	zwarte vierkante knop	geometrisch;knop;vierkant;zwart
+🏁	9	geblokte vlag	Formule 1;finish;geblokt;racen;sport;vlag
+🚩	9	driehoekige vlag	golf;locatie;puntvlag;vlag
+🎌	9	gekruiste vlaggen	feest;gekruist;japans;kruis
+🏴	9	zwarte vlag	vlag;wapperend;zwart
+🏳️	9	witte vlag	vlag;wapperend;wit
+🏳️‍🌈	9	regenboogvlag	biseksueel;glbt;glbtq;homoseksueel;lesbisch;lgbt;lgbtq;lgbtqia;lhbt;pride;queer;regenboog;transgender;twijfelend;vlag
+🏳️‍⚧️	9	transgendervlag	lichtblauw;roze;transgender;vlag;wit
+🏴‍☠️	9	piratenvlag	Jolly Roger;piraat;plunderen;schat
+🇦🇨	9	vlag: Ascension	AC;vlag
+🇦🇩	9	vlag: Andorra	AD;vlag
+🇦🇪	9	vlag: Verenigde Arabische Emiraten	AE;vlag
+🇦🇫	9	vlag: Afghanistan	AF;vlag
+🇦🇬	9	vlag: Antigua en Barbuda	AG;vlag
+🇦🇮	9	vlag: Anguilla	AI;vlag
+🇦🇱	9	vlag: Albanië	AL;vlag
+🇦🇲	9	vlag: Armenië	AM;vlag
+🇦🇴	9	vlag: Angola	AO;vlag
+🇦🇶	9	vlag: Antarctica	AQ;vlag
+🇦🇷	9	vlag: Argentinië	AR;vlag
+🇦🇸	9	vlag: Amerikaans-Samoa	AS;vlag
+🇦🇹	9	vlag: Oostenrijk	AT;vlag
+🇦🇺	9	vlag: Australië	AU;vlag
+🇦🇼	9	vlag: Aruba	AW;vlag
+🇦🇽	9	vlag: Åland	AX;vlag
+🇦🇿	9	vlag: Azerbeidzjan	AZ;vlag
+🇧🇦	9	vlag: Bosnië en Herzegovina	BA;vlag
+🇧🇧	9	vlag: Barbados	BB;vlag
+🇧🇩	9	vlag: Bangladesh	BD;vlag
+🇧🇪	9	vlag: België	BE;vlag
+🇧🇫	9	vlag: Burkina Faso	BF;vlag
+🇧🇬	9	vlag: Bulgarije	BG;vlag
+🇧🇭	9	vlag: Bahrein	BH;vlag
+🇧🇮	9	vlag: Burundi	BI;vlag
+🇧🇯	9	vlag: Benin	BJ;vlag
+🇧🇱	9	vlag: Saint-Barthélemy	BL;vlag
+🇧🇲	9	vlag: Bermuda	BM;vlag
+🇧🇳	9	vlag: Brunei	BN;vlag
+🇧🇴	9	vlag: Bolivia	BO;vlag
+🇧🇶	9	vlag: Caribisch Nederland	BQ;vlag
+🇧🇷	9	vlag: Brazilië	BR;vlag
+🇧🇸	9	vlag: Bahama’s	BS;vlag
+🇧🇹	9	vlag: Bhutan	BT;vlag
+🇧🇻	9	vlag: Bouveteiland	BV;vlag
+🇧🇼	9	vlag: Botswana	BW;vlag
+🇧🇾	9	vlag: Belarus	BY;vlag
+🇧🇿	9	vlag: Belize	BZ;vlag
+🇨🇦	9	vlag: Canada	CA;vlag
+🇨🇨	9	vlag: Cocoseilanden	CC;vlag
+🇨🇩	9	vlag: Congo-Kinshasa	CD;vlag
+🇨🇫	9	vlag: Centraal-Afrikaanse Republiek	CF;vlag
+🇨🇬	9	vlag: Congo-Brazzaville	CG;vlag
+🇨🇭	9	vlag: Zwitserland	CH;vlag
+🇨🇮	9	vlag: Ivoorkust	CI;vlag
+🇨🇰	9	vlag: Cookeilanden	CK;vlag
+🇨🇱	9	vlag: Chili	CL;vlag
+🇨🇲	9	vlag: Kameroen	CM;vlag
+🇨🇳	9	vlag: China	CN;vlag
+🇨🇴	9	vlag: Colombia	CO;vlag
+🇨🇵	9	vlag: Clipperton	CP;vlag
+🇨🇷	9	vlag: Costa Rica	CR;vlag
+🇨🇺	9	vlag: Cuba	CU;vlag
+🇨🇻	9	vlag: Kaapverdië	CV;vlag
+🇨🇼	9	vlag: Curaçao	CW;vlag
+🇨🇽	9	vlag: Christmaseiland	CX;vlag
+🇨🇾	9	vlag: Cyprus	CY;vlag
+🇨🇿	9	vlag: Tsjechië	CZ;vlag
+🇩🇪	9	vlag: Duitsland	DE;vlag
+🇩🇬	9	vlag: Diego Garcia	DG;vlag
+🇩🇯	9	vlag: Djibouti	DJ;vlag
+🇩🇰	9	vlag: Denemarken	DK;vlag
+🇩🇲	9	vlag: Dominica	DM;vlag
+🇩🇴	9	vlag: Dominicaanse Republiek	DO;vlag
+🇩🇿	9	vlag: Algerije	DZ;vlag
+🇪🇦	9	vlag: Ceuta en Melilla	EA;vlag
+🇪🇨	9	vlag: Ecuador	EC;vlag
+🇪🇪	9	vlag: Estland	EE;vlag
+🇪🇬	9	vlag: Egypte	EG;vlag
+🇪🇭	9	vlag: Westelijke Sahara	EH;vlag
+🇪🇷	9	vlag: Eritrea	ER;vlag
+🇪🇸	9	vlag: Spanje	ES;vlag
+🇪🇹	9	vlag: Ethiopië	ET;vlag
+🇪🇺	9	vlag: Europese Unie	EU;vlag
+🇫🇮	9	vlag: Finland	FI;vlag
+🇫🇯	9	vlag: Fiji	FJ;vlag
+🇫🇰	9	vlag: Falklandeilanden	FK;vlag
+🇫🇲	9	vlag: Micronesia	FM;vlag
+🇫🇴	9	vlag: Faeröer	FO;vlag
+🇫🇷	9	vlag: Frankrijk	FR;vlag
+🇬🇦	9	vlag: Gabon	GA;vlag
+🇬🇧	9	vlag: Verenigd Koninkrijk	GB;vlag
+🇬🇩	9	vlag: Grenada	GD;vlag
+🇬🇪	9	vlag: Georgië	GE;vlag
+🇬🇫	9	vlag: Frans-Guyana	GF;vlag
+🇬🇬	9	vlag: Guernsey	GG;vlag
+🇬🇭	9	vlag: Ghana	GH;vlag
+🇬🇮	9	vlag: Gibraltar	GI;vlag
+🇬🇱	9	vlag: Groenland	GL;vlag
+🇬🇲	9	vlag: Gambia	GM;vlag
+🇬🇳	9	vlag: Guinee	GN;vlag
+🇬🇵	9	vlag: Guadeloupe	GP;vlag
+🇬🇶	9	vlag: Equatoriaal-Guinea	GQ;vlag
+🇬🇷	9	vlag: Griekenland	GR;vlag
+🇬🇸	9	vlag: Zuid-Georgia en Zuidelijke Sandwicheilanden	GS;vlag
+🇬🇹	9	vlag: Guatemala	GT;vlag
+🇬🇺	9	vlag: Guam	GU;vlag
+🇬🇼	9	vlag: Guinee-Bissau	GW;vlag
+🇬🇾	9	vlag: Guyana	GY;vlag
+🇭🇰	9	vlag: Hongkong SAR van China	HK;vlag
+🇭🇲	9	vlag: Heard en McDonaldeilanden	HM;vlag
+🇭🇳	9	vlag: Honduras	HN;vlag
+🇭🇷	9	vlag: Kroatië	HR;vlag
+🇭🇹	9	vlag: Haïti	HT;vlag
+🇭🇺	9	vlag: Hongarije	HU;vlag
+🇮🇨	9	vlag: Canarische Eilanden	IC;vlag
+🇮🇩	9	vlag: Indonesië	ID;vlag
+🇮🇪	9	vlag: Ierland	IE;vlag
+🇮🇱	9	vlag: Israël	IL;vlag
+🇮🇲	9	vlag: Isle of Man	IM;vlag
+🇮🇳	9	vlag: India	IN;vlag
+🇮🇴	9	vlag: Brits Indische Oceaanterritorium	IO;vlag
+🇮🇶	9	vlag: Irak	IQ;vlag
+🇮🇷	9	vlag: Iran	IR;vlag
+🇮🇸	9	vlag: IJsland	IS;vlag
+🇮🇹	9	vlag: Italië	IT;vlag
+🇯🇪	9	vlag: Jersey	JE;vlag
+🇯🇲	9	vlag: Jamaica	JM;vlag
+🇯🇴	9	vlag: Jordanië	JO;vlag
+🇯🇵	9	vlag: Japan	JP;vlag
+🇰🇪	9	vlag: Kenia	KE;vlag
+🇰🇬	9	vlag: Kirgizië	KG;vlag
+🇰🇭	9	vlag: Cambodja	KH;vlag
+🇰🇮	9	vlag: Kiribati	KI;vlag
+🇰🇲	9	vlag: Comoren	KM;vlag
+🇰🇳	9	vlag: Saint Kitts en Nevis	KN;vlag
+🇰🇵	9	vlag: Noord-Korea	KP;vlag
+🇰🇷	9	vlag: Zuid-Korea	KR;vlag
+🇰🇼	9	vlag: Koeweit	KW;vlag
+🇰🇾	9	vlag: Kaaimaneilanden	KY;vlag
+🇰🇿	9	vlag: Kazachstan	KZ;vlag
+🇱🇦	9	vlag: Laos	LA;vlag
+🇱🇧	9	vlag: Libanon	LB;vlag
+🇱🇨	9	vlag: Saint Lucia	LC;vlag
+🇱🇮	9	vlag: Liechtenstein	LI;vlag
+🇱🇰	9	vlag: Sri Lanka	LK;vlag
+🇱🇷	9	vlag: Liberia	LR;vlag
+🇱🇸	9	vlag: Lesotho	LS;vlag
+🇱🇹	9	vlag: Litouwen	LT;vlag
+🇱🇺	9	vlag: Luxemburg	LU;vlag
+🇱🇻	9	vlag: Letland	LV;vlag
+🇱🇾	9	vlag: Libië	LY;vlag
+🇲🇦	9	vlag: Marokko	MA;vlag
+🇲🇨	9	vlag: Monaco	MC;vlag
+🇲🇩	9	vlag: Moldavië	MD;vlag
+🇲🇪	9	vlag: Montenegro	ME;vlag
+🇲🇫	9	vlag: Saint-Martin	MF;vlag
+🇲🇬	9	vlag: Madagaskar	MG;vlag
+🇲🇭	9	vlag: Marshalleilanden	MH;vlag
+🇲🇰	9	vlag: Noord-Macedonië	MK;vlag
+🇲🇱	9	vlag: Mali	ML;vlag
+🇲🇲	9	vlag: Myanmar (Birma)	MM;vlag
+🇲🇳	9	vlag: Mongolië	MN;vlag
+🇲🇴	9	vlag: Macau SAR van China	MO;vlag
+🇲🇵	9	vlag: Noordelijke Marianen	MP;vlag
+🇲🇶	9	vlag: Martinique	MQ;vlag
+🇲🇷	9	vlag: Mauritanië	MR;vlag
+🇲🇸	9	vlag: Montserrat	MS;vlag
+🇲🇹	9	vlag: Malta	MT;vlag
+🇲🇺	9	vlag: Mauritius	MU;vlag
+🇲🇻	9	vlag: Maldiven	MV;vlag
+🇲🇼	9	vlag: Malawi	MW;vlag
+🇲🇽	9	vlag: Mexico	MX;vlag
+🇲🇾	9	vlag: Maleisië	MY;vlag
+🇲🇿	9	vlag: Mozambique	MZ;vlag
+🇳🇦	9	vlag: Namibië	NA;vlag
+🇳🇨	9	vlag: Nieuw-Caledonië	NC;vlag
+🇳🇪	9	vlag: Niger	NE;vlag
+🇳🇫	9	vlag: Norfolk	NF;vlag
+🇳🇬	9	vlag: Nigeria	NG;vlag
+🇳🇮	9	vlag: Nicaragua	NI;vlag
+🇳🇱	9	vlag: Nederland	NL;vlag
+🇳🇴	9	vlag: Noorwegen	NO;vlag
+🇳🇵	9	vlag: Nepal	NP;vlag
+🇳🇷	9	vlag: Nauru	NR;vlag
+🇳🇺	9	vlag: Niue	NU;vlag
+🇳🇿	9	vlag: Nieuw-Zeeland	NZ;vlag
+🇴🇲	9	vlag: Oman	OM;vlag
+🇵🇦	9	vlag: Panama	PA;vlag
+🇵🇪	9	vlag: Peru	PE;vlag
+🇵🇫	9	vlag: Frans-Polynesië	PF;vlag
+🇵🇬	9	vlag: Papoea-Nieuw-Guinea	PG;vlag
+🇵🇭	9	vlag: Filipijnen	PH;vlag
+🇵🇰	9	vlag: Pakistan	PK;vlag
+🇵🇱	9	vlag: Polen	PL;vlag
+🇵🇲	9	vlag: Saint-Pierre en Miquelon	PM;vlag
+🇵🇳	9	vlag: Pitcairneilanden	PN;vlag
+🇵🇷	9	vlag: Puerto Rico	PR;vlag
+🇵🇸	9	vlag: Palestijnse gebieden	PS;vlag
+🇵🇹	9	vlag: Portugal	PT;vlag
+🇵🇼	9	vlag: Palau	PW;vlag
+🇵🇾	9	vlag: Paraguay	PY;vlag
+🇶🇦	9	vlag: Qatar	QA;vlag
+🇷🇪	9	vlag: Réunion	RE;vlag
+🇷🇴	9	vlag: Roemenië	RO;vlag
+🇷🇸	9	vlag: Servië	RS;vlag
+🇷🇺	9	vlag: Rusland	RU;vlag
+🇷🇼	9	vlag: Rwanda	RW;vlag
+🇸🇦	9	vlag: Saoedi-Arabië	SA;vlag
+🇸🇧	9	vlag: Salomonseilanden	SB;vlag
+🇸🇨	9	vlag: Seychellen	SC;vlag
+🇸🇩	9	vlag: Soedan	SD;vlag
+🇸🇪	9	vlag: Zweden	SE;vlag
+🇸🇬	9	vlag: Singapore	SG;vlag
+🇸🇭	9	vlag: Sint-Helena	SH;vlag
+🇸🇮	9	vlag: Slovenië	SI;vlag
+🇸🇯	9	vlag: Spitsbergen en Jan Mayen	SJ;vlag
+🇸🇰	9	vlag: Slowakije	SK;vlag
+🇸🇱	9	vlag: Sierra Leone	SL;vlag
+🇸🇲	9	vlag: San Marino	SM;vlag
+🇸🇳	9	vlag: Senegal	SN;vlag
+🇸🇴	9	vlag: Somalië	SO;vlag
+🇸🇷	9	vlag: Suriname	SR;vlag
+🇸🇸	9	vlag: Zuid-Soedan	SS;vlag
+🇸🇹	9	vlag: Sao Tomé en Principe	ST;vlag
+🇸🇻	9	vlag: El Salvador	SV;vlag
+🇸🇽	9	vlag: Sint-Maarten	SX;vlag
+🇸🇾	9	vlag: Syrië	SY;vlag
+🇸🇿	9	vlag: Eswatini	SZ;vlag
+🇹🇦	9	vlag: Tristan da Cunha	TA;vlag
+🇹🇨	9	vlag: Turks- en Caicoseilanden	TC;vlag
+🇹🇩	9	vlag: Tsjaad	TD;vlag
+🇹🇫	9	vlag: Franse Gebieden in de zuidelijke Indische Oceaan	TF;vlag
+🇹🇬	9	vlag: Togo	TG;vlag
+🇹🇭	9	vlag: Thailand	TH;vlag
+🇹🇯	9	vlag: Tadzjikistan	TJ;vlag
+🇹🇰	9	vlag: Tokelau	TK;vlag
+🇹🇱	9	vlag: Oost-Timor	TL;vlag
+🇹🇲	9	vlag: Turkmenistan	TM;vlag
+🇹🇳	9	vlag: Tunesië	TN;vlag
+🇹🇴	9	vlag: Tonga	TO;vlag
+🇹🇷	9	vlag: Turkije	TR;vlag
+🇹🇹	9	vlag: Trinidad en Tobago	TT;vlag
+🇹🇻	9	vlag: Tuvalu	TV;vlag
+🇹🇼	9	vlag: Taiwan	TW;vlag
+🇹🇿	9	vlag: Tanzania	TZ;vlag
+🇺🇦	9	vlag: Oekraïne	UA;vlag
+🇺🇬	9	vlag: Oeganda	UG;vlag
+🇺🇲	9	vlag: Kleine afgelegen eilanden van de Verenigde Staten	UM;vlag
+🇺🇳	9	vlag: Verenigde Naties	UN;vlag
+🇺🇸	9	vlag: Verenigde Staten	US;vlag
+🇺🇾	9	vlag: Uruguay	UY;vlag
+🇺🇿	9	vlag: Oezbekistan	UZ;vlag
+🇻🇦	9	vlag: Vaticaanstad	VA;vlag
+🇻🇨	9	vlag: Saint Vincent en de Grenadines	VC;vlag
+🇻🇪	9	vlag: Venezuela	VE;vlag
+🇻🇬	9	vlag: Britse Maagdeneilanden	VG;vlag
+🇻🇮	9	vlag: Amerikaanse Maagdeneilanden	VI;vlag
+🇻🇳	9	vlag: Vietnam	VN;vlag
+🇻🇺	9	vlag: Vanuatu	VU;vlag
+🇼🇫	9	vlag: Wallis en Futuna	WF;vlag
+🇼🇸	9	vlag: Samoa	WS;vlag
+🇽🇰	9	vlag: Kosovo	XK;vlag
+🇾🇪	9	vlag: Jemen	YE;vlag
+🇾🇹	9	vlag: Mayotte	YT;vlag
+🇿🇦	9	vlag: Zuid-Afrika	ZA;vlag
+🇿🇲	9	vlag: Zambia	ZM;vlag
+🇿🇼	9	vlag: Zimbabwe	ZW;vlag
+🏴󠁧󠁢󠁥󠁮󠁧󠁿	9	vlag: Engeland	gbeng;vlag
+🏴󠁧󠁢󠁳󠁣󠁴󠁿	9	vlag: Schotland	gbsct;vlag
+🏴󠁧󠁢󠁷󠁬󠁳󠁿	9	vlag: Wales	gbwls;vlag

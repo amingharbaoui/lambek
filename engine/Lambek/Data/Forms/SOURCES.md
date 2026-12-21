@@ -379,3 +379,16 @@ the words they wrote, and that no other language writes as a small word ten time
 German newspaper is no German word). They tell the language of a message where the lists written by hand forget one
 ("y" of Spanish), for the readers of general rules and the language of a chat (`Get-LambekLanguageScore -Forms`); the
 router, the guards and the readers of requests keep the words written by hand, which they were measured with.
+
+## The words of the emoji (`<language>.emoji`)
+
+The `<language>.emoji` files give each emoji its name and its keywords in the language, from the annotations of Unicode
+CLDR as emojibase-data 18.0.0 (MIT) publishes them, Emoji 15 and before (the fonts of the systems do not all draw
+the newer ones yet), made by `tools/Learn-LambekEmoji.ps1` (the hash of each file read is
+at the top of the file made); skin tones are left out, an emoji being read the same in every tone. Nothing is written by
+hand for an emoji or a language: a reaction to an answer is read as these words, with what Lambek already knows of
+words (`Get-LambekReaction`): a word of thanks of the language ("merci" for the folded hands), a word of agreement or
+its word for yes ("d'accord", "super", "yes" for the thumb up), a word that denies ("non" for the thumb down); an emoji
+with none of them is said not understood. A reaction is never an order and nothing is learned from it.
+
+The CLDR annotations are shared under the Unicode License v3; emojibase-data under the MIT license.

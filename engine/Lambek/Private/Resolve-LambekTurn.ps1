@@ -155,6 +155,18 @@ function Resolve-LambekTurn {
         return [pscustomobject]@{ Kind = 'run'; Plan = $Plan; Answer = $null }
     }
     if ($explainWords.Count -gt 0) {
+        # "show me all files listed in WIN01" has "show" as "show me the details" has, but it is a request of its own:
+        # beside the words of an explanation it names a thing an action works on ("files"), and it is no question. It is
+        # read as a new request (even one that still needs a detail), not as a question about the plan before it
+        # (21/12). A question stays one ("why did you delete that file?"): it asks about the plan
+        $known = (Get-LambekActionIndex -Language $request.Language).Known
+        $own = @($meaningful | Where-Object { $_ -notin $followUp.Explain } | Where-Object {
+                $known.Contains($_) -or $(if ($lemma = Get-LambekKnownLemma -Token $_ -Language $request.Language -Lexicon $lexicon) { $known.Contains($lemma) } else { $false })
+            })
+        $question = $Text.TrimEnd().EndsWith('?') -or @($words | Where-Object { $_ -in @($lexicon.Interrogatives) }).Count -gt 0
+        if ($own.Count -gt 0 -and -not $question -and @($fresh.Steps | Where-Object { $_.Action }).Count -gt 0) {
+            return [pscustomobject]@{ Kind = 'new'; Plan = $fresh; Answer = (ConvertTo-LambekAnswer -Plan $fresh) }
+        }
         $text = Get-LambekExplanation -Plan $Plan -Step $target -Language $request.Language
         return [pscustomobject]@{ Kind = 'explain'; Plan = $Plan; Answer = $text }
     }

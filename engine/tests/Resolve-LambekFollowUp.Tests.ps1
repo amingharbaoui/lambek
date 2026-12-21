@@ -127,6 +127,21 @@ Describe 'Resolve-LambekFollowUp' {
             (Resolve-LambekFollowUp -Plan $plan -Text $Text).Kind | Should -Be 'run'
         }
 
+        It 'reads a request of its own that has a word of an explanation as a new request, not as an explanation' {
+            # ("show me all files ..." is no "show me the details": it names what it works on, and it is no question)
+            $result = Resolve-LambekFollowUp -Plan $plan -Text 'could you please show me all files listed in WIN01'
+            $result.Kind | Should -Be 'new'
+            $result.Answer | Should -Not -BeLike '*AST firewall*'
+        }
+
+        It 'still explains when asked: <Text>' -ForEach @(
+            @{ Text = 'show me the details' }
+            @{ Text = 'why did you choose that?' }
+            @{ Text = 'explain step 1' }
+        ) {
+            (Resolve-LambekFollowUp -Plan $plan -Text $Text).Kind | Should -Be 'explain'
+        }
+
         It 'starts a new plan for a new command' {
             $result = Resolve-LambekFollowUp -Plan $plan -Text 'list the files in C:\Data'
             $result.Kind | Should -Be 'new'

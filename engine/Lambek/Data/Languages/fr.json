@@ -2202,7 +2202,9 @@
       "Untrusted": "Je ne sais pas : cela reposerait sur {0}, et ce n'est pas assez sûr (exact dans seulement {1} cas sur {2} que j'ai vérifiés).",
       "TrustRead": "ce que dit {0}",
       "TrustDictionary": "ce que dit le dictionnaire ({0})",
-      "TrustWords": "ce que disent les mots eux-mêmes"
+      "TrustWords": "ce que disent les mots eux-mêmes",
+      "ReactionWrong": "Qu'est-ce qui ne va pas dans ma réponse ? Dis-le-moi avec tes mots, et je relis ta demande autrement.",
+      "ReactionUnknown": "J'ai vu ta réaction {0}, mais je ne sais pas ce qu'elle veut dire ici. Tu peux me le dire avec des mots ?"
     }
   },
   "Answer": {

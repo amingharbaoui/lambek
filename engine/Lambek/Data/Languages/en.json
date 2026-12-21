@@ -1771,7 +1771,9 @@
       "Untrusted": "I don't know: it would rest on {0}, and that is not sure enough (right in only {1} of the {2} cases I checked).",
       "TrustRead": "what {0} says",
       "TrustDictionary": "what the dictionary ({0}) says",
-      "TrustWords": "what the words themselves say"
+      "TrustWords": "what the words themselves say",
+      "ReactionWrong": "What is wrong with my answer? Tell me in your own words, and I will read your request another way.",
+      "ReactionUnknown": "I saw your reaction {0}, but I do not know what it means here. Can you tell me in words?"
     }
   },
   "Answer": {

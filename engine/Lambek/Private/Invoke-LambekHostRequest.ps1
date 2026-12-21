@@ -367,6 +367,34 @@ function Invoke-LambekHostRequest {
                 }
                 $result = [ordered]@{ valid = $valid; entries = $entries }
             }
+            'react' {
+                # A reaction to an answer (an emoji): read as its words, never as an order, never learned from
+                if (-not $params.ContainsKey('emoji') -or [string]::IsNullOrWhiteSpace($params.emoji)) { throw 'react needs an emoji.' }
+                $language = 'en'
+                if ($params['language'] -and "$($params.language)" -ne 'auto') { $language = [string] $params.language }
+                if ($language -notin @(Get-LambekAvailableLanguage)) { $language = 'en' }
+                $read = Get-LambekReaction -Emoji ([string] $params.emoji) -Language $language
+                $result = [ordered]@{ act = $read.Act; answer = $read.Answer; words = $read.Words; language = $language }
+            }
+            'emojis' {
+                # The emoji to react with, by group, each with its name and keywords in the language (to search them)
+                $language = 'en'
+                if ($params['language'] -and "$($params.language)" -in @(Get-LambekAvailableLanguage)) { $language = [string] $params.language }
+                $table = Get-LambekEmojiTable -Language $language
+                if ($table.Count -le 1) { $language = 'en'; $table = Get-LambekEmojiTable -Language $language }
+                $names = $table['#groups']
+                $byGroup = [System.Collections.Generic.SortedDictionary[int, System.Collections.Generic.List[object]]]::new()
+                foreach ($entry in $table.Values) {
+                    # (the skin tones are a group of their own: no reaction)
+                    if ($entry -isnot [pscustomobject] -or $entry.Group -eq 2) { continue }
+                    if (-not $byGroup.ContainsKey($entry.Group)) { $byGroup[$entry.Group] = [System.Collections.Generic.List[object]]::new() }
+                    $byGroup[$entry.Group].Add([ordered]@{ emoji = $entry.Emoji; label = $entry.Label; tags = @($entry.Tags) })
+                }
+                $result = [ordered]@{
+                    language = $language
+                    groups   = @(foreach ($group in $byGroup.Keys) { [ordered]@{ name = $(if ($names.ContainsKey($group)) { $names[$group] } else { '' }); emojis = $byGroup[$group].ToArray() } })
+                }
+            }
             'inspect' {
                 # Files sent without a message: what Lambek can read from them
                 $paths = @($params['paths'] | Where-Object { $_ } | ForEach-Object { [string] $_ })

@@ -256,6 +256,8 @@ if ($env:LAMBEK_DICTIONARIES) { $script:DictionaryPath = $env:LAMBEK_DICTIONARIE
 $script:Fusion = $null
 # How often each source an answer can rest on was right, measured on the benches (Data/trust.json)
 $script:SourceTrust = $null
+# The words of each emoji, by language (Data/Forms/<language>.emoji)
+$script:EmojiTables = @{}
 $script:DriftPath = Join-Path $dataFolder 'drift.json'
 # What the current conversation believes the user wants (set by the host for each chat)
 $script:Belief = $null
