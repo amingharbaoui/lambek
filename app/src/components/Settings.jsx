@@ -1,6 +1,16 @@
 import { useEffect, useState } from "react";
 import { chooseLanguage, chosen, LANGUAGES, t } from "../i18n.js";
 import { lambek } from "../lambek.js";
+import { clock, setClock, systemZone } from "../clock.js";
+
+// Every time zone the system knows, for the one chosen in place of its own
+const ZONES = (() => {
+  try {
+    return Intl.supportedValuesOf("timeZone");
+  } catch {
+    return [];
+  }
+})();
 
 const THEMES = { system: "System", light: "Light", dark: "Dark" };
 
@@ -9,6 +19,12 @@ export default function Settings({ theme, onTheme }) {
   // The folders of this computer Lambek may work in: given when a request needed them, taken back here
   const [folders, setFolders] = useState(null);
   const [problem, setProblem] = useState(null);
+  // How times are written (24 or 12 hours, the time zone): kept on this computer, the whole app follows at once
+  const [time, setTime] = useState(clock);
+  const change = (choice) => {
+    setClock(choice);
+    setTime(clock());
+  };
   useEffect(() => {
     lambek("access", {}).then(setFolders, (error) => setProblem(String(error)));
   }, []);
@@ -48,6 +64,27 @@ export default function Settings({ theme, onTheme }) {
               {Object.entries(LANGUAGES).map(([value, label]) => (
                 <option key={value} value={value} lang={value}>
                   {label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="setting-row">
+            <label htmlFor="setting-hours">{t("Time format")}</label>
+            <select id="setting-hours" value={time.hours} onChange={(event) => change({ hours: event.target.value })}>
+              <option value="auto">{t("Automatic, as in the time zone")}</option>
+              <option value="24">{t("24 hours (14:36)")}</option>
+              <option value="12">{t("12 hours (2:36 PM)")}</option>
+            </select>
+          </div>
+
+          <div className="setting-row">
+            <label htmlFor="setting-zone">{t("Time zone")}</label>
+            <select id="setting-zone" value={time.zone} onChange={(event) => change({ zone: event.target.value })}>
+              <option value="auto">{t("Automatic ({0})", systemZone().replace(/_/g, " "))}</option>
+              {ZONES.map((zone) => (
+                <option key={zone} value={zone}>
+                  {zone.replace(/_/g, " ")}
                 </option>
               ))}
             </select>

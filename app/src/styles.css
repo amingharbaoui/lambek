@@ -1288,6 +1288,7 @@ kbd {
 
 /* Conversation: the user on the right, Lambek on the left */
 .conversation {
+  position: relative;
   overflow-y: auto;
   min-height: 0;
   padding: var(--space-5) var(--space-5) var(--space-7);
@@ -1343,8 +1344,9 @@ kbd {
   max-width: 80%;
 }
 
+/* (reached by the keyboard, not merely clicked: a click on a button of the message must not leave them on) */
 .request-body:hover .request-actions,
-.request-body:focus-within .request-actions {
+.request-body:has(:focus-visible) .request-actions {
   opacity: 1;
 }
 
@@ -1714,7 +1716,8 @@ kbd {
   display: inline-flex;
   flex-wrap: nowrap;
   gap: 0.55em;
-  padding-bottom: 22px;
+  /* (room for its arcs, however deep they go) */
+  padding-bottom: max(22px, calc(var(--arcs, 0px) + 6px));
   overflow: visible;
   white-space: nowrap;
 }
@@ -1937,10 +1940,11 @@ kbd {
   text-align: start;
 }
 
+/* (under the pointer or opened, a step of the status is a shade clearer, never as bright as an answer) */
 .stage.more .stage-title:hover,
 .stage.more .stage-title:focus-visible,
 .stage.open .stage-title {
-  color: var(--text);
+  color: var(--text-2);
 }
 
 .stage-title svg {
@@ -2744,7 +2748,7 @@ tr:last-child td {
 
 /* Only on Lambek's own content: its words, its table, its status, and the row itself */
 .answer:has(.words:hover, .reply:hover, .table-wrap:hover, pre:hover, .error:hover, .note:hover, .reading-line > :hover, .answer-actions:hover) .answer-actions,
-.answer:focus-within .answer-actions {
+.answer:has(:focus-visible) .answer-actions {
   opacity: 1;
 }
 
@@ -3057,4 +3061,358 @@ td.cell-write {
 .chat-item:hover:has(.chat-working) .chat-more,
 .chat-item:focus-within:has(.chat-working) .chat-more {
   display: grid;
+}
+
+/* Over a selection of the conversation: Reply, as in a mail or a chat. A plain button of the app, in its font, the
+   colors of its menus; the box it opens is the composer, small, under the words, with the words quoted */
+.selection-reply {
+  position: absolute;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 30px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-s);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+  animation: pop var(--fast) var(--ease);
+}
+
+.selection-reply:hover,
+.selection-reply:focus-visible {
+  /* (solid: the words under it must not show through) */
+  background: color-mix(in srgb, var(--surface), var(--text) 8%);
+}
+
+.reply-box {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-s);
+  white-space: normal;
+  text-indent: 0;
+  animation: pop var(--fast) var(--ease);
+}
+
+.reply-quote {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0 0 0 var(--space-3);
+  border-inline-start: 2px solid var(--line-strong);
+  color: var(--muted);
+}
+
+.reply-who {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.reply-words {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.reply-field {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.reply-field textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 28px;
+  padding: 4px 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-m, 14px);
+  line-height: 20px;
+  resize: none;
+  user-select: text;
+}
+
+.reply-field textarea::placeholder {
+  color: var(--muted);
+}
+
+.reply-send {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--surface);
+}
+
+.reply-send:disabled {
+  background: var(--hover);
+  color: var(--muted);
+}
+
+/* A request that answers words of the conversation: the words, quoted at its top as a chat quotes them, in a block
+   of their own with a quiet stroke, who said them over the words (two lines at most); the neutral colors of the page */
+.request-quote {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-width: min(75%, 520px);
+  margin: 0 0 4px;
+  padding: 4px 10px 5px;
+  border-inline-start: 3px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  font-family: var(--font-ui);
+  font-size: var(--text-s);
+  line-height: 18px;
+}
+
+.request-quote-who {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.request-quote-words {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+/* A reaction given to an answer: a badge on the bottom edge of the message, half over it, as a chat shows one; the
+   answer keeps room under it so it covers nothing; a click takes it back (the answer is not made a box for it: the
+   numbers of its lines are drawn from the page) */
+.answer-reactions {
+  /* (no height of its own, so nothing moves: it hangs on the edge, in the space kept under the answer) */
+  display: flex;
+  height: 0;
+  margin: 0 0 22px;
+  overflow: visible;
+}
+
+.answer-reaction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 24px;
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1;
+  text-indent: 0;
+}
+
+.answer-reaction:hover {
+  border-color: var(--line-strong);
+}
+
+/* The emoji to react with: a panel of the app (the colors of its menus), a search, the ones used last, then each group
+   under its name, a strip of groups to jump to one */
+.emoji-picker {
+  position: fixed;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  width: 336px;
+  height: 380px;
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-s);
+  text-indent: 0;
+  white-space: normal;
+  animation: pop var(--fast) var(--ease);
+}
+
+.emoji-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 32px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  color: var(--muted);
+}
+
+.emoji-search:focus-within {
+  border-color: var(--focus-ring);
+}
+
+.emoji-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  user-select: text;
+}
+
+.emoji-groups {
+  display: flex;
+  justify-content: space-between;
+  margin: var(--space-2) 0 var(--space-1);
+  padding-bottom: var(--space-1);
+  border-bottom: 1px solid var(--line);
+}
+
+.emoji-group {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  font-size: 16px;
+  line-height: 1;
+  filter: grayscale(0.6);
+}
+
+.emoji-group:hover {
+  background: var(--hover);
+  filter: none;
+}
+
+.emoji-grid-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.emoji-heading {
+  position: sticky;
+  top: 0;
+  margin: var(--space-2) 0 var(--space-1);
+  padding: 2px 0;
+  background: var(--surface);
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.emoji-heading::first-letter {
+  text-transform: uppercase;
+}
+
+.emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px;
+}
+
+.emoji-cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.emoji-cell:hover,
+.emoji-cell:focus-visible {
+  background: var(--hover);
+}
+
+.emoji-none {
+  margin: var(--space-4) 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* The files that go with a reply, and the button to add one */
+.reply-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.reply-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  height: 24px;
+  padding: 0 4px 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  color: var(--text);
+}
+
+.reply-file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reply-file button,
+.reply-attach {
+  display: grid;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--muted);
+}
+
+.reply-file button {
+  width: 18px;
+  height: 18px;
+}
+
+.reply-attach {
+  width: 28px;
+  height: 28px;
+}
+
+.reply-file button:hover,
+.reply-attach:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--surface), var(--text) 8%);
 }

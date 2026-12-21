@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronRight, FileText, Folder, Info, Play, X } from "lucide-react";
+import { ChevronDown, ChevronRight, FileText, Folder, Info, Play, SmilePlus, X } from "lucide-react";
+import EmojiPicker from "./EmojiPicker.jsx";
 import { TbEdit } from "react-icons/tb";
 import { PiArrowElbowDownLeftBold } from "react-icons/pi";
 import { CheckArc, CopySlot } from "./Icons.jsx";
@@ -11,6 +12,7 @@ import ServerRows from "./ServerRows.jsx";
 import { language, t, typeset } from "../i18n.js";
 import { openUrl } from "../lambek.js";
 import { keys } from "../platform.js";
+import { formatTime } from "../clock.js";
 
 const REPLY = /(replied:|a répondu :)$/;
 
@@ -93,7 +95,7 @@ function sentAgo(time, now) {
   const hours = Math.floor(minutes / 60);
   if (hours < 24) return ago.format(-hours, "hour");
   if (hours < 48) return ago.format(-1, "day");
-  return new Date(time).toLocaleDateString(language, { month: "short", day: "numeric", year: new Date(time).getFullYear() === new Date(now).getFullYear() ? undefined : "numeric" });
+  return formatTime(time, { month: "short", day: "numeric", year: new Date(time).getFullYear() === new Date(now).getFullYear() ? undefined : "numeric" });
 }
 
 // The time of every request moves on together, once a minute
@@ -189,10 +191,18 @@ export function Request({ message, busy, onEdit }) {
   }
 
   const now = useNow();
-  const exact = new Date(message.at).toLocaleString(language, { dateStyle: "full", timeStyle: "short" });
+  const exact = formatTime(message.at, { dateStyle: "full", timeStyle: "short" });
 
   return (
-    <div className={`request ${editing ? "is-editing" : ""}`}>
+    <div className={`request ${editing ? "is-editing" : ""}`} data-message={message.id}>
+      {/* A reply to words of the conversation: the words answered, quoted at the top of the request, under who said
+          them, as a chat quotes them */}
+      {message.quote?.text && (
+        <blockquote className="request-quote">
+          <span className="request-quote-who">{message.quote.said === "user" ? t("You") : "Lambek"}</span>
+          <span className="request-quote-words">{message.quote.text}</span>
+        </blockquote>
+      )}
       {/* Only the message itself reacts to the pointer, not the empty width beside it */}
       <div className="request-body">
         {/* A mark in the margin of the line: a click asks it again */}
@@ -351,9 +361,11 @@ function Sources({ sources, read }) {
 // The lines of an answer that carry a number in the margin
 const NUMBERED = ".answer-text p, .answer-text li, .reply, .error, .note, .reading";
 
-export function Answer({ message, before = null, onSelectStep }) {
+export function Answer({ message, before = null, onSelectStep, onReact }) {
   const now = useNow();
   const [copied, copy] = useCopy();
+  // The emoji to react with, open under its button
+  const [picking, setPicking] = useState(null);
   // An answer folds to its first line, as a block of code folds; the lines it hides keep their
   // numbers, so the lines after it keep theirs
   const [folded, setFolded] = useState(0);
@@ -380,7 +392,7 @@ export function Answer({ message, before = null, onSelectStep }) {
   // the answer, where the pointer is, or after its error, or else at the top right of what it shows
   const actions = busy ? null : (
     <div className="answer-actions">
-      <time dateTime={new Date(message.at).toISOString()} title={new Date(message.at).toLocaleString(language, { dateStyle: "full", timeStyle: "short" })}>
+      <time dateTime={new Date(message.at).toISOString()} title={formatTime(message.at, { dateStyle: "full", timeStyle: "short" })}>
         {sentAgo(message.at, now)}
       </time>
       {copyText && (
@@ -388,13 +400,36 @@ export function Answer({ message, before = null, onSelectStep }) {
           {copied ? <CheckArc size={15} /> : <CopySlot size={15} />}
         </button>
       )}
+      {onReact && (
+        <button
+          onClick={(event) => {
+            const box = event.currentTarget.getBoundingClientRect();
+            setPicking({ x: box.left, y: box.bottom + 6, top: box.top });
+          }}
+          data-tip={t("React")}
+          aria-label={t("React")}
+          aria-expanded={Boolean(picking)}
+        >
+          <SmilePlus size={15} />
+        </button>
+      )}
     </div>
   );
+  // The reaction given: a badge on the bottom edge of the answer, under all it shows (tables, plans), as in a chat; a
+  // click on it takes it back
+  const reaction = message.reaction ? (
+    <button className="answer-reaction" onClick={() => onReact?.(message, null)} data-tip={t("Take back")} aria-label={t("Reaction {0}, take it back", message.reaction)}>
+      {message.reaction}
+    </button>
+  ) : null;
+  const after = actions;
   const actionsAt = text ? "text" : message.error ? "error" : "top";
 
   return (
-    <div className={`answer ${folded ? "folded" : ""}`} ref={box} style={folded ? { "--hidden": folded } : undefined}>
-      {!busy && (lines > 1 || folded > 0) && (
+    <div className={`answer ${folded ? "folded" : ""}`} ref={box} style={folded ? { "--hidden": folded } : undefined} data-message={message.id}>
+      {/* (only where folding hides something worth it: three lines or more under the first, not a sentence and its
+          reading) */}
+      {!busy && (lines > 3 || folded > 0) && (
         <button
           className="gutter-fold"
           onClick={() => setFolded(folded ? 0 : lines - 1)}
@@ -405,14 +440,24 @@ export function Answer({ message, before = null, onSelectStep }) {
           {folded ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
         </button>
       )}
-      {actionsAt === "top" && actions}
+      {actionsAt === "top" && after}
+      {picking && (
+        <EmojiPicker
+          at={picking}
+          onClose={() => setPicking(null)}
+          onPick={(emoji) => {
+            setPicking(null);
+            onReact?.(message, emoji);
+          }}
+        />
+      )}
       {message.chose && <p className="note">{t("Lambek chose: {0}", message.chose)}</p>}
-      {text && <AnswerText text={text} said={plan?.language} after={actions} />}
+      {text && <AnswerText text={text} said={plan?.language} after={after} />}
       {!busy && plan?.sources?.length > 0 && <Sources sources={plan.sources} read={plan.read} />}
       {message.error && (
         <p className="error">
           {message.error}
-          {actionsAt === "error" && actions}
+          {actionsAt === "error" && after}
         </p>
       )}
       {message.note && <p className="note">{message.note}</p>}
@@ -430,6 +475,7 @@ export function Answer({ message, before = null, onSelectStep }) {
       ) : (
         (busy || needsProof(message)) && <Reading message={message} onOpenStep={onSelectStep} />
       )}
+      {reaction && <div className="answer-reactions">{reaction}</div>}
     </div>
   );
 }

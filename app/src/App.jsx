@@ -9,7 +9,8 @@ import useTheme from "./useTheme.js";
 import { keys as keyLabel, platform } from "./platform.js";
 import useChats from "./useChats.js";
 import { load, save } from "./storage.js";
-import Sidebar, { chatOrder } from "./components/Sidebar.jsx";
+import { CLOCK_CHANGED } from "./clock.js";
+import Sidebar, { chatOrder, PointMenu } from "./components/Sidebar.jsx";
 import Toast from "./components/Toast.jsx";
 import ChatHeading from "./components/ChatHeading.jsx";
 import Home from "./components/Home.jsx";
@@ -134,6 +135,60 @@ export default function App() {
   const [categories, setCategories] = useState([]);
   const [draft, setDraft] = useState("");
   const [focusToken, setFocusToken] = useState(0);
+  const [textMenu, setTextMenu] = useState(null);
+  // (the times are written again when the settings change how: 24 or 12 hours, the time zone)
+  const [, setClockTick] = useState(0);
+  useEffect(() => {
+    const tick = () => setClockTick((value) => value + 1);
+    window.addEventListener(CLOCK_CHANGED, tick);
+    return () => window.removeEventListener(CLOCK_CHANGED, tick);
+  }, []);
+
+
+  // Like a native app, the right click opens the app's own menu, never the web one (no Print, no Inspect): copy what is
+  // selected, cut and paste where one writes, select all, and reply to the words selected in the conversation
+  useEffect(() => {
+    const open = (event) => {
+      // (a menu of the app's own already opened, as on a chat of the sidebar)
+      if (event.defaultPrevented) return;
+      event.preventDefault();
+      const field = event.target.closest?.("input, textarea, [contenteditable='true']");
+      const selected = String(window.getSelection?.() ?? "").replace(/\s+/g, " ").trim();
+      const turns = document.querySelector(".turns");
+      const range = window.getSelection?.().rangeCount ? window.getSelection().getRangeAt(0) : null;
+      const inChat = Boolean(selected && turns && range && (turns.contains(range.commonAncestorContainer) || range.intersectsNode(turns)));
+      const items = [];
+      if (field) {
+        const start = field.selectionStart ?? 0;
+        const some = field.selectionEnd != null ? field.selectionEnd > start : Boolean(selected);
+        if (some) items.push({ label: t("Cut"), onSelect: () => editCommand("cut") });
+        if (some) items.push({ label: t("Copy"), onSelect: () => editCommand("copy") });
+        items.push({ label: t("Paste"), onSelect: () => editCommand("paste") });
+        items.push({ label: t("Select all"), onSelect: () => editCommand("selectAll") });
+      } else if (selected) {
+        items.push({ label: t("Copy"), onSelect: () => editCommand("copy") });
+        if (turns) {
+          items.push({
+            label: t("Select all"),
+            onSelect: () => {
+              const all = document.createRange();
+              all.selectNodeContents(turns);
+              window.getSelection()?.removeAllRanges();
+              window.getSelection()?.addRange(all);
+            },
+          });
+        }
+        if (inChat) {
+          items.push({ separator: "reply" });
+          // (the box of Selection.jsx, opened on the words selected)
+          items.push({ label: t("Reply"), onSelect: () => window.dispatchEvent(new Event("lambek:reply")) });
+        }
+      }
+      if (items.length > 0) setTextMenu({ at: { x: event.clientX, y: event.clientY }, items });
+    };
+    document.addEventListener("contextmenu", open);
+    return () => document.removeEventListener("contextmenu", open);
+  }, []);
   const [attachments, setAttachments] = useState([]);
   const [dragging, setDragging] = useState(false);
   const [selectedStep, setSelectedStep] = useState(null);
@@ -655,11 +710,20 @@ export default function App() {
 
   // From the composer, or an edited request that takes the place of the old one:
   // then only the messages before it count
-  async function ask(text, sentFiles = null, before = null) {
+  // A reply to words of the conversation (reply: the words, who said them, the message they are in) is shown with the
+  // words quoted in it. Lambek reads the words of the reply alone (quoted words glued to them were read as a name or
+  // a path), on the plan of the message answered: its own, or that of the answer to the request answered ("than 300
+  // MB" under "than 100 MB" changes that plan)
+  async function ask(text, sentFiles = null, before = null, reply = null) {
     const files = sentFiles ?? attachments;
     const typed = text.trim();
+    const hasPlan = (message) => message?.plan?.steps?.some((item) => item.action);
+    const index = reply?.message ? messages.findIndex((message) => message.id === reply.message) : -1;
+    const answered = index >= 0 ? messages[index] : null;
+    const answeredPlan = hasPlan(answered) ? answered : answered?.role === "user" && hasPlan(messages[index + 1]) ? messages[index + 1] : null;
+    const quoted = reply?.text ? (reply.text.length > 300 ? `${reply.text.slice(0, 300)}…` : reply.text) : "";
     const request = withAttachments(typed, files);
-    const target = before ? [...before].reverse().find((message) => message.plan?.steps.some((item) => item.action)) : lastPlanMessage;
+    const target = answeredPlan ?? (before ? [...before].reverse().find((message) => message.plan?.steps.some((item) => item.action)) : lastPlanMessage);
     const context = target?.plan.id;
     const step = focus?.step;
     const pending = before ? null : waiting;
@@ -677,7 +741,7 @@ export default function App() {
     }
     atBottom.current = true;
 
-    const { chatId } = chats.addMessage({ role: "user", text: typed, attachments: files });
+    const { chatId } = chats.addMessage({ role: "user", text: typed, attachments: files, ...(reply ? { quote: { text: quoted, said: reply.said } } : {}) });
 
     // The confirmation code of a plan that changes things: run it
     const code = pending?.simulation.confirmationCode;
@@ -735,6 +799,24 @@ export default function App() {
     if (result.status === "Ready") proceed(chatId, messageId, result);
   }
 
+  // A reaction to an answer: shown under it, and read by Lambek as the words Unicode gives its emoji. It is never an
+  // order (a thumb up under a plan does not run it) and nothing is learned from it; when Lambek has something to say
+  // to it (what is wrong, after a thumb down), its words come as an answer. Taken back (emoji null), it is only removed
+  async function react(message, emoji) {
+    const chatId = chats.currentId;
+    chats.updateMessage(chatId, message.id, { reaction: emoji ?? null });
+    if (!emoji) return;
+    try {
+      const result = await lambek("react", { emoji, language: message.plan?.language ?? chats.current?.language ?? uiLanguage });
+      if (result?.answer) {
+        atBottom.current = true;
+        chats.addMessage({ role: "lambek", kind: "reaction", answer: result.answer, reactionTo: message.id }, chatId);
+      }
+    } catch {
+      // (the engine could not read it: the reaction stays shown, nothing else)
+    }
+  }
+
   // An edited request: the old one and what followed go, Lambek works on the new words in their place
   function editRequest(messageId, text, files) {
     const index = messages.findIndex((message) => message.id === messageId);
@@ -782,10 +864,8 @@ export default function App() {
       focus={focus}
       focusToken={focusToken}
       onClearFocus={() => setSelectedStep(null)}
-      placeholder={
-        // (the words of every messaging app: plain, the same everywhere but for a step chosen)
-        focus ? t("Message about step {0}…", focus.step) : t("Write a message…")
-      }
+      // (the words of every messaging app: plain, the same everywhere, a step chosen or not)
+      placeholder={t("Write a message…")}
     />
   );
 
@@ -1039,7 +1119,10 @@ export default function App() {
             </Home>
           ) : (
             <section className="conversation" ref={conversation} onScroll={followScroll}>
-              <Selection page={conversation} />
+              <Selection
+                page={conversation}
+                onReply={(quote, text, files) => ask(text, files ?? [], null, quote)}
+              />
               <div className="turns">
                 {messages.map((message, index) => {
                   if (message.role === "user") {
@@ -1054,6 +1137,7 @@ export default function App() {
                         setGraphMessageId(message.id);
                         setSelectedStep(step);
                       }}
+                      onReact={message.busy ? null : react}
                     />
                   );
                 })}
@@ -1185,6 +1269,7 @@ export default function App() {
       )}
 
       <Toast />
+      {textMenu && <PointMenu at={textMenu.at} items={textMenu.items} onClose={() => setTextMenu(null)} />}
 
       {dragging && (
         <div className="drop">

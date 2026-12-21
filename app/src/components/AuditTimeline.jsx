@@ -1,5 +1,6 @@
 import { language, t } from "../i18n.js";
 import Caption from "./Caption.jsx";
+import { formatTime } from "../clock.js";
 
 // The audit log read from the chat, drawn when it shows what its table cannot: which run reached which place, and how
 // each ended there. A lane for each place (this machine, each server), a column for each run, in the order they were
@@ -63,11 +64,11 @@ export function showsMore(rows) {
 }
 
 function dayOf(iso) {
-  return new Date(iso).toLocaleDateString(language, { day: "numeric", month: "short" });
+  return formatTime(iso, { day: "numeric", month: "short" });
 }
 
 function hourOf(iso) {
-  return new Date(iso).toLocaleTimeString(language, { hour: "2-digit", minute: "2-digit" });
+  return formatTime(iso, { hour: "2-digit", minute: "2-digit" });
 }
 
 function Mark({ state, x, y }) {

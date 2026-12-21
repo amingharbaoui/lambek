@@ -2,11 +2,12 @@ import CodeBlock from "./CodeBlock.jsx";
 import AuditTimeline from "./AuditTimeline.jsx";
 import Caption, { placeOf, timeOf } from "./Caption.jsx";
 import { language, t } from "../i18n.js";
+import { formatTime } from "../clock.js";
 
 export const SHOWN_ROWS = 89;
 
 // Column names and values as people read them, not as PowerShell names them
-const HEADERS = {
+export const HEADERS = {
   FullName: t("Path"),
   Name: t("Name"),
   Length: t("Size"),
@@ -36,7 +37,7 @@ const WORDS = {
 };
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 
-function readable(key, value) {
+export function readable(key, value) {
   if (value === null || value === undefined) return "";
   if (BYTES.has(key) && typeof value === "number") {
     const units = ["bytes", "KB", "MB", "GB", "TB"];
@@ -55,7 +56,7 @@ function readable(key, value) {
   if (key === "CPU" && typeof value === "number") return value.toLocaleString(language, { maximumFractionDigits: 1 });
   if (WORDS[key]?.[value]) return WORDS[key][value];
   if (typeof value === "string" && ISO_DATE.test(value)) {
-    return new Date(value).toLocaleString(language, { dateStyle: "medium", timeStyle: "short" });
+    return formatTime(value, { dateStyle: "medium", timeStyle: "short" });
   }
   return String(value);
 }

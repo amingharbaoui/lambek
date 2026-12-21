@@ -1,10 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUp, FileText, Folder, Plus, Reply, X } from "lucide-react";
+import { isDesktop, pickFiles } from "../lambek.js";
+import { t } from "../i18n.js";
 
 // The selection on the page, drawn as an editor draws it: one block per line, the full height of the line, a little
 // rounded, in one blue, redrawn at each frame while the pointer moves. The browser's own selection is made clear on the
 // page (it can neither round nor take the height of a line), this layer goes over the words, light enough to read them
-export default function Selection({ page }) {
+// Over the selection, where it starts: Reply. It opens a small box on the spot, the words selected quoted with who said
+// them, and a field to answer them; what is sent is the question with the words quoted, as one would type it
+export default function Selection({ page, onReply }) {
   const [blocks, setBlocks] = useState([]);
+  const [chosen, setChosen] = useState(null);
+  const [replying, setReplying] = useState(null);
 
   useEffect(() => {
     let frame = 0;
@@ -14,9 +21,20 @@ export default function Selection({ page }) {
       const area = page.current;
       const turns = area?.querySelector(".turns");
       const chosen = document.getSelection();
-      if (!area || !turns || !chosen || chosen.rangeCount === 0 || chosen.isCollapsed) return setBlocks([]);
+      if (!area || !turns || !chosen || chosen.rangeCount === 0 || chosen.isCollapsed) {
+        setChosen(null);
+        return setBlocks([]);
+      }
       const range = chosen.getRangeAt(0);
-      if (!turns.contains(range.commonAncestorContainer) && !range.intersectsNode(turns)) return setBlocks([]);
+      if (!turns.contains(range.commonAncestorContainer) && !range.intersectsNode(turns)) {
+        setChosen(null);
+        return setBlocks([]);
+      }
+      // (who said the words selected: the user, or Lambek)
+      const start = range.startContainer instanceof Element ? range.startContainer : range.startContainer.parentElement;
+      const said = start?.closest(".request") ? "user" : "lambek";
+      const message = start?.closest("[data-message]")?.dataset.message ?? null;
+      setChosen({ text: String(chosen).replace(/\s+/g, " ").trim(), said, message });
 
       // The pieces of text in the selection, each measured on its own (not the boxes of the elements around them)
       const pieces = [];
@@ -83,11 +101,138 @@ export default function Selection({ page }) {
     };
   }, [page]);
 
+  // The right click asks for the same box (App.jsx sends this event)
+  useEffect(() => {
+    const open = () => {
+      if (chosen?.text && blocks.length > 0) setReplying({ ...chosen, blocks, at: placeOf(blocks, page.current) });
+    };
+    window.addEventListener("lambek:reply", open);
+    return () => window.removeEventListener("lambek:reply", open);
+  }, [chosen, blocks, page]);
+
+  const first = blocks[0];
+  // (while one replies, the words answered stay lit, though the field has taken the selection)
+  const shown = replying ? replying.blocks : blocks;
   return (
-    <div className="selection" aria-hidden="true">
-      {blocks.map((block, index) => (
-        <span key={index} style={{ top: block.top, left: block.left, width: block.width, height: block.height }} />
-      ))}
+    <>
+      <div className="selection" aria-hidden="true">
+        {shown.map((block, index) => (
+          <span key={index} style={{ top: block.top, left: block.left, width: block.width, height: block.height }} />
+        ))}
+      </div>
+      {onReply && first && chosen?.text && !replying && (
+        <button
+          className="selection-reply"
+          // (above the first line selected; under the last one when there is no room above)
+          style={first.top >= 36 ? { top: first.top - 36, left: first.left } : { top: blocks.at(-1).top + blocks.at(-1).height + 6, left: blocks.at(-1).left }}
+          // (pressed without taking the selection away)
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => setReplying({ ...chosen, blocks, at: placeOf(blocks, page.current) })}
+        >
+          <span>{t("Reply")}</span>
+          <Reply size={15} />
+        </button>
+      )}
+      {onReply && replying && (
+        <ReplyBox
+          quote={replying}
+          onClose={() => setReplying(null)}
+          onSend={(text, files) => {
+            onReply({ text: replying.text, said: replying.said, message: replying.message }, text, files);
+            setReplying(null);
+            document.getSelection()?.removeAllRanges();
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+// Where the box opens: under the last line selected, kept inside the page
+function placeOf(blocks, area) {
+  const last = blocks.at(-1);
+  const width = Math.min(440, (area?.clientWidth ?? 480) - 24);
+  const room = (area?.scrollLeft ?? 0) + (area?.clientWidth ?? width) - width - 12;
+  return { top: last.top + last.height + 6, left: Math.max(12, Math.min(blocks[0].left, room)), width };
+}
+
+// The box of a reply: the words quoted, under who said them, then a field and the files that go with it (to back what
+// is said: a log, a screenshot); Enter sends, Shift+Enter goes to the next line, Escape or a click outside closes it
+function ReplyBox({ quote, onClose, onSend }) {
+  const [text, setText] = useState("");
+  const [files, setFiles] = useState([]);
+  const attach = async () => {
+    const picked = await pickFiles("files");
+    if (picked.length) setFiles((current) => [...current, ...picked.filter((file) => !current.some((other) => other.path === file.path))]);
+    field.current?.focus();
+  };
+  const box = useRef(null);
+  const field = useRef(null);
+
+  useEffect(() => {
+    field.current?.focus();
+    const close = (event) => {
+      if (event.type === "keydown" ? event.key === "Escape" : !box.current?.contains(event.target)) onClose();
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [onClose]);
+
+  // (the field grows with what is written, up to a few lines)
+  useEffect(() => {
+    const element = field.current;
+    if (!element) return;
+    element.style.height = "auto";
+    element.style.height = `${Math.min(element.scrollHeight, 120)}px`;
+  }, [text]);
+
+  const send = () => (text.trim() || files.length > 0) && onSend(text.trim(), files);
+  return (
+    <div className="reply-box" ref={box} role="dialog" aria-label={t("Reply")} style={{ top: quote.at.top, left: quote.at.left, width: quote.at.width }}>
+      <blockquote className="reply-quote">
+        <span className="reply-who">{quote.said === "user" ? t("You") : "Lambek"}</span>
+        <span className="reply-words">{quote.text}</span>
+      </blockquote>
+      {files.length > 0 && (
+        <div className="reply-files">
+          {files.map((file) => (
+            <span key={file.path} className="reply-file" title={file.path}>
+              {file.isFolder ? <Folder size={13} /> : <FileText size={13} />}
+              <span className="reply-file-name">{file.name}</span>
+              <button onClick={() => setFiles((current) => current.filter((other) => other.path !== file.path))} aria-label={t("Remove {0}", file.name)}>
+                <X size={12} />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+      <div className="reply-field">
+        {isDesktop && (
+          <button className="reply-attach" onClick={attach} aria-label={t("Add a file")} data-tip={t("Add a file")}>
+            <Plus size={16} />
+          </button>
+        )}
+        <textarea
+          ref={field}
+          rows={1}
+          value={text}
+          placeholder={t("Reply to Lambek…")}
+          onChange={(event) => setText(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+              event.preventDefault();
+              send();
+            }
+          }}
+        />
+        <button className="reply-send" disabled={!text.trim() && files.length === 0} onClick={send} aria-label={t("Send")} data-tip={t("Send")}>
+          <ArrowUp size={16} />
+        </button>
+      </div>
     </div>
   );
 }

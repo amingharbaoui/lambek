@@ -20,13 +20,6 @@ document.documentElement.dir = direction;
 // On Windows the window is acrylic: the desktop shows through the sidebar, blurred by the system
 if (isDesktop && platform === "windows") document.documentElement.dataset.acrylic = "";
 
-// Like a native app: no web menu on right click, except to copy selected text or edit a field
-document.addEventListener("contextmenu", (event) => {
-  const editable = event.target.closest?.("input, textarea, [contenteditable='true']");
-  const selected = String(window.getSelection?.() ?? "").trim().length > 0;
-  if (!editable && !selected) event.preventDefault();
-});
-
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <App />

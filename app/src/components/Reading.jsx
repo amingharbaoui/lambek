@@ -187,6 +187,8 @@ export default function Reading({ message, onOpenStep }) {
   const fresh = useRef(busy || Date.now() - (message.at ?? 0) < 8000).current;
   const typed = useRef(new Set());
   const [open, setOpen] = useState(false);
+  // How far the arcs of the reading go down: the steps opened under it start below them
+  const [arcs, setArcs] = useState(0);
 
   // While Lambek reads, the step being typed; while it checks or runs, the reading it already has
   const live = busy ? Object.entries(message.busy.types ?? {}).map(([step, types]) => ({ step: Number(step), types })) : [];
@@ -201,7 +203,7 @@ export default function Reading({ message, onOpenStep }) {
   if (!busy && (!main || message.plan?.talk || steps.every((step) => !step.types))) return null;
 
   return (
-    <div className="reading">
+    <div className="reading" style={{ "--arcs": `${arcs}px` }}>
       <div className="reading-line" role="status" aria-live="polite" data-open={commentOf(message)[0]} data-close={commentOf(message)[1]}>
         {main ? (
           <ProofLine
@@ -213,6 +215,7 @@ export default function Reading({ message, onOpenStep }) {
             numbered={steps.length > 1 || main.step > 1}
             typing={fresh && !typed.current.has(key)}
             onTyped={() => typed.current.add(key)}
+            onDepth={setArcs}
             working={busy}
             onOpen={!busy && message.plan ? () => onOpenStep?.(main.step) : null}
           />

@@ -3,6 +3,7 @@ import { ChevronDown, Download, Ellipsis, Info, Keyboard, Link, Pencil, Pin, Pin
 import { notify } from "./Toast.jsx";
 import { language, t } from "../i18n.js";
 import { printChat } from "../print.js";
+import { formatTime } from "../clock.js";
 
 const DAY = 86400000;
 const SHOWN = 20;
@@ -54,7 +55,7 @@ function groupOf(chat) {
   const today = new Date().setHours(0, 0, 0, 0);
   if (chat.updatedAt >= today) return t("Today");
   if (chat.updatedAt >= today - DAY) return t("Yesterday");
-  if (chat.updatedAt >= today - 6 * DAY) return new Date(chat.updatedAt).toLocaleDateString(language, { month: "short", day: "numeric" });
+  if (chat.updatedAt >= today - 6 * DAY) return formatTime(chat.updatedAt, { month: "short", day: "numeric" });
   return t("Older");
 }
 
@@ -70,7 +71,7 @@ function sentAgo(time) {
   const minutes = Math.floor((Date.now() - time) / 60000);
   if (minutes < 60) return ago.format(-minutes, "minute");
   if (minutes < 1440) return ago.format(-Math.floor(minutes / 60), "hour");
-  return new Date(time).toLocaleDateString(language, { month: "short", day: "numeric", year: "numeric" });
+  return formatTime(time, { month: "short", day: "numeric", year: "numeric" });
 }
 
 // A small list at a point, closed by a click outside or Escape; letters run their item

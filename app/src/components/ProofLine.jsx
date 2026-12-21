@@ -15,7 +15,7 @@ function sideOf(type) {
 
 // How Lambek read a step, written letter by letter: its pregroup types, the pairs that cancel
 // (x^l x and x x^r), and s when the sentence is complete. A letter or a link that did not hold changes color.
-export default function ProofLine({ step, types, numbered, onOpen, onTyped, failed, typing = false, working = false }) {
+export default function ProofLine({ step, types, numbered, onOpen, onTyped, onDepth, failed, typing = false, working = false }) {
   const parsed = useMemo(() => placeImplied(parseTypes(types ?? "")), [types]);
   const { pairs, leftover } = useMemo(() => reduce(parsed), [parsed]);
   const row = useRef(null);
@@ -64,6 +64,10 @@ export default function ProofLine({ step, types, numbered, onOpen, onTyped, fail
   }, [pairs, loose, parsed, done]);
 
   const depth = Math.max(10, ...arcs.map((arc) => arc.depth + 2));
+  // (how far its arcs go down, for what comes under the line to stay clear of them)
+  useLayoutEffect(() => {
+    onDepth?.(depth);
+  }, [depth, onDepth]);
   const reading = untyped ? "no type" : parsed.map(show).join(" ");
   const waits = loose.map((index) => show(parsed[index]));
   const label = [
@@ -88,7 +92,7 @@ export default function ProofLine({ step, types, numbered, onOpen, onTyped, fail
   return (
     <button className={`proof ${tone} ${working || !done ? "working" : ""}`} onClick={onOpen} disabled={!onOpen || !done} aria-label={onOpen ? t("{0}. Show the nodes.", label) : label} title={failed ?? undefined}>
       {numbered && <span className="proof-step">{step}</span>}
-      <span className="proof-types" ref={row} aria-hidden="true">
+      <span className="proof-types" ref={row} aria-hidden="true" style={{ "--arcs": `${depth}px` }}>
         {cells.map(
           (cell) =>
             cell.base && (

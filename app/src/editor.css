@@ -353,7 +353,8 @@
   transform: none;
 }
 
-/* A folded answer: its first line and a mark for the rest; the lines it hides keep their numbers */
+/* A folded answer: its first line, and the arrow in the margin for the rest (one mark only); the lines it hides keep
+   their numbers */
 [data-style="editor"] .answer.folded .answer-text > :not(:first-child),
 [data-style="editor"] .answer.folded .answer-text > :first-child > li:not(:first-child),
 [data-style="editor"] .answer.folded > :not(.answer-text, .gutter-fold, .answer-actions) {
@@ -361,19 +362,11 @@
 }
 
 [data-style="editor"] .answer.folded .answer-text > :first-child .words::after {
-  content: "…";
+  content: "";
   counter-increment: line var(--hidden, 0);
-  display: inline-block;
-  margin-inline-start: var(--space-2);
-  padding: 0 6px;
-  border-radius: 4px;
-  background: var(--hover);
-  color: var(--muted);
-  line-height: 18px;
-  text-indent: 0;
 }
 
-/* A request: the words of the user on their own line, held by a stroke in the margin, as a hypothesis in a proof;
+/* A request: the words of the user on their own line, with no stroke beside them (the side of the page says who speaks);
    quieter than the answer, which is what one reads, with a little space before it */
 [data-style="editor"] .request {
   align-items: stretch;
@@ -391,9 +384,9 @@
 
 [data-style="editor"] .request .bubble {
   max-width: var(--editor-column);
-  margin-inline-start: -12px;
-  padding: 0 0 0 10px;
-  border-inline-start: 2px solid var(--prompt);
+  margin-inline-start: 0;
+  padding: 0;
+  border: 0;
   border-radius: 0;
   background: none;
   color: var(--asked);
@@ -407,14 +400,13 @@
   min-height: var(--code-line);
 }
 
-/* A request edited in place: its words stay where they were, on the same lines with the same numbers; the stroke in
-   the margin takes the color of the focus, the line its light; Cancel and Send under it, where its words start */
+/* A request edited in place: its words stay where they were, on the same lines with the same numbers; the line takes
+   its light; Cancel and Send under it, where its words start */
 [data-style="editor"] .request .bubble.editing {
   display: grid;
   max-width: none;
   min-width: 0;
-  padding: 0 0 0 10px;
-  border-inline-start-color: var(--focus-ring);
+  padding: 0;
   background: var(--row);
   box-shadow: none;
   color: var(--text);
@@ -647,8 +639,10 @@
 /* The steps of the proof, opened: one line each, close together, in a frame on the page itself (no sheet under it),
    far enough under the reading that its arcs stay clear of it; each line writes itself after the one before */
 [data-style="editor"] .process {
-  margin: var(--space-3) 0 var(--space-2);
-  border-color: var(--composer-edge);
+  /* (the arcs start 1.3em under the top of the line of the reading, which is one line high) */
+  margin: max(var(--space-3), calc(1.3em + var(--arcs, 0px) - var(--code-line) + var(--space-2))) 0 var(--space-2);
+  /* (a status, not a field to fill: the quiet line of the page, not the edge of the composer) */
+  border-color: var(--line);
   background: transparent;
   font-size: var(--code);
   line-height: var(--code-line);
@@ -1425,7 +1419,7 @@
 }
 
 /* The words of the user on the right, as in every chat, Lambek's on the left: a request ends near the right edge of the
-   page, its stroke on its right side, its words starting on one edge (the left of the
+   page, its words starting on one edge (the left of the
    block) so that a request of several lines reads as easily as one; at most three quarters of the column, so that it
    never looks like an answer. Its numbers and ▷ stay in the margin, as for every line; its actions come just before
    its words, where one is looking */
@@ -1433,23 +1427,16 @@
   flex-direction: row-reverse;
   justify-content: flex-start;
   max-width: none;
-  /* (its words end as far from the right edge of the page as Lambek's start from its left edge, its stroke mirrored) */
+  /* (its words end as far from the right edge of the page as Lambek's start from its left edge) */
   margin-inline-end: calc(var(--text-start) - var(--space-5));
 }
 
 [data-style="editor"] .request .bubble {
   max-width: 75%;
   margin-inline-start: 0;
-  margin-inline-end: -12px;
-  padding: 0 10px 0 0;
-  border-inline-start: 0;
-  border-inline-end: 2px solid var(--prompt);
+  margin-inline-end: 0;
+  padding: 0;
   text-align: start;
-}
-
-[data-style="editor"] .request .bubble.editing {
-  padding: 0 10px 0 0;
-  border-inline-end-color: var(--focus-ring);
 }
 
 [data-style="editor"] .request-actions {
@@ -1457,7 +1444,6 @@
 }
 
 [data-style="editor"] .request.waiting .bubble {
-  border-inline-end-color: transparent;
 }
 
 /* (edited in place, it stays where it was, on the right, its words unmoved; Cancel and Send under it, at its right
@@ -1486,6 +1472,12 @@
 }
 
 [data-style="editor"] .request-body:has(.bubble:hover, .request-actions:hover) .request-actions,
-[data-style="editor"] .request-body:focus-within .request-actions {
+[data-style="editor"] .request-body:has(:focus-visible) .request-actions {
   opacity: 1;
+}
+
+/* The words a request answers: above it, on its side of the page, where its words end */
+[data-style="editor"] .request-quote {
+  align-self: flex-end;
+  margin-inline-end: calc(var(--text-start) - var(--space-5));
 }

@@ -1,4 +1,5 @@
 import { language, t } from "../i18n.js";
+import { formatTime } from "../clock.js";
 
 // The line over a drawing or a table that says what it is and where it comes from, as a comment of the page
 // ("// 3 files found on LNX01 in /srv/lambek-lab, at 16:22"): short, made from the same data as the drawing, never a
@@ -16,7 +17,7 @@ export default function Caption({ text }) {
 
 // "16:22", the time of an answer
 export function timeOf(at) {
-  return new Date(at ?? Date.now()).toLocaleTimeString(language, { hour: "2-digit", minute: "2-digit" });
+  return formatTime(at ?? Date.now(), { hour: "2-digit", minute: "2-digit" });
 }
 
 // Where something comes from: "LNX01 in /srv/lambek-lab and WIN01 in C:\LambekLab", "LNX01 and WIN01", or this
