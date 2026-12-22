@@ -40,8 +40,9 @@ function Expand-LambekCategoryDropped {
     $seen = $null
     $entries = $null
     $known = $model.Tags.TryGetValue($form, [ref] $seen) -and @($seen).Count -gt 0
-    $other = $known -and @($seen | Where-Object { $_ -like 'VERB|*' -or $_ -like 'AUX|*' }).Count -eq 0
-    if ($model.Lexicon -and (-not $other -or $Sentence.Question) -and $model.Lexicon.TryGet($form, [ref] $entries)) {
+    # (told, the dictionary is asked only for a word the treebanks never saw: one they saw as a verb is read as they
+    # saw it, "crea" as "he creates", never as "creer" in the subjunctive, "yo crea", which the dictionary cannot tell)
+    if ($model.Lexicon -and (-not $known -or $Sentence.Question) -and $model.Lexicon.TryGet($form, [ref] $entries)) {
         foreach ($entry in @($entries | Where-Object { "$($_.Upos)" -in 'VERB', 'AUX' })) { $readings.Add("|$($entry.Feats)|") }
     }
     if ($known) { foreach ($tag in @($seen | Where-Object { $_ -like 'VERB|*' -or $_ -like 'AUX|*' })) { $readings.Add("|$($tag.Substring($tag.IndexOf('|') + 1))|") } }

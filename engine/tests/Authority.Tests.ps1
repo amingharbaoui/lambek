@@ -38,6 +38,7 @@ Describe 'Only the words of the user act' {
             'New-LambekPlan <- Resolve-LambekCodeRequest'     # a task the user asks written as a program, never run
             'New-LambekPlan <- Invoke-LambekWarmUpPiece'      # an example of an installed action, its answer thrown away
             'New-LambekPlan <- Optimize-LambekSpeech'         # the cases of a bench, never run
+            'New-LambekPlan <- Find-LambekNominalOrder'       # the user's message, its noun said with its verb: only proposed
         )
         $made = @(Get-PlanCall | Where-Object Command -EQ 'New-LambekPlan' | ForEach-Object { "$($_.Command) <- $($_.Owner)" } | Sort-Object -Unique)
         $made | Where-Object { $_ -notin $allowed } | Should -BeNullOrEmpty
