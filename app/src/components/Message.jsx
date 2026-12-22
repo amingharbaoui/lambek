@@ -361,7 +361,20 @@ function Sources({ sources, read }) {
 // The lines of an answer that carry a number in the margin
 const NUMBERED = ".answer-text p, .answer-text li, .reply, .error, .note, .reading";
 
-export function Answer({ message, before = null, onSelectStep, onReact }) {
+// An answer without the questions asked over the chat box (a list left empty goes too); a request proposed in place of
+// one not understood keeps only that it was not understood
+function withoutQuestions(text, plan) {
+  if (plan?.suggestion && !plan.steps?.some((step) => step.action)) return t("I did not understand it as it is written.");
+  let rest = text ?? "";
+  for (const question of (plan?.steps ?? []).flatMap((step) => step.questions ?? [])) rest = rest.split(question).join("");
+  return rest
+    .split("\n")
+    .filter((line) => !/^\s*[-•]?\s*$/.test(line))
+    .join("\n")
+    .trim();
+}
+
+export function Answer({ message, before = null, onSelectStep, onReact, asked = false }) {
   const now = useNow();
   const [copied, copy] = useCopy();
   // The emoji to react with, open under its button
@@ -373,7 +386,10 @@ export function Answer({ message, before = null, onSelectStep, onReact }) {
   const box = useRef(null);
   const { plan, simulation, execution } = message;
   // After an error, the plan's own words, not an invitation to go on
-  const text = message.error ? (plan?.answer ?? message.answer) : (execution?.answer ?? simulation?.answer ?? plan?.answer ?? message.answer);
+  const said = message.error ? (plan?.answer ?? message.answer) : (execution?.answer ?? simulation?.answer ?? plan?.answer ?? message.answer);
+  // While its question is asked over the chat box, it is said there only: the answer keeps the rest ("I need one more
+  // detail."), and says it all again once answered, for what comes after it to be read
+  const text = asked ? withoutQuestions(said, plan) : said;
   const busy = Boolean(message.busy);
 
   // What Copy takes: the words, or else the rows of the result, one path per line

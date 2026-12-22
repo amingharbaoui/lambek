@@ -654,6 +654,19 @@ export default function App() {
     return step ? { message, step } : null;
   }, [messages]);
 
+  // Every other question of Lambek in the last answer ("In which folder?", "did you mean ...?") is asked over the chat
+  // box too, the same way: yes or no when a yes takes what it proposes, else the answer written on its free line
+  const asking = useMemo(() => {
+    const message = messages.at(-1);
+    if (message?.role !== "lambek" || message.busy || message.dismissed || message.plan?.status !== "NeedsInput") return null;
+    const step = message.plan.steps?.find((item) => item.questions?.length > 0 && !(item.offers?.length > 0));
+    const acts = message.plan.steps?.some((item) => item.action);
+    // (a request not understood, said otherwise: the question is the proposal itself)
+    if (message.plan.suggestion && !acts) return { message, question: t("Did you mean “{0}”?", message.plan.suggestion), proposes: true };
+    if (!step) return null;
+    return { message, question: step.questions[0], proposes: Boolean(message.plan.suggestion) };
+  }, [messages]);
+
   // The last answer that needs a folder Lambek has no access to yet: it asks over the chat box, as its other questions
   const granting = useMemo(() => {
     const message = messages.at(-1);
@@ -723,7 +736,9 @@ export default function App() {
     const answeredPlan = hasPlan(answered) ? answered : answered?.role === "user" && hasPlan(messages[index + 1]) ? messages[index + 1] : null;
     const quoted = reply?.text ? (reply.text.length > 300 ? `${reply.text.slice(0, 300)}…` : reply.text) : "";
     const request = withAttachments(typed, files);
-    const target = answeredPlan ?? (before ? [...before].reverse().find((message) => message.plan?.steps.some((item) => item.action)) : lastPlanMessage);
+    // (right after "did you mean ...?", the answer is to that question: a yes takes the request proposed)
+    const proposing = !before && messages.at(-1)?.plan?.suggestion && !hasPlan(messages.at(-1)) ? messages.at(-1) : null;
+    const target = answeredPlan ?? (before ? [...before].reverse().find((message) => message.plan?.steps.some((item) => item.action)) : (proposing ?? lastPlanMessage));
     const context = target?.plan.id;
     const step = focus?.step;
     const pending = before ? null : waiting;
@@ -1138,6 +1153,7 @@ export default function App() {
                         setSelectedStep(step);
                       }}
                       onReact={message.busy ? null : react}
+                      asked={asking?.message.id === message.id}
                     />
                   );
                 })}
@@ -1181,6 +1197,26 @@ export default function App() {
                   ask(text);
                 }}
                 onCancel={() => chats.updateMessage(chats.currentId, choosing.message.id, { dismissed: true })}
+              />
+            )}
+            {/* Any other question: yes or no for a proposal (yes sends it, no leaves everything as it is), else the
+                answer written on the free line, sent as if typed in the chat box */}
+            {view === "chat" && asking && !choosing && !waiting && !busy && (
+              <Choice
+                key={`question-${asking.message.id}`}
+                question={asking.question}
+                choices={asking.proposes ? [t("Yes"), t("No")] : []}
+                free
+                placeholder={asking.proposes ? null : t("Your answer…")}
+                onPick={(index) => {
+                  chats.updateMessage(chats.currentId, asking.message.id, { dismissed: true });
+                  if (index === 0) ask(t("Yes"));
+                }}
+                onSay={(text) => {
+                  chats.updateMessage(chats.currentId, asking.message.id, { dismissed: true });
+                  ask(text);
+                }}
+                onCancel={() => chats.updateMessage(chats.currentId, asking.message.id, { dismissed: true })}
               />
             )}
             {/* A folder Lambek may not work in yet: asked for, for good, or not given (nothing is read then) */}

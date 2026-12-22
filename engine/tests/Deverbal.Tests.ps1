@@ -41,3 +41,24 @@ Describe 'A request said with the noun of its action' {
         }
     }
 }
+
+Describe 'A proposed request in the app' {
+
+    It 'sends the proposal with the plan, and reads a yes as the request proposed' {
+        $audit = Join-Path $TestDrive 'audit.jsonl'
+        function Send-Ask {
+            param([string] $Text, [string] $Context)
+            $params = @{ text = $Text; chat = 'proposal'; incognito = $true }
+            if ($Context) { $params.context = $Context }
+            $line = @{ id = 1; method = 'ask'; params = $params } | ConvertTo-Json -Compress -Depth 5
+            InModuleScope Lambek -Parameters @{ Line = $line; Audit = $audit } { (Invoke-LambekHostRequest -Line $Line -AuditPath $Audit | ConvertFrom-Json).result }
+        }
+        $first = Send-Ask 'the deletion of the files in C:\Temp'
+        $first.suggestion | Should -Be 'delete the files in C:\Temp'
+        @($first.steps | Where-Object action).Count | Should -Be 0
+        # (the app answers on the plan of the proposal, as it does on any plan)
+        $yes = Send-Ask 'Yes' $first.id
+        @($yes.steps | ForEach-Object action) | Should -Contain 'files.delete'
+        $yes.suggestion | Should -BeNullOrEmpty
+    }
+}

@@ -15,6 +15,7 @@ export function Decision({
   lines = [],
   choices,
   free = false,
+  placeholder = null,
   code = null,
   quiet = false,
   cancel = true,
@@ -187,8 +188,8 @@ export function Decision({
             <input
               ref={freeField}
               value={said}
-              placeholder={t("Answer otherwise, or say more…")}
-              aria-label={t("Answer otherwise, or say more…")}
+              placeholder={placeholder ?? t("Answer otherwise, or say more…")}
+              aria-label={placeholder ?? t("Answer otherwise, or say more…")}
               onFocus={() => setChosen(freeIndex)}
               onChange={(event) => setSaid(event.target.value)}
               onKeyDown={(event) => event.key === "Enter" && said.trim() && onSay(said.trim())}

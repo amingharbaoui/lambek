@@ -142,6 +142,8 @@ function ConvertTo-LambekHostPlan {
                 if ($item.Action) { Get-LambekStepSentence -Step $item -Language $item.Language -Units (Get-LambekLexicon -Language $item.Language).Answer.Units }
             })
         questions = @($Plan.Questions)
+        # (the request Lambek proposes in its place, "did you mean ...?": a yes makes it the request)
+        suggestion = $(if ($Plan.PSObject.Properties['Suggestion'] -and $Plan.Suggestion) { "$($Plan.Suggestion)" } else { $null })
         steps     = @($steps)
         edges     = @($Plan.Edges | ForEach-Object { [ordered]@{ from = $_.From; to = $_.To; reason = $_.Reason } })
         order     = @($Plan.Order)
