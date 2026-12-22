@@ -392,3 +392,23 @@ its word for yes ("d'accord", "super", "yes" for the thumb up), a word that deni
 with none of them is said not understood. A reaction is never an order and nothing is learned from it.
 
 The CLDR annotations are shared under the Unicode License v3; emojibase-data under the MIT license.
+
+## The nouns of an act (`<language>.deverbal.gz`)
+
+The `<language>.deverbal.gz` files give the nouns that say the act of a verb, with that verb ("eliminacion",
+"eliminar"; "Umbenennung", "umbenennen"), made by `tools/Learn-LambekDeverbal.ps1` from the derivations of UniMorph
+(CC BY-SA 3.0, made from Wiktionary): every noun UniMorph says is made from a verb. Wiktionary does not say every one
+("deletion" comes from Latin), so the ways the language makes a noun of a verb are learned from those it says (what the
+verb loses at its end, what the noun gains: "create", "creation") and those met with at least a hundredth of them are
+applied to the verbs of the dictionary of the language, a noun being kept when the dictionary knows it as a noun. The
+hash of the derivations read and the ways learned are at the top of each file. Lambek reads them only to propose a
+request said with the noun of its action ("the deletion of read-only files": "delete read-only files?"), never to act
+on it. UniMorph has no derivations for Italian and Dutch, so they have none.
+
+| Language | UniMorph | Commit |
+| --- | --- | --- |
+| `fr` | [unimorph/fra](https://github.com/unimorph/fra) `fra.derivations` | f672f8cceb2d5f5a1e2241b5622c8845f8274635 |
+| `en` | [unimorph/eng](https://github.com/unimorph/eng) `eng.derivations.tsv` | 66e0e9e8e2dcd196da081a25a48e5c1fe3d8b49b |
+| `de` | [unimorph/deu](https://github.com/unimorph/deu) `deu.derivations` | d226d2112d3490d8f04ece10d4538123d4297a39 |
+| `es` | [unimorph/spa](https://github.com/unimorph/spa) `spa.derivations` | b9655efb0e5ce0f99809badaa7f4e93017ab8430 |
+| `pt` | [unimorph/por](https://github.com/unimorph/por) `por.derivations` | fc2778e08e2da476d9d2f27f15f218b1cbb25ad5 |

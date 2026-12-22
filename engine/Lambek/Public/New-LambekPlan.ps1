@@ -398,8 +398,12 @@ function New-LambekPlan {
                 # What is told or asked is not a request badly said: nothing is proposed in its place
                 $told = @($plan.Steps | Where-Object { $_.Act -ne 'Order' }).Count -gt 0
                 if (-not $told -and -not (Get-LambekTalk -Text $Text -Language $language)) {
-                    $suggestion = Find-LambekSuggestion -Text $Text -Language $language
-                    if ($suggestion) {
+                    # A request said with the noun of its action ("la eliminacion de archivos"): the same with its verb
+                    $nominal = Find-LambekNominalOrder -Text $Text -Language $language
+                    $suggestion = $null
+                    if (-not $nominal) { $suggestion = Find-LambekSuggestion -Text $Text -Language $language }
+                    if ($nominal) { $plan | Add-Member -NotePropertyName Suggestion -NotePropertyValue $nominal }
+                    elseif ($suggestion) {
                         # A typo can hide the language: the request it looks like tells it better
                         $plan | Add-Member -NotePropertyName Suggestion -NotePropertyValue $suggestion.Text
                         foreach ($step in $plan.Steps) { $step.Language = $suggestion.Language }

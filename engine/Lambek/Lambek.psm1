@@ -258,6 +258,8 @@ $script:Fusion = $null
 $script:SourceTrust = $null
 # The words of each emoji, by language (Data/Forms/<language>.emoji)
 $script:EmojiTables = @{}
+# The nouns that say the act of a verb, by language (Data/Forms/<language>.deverbal.gz)
+$script:Deverbal = @{}
 $script:DriftPath = Join-Path $dataFolder 'drift.json'
 # What the current conversation believes the user wants (set by the host for each chat)
 $script:Belief = $null
