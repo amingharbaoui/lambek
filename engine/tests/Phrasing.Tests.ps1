@@ -29,3 +29,26 @@ Describe 'A message that names files' {
         $answer | Should -Not -BeLike '*Gracias por decírmelo*'
     }
 }
+
+Describe 'A word one pack says in English, known by every pack that knows that English word' {
+
+    It 'writes a file for "<Text>", as for "write a file", not code' -ForEach @(
+        @{ Text = 'Escribe un nuevo archivo de texto' }
+        @{ Text = 'Schreibe eine Datei namens notas.txt in C:\Temp' }
+        @{ Text = 'Scrivi un file chiamato note.txt in C:\Temp' }
+    ) {
+        @((New-LambekPlan -Text $Text).Steps | ForEach-Object Action) | Should -Be @('files.create')
+    }
+
+    It 'still writes code where code is asked' {
+        @((New-LambekPlan -Text 'escribe una función en PowerShell').Steps | ForEach-Object Action) | Should -Contain 'code.generate'
+    }
+
+    It 'leaves nothing behind when a pack is read again' {
+        $before = InModuleScope Lambek { @($script:Packs['files'].Actions | Where-Object { $_['Id'] -eq 'files.create' } | ForEach-Object { $_['Verbs'] }) }
+        Import-LambekPack -Path "$PSScriptRoot/../../dsl/code" | Out-Null
+        $after = InModuleScope Lambek { @($script:Packs['files'].Actions | Where-Object { $_['Id'] -eq 'files.create' } | ForEach-Object { $_['Verbs'] }) }
+        $after | Should -Be $before
+        $before | Should -Contain 'escribir'
+    }
+}

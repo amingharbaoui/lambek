@@ -12,7 +12,9 @@ function Get-LambekCategory {
 
     foreach ($pack in $script:Packs.Values) {
         # A pack with neither words nor texts in this language cannot be asked for in it: it is not offered there
-        if (-not $pack.Category.ContainsKey($Language) -and -not ($pack.Words -is [System.Collections.IDictionary] -and $pack.Words.Contains($Language))) { continue }
+        # (words another pack gave it, "listar" because the files pack says it is "list", make it speak no language)
+        $joined = $pack.PSObject.Properties['Joined'] -and $Language -in @($pack.Joined.Languages)
+        if (-not $pack.Category.ContainsKey($Language) -and (-not ($pack.Words -is [System.Collections.IDictionary] -and $pack.Words.Contains($Language)) -or $joined)) { continue }
         $texts = $null
         if ($pack.Category.ContainsKey($Language)) { $texts = $pack.Category[$Language] }
         elseif ($pack.Category.ContainsKey('en')) { $texts = $pack.Category['en'] }

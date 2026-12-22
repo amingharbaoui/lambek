@@ -290,6 +290,7 @@ function Register-LambekPack {
     }
 
     $script:Packs[$data.Name] = $pack
+    Join-LambekPackGloss
     $script:LexiconCache.Clear()
     $script:ActionIndexCache.Clear()
     $script:DomainSenseCache.Clear()
