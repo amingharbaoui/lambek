@@ -74,6 +74,12 @@ Describe 'How many one has, told and asked' {
     It 'reads the word that opens a question in Spanish' {
         InModuleScope Lambek { (Get-LambekToken -Text "$([char] 0xBF)cuantos gatos tengo?").Tokens } | Should -Be @('cuantos', 'gatos', 'tengo')
     }
+
+    It 'keeps aside the words joined by hyphens, without reading them' {
+        $tokens = InModuleScope Lambek { Get-LambekToken -Text 'delete read-only files' }
+        $tokens.Tokens | Should -Be @('delete', 'files')
+        $tokens.Joined | Should -Be @('read-only')
+    }
 }
 
 Describe 'None of a thing' {

@@ -16,6 +16,13 @@ Describe 'New-LambekPlan' {
             $plan.Steps[0].Script | Should -BeLike '*Length -GT 5368709120*'
         }
 
+        It 'asks what a word joined by hyphens means before it deletes anything' {
+            # (left out, "read-only" made it "delete the files in C:\Temp")
+            $plan = New-LambekPlan 'Delete the read-only files in C:\Temp'
+            $plan.Status | Should -Be 'NeedsInput'
+            $plan.Steps[0].Questions -join ' ' | Should -BeLike '*read-only*'
+        }
+
         It 'generates PowerShell code' {
             $plan = New-LambekPlan 'generate a powershell function named Get-Report'
             $plan.Status | Should -Be 'Ready'

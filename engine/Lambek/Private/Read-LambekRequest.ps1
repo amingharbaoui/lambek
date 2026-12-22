@@ -51,6 +51,8 @@ function Read-LambekRequest {
         Normalized  = $normalized
         Tokenizer   = $tokenization.Tokenizer
         Tokens      = $tokenization.Tokens
+        # (the words joined by hyphens, not read: an order asks what they mean before it is done)
+        Joined      = @($tokenization.Joined)
         Corrections = @()
         Words       = $words
         Terms       = $terms

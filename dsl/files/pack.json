@@ -691,6 +691,9 @@
       "create": [
         "s o^l"
       ],
+      "write": [
+        "s o^l"
+      ],
       "copy": [
         "s p^l o^l"
       ],
@@ -874,6 +877,9 @@
         "s o^l"
       ],
       "creer": [
+        "s o^l"
+      ],
+      "ecrire": [
         "s o^l"
       ],
       "copier": [
@@ -2653,7 +2659,9 @@
       },
       "Verbs": [
         "create",
-        "creer"
+        "creer",
+        "write",
+        "ecrire"
       ],
       "Examples": {
         "en": [
