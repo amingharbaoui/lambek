@@ -1,0 +1,217 @@
+{
+  "Language": "nl",
+  "Learned": "tools/Learn-LambekPackWords.ps1: words of WordNet in a sense the English and French words of the pack share, whose first sense in Wiktionary (Dutch.jsonl.gz, SHA-256 17499b37f390857aa36aa59cff7370d09158db15b3c09ee2dc9e8d7790c4eb4d) is that English word",
+  "Words": {
+    "aantonen": [
+      "s k^l",
+      "s v^l",
+      "s x^l",
+      "s j^l"
+    ],
+    "bediening": [
+      "v"
+    ],
+    "checken": [
+      "s k^l",
+      "s v^l"
+    ],
+    "controleren": [
+      "s k^l",
+      "s v^l"
+    ],
+    "demonstreren": [
+      "s k^l",
+      "s v^l",
+      "s x^l",
+      "s j^l"
+    ],
+    "dienst": [
+      "v"
+    ],
+    "doden": [
+      "s x^l"
+    ],
+    "etaleren": [
+      "s k^l",
+      "s v^l",
+      "s x^l",
+      "s j^l"
+    ],
+    "feil": [
+      "j",
+      "j j^l"
+    ],
+    "fout": [
+      "j",
+      "j j^l"
+    ],
+    "geheugen": [
+      "x^r x",
+      "x x^l"
+    ],
+    "nagaan": [
+      "s k^l",
+      "s v^l"
+    ],
+    "nakijken": [
+      "s k^l",
+      "s v^l"
+    ],
+    "nokken": [
+      "s v^l",
+      "s x^l"
+    ],
+    "ombrengen": [
+      "s x^l"
+    ],
+    "onjuistheid": [
+      "j",
+      "j j^l"
+    ],
+    "programma": [
+      "x"
+    ],
+    "ram": [
+      "x^r x",
+      "x x^l"
+    ],
+    "schijf": [
+      "k",
+      "k k^l"
+    ],
+    "service": [
+      "v"
+    ],
+    "stelsel": [
+      "j j^l",
+      "j^r j",
+      "k k^l",
+      "v v^l"
+    ],
+    "stoppen": [
+      "s v^l",
+      "s x^l"
+    ],
+    "systeem": [
+      "j j^l",
+      "j^r j",
+      "k k^l",
+      "v v^l"
+    ],
+    "tentoonspreiden": [
+      "s k^l",
+      "s v^l",
+      "s x^l",
+      "s j^l"
+    ],
+    "tonen": [
+      "s k^l",
+      "s v^l",
+      "s x^l",
+      "s j^l"
+    ],
+    "vertonen": [
+      "s k^l",
+      "s v^l",
+      "s x^l",
+      "s j^l"
+    ],
+    "waarschuwing": [
+      "j",
+      "j j^l"
+    ]
+  },
+  "Gloss": {
+    "aantonen": "show",
+    "bediening": "service",
+    "checken": "check",
+    "controleren": "check",
+    "demonstreren": "show",
+    "dienst": "service",
+    "doden": "kill",
+    "etaleren": "display",
+    "feil": "error",
+    "fout": "error",
+    "geheugen": "memory",
+    "nagaan": "check",
+    "nakijken": "check",
+    "nokken": "stop",
+    "ombrengen": "kill",
+    "onjuistheid": "error",
+    "programma": "program",
+    "ram": "ram",
+    "schijf": "disk",
+    "service": "service",
+    "stelsel": "system",
+    "stoppen": "stop",
+    "systeem": "system",
+    "tentoonspreiden": "show",
+    "tonen": "show",
+    "vertonen": "show",
+    "waarschuwing": "warning"
+  },
+  "Actions": {
+    "system.disk": {
+      "Verbs": [
+        "aantonen",
+        "checken",
+        "controleren",
+        "demonstreren",
+        "etaleren",
+        "nagaan",
+        "nakijken",
+        "tentoonspreiden",
+        "tonen",
+        "vertonen"
+      ]
+    },
+    "system.services": {
+      "Verbs": [
+        "aantonen",
+        "checken",
+        "controleren",
+        "demonstreren",
+        "etaleren",
+        "nagaan",
+        "nakijken",
+        "tentoonspreiden",
+        "tonen",
+        "vertonen"
+      ]
+    },
+    "system.service-stop": {
+      "Verbs": [
+        "nokken",
+        "stoppen"
+      ]
+    },
+    "system.processes": {
+      "Verbs": [
+        "aantonen",
+        "demonstreren",
+        "etaleren",
+        "tentoonspreiden",
+        "tonen",
+        "vertonen"
+      ]
+    },
+    "system.process-stop": {
+      "Verbs": [
+        "doden",
+        "nokken",
+        "ombrengen",
+        "stoppen"
+      ]
+    },
+    "system.log": {
+      "Verbs": [
+        "aantonen",
+        "demonstreren",
+        "etaleren",
+        "tentoonspreiden",
+        "tonen",
+        "vertonen"
+      ]
+    }
+  }
+}

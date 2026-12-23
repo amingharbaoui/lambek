@@ -34,6 +34,8 @@ function Get-LambekCategory {
         $groupTitle = $title
         if ($groups -and $groups.Contains($group)) { $groupTitle = $groups[$group] }
         elseif ($group -ne $pack.Name) { $groupTitle = $group }
+        # (a pack with words in this language but no texts: said by the name of its group there, not by its English title)
+        if (-not $pack.Category.ContainsKey($Language) -and $groups -and $groups.Contains($group)) { $title = $groups[$group] }
 
         [pscustomobject]@{
             Pack       = $pack.Name

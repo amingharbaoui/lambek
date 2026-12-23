@@ -1,0 +1,265 @@
+{
+  "Language": "it",
+  "Learned": "tools/Learn-LambekPackWords.ps1: words of WordNet in a sense the English and French words of the pack share, whose first sense in Wiktionary (Italian.jsonl.gz, SHA-256 edfb787898b80c6ed20db5601741c8d42ad6f59c1c618e396ab34c702a448b63) is that English word",
+  "Words": {
+    "ammazzare": [
+      "s x^l"
+    ],
+    "ammonizione": [
+      "j",
+      "j j^l"
+    ],
+    "appurare": [
+      "s k^l",
+      "s v^l"
+    ],
+    "arrestare": [
+      "s v^l",
+      "s x^l"
+    ],
+    "arrestarsi": [
+      "s v^l",
+      "s x^l"
+    ],
+    "assassinare": [
+      "s x^l"
+    ],
+    "avvertenza": [
+      "j",
+      "j j^l"
+    ],
+    "cessare": [
+      "s v^l",
+      "s x^l"
+    ],
+    "controllare": [
+      "s k^l",
+      "s v^l"
+    ],
+    "dimostrare": [
+      "s k^l",
+      "s v^l",
+      "s x^l",
+      "s j^l"
+    ],
+    "disco": [
+      "k",
+      "k k^l"
+    ],
+    "elencare": [
+      "s k^l",
+      "s v^l",
+      "s x^l",
+      "s j^l"
+    ],
+    "errore": [
+      "j",
+      "j j^l"
+    ],
+    "esibire": [
+      "s k^l",
+      "s v^l",
+      "s x^l",
+      "s j^l"
+    ],
+    "esporre": [
+      "s k^l",
+      "s v^l",
+      "s x^l",
+      "s j^l"
+    ],
+    "esteriorizzare": [
+      "s k^l",
+      "s v^l",
+      "s x^l",
+      "s j^l"
+    ],
+    "fallo": [
+      "j",
+      "j j^l"
+    ],
+    "fermare": [
+      "s v^l",
+      "s x^l"
+    ],
+    "fermarsi": [
+      "s v^l",
+      "s x^l"
+    ],
+    "immagazzinaggio": [
+      "k"
+    ],
+    "immagazzinamento": [
+      "k"
+    ],
+    "interrompere": [
+      "s v^l",
+      "s x^l"
+    ],
+    "magazzinaggio": [
+      "k"
+    ],
+    "memoria": [
+      "x^r x",
+      "x x^l"
+    ],
+    "monito": [
+      "j",
+      "j j^l"
+    ],
+    "mostrare": [
+      "s k^l",
+      "s v^l",
+      "s x^l",
+      "s j^l"
+    ],
+    "ram": [
+      "x^r x",
+      "x x^l"
+    ],
+    "riavviare": [
+      "s v^l"
+    ],
+    "ricordanza": [
+      "x^r x",
+      "x x^l"
+    ],
+    "ricordo": [
+      "x^r x",
+      "x x^l"
+    ],
+    "rimembranza": [
+      "x^r x",
+      "x x^l"
+    ],
+    "servizio": [
+      "v"
+    ],
+    "sistema": [
+      "j j^l",
+      "j^r j",
+      "k k^l",
+      "v v^l"
+    ],
+    "uccidere": [
+      "s x^l"
+    ],
+    "verificare": [
+      "s k^l",
+      "s v^l"
+    ]
+  },
+  "Gloss": {
+    "ammazzare": "kill",
+    "ammonizione": "warning",
+    "appurare": "check",
+    "arrestare": "stop",
+    "arrestarsi": "stop",
+    "assassinare": "kill",
+    "avvertenza": "warning",
+    "cessare": "stop",
+    "controllare": "check",
+    "dimostrare": "show",
+    "disco": "disk",
+    "elencare": "list",
+    "errore": "error",
+    "esibire": "show",
+    "esporre": "display",
+    "esteriorizzare": "show",
+    "fallo": "error",
+    "fermare": "stop",
+    "fermarsi": "stop",
+    "immagazzinaggio": "storage",
+    "immagazzinamento": "storage",
+    "interrompere": "stop",
+    "magazzinaggio": "storage",
+    "memoria": "memory",
+    "monito": "warning",
+    "mostrare": "show",
+    "ram": "ram",
+    "riavviare": "restart",
+    "ricordanza": "memory",
+    "ricordo": "memory",
+    "rimembranza": "memory",
+    "servizio": "service",
+    "sistema": "system",
+    "uccidere": "kill",
+    "verificare": "check"
+  },
+  "Actions": {
+    "system.disk": {
+      "Verbs": [
+        "appurare",
+        "controllare",
+        "dimostrare",
+        "elencare",
+        "esibire",
+        "esporre",
+        "esteriorizzare",
+        "mostrare",
+        "verificare"
+      ]
+    },
+    "system.services": {
+      "Verbs": [
+        "appurare",
+        "controllare",
+        "dimostrare",
+        "elencare",
+        "esibire",
+        "esporre",
+        "esteriorizzare",
+        "mostrare",
+        "verificare"
+      ]
+    },
+    "system.service-stop": {
+      "Verbs": [
+        "arrestare",
+        "arrestarsi",
+        "cessare",
+        "fermare",
+        "fermarsi",
+        "interrompere"
+      ]
+    },
+    "system.service-restart": {
+      "Verbs": [
+        "riavviare"
+      ]
+    },
+    "system.processes": {
+      "Verbs": [
+        "dimostrare",
+        "elencare",
+        "esibire",
+        "esporre",
+        "esteriorizzare",
+        "mostrare"
+      ]
+    },
+    "system.process-stop": {
+      "Verbs": [
+        "ammazzare",
+        "arrestare",
+        "arrestarsi",
+        "assassinare",
+        "cessare",
+        "fermare",
+        "fermarsi",
+        "interrompere",
+        "uccidere"
+      ]
+    },
+    "system.log": {
+      "Verbs": [
+        "dimostrare",
+        "elencare",
+        "esibire",
+        "esporre",
+        "esteriorizzare",
+        "mostrare"
+      ]
+    }
+  }
+}

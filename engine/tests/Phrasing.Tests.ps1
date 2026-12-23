@@ -52,3 +52,23 @@ Describe 'A word one pack says in English, known by every pack that knows that E
         $before | Should -Contain 'escribir'
     }
 }
+
+Describe 'The words of the system pack in a language it was not written in, learned where two sources agree' {
+
+    BeforeAll { Import-LambekPack -Path "$PSScriptRoot/../../dsl/system" | Out-Null }
+
+    It 'reads "<Text>" as <Action>' -ForEach @(
+        @{ Text = 'muestra los servicios'; Action = 'system.services' }
+        @{ Text = 'lista los procesos'; Action = 'system.processes' }
+        @{ Text = 'zeige die Dienste'; Action = 'system.services' }
+        @{ Text = 'mostra os serviços'; Action = 'system.services' }
+    ) {
+        @((New-LambekPlan -Text $Text).Steps | ForEach-Object Action) | Should -Contain $Action
+    }
+
+    It 'says where each learned file comes from' {
+        foreach ($file in Get-ChildItem "$PSScriptRoot/../../dsl/system/languages" -Filter '*.json') {
+            (Get-Content -LiteralPath $file.FullName -Raw | ConvertFrom-Json).Learned | Should -BeLike 'tools/Learn-LambekPackWords.ps1*' -Because $file.Name
+        }
+    }
+}

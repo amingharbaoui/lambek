@@ -20,10 +20,28 @@ function Get-LambekActionIndex {
             if ($action.Examples.ContainsKey($Language)) {
                 $examples = @($action.Examples[$Language])
             }
+            # An action the pack has no example of in this language, but words for: its English examples, each word said
+            # in the language through the glosses of the pack ("show the services": "mostrar servicio"), a word without
+            # one kept as it is (a name, a path)
+            $glossed = $null
+            if ($examples.Count -eq 0 -and $Language -ne 'en' -and $pack.Gloss -and $pack.Gloss.ContainsKey($Language) -and $action.Examples.ContainsKey('en')) {
+                $glossed = @{}
+                foreach ($entry in @($pack.Gloss[$Language].GetEnumerator() | Sort-Object Key)) { if (-not $glossed.ContainsKey($entry.Value)) { $glossed[$entry.Value] = $entry.Key } }
+            }
             # The verbs of an action are one class: each example also stands with every other verb of the action
             # ("remettre les fichiers vers un dossier" is a move as much as "deplacer les fichiers vers un dossier")
             $verbs = @()
             if ($pack.Words.ContainsKey($Language)) { $verbs = @($action.Verbs | Where-Object { $pack.Words[$Language].ContainsKey($_) }) }
+
+            if ($glossed) {
+                foreach ($example in @($action.Examples['en'])) {
+                    $request = Read-LambekRequest -Text (Repair-LambekPhrase -Text $example) -Original $example -Language 'en'
+                    $terms = [string[]] @($request.Terms | ForEach-Object { if ($glossed.ContainsKey($_)) { $glossed[$_] } else { $_ } })
+                    if (@($terms | Where-Object { $glossed.ContainsValue($_) }).Count -eq 0) { continue }
+                    $entries.Add([pscustomobject]@{ Pack = $pack; Action = $action; Example = $example; Terms = $terms; NGrams = @(Get-LambekCharNGram -Terms $terms) })
+                    $documents.Add($terms)
+                }
+            }
 
             foreach ($example in $examples) {
                 # Examples are written right: read them as they are, without the repair a request goes through

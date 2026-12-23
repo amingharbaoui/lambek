@@ -1,0 +1,201 @@
+{
+  "Language": "de",
+  "Learned": "tools/Learn-LambekPackWords.ps1: words of WordNet in a sense the English and French words of the pack share, whose first sense in Wiktionary (German.jsonl.gz, SHA-256 e16ea346863a1d0bc9e0533f83015b3847ec8b0a065ad2620b76a19bb005b520) is that English word",
+  "Words": {
+    "ablauf": [
+      "x"
+    ],
+    "andenken": [
+      "x^r x",
+      "x x^l"
+    ],
+    "anzeigen": [
+      "s k^l",
+      "s v^l",
+      "s x^l",
+      "s j^l"
+    ],
+    "aufbewahrung": [
+      "k"
+    ],
+    "ausstellen": [
+      "s k^l",
+      "s v^l",
+      "s x^l",
+      "s j^l"
+    ],
+    "bekunden": [
+      "s k^l",
+      "s v^l",
+      "s x^l",
+      "s j^l"
+    ],
+    "dienst": [
+      "v"
+    ],
+    "dienstleistung": [
+      "v"
+    ],
+    "gedachtnis": [
+      "x^r x",
+      "x x^l"
+    ],
+    "kontrollieren": [
+      "s k^l",
+      "s v^l"
+    ],
+    "programm": [
+      "x"
+    ],
+    "prozessor": [
+      "x^r x",
+      "x x^l"
+    ],
+    "prufen": [
+      "s k^l",
+      "s v^l"
+    ],
+    "revidieren": [
+      "s k^l",
+      "s v^l"
+    ],
+    "service": [
+      "v"
+    ],
+    "stocken": [
+      "s v^l",
+      "s x^l"
+    ],
+    "stoppen": [
+      "s v^l",
+      "s x^l"
+    ],
+    "system": [
+      "j j^l",
+      "j^r j",
+      "k k^l",
+      "v v^l"
+    ],
+    "uberprufen": [
+      "s k^l",
+      "s v^l"
+    ],
+    "verfahren": [
+      "x"
+    ],
+    "vorfuhren": [
+      "s k^l",
+      "s v^l",
+      "s x^l",
+      "s j^l"
+    ],
+    "vorgang": [
+      "x"
+    ],
+    "vorzeigen": [
+      "s k^l",
+      "s v^l",
+      "s x^l",
+      "s j^l"
+    ],
+    "warnhinweis": [
+      "j",
+      "j j^l"
+    ],
+    "zeigen": [
+      "s k^l",
+      "s v^l",
+      "s x^l",
+      "s j^l"
+    ]
+  },
+  "Gloss": {
+    "ablauf": "process",
+    "andenken": "memory",
+    "anzeigen": "display",
+    "aufbewahrung": "storage",
+    "ausstellen": "display",
+    "bekunden": "show",
+    "dienst": "service",
+    "dienstleistung": "service",
+    "gedachtnis": "memory",
+    "kontrollieren": "check",
+    "programm": "program",
+    "prozessor": "processor",
+    "prufen": "check",
+    "revidieren": "check",
+    "service": "service",
+    "stocken": "stop",
+    "stoppen": "stop",
+    "system": "system",
+    "uberprufen": "check",
+    "verfahren": "process",
+    "vorfuhren": "show",
+    "vorgang": "process",
+    "vorzeigen": "show",
+    "warnhinweis": "warning",
+    "zeigen": "show"
+  },
+  "Actions": {
+    "system.disk": {
+      "Verbs": [
+        "anzeigen",
+        "ausstellen",
+        "bekunden",
+        "kontrollieren",
+        "prufen",
+        "revidieren",
+        "uberprufen",
+        "vorfuhren",
+        "vorzeigen",
+        "zeigen"
+      ]
+    },
+    "system.services": {
+      "Verbs": [
+        "anzeigen",
+        "ausstellen",
+        "bekunden",
+        "kontrollieren",
+        "prufen",
+        "revidieren",
+        "uberprufen",
+        "vorfuhren",
+        "vorzeigen",
+        "zeigen"
+      ]
+    },
+    "system.service-stop": {
+      "Verbs": [
+        "stocken",
+        "stoppen"
+      ]
+    },
+    "system.processes": {
+      "Verbs": [
+        "anzeigen",
+        "ausstellen",
+        "bekunden",
+        "vorfuhren",
+        "vorzeigen",
+        "zeigen"
+      ]
+    },
+    "system.process-stop": {
+      "Verbs": [
+        "stocken",
+        "stoppen"
+      ]
+    },
+    "system.log": {
+      "Verbs": [
+        "anzeigen",
+        "ausstellen",
+        "bekunden",
+        "vorfuhren",
+        "vorzeigen",
+        "zeigen"
+      ]
+    }
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "Language": "es",
+  "Learned": "tools/Learn-LambekPackWords.ps1: words of WordNet in a sense the English and French words of the pack share, whose first sense in Wiktionary (Spanish.jsonl.gz, SHA-256 b25cd18584e510c516e4c9afac42a87e5acfd6bc1a13ea96a94057899521a427) is that English word",
+  "Words": {
+    "advertencia": [
+      "j",
+      "j j^l"
+    ],
+    "almacenaje": [
+      "k"
+    ],
+    "almacenamiento": [
+      "k"
+    ],
+    "aviso": [
+      "j",
+      "j j^l"
+    ],
+    "comprobar": [
+      "s k^l",
+      "s v^l"
+    ],
+    "cpu": [
+      "x^r x",
+      "x x^l"
+    ],
+    "demostrar": [
+      "s k^l",
+      "s v^l",
+      "s x^l",
+      "s j^l"
+    ],
+    "disco": [
+      "k",
+      "k k^l"
+    ],
+    "empezar": [
+      "s v^l"
+    ],
+    "error": [
+      "j",
+      "j j^l"
+    ],
+    "exhibir": [
+      "s k^l",
+      "s v^l",
+      "s x^l",
+      "s j^l"
+    ],
+    "matar": [
+      "s x^l"
+    ],
+    "memoria": [
+      "x^r x",
+      "x x^l"
+    ],
+    "mostrar": [
+      "s k^l",
+      "s v^l",
+      "s x^l",
+      "s j^l"
+    ],
+    "parar": [
+      "s v^l",
+      "s x^l"
+    ],
+    "procesador": [
+      "x^r x",
+      "x x^l"
+    ],
+    "proceso": [
+      "x"
+    ],
+    "programa": [
+      "x"
+    ],
+    "reiniciar": [
+      "s v^l"
+    ],
+    "servicio": [
+      "v"
+    ],
+    "sistema": [
+      "j j^l",
+      "j^r j",
+      "k k^l",
+      "v v^l"
+    ],
+    "verificar": [
+      "s k^l",
+      "s v^l"
+    ]
+  },
+  "Gloss": {
+    "advertencia": "warning",
+    "almacenaje": "storage",
+    "almacenamiento": "storage",
+    "aviso": "warning",
+    "comprobar": "check",
+    "cpu": "cpu",
+    "demostrar": "show",
+    "disco": "disk",
+    "empezar": "start",
+    "error": "error",
+    "exhibir": "show",
+    "matar": "kill",
+    "memoria": "memory",
+    "mostrar": "show",
+    "parar": "stop",
+    "procesador": "processor",
+    "proceso": "process",
+    "programa": "program",
+    "reiniciar": "restart",
+    "servicio": "service",
+    "sistema": "system",
+    "verificar": "check"
+  },
+  "Actions": {
+    "system.disk": {
+      "Verbs": [
+        "comprobar",
+        "demostrar",
+        "exhibir",
+        "mostrar",
+        "verificar"
+      ]
+    },
+    "system.services": {
+      "Verbs": [
+        "comprobar",
+        "demostrar",
+        "exhibir",
+        "mostrar",
+        "verificar"
+      ]
+    },
+    "system.service-start": {
+      "Verbs": [
+        "empezar"
+      ]
+    },
+    "system.service-stop": {
+      "Verbs": [
+        "parar"
+      ]
+    },
+    "system.service-restart": {
+      "Verbs": [
+        "reiniciar"
+      ]
+    },
+    "system.processes": {
+      "Verbs": [
+        "demostrar",
+        "exhibir",
+        "mostrar"
+      ]
+    },
+    "system.process-stop": {
+      "Verbs": [
+        "matar",
+        "parar"
+      ]
+    },
+    "system.log": {
+      "Verbs": [
+        "demostrar",
+        "exhibir",
+        "mostrar"
+      ]
+    }
+  }
+}

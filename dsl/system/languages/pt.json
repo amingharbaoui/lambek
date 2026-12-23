@@ -1,0 +1,187 @@
+{
+  "Language": "pt",
+  "Learned": "tools/Learn-LambekPackWords.ps1: words of WordNet in a sense the English and French words of the pack share, whose first sense in Wiktionary (Portuguese.jsonl.gz, SHA-256 0db87ddd508032c4e986fe818826801c9b167b2ee4f8315763166f0fa4014480) is that English word",
+  "Words": {
+    "armazenagem": [
+      "k"
+    ],
+    "armazenamento": [
+      "k"
+    ],
+    "aviso": [
+      "j",
+      "j j^l"
+    ],
+    "checar": [
+      "s k^l",
+      "s v^l"
+    ],
+    "comecar": [
+      "s v^l"
+    ],
+    "cpu": [
+      "x^r x",
+      "x x^l"
+    ],
+    "equivoco": [
+      "j",
+      "j j^l"
+    ],
+    "erro": [
+      "j",
+      "j j^l"
+    ],
+    "exibir": [
+      "s k^l",
+      "s v^l",
+      "s x^l",
+      "s j^l"
+    ],
+    "listar": [
+      "s k^l",
+      "s v^l",
+      "s x^l",
+      "s j^l"
+    ],
+    "manifestar": [
+      "s k^l",
+      "s v^l",
+      "s x^l",
+      "s j^l"
+    ],
+    "matar": [
+      "s x^l"
+    ],
+    "memoria": [
+      "x^r x",
+      "x x^l"
+    ],
+    "mostrar": [
+      "s k^l",
+      "s v^l",
+      "s x^l",
+      "s j^l"
+    ],
+    "parar": [
+      "s v^l",
+      "s x^l"
+    ],
+    "processador": [
+      "x^r x",
+      "x x^l"
+    ],
+    "processo": [
+      "x"
+    ],
+    "programa": [
+      "x"
+    ],
+    "programacao": [
+      "x"
+    ],
+    "provar": [
+      "s k^l",
+      "s v^l",
+      "s x^l",
+      "s j^l"
+    ],
+    "recomecar": [
+      "s v^l"
+    ],
+    "servico": [
+      "v"
+    ],
+    "sistema": [
+      "j j^l",
+      "j^r j",
+      "k k^l",
+      "v v^l"
+    ]
+  },
+  "Gloss": {
+    "armazenagem": "storage",
+    "armazenamento": "storage",
+    "aviso": "warning",
+    "checar": "check",
+    "comecar": "start",
+    "cpu": "cpu",
+    "equivoco": "error",
+    "erro": "error",
+    "exibir": "display",
+    "listar": "list",
+    "manifestar": "show",
+    "matar": "kill",
+    "memoria": "memory",
+    "mostrar": "show",
+    "parar": "stop",
+    "processador": "processor",
+    "processo": "process",
+    "programa": "program",
+    "programacao": "program",
+    "provar": "show",
+    "recomecar": "restart",
+    "servico": "service",
+    "sistema": "system"
+  },
+  "Actions": {
+    "system.disk": {
+      "Verbs": [
+        "checar",
+        "exibir",
+        "listar",
+        "manifestar",
+        "mostrar",
+        "provar"
+      ]
+    },
+    "system.services": {
+      "Verbs": [
+        "checar",
+        "exibir",
+        "listar",
+        "manifestar",
+        "mostrar",
+        "provar"
+      ]
+    },
+    "system.service-start": {
+      "Verbs": [
+        "comecar"
+      ]
+    },
+    "system.service-stop": {
+      "Verbs": [
+        "parar"
+      ]
+    },
+    "system.service-restart": {
+      "Verbs": [
+        "recomecar"
+      ]
+    },
+    "system.processes": {
+      "Verbs": [
+        "exibir",
+        "listar",
+        "manifestar",
+        "mostrar",
+        "provar"
+      ]
+    },
+    "system.process-stop": {
+      "Verbs": [
+        "matar",
+        "parar"
+      ]
+    },
+    "system.log": {
+      "Verbs": [
+        "exibir",
+        "listar",
+        "manifestar",
+        "mostrar",
+        "provar"
+      ]
+    }
+  }
+}
