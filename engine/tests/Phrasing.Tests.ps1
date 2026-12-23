@@ -72,3 +72,25 @@ Describe 'The words of the system pack in a language it was not written in, lear
         }
     }
 }
+
+Describe 'A verb said with a negation, or in the clause of another verb, is not the one asked about' {
+
+    It 'asks about <Action> for "<Text>", and does nothing yet' -ForEach @(
+        @{ Text = 'Mueve archivos en modo de simulación, mostrando archivos y directorios que podrían ser movidos sin ejecutarlos'; Action = 'files.move' }
+        @{ Text = 'Do not prompt when deleting files based on a global wildcard'; Action = 'files.delete' }
+    ) {
+        $steps = @((New-LambekPlan -Text $Text).Steps)
+        @($steps | ForEach-Object Action) | Should -Be @($Action)
+        @($steps | Where-Object Status -EQ 'Ready').Count | Should -Be 0
+    }
+
+    It 'never deletes when told not to: "<Text>"' -ForEach @(
+        @{ Text = 'ne supprime pas les fichiers, affiche-les' }
+        @{ Text = "don't delete the files in C:\Temp, list them" }
+        @{ Text = 'no borres los archivos de C:\Temp, muéstralos' }
+    ) {
+        $steps = @((New-LambekPlan -Text $Text).Steps)
+        @($steps | Where-Object { $_.Action -eq 'files.delete' -or $_.Status -eq 'Ready' }).Count | Should -Be 0
+        @($steps | ForEach-Object Action) | Should -Be @('files.list')
+    }
+}

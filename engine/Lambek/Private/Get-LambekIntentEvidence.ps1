@@ -40,9 +40,50 @@ function Get-LambekIntentEvidence {
     # Grammar score: the verb of the action is typed by its own pack; in a sentence, only the head verb counts in full
     $head = $null
     if ($grammar.PSObject.Properties['Head']) { $head = $grammar.Head }
+    # A verb said with a negation right before or after it is what must not be done ("ne supprime pas les fichiers,
+    # affiche-les", "don't delete the files, list them"): when another verb of an action is said without one, that verb
+    # is the one asked about (the negation is still asked, New-LambekIntentCard: nothing is done)
+    # And with no head, a verb said as a gerund after a verb of an action said otherwise stands in its clause: it is
+    # that verb ("Mueve archivos..., mostrando archivos..."; "Simulate starting a service, displaying..." keeps its first)
+    $weak = @{}
+    $actionVerbs = @($grammar.Assignment | Where-Object { $item = $_; @($byAction.Values | Where-Object { $item.Word -in $_.Action.Verbs }).Count -gt 0 })
+    if (@($actionVerbs | ForEach-Object Word | Select-Object -Unique).Count -gt 1) {
+        $lexicon = Get-LambekLexicon -Language $language
+        $words = @($Request.Words)
+        $negated = @{}
+        foreach ($item in $actionVerbs) {
+            $at = [int] $item.Position
+            $near = @($(if ($at -gt 0) { $words[$at - 1] }), $(if ($at + 1 -lt $words.Count) { $words[$at + 1] }))
+            if (@($near | Where-Object { $_ -and $_ -in $lexicon.Negations }).Count -gt 0) { $negated[$at] = $true }
+        }
+        if ($negated.Count -gt 0 -and @($actionVerbs | Where-Object { -not $negated.ContainsKey([int] $_.Position) }).Count -gt 0) {
+            foreach ($at in $negated.Keys) { $weak[$at] = 0.0 }
+        }
+        $tokens = @($Request.Tokens)
+        $model = $null
+        if (-not $head -and $tokens.Count -eq $words.Count) { $model = Get-LambekFormModel -Language $language }
+        if ($model) {
+            $read = @($model.Read([string[]] $tokens))
+            if ($read.Count -eq $tokens.Count) {
+                $clause = @{}
+                foreach ($item in $actionVerbs) {
+                    $at = [int] $item.Position
+                    if ("|$($read[$at].Feats)|" -match '\|VerbForm=(Ger|Conv)\|' -and -not $read[$at].Doubt) { $clause[$at] = $true }
+                }
+                foreach ($at in @($clause.Keys)) {
+                    $before = @($actionVerbs | Where-Object { [int] $_.Position -lt $at -and -not $clause.ContainsKey([int] $_.Position) -and -not $weak.ContainsKey([int] $_.Position) })
+                    if ($before.Count -gt 0 -and -not $weak.ContainsKey($at)) { $weak[$at] = 0.5 }
+                }
+            }
+        }
+    }
     foreach ($candidate in $byAction.Values) {
         foreach ($item in $grammar.Assignment) {
             if ($item.Word -notin $candidate.Action.Verbs) { continue }
+            if ($weak.ContainsKey([int] $item.Position)) {
+                if ($candidate.GrammarScore -lt $weak[[int] $item.Position]) { $candidate.GrammarScore = $weak[[int] $item.Position] }
+                continue
+            }
             if ($head -and $item.Position -ne $head.Position) {
                 if ($candidate.GrammarScore -lt 0.5) { $candidate.GrammarScore = 0.5 }
                 continue
