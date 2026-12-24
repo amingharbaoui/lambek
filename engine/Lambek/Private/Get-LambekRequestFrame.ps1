@@ -49,7 +49,11 @@ function Get-LambekRequestFrame {
         }
         $others = @($dialogue['Others'])
         $before = @($tokens[0..([math]::Min($head, $tokens.Count) - 1)])
-        $someone = @($before | Where-Object { $_ -in $others -or ($capitals.Contains($_) -and $_ -ne 'lambek') }).Count -gt 0
+        # (a word the packs read as a thing of theirs is no one: German writes every noun with a capital, "Die Dateien
+        # in C:\Temp loeschen")
+        $things = [System.Collections.Generic.HashSet[int]]::new()
+        if ($Grammar.PSObject.Properties['Assignment']) { foreach ($item in @($Grammar.Assignment)) { [void] $things.Add([int] $item.Position) } }
+        $someone = @(for ($k = 0; $k -lt $before.Count; $k++) { if ($before[$k] -in $others -or ($capitals.Contains($before[$k]) -and $before[$k] -ne 'lambek' -and -not $things.Contains($k))) { $k } }).Count -gt 0
         # (a wish said with no "je", "tu" or "vous" before the verb is someone else's: "Paul veut afficher...")
         $me = @($before | Where-Object { $_ -in @($dialogue['Speakers']) -or $_ -in @($dialogue['Addressee']) }).Count -gt 0
         $wish = @($before | Where-Object { $_ -in @($dialogue['Wishes']) }).Count -gt 0

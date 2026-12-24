@@ -555,6 +555,7 @@
   "UnusedQuestion": "Non ho potuto usare: {0}. Puoi dirlo in un altro modo?",
   "GuessQuestion": "Che cosa significa «{0}» qui: {1}?",
   "GuessOpenQuestion": "Che cosa significa «{0}» qui?",
+  "FrameQuestion": "Leggo «{0}»: vuoi che lo faccia adesso, senza condizioni?",
   "Protected": {
     "Text": "{0} è {1}: Lambek non lo tocca.",
     "Reasons": {

@@ -94,3 +94,45 @@ Describe 'A verb said with a negation, or in the clause of another verb, is not 
         @($steps | ForEach-Object Action) | Should -Be @('files.list')
     }
 }
+
+Describe 'A participle is the verb said after its noun, an adjective before it' {
+
+    It 'asks about deleting for "Zeige keine Eingabeaufforderung ... geloescht werden sollen", and does nothing yet' {
+        $steps = @((New-LambekPlan -Text 'Zeige keine Eingabeaufforderung wenn Dateien basierend auf einem globalen Platzhalter gelöscht werden sollen').Steps)
+        @($steps | ForEach-Object Action) | Should -Be @('files.delete')
+        @($steps | Where-Object Status -EQ 'Ready').Count | Should -Be 0
+    }
+
+    It 'restores for "<Text>", the participle before its noun' -ForEach @(
+        @{ Text = 'stelle die gelöschten Dateien wieder her' }
+        @{ Text = 'stelle die zuletzt gelöschten Dateien wieder her' }
+        @{ Text = 'restaure les fichiers supprimés' }
+    ) {
+        $plan = New-LambekPlan -Text $Text
+        @($plan.Steps | ForEach-Object Action) | Should -Be @('files.restore')
+        $plan | ConvertTo-LambekAnswer | Should -Not -BeLike '*()*'
+    }
+
+    It 'reads "<Text>" as an order: its nouns, written with a capital, are things, not someone' -ForEach @(
+        @{ Text = 'Die Dateien in C:\Temp löschen' }
+        @{ Text = 'Alle Dateien in C:\Temp bitte löschen' }
+    ) {
+        @((New-LambekPlan -Text $Text).Steps | ForEach-Object Action) | Should -Be @('files.delete')
+    }
+
+    It 'never acts on "<Text>": it asks what was done' -ForEach @(
+        @{ Text = 'which files were deleted?' }
+        @{ Text = 'are the files in C:\Temp deleted?' }
+        @{ Text = 'quels fichiers ont été supprimés ?' }
+        @{ Text = 'welche Dateien wurden gelöscht?' }
+    ) {
+        @((New-LambekPlan -Text $Text).Steps | Where-Object { $_.Action }).Count | Should -Be 0
+    }
+
+    It 'asks about an order set in another frame in every language, never with an empty question' {
+        foreach ($language in 'en', 'fr', 'de', 'es', 'it', 'nl', 'pt') {
+            $question = InModuleScope Lambek -Parameters @{ Language = $language } { param($Language) (Get-LambekLexicon -Language $Language).FrameQuestion }
+            $question | Should -BeLike '*{0}*' -Because $language
+        }
+    }
+}

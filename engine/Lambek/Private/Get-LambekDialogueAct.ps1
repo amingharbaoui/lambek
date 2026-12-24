@@ -86,6 +86,37 @@ function Get-LambekDialogueAct {
     # (a question is never told: "combien de livres a ecrit Victor Hugo ?"; nor an order set in another frame, which
     # is said as such later: "Paul veut afficher...", "hier, Paul a voulu...")
     $model = Get-LambekFormModel -Language $Request.Language
+    # (a question whose verb of the action is said in the past or as a participle asks what was done, and is no order:
+    # "which files were deleted?", "welche Dateien wurden geloescht?"; read only when the model reads its words one for one)
+    if ($model -and $verbs.Count -gt 0 -and "$($Request.Original)".Trim() -match '\?$') {
+        $all = @($model.ReadText("$($Request.Original)") | Where-Object { "$($_.Upos)" -ne 'PUNCT' })
+        # (a thing put in a place of its own, "_path_" for "C:\Temp", takes the words read up to the next token)
+        $questionRead = [System.Collections.Generic.List[object]]::new()
+        $oneForOne = $true
+        $j = 0
+        for ($i = 0; $oneForOne -and $i -lt $tokens.Count; $i++) {
+            if ($j -ge $all.Count) { $oneForOne = $false; break }
+            if ($tokens[$i] -match '^_[a-z]+_$') {
+                $questionRead.Add($all[$j]); $j++
+                $next = $(if ($i + 1 -lt $tokens.Count) { $tokens[$i + 1] } else { $null })
+                while ($j -lt $all.Count -and ($null -eq $next -or (ConvertTo-LambekNormalizedText -Text "$($all[$j].Form)") -ne $next)) { $j++ }
+                continue
+            }
+            if ((ConvertTo-LambekNormalizedText -Text "$($all[$j].Form)") -ne $tokens[$i]) { $oneForOne = $false; break }
+            $questionRead.Add($all[$j]); $j++
+        }
+        if ($j -ne $all.Count) { $oneForOne = $false }
+        $questionRead = @($questionRead)
+        if ($oneForOne) {
+            foreach ($verb in $verbs) {
+                if ($questionRead[$verb].Doubt -or "|$($questionRead[$verb].Feats)|" -match '\|Typo=Yes\|') { continue }
+                $wished = @($questionRead[0..([math]::Max(0, $verb - 1))] | Where-Object { $_ -ne $questionRead[$verb] -and "$($_.Upos)" -in 'VERB', 'AUX' -and "|$($_.Feats)|" -match '\|(VerbForm=Inf|Mood=Cnd|Mood=Sub)\|' }).Count -gt 0
+                if ($wished) { continue }
+                $feats = "|$($questionRead[$verb].Feats)|"
+                if ($feats -match '\|Tense=Past\|' -or ($feats -match '\|VerbForm=Part\|' -and $feats -notmatch '\|VerbForm=Inf\|')) { return & $act 'Question' 'form' }
+            }
+        }
+    }
     if ($model -and $verbs.Count -gt 0 -and "$($Request.Original)".Trim() -and "$($Request.Original)".Trim() -notmatch '\?$' -and
         -not (Get-LambekRequestFrame -Request $Request -Grammar $Grammar)) {
         $readings = @($model.ReadText("$($Request.Original)") | Where-Object { "$($_.Upos)" -ne 'PUNCT' -or "$($_.Form)" -eq ',' })
@@ -146,8 +177,10 @@ function Get-LambekDialogueAct {
                 $feats = "|$($wordsRead[$finite].Feats)|"
                 $at = [Array]::IndexOf($readings, $wordsRead[$finite])
                 $before = $(if ($at -gt 0) { $readings[$at - 1] } else { $null })
+                # (a thing of the packs right before it is what the order acts on, not its subject: "die geloeschten Dateien
+                # wiederherstellen", the German infinitive read as a third person)
                 if (-not (& $unsure $wordsRead[$finite]) -and $feats -match '\|Person=3\|' -and $feats -match '\|Mood=Ind\|' -and $before -and "$($before.Upos)" -in 'NOUN', 'PROPN', 'ADJ' -and
-                    $tokens[$finite - 1] -notin @($dialogue['Addressee'])) { return & $act 'Report' 'form' }
+                    $tokens[$finite - 1] -notin @($dialogue['Addressee']) -and -not ($typed.ContainsKey($finite - 1) -and $typed[$finite - 1] -notmatch '\^')) { return & $act 'Report' 'form' }
             }
             # (an order opens with its verb, after a name called or a word of wish at most. A message naming no file
             # whose verb of the action comes after a noun the packs do not know, "A los ninos les gusta ver la

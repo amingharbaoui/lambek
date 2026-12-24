@@ -504,6 +504,7 @@
   "UnusedQuestion": "Ik kon dit niet gebruiken: {0}. Kun je het anders zeggen?",
   "GuessQuestion": "Wat betekent “{0}” hier: {1}?",
   "GuessOpenQuestion": "Wat betekent “{0}” hier?",
+  "FrameQuestion": "Ik lees “{0}”: wil je dat ik het nu doe, zonder voorwaarde?",
   "Protected": {
     "Text": "{0} is {1}: daar komt Lambek niet aan.",
     "Reasons": {

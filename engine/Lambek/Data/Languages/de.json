@@ -126,7 +126,6 @@
     "bereits",
     "schon",
     "zuletzt",
-    "geloscht",
     "geloschte",
     "geloschten",
     "endung",
@@ -531,6 +530,7 @@
   "UnusedQuestion": "Ich konnte Folgendes nicht verwenden: {0}. Können Sie es anders formulieren?",
   "GuessQuestion": "Was bedeutet „{0}“ hier: {1}?",
   "GuessOpenQuestion": "Was bedeutet „{0}“ hier?",
+  "FrameQuestion": "Ich lese „{0}“: Soll ich es jetzt tun, ohne Bedingung?",
   "Protected": {
     "Text": "{0} ist {1}: Lambek ändert daran nichts.",
     "Reasons": {

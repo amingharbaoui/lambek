@@ -584,6 +584,7 @@
   "UnusedQuestion": "No he podido usar: {0}. ¿Puede decirlo de otra manera?",
   "GuessQuestion": "¿Qué significa «{0}» aquí: {1}?",
   "GuessOpenQuestion": "¿Qué significa «{0}» aquí?",
+  "FrameQuestion": "Leo «{0}»: ¿quiere que lo haga ahora, sin condición?",
   "Protected": {
     "Text": "{0} es {1}: Lambek no lo toca.",
     "Reasons": {
