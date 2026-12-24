@@ -136,3 +136,22 @@ Describe 'A participle is the verb said after its noun, an adjective before it' 
         }
     }
 }
+
+Describe 'A sentence opened by an order and its negation stays an order' {
+
+    It 'asks about deleting for "<Text>", and does nothing yet' -ForEach @(
+        @{ Text = 'Non chiedere conferma quando si eliminano file in base a un carattere jolly globale' }
+        @{ Text = 'Vraag niet om bevestiging voor het verwijderen van bestanden gebaseerd op een globale wildcard' }
+    ) {
+        $steps = @((New-LambekPlan -Text $Text).Steps)
+        @($steps | ForEach-Object Action) | Should -Contain 'files.delete'
+        @($steps | Where-Object Status -EQ 'Ready').Count | Should -Be 0
+    }
+
+    It 'still hears "<Text>" as something told about someone' -ForEach @(
+        @{ Text = 'Paul ne supprime pas les fichiers' }
+        @{ Text = 'Paul löscht die Dateien nicht' }
+    ) {
+        @((New-LambekPlan -Text $Text).Steps | Where-Object { $_.Action }).Count | Should -Be 0
+    }
+}

@@ -17,6 +17,16 @@ function Get-LambekDialogueAct {
     if (-not $dialogue) { return $order }
 
     $tokens = @($Request.Tokens)
+    # (a sentence opened by a negation, or by a word and its negation, is an order said not to do: "Non chiedere
+    # conferma...", "Vraag niet om...", "Do not prompt...")
+    # (a word first that is someone, "Paul ne supprime pas...", "je ne veux pas...", is a subject, not an order)
+    $negatedOpening = $tokens.Count -ge 2 -and $tokens[0] -in @($lexicon.Negations)
+    if (-not $negatedOpening -and $tokens.Count -ge 2 -and $tokens[1] -in @($lexicon.Negations) -and
+        $tokens[0] -notin @($dialogue['Speakers']) -and $tokens[0] -notin @($dialogue['Addressee']) -and $tokens[0] -notin @($dialogue['Others'])) {
+        $firstModel = Get-LambekFormModel -Language $Request.Language
+        $firstRead = if ($firstModel) { @($firstModel.ReadText("$($Request.Original)") | Where-Object { "$($_.Upos)" -ne 'PUNCT' }) | Select-Object -First 1 } else { $null }
+        $negatedOpening = $firstRead -and "$($firstRead.Upos)" -notin 'PROPN', 'PRON', 'DET' -and (ConvertTo-LambekNormalizedText -Text "$($firstRead.Form)") -eq $tokens[0]
+    }
     $words = @($Request.Words)
     if ($tokens.Count -eq 0 -or $tokens.Count -ne $words.Count) { return $order }
 
@@ -71,7 +81,9 @@ function Get-LambekDialogueAct {
         }
 
         # "the delete key is broken", "la liste des courses": an article right before it makes the verb a noun
-        if ($entities.Count -eq 0 -and $verb -gt 0) {
+        # (not in a sentence opened by an order said with its negation: "Vraag niet om bevestiging voor het verwijderen
+        # van bestanden", the act said as a noun is what the order is about, and the negation is still asked)
+        if ($entities.Count -eq 0 -and $verb -gt 0 -and -not $negatedOpening) {
             $before = $tokens[$verb - 1]
             # (an article anywhere right before it too, after a word that is no verb of an action: "voici la liste")
             if ($before -in @($dialogue['Determiners']) -or ($verb -eq 1 -and $before -in @($dialogue['Articles'])) -or
@@ -204,7 +216,7 @@ function Get-LambekDialogueAct {
             }
             if ($entities.Count -eq 0 -and -not (& $unsure $wordsRead[$first])) {
                 $calledOrWished = @($tokens[0..([math]::Max(0, $first - 1))] | Where-Object { $_ -in @($dialogue['Wishes']) }).Count -gt 0
-                if ($first -gt 0 -and -not $calledOrWished) {
+                if ($first -gt 0 -and -not $calledOrWished -and -not $negatedOpening) {
                     $featsFirst = "|$($wordsRead[$first].Feats)|"
                     $saidToo = $featsFirst -match '\|VerbForm=Fin\|' -and $featsFirst -match '\|Mood=Ind\|'
                     # (or the verb of the action stands in a clause of another verb said: "Het spijt me dat ik je zo
