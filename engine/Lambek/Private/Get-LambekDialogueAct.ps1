@@ -243,12 +243,21 @@ function Get-LambekDialogueAct {
     # no place, no file, no kind, no pronoun, and at least two words they have never seen
     if ($verbs.Count -gt 0 -and $entities.Count -eq 0) {
         $known = @($typed.Keys | Where-Object { $_ -notin $verbs -and $typed[$_] -notmatch '\^' })
-        $pronoun = @($tokens | Where-Object { $_ -in @($lexicon.FollowUp['Pronouns']) })
-        $strange = @(for ($i = 0; $i -lt $tokens.Count; $i++) {
-                if ($typed.ContainsKey($i) -or $tokens[$i] -match '^_[a-z]+_$') { continue }
-                if ($lexicon.StopWords.Contains($tokens[$i]) -or $lexicon.StopWords.Contains($words[$i])) { continue }
+        # (a pronoun that is also an article, "la", "los", "de", is one only last or right before the verb: "affiche
+        # la documentation", "muestra los grupos" name a thing the packs do not know, "los muestra" or "toon ze" does not)
+        $pronoun = @(for ($i = 0; $i -lt $tokens.Count; $i++) {
+                if ($tokens[$i] -notin @($lexicon.FollowUp['Pronouns'])) { continue }
+                if ($tokens[$i] -in @($dialogue['Articles']) -and $i + 1 -lt $tokens.Count -and ($i + 1) -notin $verbs) { continue }
                 $tokens[$i]
             })
+        # (a word with a hyphen, kept aside, is a word the packs have never seen too: "Toon de lokale DNS-cache")
+        $strange = @(@(for ($i = 0; $i -lt $tokens.Count; $i++) {
+                    if ($typed.ContainsKey($i) -or $tokens[$i] -match '^_[a-z]+_$') { continue }
+                    if ($lexicon.StopWords.Contains($tokens[$i]) -or $lexicon.StopWords.Contains($words[$i])) { continue }
+                    # (the name of Lambek, said to call him, is no thing: "Lambek, supprime les logs")
+                    if ($tokens[$i] -eq 'lambek') { continue }
+                    $tokens[$i]
+                }) + @($(if ($Request.PSObject.Properties['Joined']) { @($Request.Joined) })) | Where-Object { $_ })
         if ($known.Count -eq 0 -and $pronoun.Count -eq 0 -and $strange.Count -ge 2) { return & $act 'Other' 'nothing known' }
     }
     return $order

@@ -155,3 +155,23 @@ Describe 'A sentence opened by an order and its negation stays an order' {
         @((New-LambekPlan -Text $Text).Steps | Where-Object { $_.Action }).Count | Should -Be 0
     }
 }
+
+Describe 'Showing a thing the packs do not know is not listing files' {
+
+    It 'does nothing for "<Text>"' -ForEach @(
+        @{ Text = 'Affiche la documentation de la commande originale' }
+        @{ Text = 'Muestra los grupos a los que pertenece el usuario actual' }
+        @{ Text = 'Toon de lokale DNS-cache' }
+        @{ Text = 'Visualizza la documentazione del comando originale' }
+    ) {
+        @((New-LambekPlan -Text $Text).Steps | Where-Object { $_.Action }).Count | Should -Be 0
+    }
+
+    It 'still lists for "<Text>"' -ForEach @(
+        @{ Text = 'affiche les fichiers de C:\Temp' }
+        @{ Text = 'Busca archivos en un directorio específico' }
+        @{ Text = 'toon de bestanden in C:\Temp' }
+    ) {
+        @((New-LambekPlan -Text $Text).Steps | ForEach-Object Action) | Should -Be @('files.list')
+    }
+}
