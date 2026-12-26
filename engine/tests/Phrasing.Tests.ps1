@@ -209,3 +209,20 @@ Describe 'A plan to create is said with what it creates, in every language' {
         }
     }
 }
+
+Describe 'Small words and values said back' {
+
+    It 'takes no small word as the name of a process: "<Text>"' -ForEach @(
+        @{ Text = 'stop the process for me' }
+        @{ Text = 'Stop a process and wait' }
+    ) {
+        $step = @((New-LambekPlan -Text $Text).Steps | Where-Object Action)[0]
+        $step.Action | Should -Be 'system.process-stop'
+        $step.Parameters.Contains('Process') | Should -BeFalse
+        $step.Status | Should -Not -Be 'Ready'
+    }
+
+    It 'says a plan whose sentence names the only log there is as it is, with no values after it' {
+        New-LambekPlan -Text 'Display verbose warnings, messages, and statuses' | ConvertTo-LambekAnswer | Should -Not -BeLike '*(Log*'
+    }
+}

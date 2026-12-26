@@ -62,8 +62,13 @@ function Get-LambekEntity {
                 }
                 default {
                     $value = $match.Groups['v'].Value
-                    # "the scheduled task", "the task Backup": a word a pack says about what follows it is not a name
+                    # "Stop a process and wait": a small word of the language of the sentence is no name
                     if ($rule.Kind -eq 'text') {
+                        if ($null -eq $language) { $language = Get-LambekLanguage -Tokens @(Get-LambekLanguageToken -Text $Text) }
+                        if ($language -and (Get-LambekLexicon -Language $language).StopWords.Contains((ConvertTo-LambekNormalizedText -Text $value))) { $value = $null }
+                    }
+                    # "the scheduled task", "the task Backup": a word a pack says about what follows it is not a name
+                    if ($rule.Kind -eq 'text' -and $null -ne $value) {
                         $rest = $remainder.Substring($match.Index + $match.Length)
                         $next = [regex]::Match($rest, "^\s*(?:`u{1}(?<mark>.)`u{1}|(?<word>\p{L}+))")
                         if ($next.Groups['mark'].Success) {
