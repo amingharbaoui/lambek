@@ -226,3 +226,34 @@ Describe 'Small words and values said back' {
         New-LambekPlan -Text 'Display verbose warnings, messages, and statuses' | ConvertTo-LambekAnswer | Should -Not -BeLike '*(Log*'
     }
 }
+
+Describe 'A thing Lambek learned is no file is the one thing asked' {
+
+    It 'asks only what "<Word>" means for "<Text>"' -ForEach @(
+        @{ Text = 'Create a new package in a custom output directory'; Word = 'package' }
+        @{ Text = 'Create an event in the log'; Word = 'event' }
+        @{ Text = 'Crea un paquete nuevo en un directorio'; Word = 'paquete' }
+    ) {
+        $step = @((New-LambekPlan -Text $Text).Steps)[0]
+        $step.Status | Should -Be 'NeedsInput'
+        @($step.Questions).Count | Should -Be 1
+        @($step.Questions)[0] | Should -BeLike "*$Word*"
+    }
+
+    It 'keeps "<Text>" an order on files: "<Word>" is what the command of the action says too' -ForEach @(
+        @{ Text = 'List items in the current directory'; Word = 'items' }
+        @{ Text = 'Lista elementos en el directorio actual'; Word = 'elementos' }
+    ) {
+        $step = @((New-LambekPlan -Text $Text).Steps)[0]
+        $step.Action | Should -Be 'files.list'
+        @($step.Questions) -join ' ' | Should -Not -BeLike "*$Word*"
+    }
+
+    It 'learned in every language that a file has a path more often than not' {
+        InModuleScope Lambek {
+            foreach ($pair in @(@('en', 'file'), @('fr', 'fichier'), @('de', 'datei'), @('es', 'archivo'), @('it', 'file'), @('nl', 'bestand'), @('pt', 'arquivo'))) {
+                (Get-LambekThing -Language $pair[0] -Noun $pair[1]).Share | Should -BeGreaterThan 0.5 -Because $pair[0]
+            }
+        }
+    }
+}

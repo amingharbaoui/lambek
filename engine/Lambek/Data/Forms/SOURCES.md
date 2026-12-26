@@ -412,3 +412,14 @@ on it. UniMorph has no derivations for Italian and Dutch, so they have none.
 | `de` | [unimorph/deu](https://github.com/unimorph/deu) `deu.derivations` | d226d2112d3490d8f04ece10d4538123d4297a39 |
 | `es` | [unimorph/spa](https://github.com/unimorph/spa) `spa.derivations` | b9655efb0e5ce0f99809badaa7f4e93017ab8430 |
 | `pt` | [unimorph/por](https://github.com/unimorph/por) `por.derivations` | fc2778e08e2da476d9d2f27f15f218b1cbb25ad5 |
+
+## The things an order acts on (`<language>.things.gz`)
+
+The `<language>.things.gz` files say which nouns name things kept as files or folders and which name other things, made
+by `tools/Learn-LambekThings.ps1` from the examples of [tldr-pages](https://github.com/tldr-pages/tldr) (CC BY 4.0,
+tldr-pages contributors), the pages of every platform at commit fa448cac6e8e2701dcf1ded9c540a15a0b3ba144. Each example
+says what a command does, then gives the command: whether the command takes a path tells what the noun is ("Remove a
+file", `rm {{path/to/file}}`; "Remove a container", `docker rm {{container}}`). Each line gives the noun, how many pages
+say it, the share of them (in thousandths, each page once) where it had a path, and the actions of Lambek whose own
+command says it. The examples of the test split of `bench/phrasings.json` are never read. Lambek reads them only to
+choose what to ask, never to act.

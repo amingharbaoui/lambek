@@ -362,6 +362,19 @@ function New-LambekIntentCard {
         }
     }
 
+    # The thing the order acts on names no file, as far as Lambek learned (Data/Forms, things), while the action chosen
+    # takes files: what it means is the one thing to ask. "Create a new package in a custom output directory" asks what
+    # "package" means, not which files nor in which folder. Only a question for another, never an action
+    if ($best -and $status -in 'NeedsInput', 'Ambiguous' -and
+        @($request.Words | Where-Object { $_ -in $lexicon.Negations -or $_ -in $lexicon.Exclusions }).Count -eq 0 -and -not (Get-LambekDoubt -Text $request.Original -Language $language)) {
+        $strange = Get-LambekStrangeThing -Request $request -Grammar $grammar -Action $best.Action
+        if ($strange) {
+            $status = 'NeedsInput'
+            $questions.Clear()
+            $questions.Add(($lexicon.GuessOpenQuestion -f $strange))
+        }
+    }
+
     # An order for another time, for someone else, or under a condition is no order to do now, even one that only
     # reads: "hier, Paul a voulu afficher...", "affiche ... seulement si la sauvegarde est verifiee". Lambek asks
     if ($status -eq 'Ready') {
