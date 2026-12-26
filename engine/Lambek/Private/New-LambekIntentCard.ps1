@@ -216,7 +216,20 @@ function New-LambekIntentCard {
             }
         }
 
-        foreach ($question in $grammar.Questions) {
+        # (a thing only another pack types is not asked for the action chosen: "Muestra los procesos en ejecucion",
+        # its "en" a place of the files pack, asks for no files or folder)
+        $own = @()
+        if ($best -and $script:Packs.Contains("$($best.Pack)") -and $script:Packs["$($best.Pack)"].Types) { $own = @($script:Packs["$($best.Pack)"].Types.Keys) }
+        $others = @($script:Packs.Values | Where-Object { $_.Name -ne "$($best.Pack)" -and $_.Types } | ForEach-Object { $_.Types.Keys })
+        $foreign = @(for ($i = 0; $i -lt @($grammar.Missing).Count; $i++) {
+                $base = @($grammar.Missing)[$i]
+                if ($own.Count -gt 0 -and $base -notin $own -and $base -in $others) { $i }
+            })
+        # (only for a command that only reads: one that changes things, or code to write, is asked as before)
+        if (-not ($best.Action.Risk -eq 'low' -and @($best.Action['Writes']).Where({ $_ }).Count -eq 0 -and $best.Action['Output'] -eq 'command')) { $foreign = @() }
+        for ($i = 0; $i -lt @($grammar.Questions).Count; $i++) {
+            $question = @($grammar.Questions)[$i]
+            if ($i -in $foreign) { continue }
             if ($question -ne $lexicon.SentenceQuestion) { $questions.Add($question) }
         }
         # "Which files?" already asks what "from which folder?" would
@@ -265,6 +278,11 @@ function New-LambekIntentCard {
             $isSentence = $true
             foreach ($i in $covered) { [void] $questions.Remove($grammar.Questions[$i]) }
             $implied = @($covered | ForEach-Object { $gaps[$_] })
+        }
+
+        # A request that only reads, whose only gaps are things of another pack, is whole for the pack chosen
+        if (-not $isSentence -and $gaps.Count -gt 0 -and $foreign.Count -eq $gaps.Count) {
+            $isSentence = $true
         }
 
         # A request that only reads may also read as a sentence with any thing as a place ("the errors in the system

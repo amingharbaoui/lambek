@@ -175,3 +175,37 @@ Describe 'Showing a thing the packs do not know is not listing files' {
         @((New-LambekPlan -Text $Text).Steps | ForEach-Object Action) | Should -Be @('files.list')
     }
 }
+
+Describe 'The thing the verb took decides the pack' {
+
+    It 'reads "<Text>" with the pack of the thing its verb took' -ForEach @(
+        @{ Text = 'Muestra los procesos en ejecución'; Action = 'system.processes' }
+        @{ Text = 'Muestra todos los procesos en ejecución'; Action = 'system.processes' }
+        @{ Text = 'kill notepad'; Action = 'system.process-stop' }
+        @{ Text = 'create a file named rapport in C:\Temp'; Action = 'files.create' }
+    ) {
+        @((New-LambekPlan -Text $Text).Steps | ForEach-Object Action) | Should -Be @($Action)
+    }
+
+    It 'asks no files nor folder of "Muestra los procesos en ejecución", which only reads processes' {
+        @((New-LambekPlan -Text 'Muestra los procesos en ejecución').Steps)[0].Status | Should -Be 'Ready'
+    }
+}
+
+Describe 'A plan to create is said with what it creates, in every language' {
+
+    It 'says "<Text>" without falling back on its values, in each language' -ForEach @(
+        @{ Text = 'Create a directory' }
+        @{ Text = 'Create a new file' }
+        @{ Text = 'Crée un dossier dans C:\Temp' }
+    ) {
+        $step = @((New-LambekPlan -Text $Text).Steps | Where-Object Action)[0]
+        foreach ($language in 'en', 'fr', 'de', 'es', 'it', 'nl', 'pt') {
+            $said = InModuleScope Lambek -Parameters @{ Step = $step; Language = $language } {
+                param($Step, $Language)
+                Get-LambekStepSentence -Step $Step -Language $Language -Units (Get-LambekLexicon -Language $Language).Answer.Units
+            }
+            $said | Should -Not -BeLike '*(Kind*' -Because "$language says $said"
+        }
+    }
+}

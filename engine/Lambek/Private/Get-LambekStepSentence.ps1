@@ -38,6 +38,46 @@ function Get-LambekStepSentence {
         if (@($differ).Count -eq 0) { return $sentence }
         if (-not $best -or @($differ).Count -lt @($best.Differ).Count) { $best = [pscustomobject]@{ Sentence = $sentence; Differ = @($differ) } }
     }
+    # A value no part says, because the part that would say it also says values not set ("create a folder": the part
+    # is "a {Kind} named {Name} in {Parent}"): that part, one at a time, said without the values not set, each with the
+    # word before it ("named", "in"), and kept only when the sentence reads back to the plan
+    if (-not $Unchecked -and $Step.Output -ne 'mcp' -and -not ($best -and @($best.Differ).Count -eq 0)) {
+        for ($f = 0; $f -lt $template.Count; $f++) {
+            $text = $template[$f]
+            $conditions = [System.Collections.Generic.List[string]]::new()
+            while ($text -match '^(?<cond>[?!][A-Za-z]+(?:=[\w.-]+)?)(?: (?<rest>.*))?$') { $conditions.Add($Matches['cond']); $text = [string] $Matches['rest'] }
+            $kept = [System.Collections.Generic.List[string]]::new()
+            $short = $false
+            $holds = $true
+            foreach ($condition in $conditions) {
+                $null = $condition -match '^(?<sign>[?!])(?<name>[A-Za-z]+)(?:=(?<value>[\w.-]+))?$'
+                $isSet = $values.Contains($Matches['name'])
+                if ($isSet -and $Matches['value']) {
+                    $wanted = $Matches['value']
+                    $raw = $values[$Matches['name']]
+                    $isSet = [string] $raw -eq $wanted -or [string] (Format-LambekHumanValue -Name $Matches['name'] -Value $raw -Units $Units) -eq $wanted
+                }
+                if ($Matches['sign'] -eq '?' -and -not $isSet -and -not $Matches['value']) { $short = $true; continue }
+                if (($Matches['sign'] -eq '?' -and -not $isSet) -or ($Matches['sign'] -eq '!' -and $isSet)) { $holds = $false }
+                $kept.Add($condition)
+            }
+            if (-not $short -or -not $holds) { continue }
+            foreach ($placeholder in @([regex]::Matches($text, '\{(?<name>[A-Za-z]+)(?:\|lower)?\}') | ForEach-Object { $_.Groups['name'].Value })) {
+                if (-not $values.Contains($placeholder)) { $text = [regex]::Replace($text, "(?:\S+\s+)?\{$placeholder(?:\|lower)?\}", '') }
+            }
+            $text = ($text -replace '\s+', ' ').Trim()
+            # (the part must still say a value: by a placeholder, or by the value its condition names, "?Kind=carpeta
+            # una carpeta")
+            $named = @($kept | Where-Object { $_ -match '^[?!][A-Za-z]+=' }).Count -gt 0
+            if (-not $text -or ($text -notmatch '\{' -and -not $named)) { continue }
+            $shorter = @($template)
+            $shorter[$f] = (@($kept) + $text) -join ' '
+            $sentence = ConvertTo-LambekSentence -Template $shorter -Parameters $values -Units $Units -Plain $plain
+            $sentence = ConvertTo-LambekSpoken -Text $sentence -Language $Language
+            $differ = Test-LambekRoundTrip -Step $Step -Sentence $sentence -Language $Language
+            if ($null -ne $differ -and @($differ).Count -eq 0) { return $sentence }
+        }
+    }
     if (-not $best) {
         Write-Verbose "Read back, the sentence does not give the action: the plan is said as it is."
         return Format-LambekLiteralStep -Step $Step -Action $action -Language $Language -Units $Units

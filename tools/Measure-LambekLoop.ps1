@@ -96,28 +96,15 @@ $alone = {
     $script:HostState = @{ Plans = [ordered]@{}; Simulations = @{}; Approvals = @{} }
 }
 
-# The sentence of a step in a language, read back with each way of quoting its values
+# The sentence of a step in a language, as Lambek says it in its answers, read back
 $sayAndRead = {
     param($Step, $Target)
     $action = (Get-LambekAction -Id $Step.Action).Action
     $own = $action.ContainsKey('Say') -and $action.Say.ContainsKey($Target)
-    $template = if ($action.ContainsKey('Say')) { if ($own) { $action.Say[$Target] } else { $action.Say['en'] } } else { @() }
-    $units = (Get-LambekLexicon -Language $Target).Answer.Units
-    $values = [ordered]@{}
-    foreach ($name in $Step.Parameters.Keys) {
-        $value = $Step.Parameters[$name]
-        if ($value -is [string] -and $units.ContainsKey($value)) { $values[$name] = $value; continue }
-        $values[$name] = ConvertTo-LambekLocalValue -Action $action -Name $name -Value $value -Language $Target
-    }
-    $plain = @($action.Parameters | Where-Object { $_.ContainsKey('Words') } | ForEach-Object { $_.Name })
-    $tries = foreach ($quote in 'None', 'Needed', 'All') {
-        $sentence = ConvertTo-LambekSentence -Template $template -Parameters $values -Units $units -Quote $quote -Plain $plain
-        $sentence = ConvertTo-LambekSpoken -Text $sentence -Language $Target
-        $card = ConvertTo-LambekRequest -Text $sentence -Language $Target | Resolve-LambekIntent
-        [pscustomobject]@{ Sentence = $sentence; Differ = (Test-LambekRoundTrip -Step $Step -Sentence $sentence -Language $Target); Back = $card.Action }
-    }
-    $ok = @($tries | Where-Object { $null -ne $_.Differ -and @($_.Differ).Count -eq 0 }).Count -gt 0
-    [pscustomobject]@{ Own = $own; Ok = $ok; Sentence = $tries[0].Sentence; Back = $tries[0].Back; Differ = @($tries[0].Differ) }
+    $sentence = Get-LambekStepSentence -Step $Step -Language $Target -Units (Get-LambekLexicon -Language $Target).Answer.Units
+    $differ = Test-LambekRoundTrip -Step $Step -Sentence $sentence -Language $Target
+    $card = ConvertTo-LambekRequest -Text $sentence -Language $Target | Resolve-LambekIntent
+    [pscustomobject]@{ Own = $own; Ok = ($null -ne $differ -and @($differ).Count -eq 0); Sentence = $sentence; Back = $card.Action; Differ = @($differ) }
 }
 
 $folders = @{ en = @('pages'); fr = @('pages.fr'); de = @('pages.de'); es = @('pages.es'); it = @('pages.it'); nl = @('pages.nl'); pt = @('pages.pt_BR', 'pages.pt_PT') }

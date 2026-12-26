@@ -100,8 +100,15 @@ function Get-LambekIntentEvidence {
                 }
             }
 
-            # When the sentence is incomplete, every pack that knows the verb gets the same score
-            if ($item.Type -in $packTypes -or (-not $grammar.IsSentence -and $packTypes.Count -gt 0)) {
+            # When the sentence is incomplete, every pack that knows the verb gets the same score, unless the verb did
+            # take its thing: "Muestra los procesos en ejecucion" does not reduce, but "mostrar" (s x^l) took
+            # "proceso" (x), so only a pack that types the verb so reads it
+            $took = $false
+            if (-not $grammar.IsSentence -and "$($item.Type)" -match '\^') {
+                $wants = @([regex]::Matches("$($item.Type)", '([a-z]+)\^[lr]') | ForEach-Object { $_.Groups[1].Value })
+                $took = $wants.Count -gt 0 -and @($wants | Where-Object { $_ -in @($grammar.Missing) }).Count -eq 0
+            }
+            if ($item.Type -in $packTypes -or (-not $grammar.IsSentence -and -not $took -and $packTypes.Count -gt 0)) {
                 $candidate.GrammarScore = 1.0
             }
             elseif ($candidate.GrammarScore -lt 0.5) {

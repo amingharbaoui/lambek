@@ -30,7 +30,12 @@ function ConvertTo-LambekSentence {
         # (a condition with nothing after it says nothing: "!Count" alone is never written as a word)
         while ($text -match '^(?<sign>[?!])(?<name>[A-Za-z]+)(?:=(?<value>[\w.-]+))?(?: (?<rest>.*))?$') {
             $isSet = $Parameters.Contains($Matches['name'])
-            if ($isSet -and $Matches['value']) { $isSet = [string] $Parameters[$Matches['name']] -eq $Matches['value'] }
+            # (a value is named by the pack or as the language says it: "?Kind=File", "?Kind=carpeta")
+            if ($isSet -and $Matches['value']) {
+                $wanted = $Matches['value']
+                $raw = $Parameters[$Matches['name']]
+                $isSet = [string] $raw -eq $wanted -or [string] (Format-LambekHumanValue -Name $Matches['name'] -Value $raw -Units $Units) -eq $wanted
+            }
             if ($Matches['sign'] -eq '?' -and -not $isSet) { $keep = $false }
             if ($Matches['sign'] -eq '!' -and $isSet) { $keep = $false }
             $text = [string] $Matches['rest']
