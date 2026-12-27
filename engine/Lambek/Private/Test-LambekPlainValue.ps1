@@ -18,6 +18,8 @@ function Test-LambekPlainValue {
                 if (@($pack.Words[$language][$word]) -match '(^|\s)s(\s|$)') { return $false }
             }
         }
+        # (so does a verb in another of its forms, with something after it: "starte ihn neu" is no name)
+        if ($parts.Count -gt 1 -and (Test-LambekActionVerb -Word "$(@((ConvertTo-LambekRequest -Text $parts[0] -Language $language).Words)[0])")) { return $false }
     }
     return $true
 }

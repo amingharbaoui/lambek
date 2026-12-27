@@ -262,6 +262,8 @@ $script:EmojiTables = @{}
 $script:Deverbal = @{}
 # The nouns that name things kept as files and those that do not, by language (Data/Forms/<language>.things.gz)
 $script:Things = @{}
+# The pronouns each language writes joined to its verbs, as its forms model learned to cut them
+$script:JoinedPronouns = @{}
 $script:DriftPath = Join-Path $dataFolder 'drift.json'
 # What the current conversation believes the user wants (set by the host for each chat)
 $script:Belief = $null

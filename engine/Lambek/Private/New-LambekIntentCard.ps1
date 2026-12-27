@@ -186,6 +186,14 @@ function New-LambekIntentCard {
         # stands for the files of the step before: their place and their filters, never where they went
         $pronouns = @($lexicon.FollowUp['Pronouns'])
         $hasPronoun = @($request.Tokens | Where-Object { $_ -in $pronouns }).Count -gt 0
+        # "copie-les dans D:\Archive": the pronoun says which files, so the one place said is where they go ("those in
+        # D:\Archive" says where they are)
+        if ($Referent -and $hasPronoun -and ($Referent.Contains('Path') -or $Referent.Contains('Source')) -and $parameters.Contains('Source') -and -not $parameters.Contains('Destination') -and
+            @($best.Action.Parameters | Where-Object { $_.Name -eq 'Destination' }).Count -gt 0 -and @($request.Entities | Where-Object Type -EQ 'path').Count -eq 1 -and
+            @($request.Tokens | Where-Object { $_ -in $pronouns -and (Test-LambekPointingWord -Word $_ -Language $language) }).Count -eq 0) {
+            $parameters['Destination'] = $parameters['Source']
+            $parameters.Remove('Source')
+        }
         if ($Referent -and $hasPronoun -and 'o' -in @($grammar.Missing) -and -not ($parameters.Contains('Path') -or $parameters.Contains('Source'))) {
             $names = @($best.Action.Parameters | ForEach-Object { $_.Name })
             foreach ($name in $Referent.Keys) {

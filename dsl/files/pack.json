@@ -71,6 +71,12 @@
       "Pattern": "(?<v>\\b(?![A-Za-z]\\.[A-Za-z]\\.)[\\w-]*[A-Za-z][\\w-]*\\.[A-Za-z][A-Za-z0-9]{0,4}\\b)"
     },
     {
+      "Name": "filename",
+      "Priority": 46,
+      "Kind": "text",
+      "Pattern": "(?<=\\b(?i:rename|renomme[rz]?)\\b[^.!?;]*\\s(?i:to|as|into|en)\\s+)(?<v>[\\p{Lu}\\p{N}][\\p{L}\\p{N}_-]*)(?=\\s*[.!]?\\s*$)"
+    },
+    {
       "Name": "size",
       "Priority": 50,
       "Kind": "unit",

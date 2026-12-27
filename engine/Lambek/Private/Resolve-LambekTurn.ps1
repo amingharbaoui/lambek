@@ -9,6 +9,11 @@ function Resolve-LambekTurn {
     $export = Resolve-LambekCodeRequest -Text $Text -Plan $Plan
     if ($export) { return $export }
 
+    # "copialos a D:\Archive": the pronoun set apart from its verb
+    $planLanguage = "$(@($Plan.Steps | Where-Object Language | Select-Object -First 1 | ForEach-Object { $_.Language }))"
+    $apart = Split-LambekJoinedPronoun -Text $Text -Language @((ConvertTo-LambekRequest -Text $Text).Language, $planLanguage)
+    $Text = $apart.Text
+
     # A complete new command is always a new plan
     $fresh = New-LambekPlan -Text $Text
     $isNewCommand = $fresh.Status -eq 'Ready' -or @($fresh.Steps | Where-Object { $_.Action -and $_.Types -match '(^|\s)s(\s|$)' -and $_.Status -eq 'Ready' }).Count -gt 0
@@ -68,13 +73,29 @@ function Resolve-LambekTurn {
         }
     }
 
+    # "restart it", "renomme-le en Archive": the one thing the plan was about, in the place of the pronoun
+    foreach ($spoken in @($apart.Language, (ConvertTo-LambekRequest -Text $Text).Language, $planLanguage | Where-Object { $_ } | Select-Object -Unique)) {
+        $put = Resolve-LambekPronoun -Plan $Plan -Text $Text -Language $spoken -Joined $apart.Pronoun
+        if ($put) {
+            $put = Copy-LambekPlanTarget -From $Plan -To $put
+            return [pscustomobject]@{ Kind = 'new'; Plan = $put; Answer = (ConvertTo-LambekAnswer -Plan $put) }
+        }
+    }
+
     # "delete them", "supprime-les": a new action on the files the plan was about (the referent of the pronoun)
     $said = ConvertTo-LambekRequest -Text $Text
     $pronouns = @((Get-LambekLexicon -Language $said.Language).FollowUp['Pronouns'])
     $referent = Select-LambekReferent -Plan $Plan -Tokens @($said.Tokens) -Language $said.Language
     $newStep = @($fresh.Steps | Where-Object Action | Select-Object -First 1)
     if ($referent -and $newStep.Count -eq 1 -and $fresh.Steps.Count -eq 1 -and $newStep[0].Status -ne 'Ready' -and @($said.Tokens | Where-Object { $_ -in $pronouns }).Count -gt 0) {
-        $edited = Copy-LambekPlanTarget -From $Plan -To (New-LambekPlan -Text $Text -Referent $referent.Parameters)
+        $made = New-LambekPlan -Text $Text -Referent $referent.Parameters
+        # ("verwijder ze": with a pronoun alone the verb may be the one of two actions; said with the things of the
+        # plan, "verwijder de bestanden", it is one)
+        if ($made.Status -ne 'Ready') {
+            $clear = Resolve-LambekPronounNoun -Plan $Plan -Text $Text -Language $said.Language -Referent $referent.Parameters
+            if ($clear) { $made = $clear }
+        }
+        $edited = Copy-LambekPlanTarget -From $Plan -To $made
         return [pscustomobject]@{ Kind = 'new'; Plan = $edited; Answer = (ConvertTo-LambekAnswer -Plan $edited) }
     }
 
@@ -171,8 +192,23 @@ function Resolve-LambekTurn {
         return [pscustomobject]@{ Kind = 'explain'; Plan = $Plan; Answer = $text }
     }
 
+    # A small word of the language the message is written in is no value, however the language of the plan reads it:
+    # "starte ihn neu" names no service "ihn"
+    $saidLexicon = Get-LambekLexicon -Language $said.Language
+    $isSmall = {
+        param($Value)
+        $plain = ConvertTo-LambekNormalizedText -Text "$Value"
+        @($said.Tokens).Count -gt 1 -and ($plain -in @($saidLexicon.FollowUp['Pronouns']) -or $saidLexicon.StopWords.Contains($plain))
+    }
+
     # A reply to the open question of a step: "exemple.txt", "a folder"
     $open = @($Plan.Steps | Where-Object { $_.Action -and $_.Status -eq 'NeedsInput' })
+    # (a message that opens with the verb of another action is an order of its own, no reply: "starte ihn neu" to "which
+    # service?")
+    $opening = "$(@($said.Words)[0])"
+    if (@($said.Words).Count -gt 1 -and (Test-LambekActionVerb -Word $opening)) {
+        $open = @($open | Where-Object { $opening -in @((Get-LambekAction -Id $_.Action).Action.Verbs) })
+    }
     if ($target) { $open = @($open | Where-Object Step -EQ $target) }
     if ($open.Count -gt 0) {
         $pending = $open[0]
@@ -201,7 +237,7 @@ function Resolve-LambekTurn {
                 # A folder name like Downloads or Bureau becomes the folder of the user
                 if ('path' -in $accepted) { $value = Expand-LambekPath -Text $value }
             }
-            if ($value) {
+            if ($value -and -not (& $isSmall $value)) {
                 try {
                     $edited = Set-LambekPlanParameter -Plan $Plan -Step $pending.Step -Name $name -Value $value
                     return [pscustomobject]@{ Kind = 'edit'; Plan = $edited; Answer = ($answer.Edited -f (ConvertTo-LambekAnswer -Plan $edited)) }
@@ -225,12 +261,15 @@ function Resolve-LambekTurn {
         foreach ($candidate in @($candidates | Sort-Object Step -Descending)) {
             $action = (Get-LambekAction -Id $candidate.Action).Action
             $filled = Get-LambekParameter -Action $action -Request $request -Grammar $grammar
+            # (a message with the verb of another action is not about the values of this one)
+            if ($ownVerbs.Count -gt 0 -and @($ownVerbs | Where-Object { $_ -in $action.Verbs }).Count -eq 0) { continue }
             $changes = @($filled.Values.Keys | Where-Object {
                     $old = $null
                     if ($candidate.Parameters.Contains($_)) { $old = Format-LambekValue -Value $candidate.Parameters[$_] }
                     $definition = $action.Parameters | Where-Object Name -EQ $_ | Select-Object -First 1
                     $old -ne (Format-LambekValue -Value $filled.Values[$_]) -and ($definition.ContainsKey('Entities') -or ($isFragment -and $definition.ContainsKey('Words')))
                 })
+            $changes = @($changes | Where-Object { -not (& $isSmall (Format-LambekValue -Value $filled.Values[$_])) })
             if ($changes.Count -eq 0) { continue }
 
             $edited = $Plan
@@ -246,6 +285,13 @@ function Resolve-LambekTurn {
             $text = $answer.Edited -f (ConvertTo-LambekAnswer -Plan $edited)
             return [pscustomobject]@{ Kind = 'edit'; Plan = $edited; Answer = $text }
         }
+    }
+
+    # "seulement ceux qui sont arretes": some of the things of the plan
+    $some = Resolve-LambekPointing -Plan $Plan -Text $Text -Language $request.Language
+    if ($some) {
+        $some = Copy-LambekPlanTarget -From $Plan -To $some
+        return [pscustomobject]@{ Kind = 'edit'; Plan = $some; Answer = ($answer.Edited -f (ConvertTo-LambekAnswer -Plan $some)) }
     }
 
     # Nothing new understood: answer in the language of the plan unless the text says otherwise

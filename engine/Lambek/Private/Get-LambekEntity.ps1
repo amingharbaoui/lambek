@@ -66,6 +66,8 @@ function Get-LambekEntity {
                     if ($rule.Kind -eq 'text') {
                         if ($null -eq $language) { $language = Get-LambekLanguage -Tokens @(Get-LambekLanguageToken -Text $Text) }
                         if ($language -and (Get-LambekLexicon -Language $language).StopWords.Contains((ConvertTo-LambekNormalizedText -Text $value))) { $value = $null }
+                        # (nor is a word for doing it again: "start the service again")
+                        elseif ($language -and (ConvertTo-LambekNormalizedText -Text $value) -in @((Get-LambekLexicon -Language $language).FollowUp['Again'])) { $value = $null }
                     }
                     # "the scheduled task", "the task Backup": a word a pack says about what follows it is not a name
                     if ($rule.Kind -eq 'text' -and $null -ne $value) {
