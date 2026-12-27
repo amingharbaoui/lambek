@@ -249,6 +249,10 @@ function Resolve-LambekTurn {
         }
     }
 
+    # "les pdf" to "que faut-il laisser de cote ?"
+    $spared = Resolve-LambekLeftOut -Plan $Plan -Text $Text
+    if ($spared) { return [pscustomobject]@{ Kind = 'edit'; Plan = $spared; Answer = ($answer.Edited -f (ConvertTo-LambekAnswer -Plan $spared)) } }
+
     # Values for the nodes of the plan: same action, new parameters.
     # A message without a verb of its own is a fragment of the plan ("and the videos?"): its words count too
     $candidates = @($Plan.Steps | Where-Object { $_.Action })

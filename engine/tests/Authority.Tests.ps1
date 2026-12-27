@@ -41,6 +41,7 @@ Describe 'Only the words of the user act' {
             'New-LambekPlan <- Find-LambekNominalOrder'       # the user's message, its noun said with its verb: only proposed
             'New-LambekPlan <- Resolve-LambekPronoun'         # the user's next message, "it" said as the one thing they named before
             'New-LambekPlan <- Resolve-LambekPronounNoun'     # the verb of the user's next message with the noun of their request before
+            'New-LambekPlan <- Resolve-LambekWithout'         # the user's message, without what it asks not to do
             'New-LambekPlan <- Resolve-LambekPointing'        # the user's request before with what their next message says of "those"
         )
         $made = @(Get-PlanCall | Where-Object Command -EQ 'New-LambekPlan' | ForEach-Object { "$($_.Command) <- $($_.Owner)" } | Sort-Object -Unique)

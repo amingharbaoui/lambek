@@ -43,6 +43,13 @@ function New-LambekPlan {
             $typing = Repair-LambekTyping -Text $Text -Language $script:LanguageHint
             $Text = $typing.Text
 
+            # "list the files in C:\Temp without deleting them": what is not to be done is never the order. The request is
+            # read without it, and kept as it is when its action never does that; else it is asked, never forgotten
+            if ($script:PlanDepth -eq 1 -and -not $Bare) {
+                $without = Resolve-LambekWithout -Text $Text
+                if ($without) { return $without }
+            }
+
             # "euh, efface les fichiers .tmp stp", "could you delete the .log files, thanks": when the sentence as it
             # was written makes no plan, the request without the words said around it is read too, and its plan is
             # kept only when it is ready to act (what was understood before stays as it was: "salut, tu vas bien ?")
