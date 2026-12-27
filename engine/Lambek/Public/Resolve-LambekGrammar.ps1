@@ -57,6 +57,9 @@ function Resolve-LambekGrammar {
             }
         }
 
+        # (nor is a verb that only says where the things before it are: "the files listed in C:\Temp")
+        foreach ($describing in @(Get-LambekDescribingVerb -Request $Request)) { [void] $particles.Add($describing) }
+
         for ($position = 0; $position -lt $Request.Words.Count; $position++) {
             $word = $Request.Words[$position]
             if ($particles.Contains($position)) { continue }

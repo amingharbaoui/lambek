@@ -89,6 +89,17 @@ Describe 'New-LambekPlan with servers' {
         $plan.Steps[0].Parameters.Path | Should -Be 'C:\LambekLab'
     }
 
+    It 'reads "<Text>" for its server' -ForEach @(
+        @{ Text = 'show me all files listed in WIN01' }
+        @{ Text = 'list all files on WIN01' }
+    ) {
+        $plan = New-LambekPlan $Text
+
+        $plan.Steps[0].Action | Should -Be 'files.list'
+        $plan.Status | Should -Be 'Ready'
+        Get-TargetName $plan | Should -Be 'WIN01'
+    }
+
     It 'says the servers' {
         New-LambekPlan 'list the files in /srv/lambek-lab on LNX01' | ConvertTo-LambekAnswer -Brief | Should -BeLike '*On LNX01.*'
     }

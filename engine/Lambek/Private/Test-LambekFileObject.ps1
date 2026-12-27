@@ -39,6 +39,12 @@ function Test-LambekFileObject {
     # (one that names files so, and that the router hesitates to read as an order, the order second closer than its
     # margin, it reads as nothing else sure: "efface les vieux logs"; "please remove that event" names no files)
     $hesitates = $Route -and $Route.PSObject.Properties['Hesitates'] -and $Route.Hesitates -and $Route.Second -eq 'Order'
-    if ($Route -and $Route.Proposed -and $Route.Proposed -ne 'Order' -and -not ($hesitates -and $named)) { return $false }
+    # (nor is one it abstains on, its two readings differing, when the one by its nearest examples is an order and the
+    # message opens with the verb of the action: "list all files". Only when it reads every word, or asks what one means:
+    # "list all songs by Queen" is no order to list all songs)
+    $whole = $Step.Status -ne 'Ready' -or ($Request.PSObject.Properties['Grammar'] -and @($Request.Grammar.Unknown).Count -eq 0)
+    $opens = $whole -and $Route -and -not $Route.Act -and $Route.PSObject.Properties['Nearest'] -and $Route.Nearest -eq 'Order' -and
+    @($Request.Words).Count -gt 0 -and (Test-LambekActionVerb -Word @($Request.Words)[0])
+    if ($Route -and $Route.Proposed -and $Route.Proposed -ne 'Order' -and -not (($hesitates -or $opens) -and $named)) { return $false }
     return [bool] $named
 }

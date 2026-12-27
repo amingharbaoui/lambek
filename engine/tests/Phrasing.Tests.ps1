@@ -257,3 +257,76 @@ Describe 'A thing Lambek learned is no file is the one thing asked' {
         }
     }
 }
+
+Describe 'A participle after its noun only says where the files are' {
+
+    It 'lists the files of the folder for "<Text>"' -ForEach @(
+        @{ Text = 'show me all files listed in C:\LambekLab' }
+        @{ Text = 'show me the files located in C:\LambekLab' }
+        @{ Text = 'montre les fichiers listés dans C:\LambekLab' }
+    ) {
+        $step = @((New-LambekPlan -Text $Text).Steps)[0]
+        $step.Action | Should -Be 'files.list'
+        $step.Status | Should -Be 'Ready'
+        $step.Parameters['Path'] | Should -Be 'C:\LambekLab'
+    }
+
+    It 'never deletes for "<Text>"' -ForEach @(
+        @{ Text = 'delete the files listed' }
+        @{ Text = 'delete the files listed below' }
+        @{ Text = 'delete all files listed in the report' }
+        @{ Text = 'delete the files listed in C:\Temp\names' }
+        @{ Text = 'delete the files listed in C:\Temp\names.txt' }
+        @{ Text = 'supprime les fichiers listés dans C:\Temp\noms' }
+    ) {
+        @((New-LambekPlan -Text $Text).Steps | Where-Object Status -EQ 'Ready').Count | Should -Be 0
+    }
+
+    It 'never drops a participle that says something else: "<Text>"' -ForEach @(
+        @{ Text = 'show the files validated in C:\Temp' }
+        @{ Text = 'Schreibe mir in Python ein Programm. Das Programm soll einen User in WordPress über die API erstellt.' }
+    ) {
+        $steps = @((New-LambekPlan -Text $Text).Steps)
+        @($steps | Where-Object { $_.Action -in 'files.list', 'files.create' }).Count | Should -Be 0
+    }
+
+    It 'still reads "<Text>" as a question' -ForEach @(
+        @{ Text = 'which files listed here are old?' }
+        @{ Text = 'which files located in C:\Temp are big?' }
+        @{ Text = 'quel est le trésor trouvé dans la grotte ?' }
+    ) {
+        $plan = New-LambekPlan -Text $Text
+        @($plan.Steps | Where-Object { $_.Action }).Count | Should -Be 0
+        @($plan.Steps)[0].Act | Should -Be 'Question'
+    }
+}
+
+Describe 'An order that opens with its verb and names files is one, even when the router abstains' {
+
+    It 'lists files for "<Text>"' -ForEach @(
+        @{ Text = 'list all files' }
+        @{ Text = 'list all the files' }
+        @{ Text = 'list all folders' }
+    ) {
+        $step = @((New-LambekPlan -Text $Text).Steps)[0]
+        $step.Action | Should -Be 'files.list'
+        $step.Status | Should -Be 'Ready'
+    }
+
+    It 'lists nothing for "<Text>", which says more than it reads' -ForEach @(
+        @{ Text = 'list all songs by Queen' }
+        @{ Text = 'list all documents about cats' }
+        @{ Text = 'list all books by Orwell' }
+    ) {
+        @((New-LambekPlan -Text $Text).Steps | Where-Object { $_.Action }).Count | Should -Be 0
+    }
+
+    It 'asks what an unknown name means for "<Text>"' -ForEach @(
+        @{ Text = 'list all files on WIN01' }
+        @{ Text = 'liste tous les fichiers sur WIN01' }
+    ) {
+        $step = @((New-LambekPlan -Text $Text).Steps)[0]
+        $step.Status | Should -Be 'NeedsInput'
+        @($step.Questions) -join ' ' | Should -BeLike '*win01*'
+    }
+}
