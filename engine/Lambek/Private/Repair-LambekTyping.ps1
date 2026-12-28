@@ -166,6 +166,19 @@ function Repair-LambekTyping {
             }
         }
     }
+
+    # A word that stands where a pack reads a name, once the words around it are right, is that name as it was typed:
+    # "stopp the servce spooler" stops the service spooler, never a service "spoiler"
+    foreach ($rule in @($script:Packs.Values | ForEach-Object { $_.Entities } | Where-Object { $_.Kind -eq 'text' })) {
+        foreach ($span in @([regex]::Matches($repaired, $rule.Pattern) | Sort-Object Index -Descending)) {
+            $value = $span.Groups['v']
+            if (-not $value.Success) { continue }
+            $change = @($changes | Where-Object { $_.Sense -eq 'spelling' -and $_.To -ceq $value.Value }) | Select-Object -First 1
+            if (-not $change) { continue }
+            $repaired = $repaired.Substring(0, $value.Index) + $change.From + $repaired.Substring($value.Index + $value.Length)
+            [void] $changes.Remove($change)
+        }
+    }
     if ($changes.Count -eq 0) { return $none }
     return [pscustomobject]@{ Text = $repaired; Changes = $changes.ToArray() }
 }

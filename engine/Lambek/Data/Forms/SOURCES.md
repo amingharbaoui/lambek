@@ -397,13 +397,16 @@ The CLDR annotations are shared under the Unicode License v3; emojibase-data und
 
 The `<language>.deverbal.gz` files give the nouns that say the act of a verb, with that verb ("eliminacion",
 "eliminar"; "Umbenennung", "umbenennen"), made by `tools/Learn-LambekDeverbal.ps1` from the derivations of UniMorph
-(CC BY-SA 3.0, made from Wiktionary): every noun UniMorph says is made from a verb. Wiktionary does not say every one
-("deletion" comes from Latin), so the ways the language makes a noun of a verb are learned from those it says (what the
+(CC BY-SA 3.0, made from Wiktionary): every noun UniMorph says is made from a verb. Princeton WordNet 3.0 (WordNet
+License) links the nouns of acts and events to their verb, and the Open Multilingual Wordnet 1.4 gives the words of
+those meanings in French, Spanish, Portuguese, Italian and Dutch: a noun and a verb of two linked meanings that start
+the same way are kept too ("suppression", "supprimer"; "eliminazione", "eliminare"; "verwijdering", "verwijderen").
+Neither says every one, so the ways the language makes a noun of a verb are learned from those they say (what the
 verb loses at its end, what the noun gains: "create", "creation") and those met with at least a hundredth of them are
 applied to the verbs of the dictionary of the language, a noun being kept when the dictionary knows it as a noun. The
 hash of the derivations read and the ways learned are at the top of each file. Lambek reads them only to propose a
 request said with the noun of its action ("the deletion of read-only files": "delete read-only files?"), never to act
-on it. UniMorph has no derivations for Italian and Dutch, so they have none.
+on it. UniMorph has no derivations for Italian and Dutch: theirs come from WordNet alone.
 
 | Language | UniMorph | Commit |
 | --- | --- | --- |
@@ -412,6 +415,14 @@ on it. UniMorph has no derivations for Italian and Dutch, so they have none.
 | `de` | [unimorph/deu](https://github.com/unimorph/deu) `deu.derivations` | d226d2112d3490d8f04ece10d4538123d4297a39 |
 | `es` | [unimorph/spa](https://github.com/unimorph/spa) `spa.derivations` | b9655efb0e5ce0f99809badaa7f4e93017ab8430 |
 | `pt` | [unimorph/por](https://github.com/unimorph/por) `por.derivations` | fc2778e08e2da476d9d2f27f15f218b1cbb25ad5 |
+
+| Language | Wordnet, from [omw-data](https://github.com/omwn/omw-data) 1.4 | License |
+| --- | --- | --- |
+| `fr` | WOLF | CeCILL-C |
+| `es` | Multilingual Central Repository | CC BY 3.0 |
+| `pt` | OpenWN-PT | CC BY-SA |
+| `it` | MultiWordNet | CC BY 3.0 |
+| `nl` | Open Dutch WordNet | CC BY-SA 4.0 |
 
 ## The things an order acts on (`<language>.things.gz`)
 

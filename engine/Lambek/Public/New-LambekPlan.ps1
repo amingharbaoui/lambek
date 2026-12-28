@@ -404,11 +404,24 @@ function New-LambekPlan {
                 $language = $plan.Steps[0].Language
                 # What is told or asked is not a request badly said: nothing is proposed in its place
                 $told = @($plan.Steps | Where-Object { $_.Act -ne 'Order' }).Count -gt 0
+                # (a verb after an article is read as a noun, so as no order: "forceer het verwijderen van bestanden". Not
+                # when another verb says something of it: "het verwijderen van bestanden duurt lang")
+                $noun = $told -and $plan.Steps.Count -eq 1 -and $plan.Steps[0].Act -eq 'Other'
+                if ($noun) {
+                    $model = Get-LambekFormModel -Language $language
+                    if ($model) { $noun = @($model.ReadText($Text) | Select-Object -Skip 1 | Where-Object { $_.Upos -in 'VERB', 'AUX' -and "|$($_.Feats)|" -like '*|VerbForm=Fin|*' }).Count -eq 0 }
+                }
+                if ($noun) {
+                    $nominal = Find-LambekNominalOrder -Text $Text -Language $language
+                    if ($nominal) { $plan | Add-Member -NotePropertyName Suggestion -NotePropertyValue $nominal }
+                }
                 if (-not $told -and -not (Get-LambekTalk -Text $Text -Language $language)) {
                     # A request said with the noun of its action ("la eliminacion de archivos"): the same with its verb
                     $nominal = Find-LambekNominalOrder -Text $Text -Language $language
                     $suggestion = $null
                     if (-not $nominal) { $suggestion = Find-LambekSuggestion -Text $Text -Language $language }
+                    # (never the example of what the request asks to prevent: "vermijd de verwijdering van bestanden")
+                    if ($suggestion -and @([regex]::Matches($Text, '\p{L}+').Value | Where-Object { (Get-LambekVerbForce -Language $language -Word $_) -eq 'Prevents' }).Count -gt 0) { $suggestion = $null }
                     if ($nominal) { $plan | Add-Member -NotePropertyName Suggestion -NotePropertyValue $nominal }
                     elseif ($suggestion) {
                         # A typo can hide the language: the request it looks like tells it better

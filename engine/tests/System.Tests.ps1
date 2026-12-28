@@ -346,3 +346,15 @@ Describe 'On servers' {
         $answer.Reason | Should -BeLike '*not named*'
     }
 }
+
+Describe 'The name of a service, among slips' {
+
+    It 'never changes the name: "<Text>" is about the service <Name>' -ForEach @(
+        @{ Text = 'stopp the servce spooler'; Name = 'spooler' }
+        @{ Text = 'arrette le servise spoler'; Name = 'spoler' }
+    ) {
+        $plan = New-LambekPlan -Text $Text
+        $plan.Steps[0].Action | Should -Be 'system.service-stop'
+        $plan.Steps[0].Parameters.Name | Should -Be $Name
+    }
+}

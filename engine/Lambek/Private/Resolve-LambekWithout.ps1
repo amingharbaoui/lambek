@@ -14,6 +14,15 @@ function Resolve-LambekWithout {
     if (-not $left) { return }
     $changes = { param($Action) $Action.Risk -ne 'low' -or @($Action['Writes']).Where({ $_ }).Count -gt 0 -or $Action['Output'] -eq 'code' }
 
+    # (what is proposed in the place of a request not understood keeps what must not be done)
+    $complete = {
+        param($Plan)
+        foreach ($name in 'Suggestion', 'Proposer') { $Plan.PSObject.Properties.Remove($name) }
+        $nominal = Find-LambekNominalOrder -Text $Text -Language $left.Language
+        if ($nominal) { $Plan | Add-Member -NotePropertyName Suggestion -NotePropertyValue $nominal }
+        return $Plan
+    }
+
     # (only for a request that opens with the verb of an action: "Paul a range sa chambre sans supprimer ses jeux" is told)
     $asked = ConvertTo-LambekBareRequest -Text $left.Text
     $request = ConvertTo-LambekRequest -Text $asked -Language $left.Language
@@ -25,14 +34,14 @@ function Resolve-LambekWithout {
         if ($own.Count -gt 0 -or $taken.Count -eq 0) { return }
         # (and only when nothing is left to do: "nettoie C:\Temp sans supprimer les logs" is never cleaning it all)
         $rest = New-LambekPlan -Text $left.Text -Bare
-        if (@($rest.Steps | Where-Object { $_.Action }).Count -eq 0) { return $rest }
+        if (@($rest.Steps | Where-Object { $_.Action }).Count -eq 0) { return (& $complete $rest) }
         return
     }
 
     $plan = New-LambekPlan -Text $asked -Bare
     $steps = @($plan.Steps)
     if ($steps.Count -ne 1) { return }
-    if (-not $steps[0].Action) { return $plan }
+    if (-not $steps[0].Action) { return (& $complete $plan) }
     $action = (Get-LambekAction -Id $steps[0].Action).Action
     if ($left.Sure -and -not (& $changes $action) -and @($left.Actions | Where-Object { -not (& $changes $_) }).Count -eq 0) { return $plan }
 
