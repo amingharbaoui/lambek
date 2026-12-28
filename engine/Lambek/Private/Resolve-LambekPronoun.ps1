@@ -20,6 +20,16 @@ function Resolve-LambekPronoun {
 
     $thing = Get-LambekPlanThing -Plan $Plan
     if (-not $thing) { return }
+    # (in a language whose rules read a name only after its noun, the noun is said too: "reinicia servicio spooler")
+    $noun = ''
+    if (@(Get-LambekEntityRule | Where-Object { $_.Name -eq $thing.Type -and $_['Unknown'] -and $_['Language'] -eq $Language }).Count -gt 0) {
+        foreach ($pack in $script:Packs.Values) {
+            if ($noun -or -not $pack.Gloss -or -not $pack.Gloss.ContainsKey($Language)) { continue }
+            if ($pack.Usual -and $pack.Usual.ContainsKey($Language)) { $noun = "$($pack.Usual[$Language][$thing.Type])" }
+            if (-not $noun) { $noun = "$($pack.Gloss[$Language].Keys | Where-Object { $pack.Gloss[$Language][$_] -eq $thing.Type } | Sort-Object | Select-Object -First 1)" }
+        }
+        if ($noun) { $noun += ' ' }
+    }
     # (put in the sentence, a value is one name: one that could end its quotes, or its line, and say more is not put)
     if ($thing.Value -match '["\u201C\u201D\u201E\r\n]') { return }
     $followUp = (Get-LambekLexicon -Language $Language).FollowUp
@@ -30,11 +40,14 @@ function Resolve-LambekPronoun {
     $words = @([regex]::Matches($Text, '(?<![\p{L}\p{N}\\/.:])\p{L}+(?![\p{L}\p{N}\\/:])'))
     for ($i = 1; $i -lt $words.Count; $i++) {
         $word = ConvertTo-LambekNormalizedText -Text $words[$i].Value
-        if ($word -notin $pronouns -or (Test-LambekPointingWord -Word $word -Language $Language)) { continue }
+        # (the words of the third person said as an object are learned too: "hem", "ihn", "him")
+        $tags = @($(if ($model) { $model.Tags[$word] }))
+        $object = @($tags | Where-Object { $_ -match '^PRON\|' -and $_ -match '\bCase=Acc\b' -and $_ -match '\bPerson=3\b' -and $_ -match '\bPronType=Prs\b' -and $_ -notmatch 'Reflex=Yes|Poss=Yes' }).Count -gt 0
+        if (($word -notin $pronouns -and -not $object) -or (Test-LambekPointingWord -Word $word -Language $Language)) { continue }
         # ("le" of "arrete le service" is an article: a word that may be one is the pronoun only when it is joined to
         # the verb, or when nothing it could belong to follows)
         $glued = $words[$i].Index -gt 0 -and $Text[$words[$i].Index - 1] -eq '-'
-        $article = -not $model -or @($model.Tags[$word] | Where-Object { $_ -like 'DET|*' }).Count -gt 0
+        $article = -not $model -or @($tags | Where-Object { $_ -like 'DET|*' -or $_ -like '*Poss=Yes*' }).Count -gt 0
         $rest = $Text.Substring($words[$i].Index + $words[$i].Length)
         $after = @((ConvertTo-LambekNormalizedText -Text $rest) -split '[^\p{L}\p{N}]+' | Where-Object { $_ -and $_ -notin $small })
         if ($article -and -not $glued -and $word -ne $Joined -and $after.Count -gt 0) { continue }
@@ -47,7 +60,7 @@ function Resolve-LambekPronoun {
         foreach ($again in @($followUp['Again'])) {
             if ($again) { $rest = $rest -replace "(?i)^\s+$([regex]::Escape($again).Replace('\ ', '\s+'))(?=\s*[.!]*\s*$)", '' }
         }
-        $read = New-LambekPlan -Text "$before $value$rest"
+        $read = New-LambekPlan -Text "$before $noun$value$rest"
         $steps = @($read.Steps)
         if ($steps.Count -ne 1 -or -not $steps[0].Action -or $steps[0].Status -notin 'Ready', 'NeedsInput') { return }
         $action = (Get-LambekAction -Id $steps[0].Action).Action

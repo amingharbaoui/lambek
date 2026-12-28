@@ -284,6 +284,7 @@ function Register-LambekPack {
         Vague       = $data.Vague
         Methods     = $data.Methods
         Gloss       = $data.Gloss
+        Usual       = $data['Usual']
         Extras      = $(if ($data.ContainsKey('Extras')) { $data.Extras } else { @{ Units = @{}; Orders = @{} } })
         Sorts      = $data.Sorts
         Category    = $data.Category

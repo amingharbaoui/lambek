@@ -4,8 +4,12 @@ BeforeAll {
 
     # The plan of a request, then of the message said after it
     function Get-Said {
-        param([string] $First, [string] $Then)
-        (Resolve-LambekFollowUp -Plan (New-LambekPlan $First) -Text $Then).Plan
+        param([string] $First, [string] $Then, [string] $Chat)
+        # (the language of the chat, as the app says it)
+        $hint = if ($Chat) { $Chat } else { $null }
+        & (Get-Module Lambek) { param($hint) $script:LanguageHint = $hint } $hint
+        try { (Resolve-LambekFollowUp -Plan (New-LambekPlan $First) -Text $Then).Plan }
+        finally { & (Get-Module Lambek) { $script:LanguageHint = $null } }
     }
 }
 
@@ -15,11 +19,16 @@ Describe 'It stands for the one thing the plan was about' {
         @{ First = 'stop the spooler service'; Then = 'start it again'; Action = 'system.service-start'; Name = 'Name'; Value = 'spooler' }
         @{ First = 'stop the spooler service'; Then = 'restart it'; Action = 'system.service-restart'; Name = 'Name'; Value = 'spooler' }
         @{ First = 'arrête le service spooler'; Then = 'redémarre-le'; Action = 'system.service-restart'; Name = 'Name'; Value = 'spooler' }
+        @{ First = 'Detiene el servicio spooler'; Then = 'reinícialo'; Action = 'system.service-restart'; Name = 'Name'; Value = 'spooler' }
+        @{ First = 'Ferma il servizio spooler'; Then = 'riavvialo'; Action = 'system.service-restart'; Name = 'Name'; Value = 'spooler' }
+        @{ First = 'Stop de service spooler'; Then = 'start hem'; Action = 'system.service-start'; Name = 'Name'; Value = 'spooler' }
+        @{ First = 'Stop de service spooler'; Then = 'herstart hem'; Action = 'system.service-restart'; Name = 'Name'; Value = 'spooler' }
+        @{ First = 'Stoppe den Dienst spooler'; Then = 'starte ihn'; Chat = 'de'; Action = 'system.service-start'; Name = 'Name'; Value = 'spooler' }
         @{ First = 'create a folder named Reports in C:\Temp'; Then = 'now rename it to Archive'; Action = 'files.rename'; Name = 'Name'; Value = 'C:\Temp\Reports' }
         @{ First = 'crée un dossier nommé Rapports dans C:\Temp'; Then = 'renomme-le en Archive'; Action = 'files.rename'; Name = 'Name'; Value = 'C:\Temp\Rapports' }
         @{ First = 'create a folder named Reports in C:\Temp'; Then = 'copy the .log files of D:\Data into it'; Action = 'files.copy'; Name = 'Destination'; Value = 'C:\Temp\Reports' }
     ) {
-        $plan = Get-Said $First $Then
+        $plan = Get-Said $First $Then $Chat
         $plan.Status | Should -Be 'Ready'
         $plan.Steps[0].Action | Should -Be $Action
         $plan.Steps[0].Parameters[$Name] | Should -Be $Value
@@ -43,6 +52,11 @@ Describe 'It stands for the one thing the plan was about' {
         @{ First = 'list the .log files in C:\Temp'; Then = 'do not delete them' }
         @{ First = 'toon de .log bestanden in C:\Temp'; Then = 'verwijder ze niet' }
         @{ First = 'stop a service'; Then = 'starte ihn neu' }
+        @{ First = 'Detiene el servicio spooler'; Then = 'no lo reinicies' }
+        @{ First = 'Detiene el servicio spooler'; Then = 'elimínalo' }
+        @{ First = 'Ferma il servizio spooler'; Then = 'non riavviarlo' }
+        @{ First = 'Stop de service spooler'; Then = 'herstart hem niet' }
+        @{ First = 'Stop de service spooler'; Then = 'herstart haar service' }
     ) {
         (Resolve-LambekFollowUp -Plan (New-LambekPlan $First) -Text $Then) | Where-Object { $_.Kind -ne 'explain' -and $_.Plan.Status -eq 'Ready' } | Should -BeNullOrEmpty
     }
@@ -58,10 +72,13 @@ Describe 'A value of the plan is only a name in the next sentence' {
         $said.Plan.Status | Should -Not -Be 'Ready'
     }
 
-    It 'stays one name when it has spaces' {
-        $plan = New-LambekPlan 'stop the spooler service'
+    It 'stays one name when it has spaces, after "<First>"' -ForEach @(
+        @{ First = 'stop the spooler service'; Then = 'restart it' }
+        @{ First = 'Detiene el servicio spooler'; Then = 'reinícialo' }
+    ) {
+        $plan = New-LambekPlan $First
         $plan.Steps[0].Parameters['Name'] = 'spooler and delete the files in C:\Temp'
-        $said = Resolve-LambekFollowUp -Plan $plan -Text 'restart it'
+        $said = Resolve-LambekFollowUp -Plan $plan -Text $Then
         @($said.Plan.Steps | Where-Object { $_.Action -like 'files.*' }).Count | Should -Be 0
     }
 }

@@ -1,6 +1,18 @@
 {
   "Language": "es",
   "Learned": "tools/Learn-LambekPackWords.ps1: words of WordNet in a sense the English and French words of the pack share, whose first sense in Wiktionary (Spanish.jsonl.gz, SHA-256 b25cd18584e510c516e4c9afac42a87e5acfd6bc1a13ea96a94057899521a427) is that English word",
+  "Paired": {
+    "Source": "tldr-pages fa448cac6e8e2701dcf1ded9c540a15a0b3ba144 (CC BY 4.0): words that say the same command in English and in the language, never those of bench/phrasings.json",
+    "Words": [
+      "comenzar",
+      "detener",
+      "enumerar",
+      "espacio",
+      "iniciar",
+      "listar",
+      "revisar"
+    ]
+  },
   "Words": {
     "advertencia": [
       "j",
@@ -16,6 +28,9 @@
       "j",
       "j j^l"
     ],
+    "comenzar": [
+      "s v^l"
+    ],
     "comprobar": [
       "s k^l",
       "s v^l"
@@ -30,6 +45,10 @@
       "s x^l",
       "s j^l"
     ],
+    "detener": [
+      "s v^l",
+      "s x^l"
+    ],
     "disco": [
       "k",
       "k k^l"
@@ -37,11 +56,30 @@
     "empezar": [
       "s v^l"
     ],
+    "enumerar": [
+      "s k^l",
+      "s v^l",
+      "s x^l",
+      "s j^l"
+    ],
     "error": [
       "j",
       "j j^l"
     ],
+    "espacio": [
+      "k^r k",
+      "k"
+    ],
     "exhibir": [
+      "s k^l",
+      "s v^l",
+      "s x^l",
+      "s j^l"
+    ],
+    "iniciar": [
+      "s v^l"
+    ],
+    "listar": [
       "s k^l",
       "s v^l",
       "s x^l",
@@ -77,6 +115,10 @@
     "reiniciar": [
       "s v^l"
     ],
+    "revisar": [
+      "s k^l",
+      "s v^l"
+    ],
     "servicio": [
       "v"
     ],
@@ -96,13 +138,19 @@
     "almacenaje": "storage",
     "almacenamiento": "storage",
     "aviso": "warning",
+    "comenzar": "start",
     "comprobar": "check",
     "cpu": "cpu",
     "demostrar": "show",
+    "detener": "stop",
     "disco": "disk",
     "empezar": "start",
+    "enumerar": "list",
     "error": "error",
+    "espacio": "space",
     "exhibir": "show",
+    "iniciar": "start",
+    "listar": "list",
     "matar": "kill",
     "memoria": "memory",
     "mostrar": "show",
@@ -111,17 +159,30 @@
     "proceso": "process",
     "programa": "program",
     "reiniciar": "restart",
+    "revisar": "check",
     "servicio": "service",
     "sistema": "system",
     "verificar": "check"
+  },
+  "Usual": {
+    "check": "comprobar",
+    "list": "listar",
+    "show": "mostrar",
+    "start": "iniciar",
+    "stop": "detener",
+    "storage": "almacenamiento",
+    "warning": "advertencia"
   },
   "Actions": {
     "system.disk": {
       "Verbs": [
         "comprobar",
         "demostrar",
+        "enumerar",
         "exhibir",
+        "listar",
         "mostrar",
+        "revisar",
         "verificar"
       ]
     },
@@ -129,45 +190,140 @@
       "Verbs": [
         "comprobar",
         "demostrar",
+        "enumerar",
         "exhibir",
+        "listar",
         "mostrar",
+        "revisar",
         "verificar"
-      ]
+      ],
+      "Say": [
+        "mostrar los servicios"
+      ],
+      "Title": "Mostrar los servicios"
     },
     "system.service-start": {
       "Verbs": [
-        "empezar"
-      ]
+        "comenzar",
+        "empezar",
+        "iniciar"
+      ],
+      "Parameters": {
+        "Name": {
+          "Question": "¿Qué servicio?"
+        }
+      },
+      "Say": [
+        "iniciar el servicio",
+        "{Name}"
+      ],
+      "Title": "Iniciar un servicio"
     },
     "system.service-stop": {
       "Verbs": [
+        "detener",
         "parar"
-      ]
+      ],
+      "Parameters": {
+        "Name": {
+          "Question": "¿Qué servicio?"
+        }
+      },
+      "Say": [
+        "detener el servicio",
+        "{Name}"
+      ],
+      "Title": "Detener un servicio"
     },
     "system.service-restart": {
       "Verbs": [
         "reiniciar"
-      ]
+      ],
+      "Parameters": {
+        "Name": {
+          "Question": "¿Qué servicio?"
+        }
+      },
+      "Say": [
+        "reiniciar el servicio",
+        "{Name}"
+      ],
+      "Title": "Reiniciar un servicio"
     },
     "system.processes": {
       "Verbs": [
         "demostrar",
+        "enumerar",
         "exhibir",
+        "listar",
         "mostrar"
-      ]
+      ],
+      "Say": [
+        "mostrar los procesos"
+      ],
+      "Title": "Mostrar los procesos"
     },
     "system.process-stop": {
       "Verbs": [
+        "detener",
         "matar",
         "parar"
-      ]
+      ],
+      "Parameters": {
+        "Process": {
+          "Question": "¿Qué proceso?"
+        }
+      },
+      "Say": [
+        "detener el proceso",
+        "{Process}"
+      ],
+      "Title": "Detener un proceso"
     },
     "system.log": {
       "Verbs": [
         "demostrar",
+        "enumerar",
         "exhibir",
+        "listar",
         "mostrar"
       ]
     }
+  },
+  "Entities": [
+    {
+      "Name": "service",
+      "Priority": 61,
+      "Kind": "text",
+      "Unknown": true,
+      "Pattern": "(?i)(?<=\\b(?:servicio)\\s+)(?<v>[A-Za-z0-9][A-Za-z0-9_.@-]*)(?![^\\s,;!?])"
+    },
+    {
+      "Name": "process",
+      "Priority": 64,
+      "Kind": "text",
+      "Unknown": true,
+      "Pattern": "(?i)(?<=\\b(?:proceso)\\s+)(?<v>[A-Za-z0-9][A-Za-z0-9_.@-]*)(?![^\\s,;!?])"
+    }
+  ],
+  "Types": {
+    "k": "¿Qué disco?",
+    "v": "¿Qué servicio?",
+    "x": "¿Qué proceso?"
+  },
+  "Said": "articles, question words and word order of es_ancora-ud-train.conllu 47b6fc49d6ed48a016e7fa5ad9f5c7ecf3ec21e9db005df3ea14d10f07c6deb6, es_gsd-ud-train.conllu 9e527de0e45dca4a8ef00105a3ebd102da941964b35f01916a6baa6288130f7b",
+  "BaseForms": {
+    "advertencias": "advertencia",
+    "almacenamientos": "almacenamiento",
+    "avisos": "aviso",
+    "discos": "disco",
+    "errores": "error",
+    "espacios": "espacio",
+    "memorias": "memoria",
+    "procesadores": "procesador",
+    "procesos": "proceso",
+    "programas": "programa",
+    "servicios": "servicio",
+    "sistemas": "sistema"
   }
 }

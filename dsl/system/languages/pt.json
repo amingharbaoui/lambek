@@ -1,6 +1,14 @@
 {
   "Language": "pt",
   "Learned": "tools/Learn-LambekPackWords.ps1: words of WordNet in a sense the English and French words of the pack share, whose first sense in Wiktionary (Portuguese.jsonl.gz, SHA-256 0db87ddd508032c4e986fe818826801c9b167b2ee4f8315763166f0fa4014480) is that English word",
+  "Paired": {
+    "Source": "tldr-pages fa448cac6e8e2701dcf1ded9c540a15a0b3ba144 (CC BY 4.0): words that say the same command in English and in the language, never those of bench/phrasings.json",
+    "Words": [
+      "disco",
+      "espaco",
+      "iniciar"
+    ]
+  },
   "Words": {
     "armazenagem": [
       "k"
@@ -23,6 +31,10 @@
       "x^r x",
       "x x^l"
     ],
+    "disco": [
+      "k",
+      "k k^l"
+    ],
     "equivoco": [
       "j",
       "j j^l"
@@ -31,11 +43,18 @@
       "j",
       "j j^l"
     ],
+    "espaco": [
+      "k^r k",
+      "k"
+    ],
     "exibir": [
       "s k^l",
       "s v^l",
       "s x^l",
       "s j^l"
+    ],
+    "iniciar": [
+      "s v^l"
     ],
     "listar": [
       "s k^l",
@@ -105,9 +124,12 @@
     "checar": "check",
     "comecar": "start",
     "cpu": "cpu",
+    "disco": "disk",
     "equivoco": "error",
     "erro": "error",
+    "espaco": "space",
     "exibir": "display",
+    "iniciar": "start",
     "listar": "list",
     "manifestar": "show",
     "matar": "kill",
@@ -122,6 +144,13 @@
     "recomecar": "restart",
     "servico": "service",
     "sistema": "system"
+  },
+  "Usual": {
+    "error": "erro",
+    "program": "programa",
+    "show": "mostrar",
+    "start": "iniciar",
+    "storage": "armazenamento"
   },
   "Actions": {
     "system.disk": {
@@ -142,22 +171,57 @@
         "manifestar",
         "mostrar",
         "provar"
-      ]
+      ],
+      "Say": [
+        "mostrar os serviços"
+      ],
+      "Title": "Mostrar os serviços"
     },
     "system.service-start": {
       "Verbs": [
-        "comecar"
-      ]
+        "comecar",
+        "iniciar"
+      ],
+      "Parameters": {
+        "Name": {
+          "Question": "Qual serviço?"
+        }
+      },
+      "Say": [
+        "iniciar o serviço",
+        "{Name}"
+      ],
+      "Title": "Iniciar um serviço"
     },
     "system.service-stop": {
       "Verbs": [
         "parar"
-      ]
+      ],
+      "Parameters": {
+        "Name": {
+          "Question": "Qual serviço?"
+        }
+      },
+      "Say": [
+        "parar o serviço",
+        "{Name}"
+      ],
+      "Title": "Parar um serviço"
     },
     "system.service-restart": {
       "Verbs": [
         "recomecar"
-      ]
+      ],
+      "Parameters": {
+        "Name": {
+          "Question": "Qual serviço?"
+        }
+      },
+      "Say": [
+        "recomeçar o serviço",
+        "{Name}"
+      ],
+      "Title": "Recomeçar um serviço"
     },
     "system.processes": {
       "Verbs": [
@@ -166,13 +230,27 @@
         "manifestar",
         "mostrar",
         "provar"
-      ]
+      ],
+      "Say": [
+        "mostrar os processos"
+      ],
+      "Title": "Mostrar os processos"
     },
     "system.process-stop": {
       "Verbs": [
         "matar",
         "parar"
-      ]
+      ],
+      "Parameters": {
+        "Process": {
+          "Question": "Qual processo?"
+        }
+      },
+      "Say": [
+        "parar o processo",
+        "{Process}"
+      ],
+      "Title": "Parar um processo"
     },
     "system.log": {
       "Verbs": [
@@ -183,5 +261,40 @@
         "provar"
       ]
     }
+  },
+  "Entities": [
+    {
+      "Name": "service",
+      "Priority": 61,
+      "Kind": "text",
+      "Unknown": true,
+      "Pattern": "(?i)(?<=\\b(?:servico|serviço)\\s+)(?<v>[A-Za-z0-9][A-Za-z0-9_.@-]*)(?![^\\s,;!?])"
+    },
+    {
+      "Name": "process",
+      "Priority": 64,
+      "Kind": "text",
+      "Unknown": true,
+      "Pattern": "(?i)(?<=\\b(?:processo)\\s+)(?<v>[A-Za-z0-9][A-Za-z0-9_.@-]*)(?![^\\s,;!?])"
+    }
+  ],
+  "Types": {
+    "k": "Qual disco?",
+    "v": "Qual serviço?",
+    "x": "Qual processo?"
+  },
+  "Said": "articles, question words and word order of pt_bosque-ud-train.conllu b56d7124af821e2968302c38298904ec67af342304a33ae8a9dc4fa57df89648, pt_dantestocks-ud-train.conllu 43a4791e6502d3b1bcdefc36c6ad5a133c0d4569dd20d34c0a9bf4913d38f07d, pt_petrogold-ud-train.conllu f0c81edf8273a79d82f9efdb00cf6e5a3efce4effc1fc00cabef09ca9e13fb4e, pt_porttinari-ud-train.conllu b685d552f23dd0155072b11b1282d6e52dc7f4b57f335cc3486be23ef68c4ead",
+  "BaseForms": {
+    "avisos": "aviso",
+    "discos": "disco",
+    "equivocos": "equivoco",
+    "erros": "erro",
+    "espacos": "espaco",
+    "memorias": "memoria",
+    "processadores": "processador",
+    "processos": "processo",
+    "programas": "programa",
+    "servicos": "servico",
+    "sistemas": "sistema"
   }
 }

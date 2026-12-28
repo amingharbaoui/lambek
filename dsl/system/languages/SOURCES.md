@@ -8,12 +8,24 @@ These files were not written by hand. `tools/Learn-LambekPackWords.ps1` learned 
    (sources and licenses in `engine/Lambek/Data/Dictionaries/SOURCES.md`).
 3. A candidate is kept only when its first sense in Wiktionary, with the same part of speech, is that English word.
 
+The words the first two sources miss come from orders said in both languages (`Paired` in each file):
+
+4. The examples of tldr-pages that say the same command in English and in the language. The word that opens the order
+   is the English verb of the pack when half of its pages open with that verb in English, on three pages or more, and
+   WordNet gives both a sense in common; a noun is kept the same way. A verb the dictionary does not have at all is
+   kept as it is said, from five pages ("herstart"). The pages of the commands of `bench/phrasings.json` are never read.
+
+The sentences ("detener el servicio nginx", "Welke service?") are made of the verb and the noun most of those pages say,
+with the articles, the question words and the word order of the treebanks of the language (`Said` in each file).
+
 Each file says in its `Learned` field which Wiktionary file it was learned from, with its SHA-256.
 A file without a `Learned` field is written by hand, and the tool never replaces it.
 
 | Data | License | Files |
 |------|---------|-------|
 | [Wiktionary](https://en.wiktionary.org), English edition, as [Wiktextract](https://github.com/tatuylonen/wiktextract) reads it ([kaikki.org](https://kaikki.org/dictionary/rawdata.html), Tatu Ylonen, "Wiktextract: Wiktionary as Machine-Readable Structured Data", LREC 2022), downloaded December 2026 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) and GFDL | `es.json`, `it.json`, `nl.json`, `de.json`, `pt.json` |
+| [tldr-pages](https://github.com/tldr-pages/tldr), the pages of every platform at commit fa448cac6e8e2701dcf1ded9c540a15a0b3ba144, tldr-pages contributors | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | the same |
+| [Universal Dependencies](https://universaldependencies.org) 2.18, the train files of the treebanks of each language listed in `engine/Lambek/Data/Forms/SOURCES.md` | CC BY 4.0 or CC BY-SA 4.0, as listed there | the same |
 
 | Wiktionary file | SHA-256 |
 |-----------------|---------|

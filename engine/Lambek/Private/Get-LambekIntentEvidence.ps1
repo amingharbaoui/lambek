@@ -45,6 +45,8 @@ function Get-LambekIntentEvidence {
     # is the one asked about (the negation is still asked, New-LambekIntentCard: nothing is done)
     # And with no head, a verb said as a gerund after a verb of an action said otherwise stands in its clause: it is
     # that verb ("Mueve archivos..., mostrando archivos..."; "Simulate starting a service, displaying..." keeps its first)
+    # So does an infinitive a small word ties to what is said before it, once the first verb has its thing ("Detiene un
+    # servicio usando el nombre para mostrar"; "comienza a borrar los archivos" is borrar: nothing stands between)
     $weak = @{}
     $actionVerbs = @($grammar.Assignment | Where-Object { $item = $_; @($byAction.Values | Where-Object { $item.Word -in $_.Action.Verbs }).Count -gt 0 })
     if (@($actionVerbs | ForEach-Object Word | Select-Object -Unique).Count -gt 1) {
@@ -68,7 +70,10 @@ function Get-LambekIntentEvidence {
                 $clause = @{}
                 foreach ($item in $actionVerbs) {
                     $at = [int] $item.Position
-                    if ("|$($read[$at].Feats)|" -match '\|VerbForm=(Ger|Conv)\|' -and -not $read[$at].Doubt) { $clause[$at] = $true }
+                    if ("|$($read[$at].Feats)|" -match '\|VerbForm=(Ger|Conv)\|' -and -not $read[$at].Doubt) { $clause[$at] = $true; continue }
+                    if ($at -lt 2 -or "|$($read[$at].Feats)|" -notlike '*|VerbForm=Inf|*' -or $read[$at - 1].Upos -notin 'ADP', 'PART', 'SCONJ') { continue }
+                    $first = [int] ($actionVerbs | ForEach-Object { [int] $_.Position } | Measure-Object -Minimum).Minimum
+                    if (@($grammar.Assignment | Where-Object { [int] $_.Position -gt $first -and [int] $_.Position -lt $at -and "$($_.Type)" -match '^[a-z]$' }).Count -gt 0) { $clause[$at] = $true }
                 }
                 foreach ($at in @($clause.Keys)) {
                     $before = @($actionVerbs | Where-Object { [int] $_.Position -lt $at -and -not $clause.ContainsKey([int] $_.Position) -and -not $weak.ContainsKey([int] $_.Position) })

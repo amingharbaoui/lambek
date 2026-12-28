@@ -274,14 +274,18 @@ function New-LambekPlan {
                         $guessed = '^' + [regex]::Escape((Get-LambekLexicon -Language $step.Language).GuessOpenQuestion).Replace('\{0}', '.+') + '$'
                         $guessOnly = "$(@($step.Questions)[0])" -match $guessed
                     }
-                    if (($step.Status -eq 'Ready' -or $guessOnly) -and $step.Action -and -not (Test-LambekFileObject -Step $step -Request $written -Route $route)) {
-                        Add-LambekTrace -Trace $trace -Clock $clock -Stage 'Match' -Detail "$($step.Action) set aside: no file named" -Step ($i + 1)
+                    # (an action of another pack on a message about something else is not asked about either: "Detiene la musica")
+                    $away = "$($step.Action)" -and "$($step.Action)" -notlike 'files.*' -and $route -and $route.Proposed -eq 'Elsewhere'
+                    $aside = $step.Status -in 'NeedsInput', 'Ambiguous' -and "$($step.Action)" -notlike 'files.*' -and $route -and $route.Act -eq 'Elsewhere'
+                    if (($step.Status -eq 'Ready' -or $guessOnly -or $aside) -and $step.Action -and
+                        (-not (Test-LambekFileObject -Step $step -Request $written -Route $route) -or ($step.Status -eq 'Ready' -and (Test-LambekPurpose -Step $step -Request $written)))) {
+                        Add-LambekTrace -Trace $trace -Clock $clock -Stage 'Match' -Detail "$($step.Action) set aside: no file named, or another order" -Step ($i + 1)
                         $step.Action = $null
                         $step.Status = 'Unknown'
                         $step.Confidence = 0.0
                         $step.Parameters = [ordered]@{}
                         $step.Questions = @((Get-LambekLexicon -Language $step.Language).SentenceQuestion)
-                        if ($guessOnly) { $setAside = $true }
+                        if ($guessOnly -or $away) { $setAside = $true }
                     }
                     $step = Complete-LambekStep -Step $step
 

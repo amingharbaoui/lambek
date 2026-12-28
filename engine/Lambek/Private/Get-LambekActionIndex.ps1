@@ -26,6 +26,8 @@ function Get-LambekActionIndex {
             $glossed = $null
             if ($examples.Count -eq 0 -and $Language -ne 'en' -and $pack.Gloss -and $pack.Gloss.ContainsKey($Language) -and $action.Examples.ContainsKey('en')) {
                 $glossed = @{}
+                # (the usual word first, when the pack says which it is: "service" and not "bediening")
+                if ($pack.PSObject.Properties['Usual'] -and $pack.Usual -and $pack.Usual.ContainsKey($Language)) { foreach ($word in $pack.Usual[$Language].Keys) { $glossed[$word] = $pack.Usual[$Language][$word] } }
                 foreach ($entry in @($pack.Gloss[$Language].GetEnumerator() | Sort-Object Key)) { if (-not $glossed.ContainsKey($entry.Value)) { $glossed[$entry.Value] = $entry.Key } }
             }
             # The verbs of an action are one class: each example also stands with every other verb of the action
@@ -38,8 +40,18 @@ function Get-LambekActionIndex {
                     $request = Read-LambekRequest -Text (Repair-LambekPhrase -Text $example) -Original $example -Language 'en'
                     $terms = [string[]] @($request.Terms | ForEach-Object { if ($glossed.ContainsKey($_)) { $glossed[$_] } else { $_ } })
                     if (@($terms | Where-Object { $glossed.ContainsValue($_) }).Count -eq 0) { continue }
-                    $entries.Add([pscustomobject]@{ Pack = $pack; Action = $action; Example = $example; Terms = $terms; NGrams = @(Get-LambekCharNGram -Terms $terms) })
-                    $documents.Add($terms)
+                    # (with every verb of the action, as below, and every word of the language for each thing: the gloss gives
+                    # only one, "comenzar" and not "iniciar", "service" and not "dienst")
+                    $forms = @(, $terms)
+                    for ($t = 0; $t -lt $terms.Count; $t++) {
+                        $word = $terms[$t]
+                        $others = @($(if ($word -in $verbs) { $verbs } elseif ($pack.Gloss[$Language].ContainsKey($word)) { @($pack.Gloss[$Language].Keys | Where-Object { $pack.Gloss[$Language][$_] -eq $pack.Gloss[$Language][$word] } | Sort-Object) }) | Where-Object { $_ -and $_ -ne $word })
+                        foreach ($form in $forms) { foreach ($other in $others) { $copy = [string[]] $form.Clone(); $copy[$t] = $other; $forms += , $copy } }
+                    }
+                    foreach ($form in $forms) {
+                        $entries.Add([pscustomobject]@{ Pack = $pack; Action = $action; Example = $example; Terms = $form; NGrams = @(Get-LambekCharNGram -Terms $form) })
+                        $documents.Add($form)
+                    }
                 }
             }
 

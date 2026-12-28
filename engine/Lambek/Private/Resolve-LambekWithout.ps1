@@ -41,6 +41,8 @@ function Resolve-LambekWithout {
     $plan = New-LambekPlan -Text $asked -Bare
     $steps = @($plan.Steps)
     if ($steps.Count -ne 1) { return }
+    # (what is left not read for sure is not taken for an order: only its question is asked)
+    if ($steps[0].Status -eq 'Ambiguous') { $steps[0].Status = 'Unknown'; $steps[0].Action = $null; $plan = ConvertTo-LambekPlan -Text $Text -Steps $steps }
     if (-not $steps[0].Action) { return (& $complete $plan) }
     $action = (Get-LambekAction -Id $steps[0].Action).Action
     if ($left.Sure -and -not (& $changes $action) -and @($left.Actions | Where-Object { -not (& $changes $_) }).Count -eq 0) { return $plan }

@@ -3,15 +3,24 @@ function Get-LambekEntity {
     param(
         [Parameter(Mandatory)]
         [AllowEmptyString()]
-        [string] $Text
+        [string] $Text,
+
+        # The language of the text when it is known (else it is told from its words, once a rule needs it)
+        [AllowNull()]
+        [AllowEmptyString()]
+        [string] $Language
     )
 
     $entities = [System.Collections.Generic.List[object]]::new()
     $remainder = $Text
 
     $numbersRead = $false
-    $language = $null
-    foreach ($rule in Get-LambekEntityRule) {
+    if (-not $Language) { [object] $Language = $null }
+    $rules = @(Get-LambekEntityRule)
+    # (the languages each kind of name has a learned rule in)
+    $learned = @{}
+    foreach ($rule in $rules) { if ($rule.ContainsKey('Unknown') -and $rule['Unknown']) { $learned["$($rule.Name)"] = @($learned["$($rule.Name)"]) + $rule['Language'] } }
+    foreach ($rule in $rules) {
         # The rules of a language file only read a sentence of that language
         if ($rule.ContainsKey('Language')) {
             if ($null -eq $language) { $language = Get-LambekLanguage -Tokens @(Get-LambekLanguageToken -Text $Text) }
@@ -68,6 +77,16 @@ function Get-LambekEntity {
                         if ($language -and (Get-LambekLexicon -Language $language).StopWords.Contains((ConvertTo-LambekNormalizedText -Text $value))) { $value = $null }
                         # (nor is a word for doing it again: "start the service again")
                         elseif ($language -and (ConvertTo-LambekNormalizedText -Text $value) -in @((Get-LambekLexicon -Language $language).FollowUp['Again'])) { $value = $null }
+                    }
+                    # A rule learned in a language says where a name stands, not which words are none. Neither do the rules
+                    # of a pack for a sentence of such a language ("die Services zeigen": no service is named "zeigen")
+                    if ($null -ne $value -and $rule.Kind -eq 'text' -and $language -and $language -in $learned["$($rule.Name)"] -and
+                        -not (Test-LambekNamed -Text $remainder -Word $value -Index $match.Groups['v'].Index -Language $language)) { $value = $null }
+                    # "restart service spooler": the noun has its name after it, the verb before it is no second one
+                    if ($null -ne $value -and $rule.Kind -eq 'text' -and $match.Index -eq 0) {
+                        $named = [regex]::Match($remainder.Substring($match.Length), "^\s*\p{L}+\s+`u{1}(?<mark>.)`u{1}")
+                        if ($named.Success -and $entities[[int] [char] $named.Groups['mark'].Value - 0xE000].Type -eq $rule.Name -and
+                            (Test-LambekActionVerb -Word (ConvertTo-LambekNormalizedText -Text $value))) { $value = $null }
                     }
                     # "the scheduled task", "the task Backup": a word a pack says about what follows it is not a name
                     if ($rule.Kind -eq 'text' -and $null -ne $value) {

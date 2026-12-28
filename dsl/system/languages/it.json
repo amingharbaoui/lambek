@@ -1,6 +1,15 @@
 {
   "Language": "it",
   "Learned": "tools/Learn-LambekPackWords.ps1: words of WordNet in a sense the English and French words of the pack share, whose first sense in Wiktionary (Italian.jsonl.gz, SHA-256 edfb787898b80c6ed20db5601741c8d42ad6f59c1c618e396ab34c702a448b63) is that English word",
+  "Paired": {
+    "Source": "tldr-pages fa448cac6e8e2701dcf1ded9c540a15a0b3ba144 (CC BY 4.0): words that say the same command in English and in the language, never those of bench/phrasings.json",
+    "Words": [
+      "avviare",
+      "processo",
+      "programma",
+      "spazio"
+    ]
+  },
   "Words": {
     "ammazzare": [
       "s x^l"
@@ -27,6 +36,9 @@
     "avvertenza": [
       "j",
       "j j^l"
+    ],
+    "avviare": [
+      "s v^l"
     ],
     "cessare": [
       "s v^l",
@@ -113,6 +125,12 @@
       "s x^l",
       "s j^l"
     ],
+    "processo": [
+      "x"
+    ],
+    "programma": [
+      "x"
+    ],
     "ram": [
       "x^r x",
       "x x^l"
@@ -141,6 +159,10 @@
       "k k^l",
       "v v^l"
     ],
+    "spazio": [
+      "k^r k",
+      "k"
+    ],
     "uccidere": [
       "s x^l"
     ],
@@ -157,6 +179,7 @@
     "arrestarsi": "stop",
     "assassinare": "kill",
     "avvertenza": "warning",
+    "avviare": "start",
     "cessare": "stop",
     "controllare": "check",
     "dimostrare": "show",
@@ -176,6 +199,8 @@
     "memoria": "memory",
     "monito": "warning",
     "mostrare": "show",
+    "processo": "process",
+    "programma": "program",
     "ram": "ram",
     "riavviare": "restart",
     "ricordanza": "memory",
@@ -183,8 +208,16 @@
     "rimembranza": "memory",
     "servizio": "service",
     "sistema": "system",
+    "spazio": "space",
     "uccidere": "kill",
     "verificare": "check"
+  },
+  "Usual": {
+    "check": "controllare",
+    "error": "errore",
+    "memory": "memoria",
+    "show": "mostrare",
+    "stop": "fermare"
   },
   "Actions": {
     "system.disk": {
@@ -211,7 +244,26 @@
         "esteriorizzare",
         "mostrare",
         "verificare"
-      ]
+      ],
+      "Say": [
+        "mostrare i servizi"
+      ],
+      "Title": "Mostrare i servizi"
+    },
+    "system.service-start": {
+      "Verbs": [
+        "avviare"
+      ],
+      "Parameters": {
+        "Name": {
+          "Question": "Che servizio?"
+        }
+      },
+      "Say": [
+        "avviare il servizio",
+        "{Name}"
+      ],
+      "Title": "Avviare un servizio"
     },
     "system.service-stop": {
       "Verbs": [
@@ -221,12 +273,32 @@
         "fermare",
         "fermarsi",
         "interrompere"
-      ]
+      ],
+      "Parameters": {
+        "Name": {
+          "Question": "Che servizio?"
+        }
+      },
+      "Say": [
+        "fermare il servizio",
+        "{Name}"
+      ],
+      "Title": "Fermare un servizio"
     },
     "system.service-restart": {
       "Verbs": [
         "riavviare"
-      ]
+      ],
+      "Parameters": {
+        "Name": {
+          "Question": "Che servizio?"
+        }
+      },
+      "Say": [
+        "riavviare il servizio",
+        "{Name}"
+      ],
+      "Title": "Riavviare un servizio"
     },
     "system.processes": {
       "Verbs": [
@@ -236,7 +308,11 @@
         "esporre",
         "esteriorizzare",
         "mostrare"
-      ]
+      ],
+      "Say": [
+        "mostrare i processi"
+      ],
+      "Title": "Mostrare i processi"
     },
     "system.process-stop": {
       "Verbs": [
@@ -249,7 +325,17 @@
         "fermarsi",
         "interrompere",
         "uccidere"
-      ]
+      ],
+      "Parameters": {
+        "Process": {
+          "Question": "Che processo?"
+        }
+      },
+      "Say": [
+        "fermare il processo",
+        "{Process}"
+      ],
+      "Title": "Fermare un processo"
     },
     "system.log": {
       "Verbs": [
@@ -261,5 +347,37 @@
         "mostrare"
       ]
     }
+  },
+  "Entities": [
+    {
+      "Name": "service",
+      "Priority": 61,
+      "Kind": "text",
+      "Unknown": true,
+      "Pattern": "(?i)(?<=\\b(?:servizio)\\s+)(?<v>[A-Za-z0-9][A-Za-z0-9_.@-]*)(?![^\\s,;!?])"
+    },
+    {
+      "Name": "process",
+      "Priority": 64,
+      "Kind": "text",
+      "Unknown": true,
+      "Pattern": "(?i)(?<=\\b(?:processo)\\s+)(?<v>[A-Za-z0-9][A-Za-z0-9_.@-]*)(?![^\\s,;!?])"
+    }
+  ],
+  "Types": {
+    "k": "Che disco?",
+    "v": "Che servizio?",
+    "x": "Che processo?"
+  },
+  "Said": "articles, question words and word order of it_markit-ud-train.conllu 4f6fc3423acb00d49e1e167bd21b11ebbc23e22275fd6f5eeb4d75cfbbccc5c6, it_parlamint-ud-train.conllu 2b83d41e5eacfab1511245e9032a12a412d273cbb153bcdef2cc5ac793d91aea, it_twittiro-ud-train.conllu a470b66a73d2d489113de4f0591b1c61cf3848c6a94cedf33a8379d7e39a24f2",
+  "BaseForms": {
+    "dischi": "disco",
+    "errori": "errore",
+    "processi": "processo",
+    "programmi": "programma",
+    "ricordi": "ricordo",
+    "servizi": "servizio",
+    "sistemi": "sistema",
+    "spazi": "spazio"
   }
 }

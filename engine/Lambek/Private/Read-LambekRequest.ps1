@@ -15,7 +15,7 @@ function Read-LambekRequest {
     if ($kept) { return $kept }
 
     # Entities
-    $extraction = Get-LambekEntity -Text $Text
+    $extraction = Get-LambekEntity -Text $Text -Language $(if ($Language -ne 'auto') { $Language })
 
     # Normalization and tokens
     $normalized = ConvertTo-LambekNormalizedText -Text $extraction.Remainder

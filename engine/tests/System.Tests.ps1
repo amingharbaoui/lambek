@@ -358,3 +358,73 @@ Describe 'The name of a service, among slips' {
         $plan.Steps[0].Parameters.Name | Should -Be $Name
     }
 }
+
+Describe 'The services and the processes, in the languages the pack was not written in' {
+
+    It '"<Text>" is <Action> on <Name>, said "<Said>"' -ForEach @(
+        @{ Text = 'Detiene el servicio spooler'; Action = 'system.service-stop'; Name = 'spooler'; Said = 'detener el servicio spooler' }
+        @{ Text = 'Inicia el servicio spooler'; Action = 'system.service-start'; Name = 'spooler'; Said = 'iniciar el servicio spooler' }
+        @{ Text = 'Ferma il servizio spooler'; Action = 'system.service-stop'; Name = 'spooler'; Said = 'fermare il servizio spooler' }
+        @{ Text = 'Avvia il servizio spooler'; Action = 'system.service-start'; Name = 'spooler'; Said = 'avviare il servizio spooler' }
+        @{ Text = 'Pare o serviço spooler'; Action = 'system.service-stop'; Name = 'spooler'; Said = 'parar o serviço spooler' }
+        @{ Text = 'Start de service spooler'; Chat = 'nl'; Action = 'system.service-start'; Name = 'spooler'; Said = 'de service spooler starten' }
+        @{ Text = 'Stop het proces notepad'; Action = 'system.process-stop'; Name = 'notepad'; Said = 'het proces notepad stoppen' }
+        @{ Text = 'Starte den Dienst spooler'; Action = 'system.service-start'; Name = 'spooler'; Said = 'spooler starten' }
+        @{ Text = 'den Dienst spooler starten'; Action = 'system.service-start'; Name = 'spooler'; Said = 'spooler starten' }
+        @{ Text = 'restart service spooler'; Action = 'system.service-restart'; Name = 'spooler'; Said = 'restart the service spooler' }
+        @{ Text = 'stop service spooler'; Action = 'system.service-stop'; Name = 'spooler'; Said = 'stop the service spooler' }
+    ) {
+        # (the language of the chat, as the app says it: "start de service" may be Dutch or French)
+        $hint = if ($Chat) { $Chat } else { $null }
+        & $module { param($hint) $script:LanguageHint = $hint } $hint
+        try { $plan = New-LambekPlan -Text $Text }
+        finally { & $module { $script:LanguageHint = $null } }
+        $plan.Status | Should -Be 'Ready'
+        $plan.Steps[0].Action | Should -Be $Action
+        @($plan.Steps[0].Parameters.Values) | Should -Be @($Name)
+        ConvertTo-LambekAnswer -Plan $plan | Should -BeLike "*$Said*"
+    }
+
+    It 'asks which one in the language: "<Text>"' -ForEach @(
+        @{ Text = 'Detiene un servicio'; Action = 'system.service-stop'; Question = '¿Qué servicio?' }
+        @{ Text = 'Inicia un servicio deshabilitado'; Action = 'system.service-start'; Question = '¿Qué servicio?' }
+        @{ Text = 'Stop een service'; Action = 'system.service-stop'; Question = 'Welke service?' }
+        @{ Text = 'Ferma un servizio'; Action = 'system.service-stop'; Question = 'Che servizio?' }
+    ) {
+        $plan = New-LambekPlan -Text $Text
+        $plan.Status | Should -Be 'NeedsInput'
+        $plan.Steps[0].Action | Should -Be $Action
+        $plan.Steps[0].Parameters.Count | Should -Be 0
+        @($plan.Steps[0].Questions) | Should -Be @($Question)
+    }
+
+    It 'takes no word of the sentence as a name: "<Text>"' -ForEach @(
+        @{ Text = 'Start de service opnieuw'; Chat = 'nl' }
+        @{ Text = 'die Dienste zeigen' }
+        @{ Text = 'Welke services draaien er?' }
+        @{ Text = 'El servicio activo' }
+    ) {
+        $hint = if ($Chat) { $Chat } else { $null }
+        & $module { param($hint) $script:LanguageHint = $hint } $hint
+        try { $plan = New-LambekPlan -Text $Text }
+        finally { & $module { $script:LanguageHint = $null } }
+        @($plan.Steps | Where-Object { $_.Action -and $_.Parameters -and ($_.Parameters.Contains('Name') -or $_.Parameters.Contains('Process')) }).Count | Should -Be 0
+    }
+
+    It 'does not take what an order is for as the order: "<Text>"' -ForEach @(
+        @{ Text = 'Cambia el aviso para mostrar la fecha actual primero' }
+    ) {
+        $plan = New-LambekPlan -Text $Text
+        $plan.Status | Should -Not -Be 'Ready'
+        $plan.Steps[0].Action | Should -BeNullOrEmpty
+    }
+
+    It 'never stops a service for what is no service: "<Text>"' -ForEach @(
+        @{ Text = 'stop the music' }
+        @{ Text = 'start the car' }
+        @{ Text = 'no detengas el servicio spooler' }
+        @{ Text = 'stop de service spooler niet' }
+    ) {
+        (New-LambekPlan -Text $Text).Status | Should -Not -Be 'Ready'
+    }
+}

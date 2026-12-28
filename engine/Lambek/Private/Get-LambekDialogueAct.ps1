@@ -163,11 +163,15 @@ function Get-LambekDialogueAct {
         # (a word the model reads as a typo it guessed, Typo=Yes in its features, is only guessed too: "show the last
         # errors" read as "showed", in the past, is no story told)
         $unsure = { param($reading) $reading.Doubt -or "|$($reading.Feats)|" -match '\|Typo=Yes\|' }
+        # (the infinitive that closes an order is neither past nor said of its thing: "den Dienst spooler starten")
+        $closes = Test-LambekClosingOrder -Request $Request -Grammar $Grammar
+        $closing = { param($at) $closes -and $at -eq $tokens.Count - 1 }
         if ($same) {
             # (a word the model only guesses never decides: "ecris" without its accent is no participle; and a verb
             # wished or due before it makes it the thing asked: "the files must be deleted", "I would like them deleted")
             foreach ($verb in $verbs) {
                 if (& $unsure $wordsRead[$verb]) { continue }
+                if (& $closing $verb) { continue }
                 $wished = @($wordsRead[0..([math]::Max(0, $verb - 1))] | Where-Object { $_ -ne $wordsRead[$verb] -and "$($_.Upos)" -in 'VERB', 'AUX' -and "|$($_.Feats)|" -match '\|(VerbForm=Inf|Mood=Cnd|Mood=Sub)\|' }).Count -gt 0
                 if ($wished) { continue }
                 $feats = "|$($wordsRead[$verb].Feats)|"
@@ -191,7 +195,7 @@ function Get-LambekDialogueAct {
                 $before = $(if ($at -gt 0) { $readings[$at - 1] } else { $null })
                 # (a thing of the packs right before it is what the order acts on, not its subject: "die geloeschten Dateien
                 # wiederherstellen", the German infinitive read as a third person)
-                if (-not (& $unsure $wordsRead[$finite]) -and $feats -match '\|Person=3\|' -and $feats -match '\|Mood=Ind\|' -and $before -and "$($before.Upos)" -in 'NOUN', 'PROPN', 'ADJ' -and
+                if (-not (& $closing $finite) -and -not (& $unsure $wordsRead[$finite]) -and $feats -match '\|Person=3\|' -and $feats -match '\|Mood=Ind\|' -and $before -and "$($before.Upos)" -in 'NOUN', 'PROPN', 'ADJ' -and
                     $tokens[$finite - 1] -notin @($dialogue['Addressee']) -and -not ($typed.ContainsKey($finite - 1) -and $typed[$finite - 1] -notmatch '\^')) { return & $act 'Report' 'form' }
             }
             # (an order opens with its verb, after a name called or a word of wish at most. A message naming no file

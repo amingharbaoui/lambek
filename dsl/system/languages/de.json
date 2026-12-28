@@ -1,6 +1,13 @@
 {
   "Language": "de",
   "Learned": "tools/Learn-LambekPackWords.ps1: words of WordNet in a sense the English and French words of the pack share, whose first sense in Wiktionary (German.jsonl.gz, SHA-256 e16ea346863a1d0bc9e0533f83015b3847ec8b0a065ad2620b76a19bb005b520) is that English word",
+  "Paired": {
+    "Source": "tldr-pages fa448cac6e8e2701dcf1ded9c540a15a0b3ba144 (CC BY 4.0): words that say the same command in English and in the language, never those of bench/phrasings.json",
+    "Words": [
+      "laufwerk",
+      "starten"
+    ]
+  },
   "Words": {
     "ablauf": [
       "x"
@@ -13,7 +20,11 @@
       "s k^l",
       "s v^l",
       "s x^l",
-      "s j^l"
+      "s j^l",
+      "k^r s",
+      "v^r s",
+      "x^r s",
+      "j^r s"
     ],
     "aufbewahrung": [
       "k"
@@ -22,13 +33,21 @@
       "s k^l",
       "s v^l",
       "s x^l",
-      "s j^l"
+      "s j^l",
+      "k^r s",
+      "v^r s",
+      "x^r s",
+      "j^r s"
     ],
     "bekunden": [
       "s k^l",
       "s v^l",
       "s x^l",
-      "s j^l"
+      "s j^l",
+      "k^r s",
+      "v^r s",
+      "x^r s",
+      "j^r s"
     ],
     "dienst": [
       "v"
@@ -42,7 +61,12 @@
     ],
     "kontrollieren": [
       "s k^l",
-      "s v^l"
+      "s v^l",
+      "k^r s",
+      "v^r s"
+    ],
+    "laufwerk": [
+      "k"
     ],
     "programm": [
       "x"
@@ -53,22 +77,34 @@
     ],
     "prufen": [
       "s k^l",
-      "s v^l"
+      "s v^l",
+      "k^r s",
+      "v^r s"
     ],
     "revidieren": [
       "s k^l",
-      "s v^l"
+      "s v^l",
+      "k^r s",
+      "v^r s"
     ],
     "service": [
       "v"
     ],
+    "starten": [
+      "s v^l",
+      "v^r s"
+    ],
     "stocken": [
       "s v^l",
-      "s x^l"
+      "s x^l",
+      "v^r s",
+      "x^r s"
     ],
     "stoppen": [
       "s v^l",
-      "s x^l"
+      "s x^l",
+      "v^r s",
+      "x^r s"
     ],
     "system": [
       "j j^l",
@@ -78,7 +114,9 @@
     ],
     "uberprufen": [
       "s k^l",
-      "s v^l"
+      "s v^l",
+      "k^r s",
+      "v^r s"
     ],
     "verfahren": [
       "x"
@@ -87,7 +125,11 @@
       "s k^l",
       "s v^l",
       "s x^l",
-      "s j^l"
+      "s j^l",
+      "k^r s",
+      "v^r s",
+      "x^r s",
+      "j^r s"
     ],
     "vorgang": [
       "x"
@@ -96,7 +138,11 @@
       "s k^l",
       "s v^l",
       "s x^l",
-      "s j^l"
+      "s j^l",
+      "k^r s",
+      "v^r s",
+      "x^r s",
+      "j^r s"
     ],
     "warnhinweis": [
       "j",
@@ -106,7 +152,11 @@
       "s k^l",
       "s v^l",
       "s x^l",
-      "s j^l"
+      "s j^l",
+      "k^r s",
+      "v^r s",
+      "x^r s",
+      "j^r s"
     ]
   },
   "Gloss": {
@@ -120,11 +170,13 @@
     "dienstleistung": "service",
     "gedachtnis": "memory",
     "kontrollieren": "check",
+    "laufwerk": "drive",
     "programm": "program",
     "prozessor": "processor",
     "prufen": "check",
     "revidieren": "check",
     "service": "service",
+    "starten": "start",
     "stocken": "stop",
     "stoppen": "stop",
     "system": "system",
@@ -135,6 +187,12 @@
     "vorzeigen": "show",
     "warnhinweis": "warning",
     "zeigen": "show"
+  },
+  "Usual": {
+    "check": "uberprufen",
+    "service": "service",
+    "show": "zeigen",
+    "stop": "stoppen"
   },
   "Actions": {
     "system.disk": {
@@ -163,13 +221,45 @@
         "vorfuhren",
         "vorzeigen",
         "zeigen"
-      ]
+      ],
+      "Say": [
+        "die Services",
+        "zeigen"
+      ],
+      "Title": "Die Services zeigen"
+    },
+    "system.service-start": {
+      "Verbs": [
+        "starten"
+      ],
+      "Parameters": {
+        "Name": {
+          "Question": "Service?"
+        }
+      },
+      "Say": [
+        "den Service",
+        "{Name}",
+        "starten"
+      ],
+      "Title": "Einen Service starten"
     },
     "system.service-stop": {
       "Verbs": [
         "stocken",
         "stoppen"
-      ]
+      ],
+      "Parameters": {
+        "Name": {
+          "Question": "Service?"
+        }
+      },
+      "Say": [
+        "den Service",
+        "{Name}",
+        "stoppen"
+      ],
+      "Title": "Einen Service stoppen"
     },
     "system.processes": {
       "Verbs": [
@@ -196,6 +286,44 @@
         "vorzeigen",
         "zeigen"
       ]
+    },
+    "system.service-restart": {
+      "Parameters": {
+        "Name": {
+          "Question": "Service?"
+        }
+      }
     }
+  },
+  "Entities": [
+    {
+      "Name": "service",
+      "Priority": 61,
+      "Kind": "text",
+      "Unknown": true,
+      "Pattern": "(?i)(?<=\\b(?:dienst|dienstleistung|service)\\s+)(?<v>[A-Za-z0-9][A-Za-z0-9_.@-]*)(?![^\\s,;!?])"
+    },
+    {
+      "Name": "process",
+      "Priority": 64,
+      "Kind": "text",
+      "Unknown": true,
+      "Pattern": "(?i)(?<=\\b(?:ablauf|verfahren|vorgang)\\s+)(?<v>[A-Za-z0-9][A-Za-z0-9_.@-]*)(?![^\\s,;!?])"
+    }
+  ],
+  "Types": {
+    "v": "Service?"
+  },
+  "Said": "articles, question words and word order of de_gsd-ud-train.conllu 6cb1b600029292fb7bf60531a1d6d7824544791d732c0f7abae8102a2ac337bf",
+  "BaseForms": {
+    "ablaufe": "ablauf",
+    "dienste": "dienst",
+    "diensten": "dienst",
+    "dienstleistungen": "dienstleistung",
+    "laufwerke": "laufwerk",
+    "programmen": "programm",
+    "services": "service",
+    "systemen": "system",
+    "vorgangen": "vorgang"
   }
 }

@@ -5,7 +5,22 @@ function Test-LambekFileObject {
     # files named before is enough;
     # else the message must read as an order (the router proposes no other act for it), and name files with a word of
     # the pack ("fichiers", "photos", "chansons") or a kind of file
-    if (-not "$($Step.Action)".StartsWith('files.')) { return $true }
+    if (-not "$($Step.Action)".StartsWith('files.')) {
+        # An action of another pack, on a message the router reads as about something else, needs the message to name a
+        # thing the action acts on ("service", "proceso"), or a name said without an article: "start docker" does, "stop
+        # the music", "start the car" do not
+        if (-not $Route -or $Route.Proposed -ne 'Elsewhere') { return $true }
+        $tags = @($Request.Tokens)
+        $articles = @((Get-LambekLexicon -Language $Step.Language).Dialogue['Articles'])
+        $value = @(0..([math]::Max(0, $tags.Count - 1)) | Where-Object { $tags.Count -gt 0 -and $tags[$_] -match '^_[a-z]+_$' })
+        if ($value.Count -gt 0 -and @($value | Where-Object { $_ -gt 0 -and $tags[$_ - 1] -in $articles }).Count -eq 0) { return $true }
+        $found = Get-LambekAction -Id $Step.Action
+        if (-not $found -or -not $found.Pack.Words.ContainsKey($Step.Language)) { return $true }
+        $words = $found.Pack.Words[$Step.Language]
+        $types = @(foreach ($verb in @($found.Action.Verbs)) { if ($words.ContainsKey($verb)) { [regex]::Matches((@($words[$verb]) -join ' '), '([a-z]+)\^[lr]') | ForEach-Object { $_.Groups[1].Value } } }) | Select-Object -Unique
+        if (@($types).Count -eq 0) { return $true }
+        return @(@($Request.Tokens) + @($Request.Words) | Where-Object { $words.ContainsKey("$_") -and @($words["$_"] | Where-Object { $_ -in $types }).Count -gt 0 }).Count -gt 0
+    }
     $parameters = $Step.Parameters
     foreach ($name in 'Path', 'Source', 'Destination', 'Parent', 'Name', 'NewName', 'Extension', 'ExceptExtension', 'ExceptName') {
         if ($parameters.Contains($name) -and $parameters[$name]) { return $true }

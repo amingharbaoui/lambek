@@ -19,7 +19,7 @@ function Merge-LambekPackLanguage {
     if ($language -cnotmatch '^[a-z]{2,3}$') { throw "Language file '$Source' needs a Language like ""nl""." }
 
     # Words, base forms, rewrites, folders, category
-    foreach ($key in 'Words', 'BaseForms', 'Gloss') {
+    foreach ($key in 'Words', 'BaseForms', 'Gloss', 'Usual') {
         if (-not $Overlay.ContainsKey($key)) { continue }
         if (-not $Data.ContainsKey($key)) { $Data[$key] = @{} }
         $Data[$key][$language] = $Overlay[$key]

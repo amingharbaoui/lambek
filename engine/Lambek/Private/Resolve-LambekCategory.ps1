@@ -27,6 +27,8 @@ function Resolve-LambekCategory {
             if ($result) { return $result }
         }
     }
+    # (an order said with its verb last tells nothing: "den Dienst spooler starten")
+    if ($Text.Length -le 2000 -and (Test-LambekClosingOrder -Request (ConvertTo-LambekRequest -Text $Text))) { return $null }
     $detected = Get-LambekLanguage -Tokens @(Get-LambekLanguageToken -Text $Text) -Text $Text -Forms -Letters
     # (the languages general rules were told in come first, after the one the message reads as when rules were told
     # in it: "Rex abbaia?" after "tutti i cani abbaiano" is Italian, whatever its few words alone say)
