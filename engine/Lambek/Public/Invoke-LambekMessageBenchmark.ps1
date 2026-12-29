@@ -21,7 +21,10 @@ function Invoke-LambekMessageBenchmark {
         [string] $Path,
 
         [ValidateSet('all', 'calibration', 'test', 'fresh')]
-        [string] $Split = 'all'
+        [string] $Split = 'all',
+
+        # Only the cases that say one of these words, in any of their turns: what a word learned can change
+        [string[]] $Word = @()
     )
 
     if (-not (Test-Path -LiteralPath $Path)) { throw "Benchmark file not found: $Path" }
@@ -31,6 +34,12 @@ function Invoke-LambekMessageBenchmark {
     $every = @($data.Cases)
     $cases = @($every | Where-Object { $Split -eq 'all' -or $_.Split -eq $Split })
     if ($cases.Count -eq 0) { throw "No message case for split '$Split'." }
+    if ($Word.Count -gt 0) {
+        $cases = @($cases | Where-Object {
+                $said = $(if ($_.PSObject.Properties['Turns']) { @($_.Turns | ForEach-Object { $_.Text }) -join ' . ' } else { "$($_.Text)" })
+                Test-LambekSaysWord -Text $said -Word $Word
+            })
+    }
 
     # The test split is frozen: its hash is written in the file, and a change to it is said
     $testHash = Get-LambekMessageBenchmarkHash -Cases @($every | Where-Object Split -EQ 'test')

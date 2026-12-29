@@ -98,6 +98,55 @@ Describe 'The verified step: the door' {
     It 'never lets Lambek read the journal or the sealed box' {
         $engine = Get-ChildItem -LiteralPath "$PSScriptRoot/../Lambek" -Recurse -File -Include *.ps1, *.psm1, *.cs
         # (its own journal of what the user told is another thing: what is checked is the folder of the steps)
-        @($engine | Select-String -Pattern 'refused\.jsonl', 'steps\.jsonl', 'journal[/\\]', 'Test-LambekStep' -List).Count | Should -Be 0
+        @($engine | Select-String -Pattern 'refused\.jsonl', 'steps\.jsonl', 'journal[/\\]', 'Test-LambekStep', 'Select-LambekStep' -List).Count | Should -Be 0
+    }
+}
+
+Describe 'The verified step: a batch sorted' {
+
+    It 'finds a word said whatever its case and accents, never inside another: "<Text>"' -ForEach @(
+        @{ Text = 'Herstart de service'; Word = 'herstart'; Said = $true }
+        @{ Text = 'de service herstarten'; Word = 'herstart'; Said = $false }
+        @{ Text = 'Supprime les fichiers cachés'; Word = 'caches'; Said = $true }
+        @{ Text = 'open the control panel, please'; Word = 'control panel'; Said = $true }
+        @{ Text = 'panel control'; Word = 'control panel'; Said = $false }
+        @{ Text = 'anything'; Word = ''; Said = $false }
+    ) {
+        InModuleScope Lambek -Parameters @{ T = $Text; W = $Word } { Test-LambekSaysWord -Text $T -Word @($W) } | Should -Be $Said
+    }
+
+    # (measured in a process of its own, as the tools do: the facts of the world are heavy)
+    It 'reads only the cases that say one of the words' {
+        $file = Join-Path $TestDrive 'words.txt'
+        $out = Join-Path $TestDrive 'rows.json'
+        Set-Content -LiteralPath $file -Value 'salut'
+        & (Get-Process -Id $PID).Path -NoProfile -File "$PSScriptRoot/../../tools/Measure-LambekStep.ps1" -Root "$PSScriptRoot/../.." -OutFile $out -WordFile $file -Bench 'bench/messages.json' | Out-Null
+        $seen = Get-Content -LiteralPath $out -Raw | ConvertFrom-Json
+        $seen.Rows.Count | Should -BeGreaterThan 0
+        $seen.Rows.Count | Should -BeLessThan 20
+        @($seen.Rows | Where-Object { $_.Said -notmatch '(?i)\bsalut\b' }).Count | Should -Be 0
+        @($seen.Unsafe).Count | Should -Be 0
+    }
+
+    It 'takes the one thing that breaks a turn out of the batch, with the turn, and gives back the others' {
+        $journal = Join-Path $TestDrive 'sorted'
+        # (one of them takes the greeting "salut" out of what Lambek knows, the two others change nothing it reads)
+        $items = @(
+            [pscustomobject]@{ Word = @('zzz'); Key = 'zzz' }
+            [pscustomobject]@{ Word = @('salut'); Key = 'salut' }
+            [pscustomobject]@{ Word = @('qqq'); Key = 'qqq' }
+        )
+        $kept = @(& "$PSScriptRoot/../../tools/Select-LambekStep.ps1" -Name 'words taken out' -Item $items -Journal $journal -Bench 'bench/messages.json' -Apply {
+                param($Root, $Items)
+                $path = Join-Path $Root 'engine/Lambek/Data/Languages/fr.json'
+                $text = [IO.File]::ReadAllText($path)
+                foreach ($one in $Items) { $text = $text.Replace("""$($one.Key)""", '"wwwww"') }
+                [IO.File]::WriteAllText($path, $text)
+            })
+        $kept.Key | Should -Be @('zzz', 'qqq')
+        $boxed = @(Get-Content -LiteralPath (Join-Path $journal 'refused.jsonl') | ForEach-Object { $_ | ConvertFrom-Json })
+        $boxed.Count | Should -Be 1
+        $boxed[0].Word | Should -Be @('salut')
+        @($boxed[0].Broke).Count | Should -BeGreaterThan 0
     }
 }

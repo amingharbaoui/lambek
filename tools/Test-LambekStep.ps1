@@ -96,12 +96,9 @@ $measure = {
     $out = Join-Path ([IO.Path]::GetTempPath()) "lambek-step-rows-$PID.json"
     & $pwsh -NoProfile -File (Join-Path $root 'tools/Measure-LambekStep.ps1') -Root $Folder -OutFile $out | Out-Host
     if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $out)) { throw "The benches could not be run in $Folder." }
-    $rows = @((Get-Content -LiteralPath $out -Raw -Encoding utf8 | ConvertFrom-Json).Rows)
+    $seen = Get-Content -LiteralPath $out -Raw -Encoding utf8 | ConvertFrom-Json
     Remove-Item -LiteralPath $out -Force
-    $said = & $pwsh -NoProfile -File (Join-Path $Folder 'tools/Measure-LambekContrast.ps1') 2>&1 | Out-String
-    $match = [regex]::Match($said, 'must not act: (\d+) of (\d+)')
-    if (-not $match.Success) { throw "The contrast bench could not be run in $Folder." }
-    return [pscustomobject]@{ Rows = $rows; Unsafe = [int] $match.Groups[1].Value }
+    return [pscustomobject]@{ Rows = @($seen.Rows); Unsafe = @($seen.Unsafe).Count }
 }
 
 # 1. What is expected, written before anything is measured

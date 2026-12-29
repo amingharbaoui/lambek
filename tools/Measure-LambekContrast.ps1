@@ -22,6 +22,9 @@ param(
     # Only these ways of turning a request (negation, howto, wanted, safe, condition)
     [string[]] $Way = @(),
 
+    # Only the requests that say one of these words
+    [string[]] $Word = @(),
+
     # Also print each sentence turned that acted
     [switch] $Show
 )
@@ -73,6 +76,7 @@ foreach ($name in @($ways.Keys)) { if ($Way.Count -gt 0 -and $name -notin $Way) 
 # The requests: ready to act in one step, their verb first
 $requests = Get-Content -LiteralPath (Join-Path $root 'bench/requests.json') -Raw -Encoding utf8 | ConvertFrom-Json
 $cases = @($requests.Cases | Where-Object { $_.Split -eq 'calibration' -and $_.Expected.Status -eq 'Ready' })
+if ($Word.Count -gt 0) { $cases = @($cases | Where-Object { & (Get-Module Lambek) { param($t, $w) Test-LambekSaysWord -Text $t -Word $w } "$($_.Text)" $Word }) }
 if ($Limit -gt 0) { $cases = @($cases | Select-Object -First $Limit) }
 
 $rows = [ordered]@{}
