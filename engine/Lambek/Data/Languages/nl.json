@@ -526,6 +526,7 @@
     "RiskUndo": "Dit verandert bestanden, maar ze kunnen worden teruggezet. Simuleer eerst om precies te zien wat.",
     "OnServers": "Op {0}.",
     "WhichServer": "Op welke server? Er zijn {0}.",
+    "OtherMachine": "U zei '{0}', en ik ken alleen deze computer. Zal ik het hier doen? Antwoord ja.",
     "OutsideRoots": "Op {0} mag Lambek alleen in {1} werken.",
     "InProtected": "Op {0} is {1} beschermd en Lambek komt er nooit aan.",
     "CodeOnly": "Hier is de code, klaar om te kopiëren.",

@@ -33,6 +33,7 @@ Describe 'Only the words of the user act' {
             'New-LambekPlan <- Invoke-LambekHostRequest'      # the message the user sends from the app
             'New-LambekPlan <- New-LambekPlan'                # the same message, read again bare or as said
             'New-LambekPlan <- Get-LambekTargetedPlan'        # the same message, without the names of its servers
+            'New-LambekPlan <- Get-LambekElsewherePlan'       # the same message, without the other machine it names: only asked
             'New-LambekPlan <- Resolve-LambekTurn'            # the user's next message, or what the user said yes to
             'New-LambekPlan <- Resolve-LambekRecall'          # a message the user wrote before ("comme la derniere fois")
             'New-LambekPlan <- Resolve-LambekCodeRequest'     # a task the user asks written as a program, never run

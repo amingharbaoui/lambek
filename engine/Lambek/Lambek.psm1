@@ -220,6 +220,7 @@ $script:Inventory = @{
 }
 # The words each language has for a server (Find-LambekServerTarget), found once
 $script:ServerWords = $null
+$script:MachineWords = $null
 $script:ReadingTargets = $false
 # Words taught by the user
 $script:LearnedPath = Join-Path $dataFolder 'words.json'

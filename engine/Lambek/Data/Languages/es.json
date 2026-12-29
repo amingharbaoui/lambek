@@ -606,6 +606,7 @@
     "RiskUndo": "Esto cambia archivos, pero se pueden recuperar. Simule primero para ver exactamente qué.",
     "OnServers": "En {0}.",
     "WhichServer": "¿En qué servidor? Hay {0}.",
+    "OtherMachine": "Ha dicho «{0}», y solo conozco esta máquina. ¿Lo hago aquí? Responda sí.",
     "OutsideRoots": "En {0}, Lambek solo puede trabajar en {1}.",
     "InProtected": "En {0}, {1} está protegido y Lambek nunca lo toca.",
     "CodeOnly": "Aquí está el código, listo para copiar.",

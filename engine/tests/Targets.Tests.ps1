@@ -172,6 +172,83 @@ Describe 'New-LambekPlan with servers' {
     }
 }
 
+Describe 'Another machine, that no server of the inventory is' {
+
+    It 'finds "<Said>" in <Language>, and the request without it' -ForEach @(
+        @{ Language = 'en'; Text = 'list the files in C:\Temp on a remote machine'; Said = 'on a remote machine'; Rest = 'list the files in C:\Temp' }
+        @{ Language = 'en'; Text = 'list the files on the remote computer'; Said = 'on the remote computer'; Rest = 'list the files' }
+        @{ Language = 'en'; Text = 'list the files in a remote folder'; Said = 'in a remote folder'; Rest = 'list the files' }
+        @{ Language = 'en'; Text = 'list the files on WIN99'; Said = 'on WIN99'; Rest = 'list the files' }
+        @{ Language = 'fr'; Text = "liste les fichiers d'un autre ordinateur"; Said = "d'un autre ordinateur"; Rest = 'liste les fichiers' }
+        @{ Language = 'es'; Text = 'muestra los archivos en una máquina remota'; Said = 'en una máquina remota'; Rest = 'muestra los archivos' }
+        @{ Language = 'it'; Text = 'mostra i file sul computer remoto'; Said = 'sul computer remoto'; Rest = 'mostra i file' }
+        @{ Language = 'nl'; Text = 'toon de bestanden op een externe computer'; Said = 'op een externe computer'; Rest = 'toon de bestanden' }
+        @{ Language = 'de'; Text = 'zeige die Dateien auf einem anderen Rechner'; Said = 'auf einem anderen Rechner'; Rest = 'zeige die Dateien' }
+        @{ Language = 'pt'; Text = 'mostre os ficheiros em outro computador'; Said = 'em outro computador'; Rest = 'mostre os ficheiros' }
+    ) {
+        $place = & $module { param($text) Find-LambekOtherMachine -Text $text } $Text
+        $place.Said | Should -Be $Said
+        $place.Rest | Should -Be $Rest
+    }
+
+    It 'stays on this machine: "<Text>"' -ForEach @(
+        @{ Text = 'list the files on this computer' }
+        @{ Text = 'list the files on my computer' }
+        @{ Text = 'list the files on the computer' }
+        @{ Text = 'list the files on the local machine' }
+        @{ Text = 'list the files in another folder' }
+        @{ Text = 'affiche les fichiers sur cette machine' }
+        @{ Text = 'muestra los archivos en el equipo local' }
+        @{ Text = 'toon de bestanden op deze computer' }
+        @{ Text = 'zeige die Dateien auf diesem Computer' }
+        @{ Text = 'convert the files to MP3' }
+    ) {
+        & $module { param($text) Find-LambekOtherMachine -Text $text } $Text | Should -BeNullOrEmpty
+    }
+
+    It 'asks which server, when there are some, and does nothing here' {
+        $plan = New-LambekPlan 'list the files in C:\LambekLab on a remote machine'
+        $plan.Status | Should -Be 'NeedsInput'
+        $plan.Steps[0].Questions | Should -BeLike 'Which server?*LNX01*WIN01*'
+        { Invoke-LambekPlan -Plan $plan -Simulate } | Should -Throw '*NeedsInput*'
+    }
+
+    It 'takes the server said in answer: "<Text>", then "<Then>"' -ForEach @(
+        @{ Text = 'list the files in C:\LambekLab on a remote machine'; Then = 'WIN01' }
+        @{ Text = 'list the files in C:\LambekLab on the server'; Then = 'on WIN01' }
+        @{ Text = 'liste les fichiers de C:\LambekLab sur une autre machine'; Then = 'sur WIN01' }
+    ) {
+        $plan = (Resolve-LambekFollowUp -Plan (New-LambekPlan $Text) -Text $Then).Plan
+        $plan.Status | Should -Be 'Ready'
+        $plan.Steps[0].Action | Should -Be 'files.list'
+        Get-TargetName $plan | Should -Be 'WIN01'
+    }
+
+    Context 'without an inventory' {
+        BeforeAll { & $module { $script:Inventory.Path = Join-Path ([IO.Path]::GetTempPath()) 'no-such-servers.psd1' } }
+        AfterAll { & $module { param($path) $script:Inventory.Path = $path } $inventory }
+
+        It 'never does "<Text>" here by itself, and does once told yes' -ForEach @(
+            @{ Text = 'list the files in C:\Temp on a remote machine'; Yes = 'yes'; Action = 'files.list' }
+            @{ Text = 'supprime les fichiers .log dans C:\Temp sur une machine distante'; Yes = 'oui'; Action = 'files.delete' }
+            @{ Text = 'delete the .log files in C:\Temp on WIN99'; Yes = 'yes'; Action = 'files.delete' }
+        ) {
+            $plan = New-LambekPlan $Text
+            $plan.Status | Should -Be 'NeedsInput'
+            @($plan.Steps[0].Questions).Count | Should -Be 1
+
+            $here = (Resolve-LambekFollowUp -Plan $plan -Text $Yes).Plan
+            $here.Status | Should -Be 'Ready'
+            $here.Steps[0].Action | Should -Be $Action
+            $here.Steps[0].Parameters['Path'] | Should -Be 'C:\Temp'
+        }
+
+        It 'keeps what is told of another machine' {
+            (New-LambekPlan 'my sister works on another computer').Steps[0].Action | Should -BeNullOrEmpty
+        }
+    }
+}
+
 Describe 'Each server checked on its own' {
 
     BeforeAll {

@@ -9,6 +9,16 @@ function Resolve-LambekTurn {
     $export = Resolve-LambekCodeRequest -Text $Text -Plan $Plan
     if ($export) { return $export }
 
+    # "WIN01" to "which server?": the request read again with that server where the unclear one was said
+    if ($Plan.PSObject.Properties['TargetSaid'] -and $Plan.TargetSaid -and @($Plan.Targets).Count -eq 0 -and "$($Plan.Original)".Contains($Plan.TargetSaid) -and
+        (Test-Path -LiteralPath $script:Inventory.Path -PathType Leaf)) {
+        $named = Find-LambekServerTarget -Text $Text -Servers @(Read-LambekInventory -Path $script:Inventory.Path)
+        if ($named -and @($named.Servers).Count -gt 0 -and $named.Rest -notmatch '[\p{L}\p{N}]') {
+            $there = New-LambekPlan -Text $Plan.Original.Replace($Plan.TargetSaid, $Text.Trim().TrimEnd('.', '!'))
+            if (@($there.Steps | Where-Object { $_.Action }).Count -gt 0) { return [pscustomobject]@{ Kind = 'new'; Plan = $there; Answer = (ConvertTo-LambekAnswer -Plan $there) } }
+        }
+    }
+
     # "copialos a D:\Archive": the pronoun set apart from its verb
     $planLanguage = "$(@($Plan.Steps | Where-Object Language | Select-Object -First 1 | ForEach-Object { $_.Language }))"
     $apart = Split-LambekJoinedPronoun -Text $Text -Language @((ConvertTo-LambekRequest -Text $Text).Language, $planLanguage)

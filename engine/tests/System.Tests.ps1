@@ -411,6 +411,15 @@ Describe 'The services and the processes, in the languages the pack was not writ
         @($plan.Steps | Where-Object { $_.Action -and $_.Parameters -and ($_.Parameters.Contains('Name') -or $_.Parameters.Contains('Process')) }).Count | Should -Be 0
     }
 
+    It 'does not ask which service for "<Text>"' -ForEach @(
+        @{ Text = 'Show the running processes' }
+        @{ Text = 'list running processes' }
+    ) {
+        $plan = New-LambekPlan -Text $Text
+        $plan.Status | Should -Be 'Ready'
+        $plan.Steps[0].Action | Should -Be 'system.processes'
+    }
+
     It 'does not take what an order is for as the order: "<Text>"' -ForEach @(
         @{ Text = 'Cambia el aviso para mostrar la fecha actual primero' }
     ) {

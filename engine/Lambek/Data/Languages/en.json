@@ -1786,6 +1786,7 @@
     "RiskUndo": "This changes files, but they can be brought back. Simulate first to see exactly what.",
     "OnServers": "On {0}.",
     "WhichServer": "Which server? There are {0}.",
+    "OtherMachine": "You said “{0}”, and this is the only machine I know. Do it here? Answer yes.",
     "OutsideRoots": "On {0}, Lambek may only work in {1}.",
     "InProtected": "On {0}, {1} is protected and Lambek never touches it.",
     "CodeOnly": "Here is the code, ready to copy.",

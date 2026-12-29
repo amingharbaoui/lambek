@@ -135,7 +135,9 @@
         "v"
       ],
       "running": [
-        "v v^l"
+        "v v^l",
+        "x x^l",
+        "x^r x"
       ],
       "stopped": [
         "v v^l"

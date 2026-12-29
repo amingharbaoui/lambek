@@ -25,12 +25,17 @@ function Get-LambekTargetedPlan {
         [switch] $Bare
     )
 
-    if (-not (Test-Path -LiteralPath $script:Inventory.Path -PathType Leaf)) { return $null }
+    $around = @{ Dependency = $Dependency; Referent = $Referent; NoRecall = $NoRecall; Bare = $Bare }
+    if (-not (Test-Path -LiteralPath $script:Inventory.Path -PathType Leaf)) { return (Get-LambekElsewherePlan -Text $Text @around) }
     $servers = @(Read-LambekInventory -Path $script:Inventory.Path)
     $target = Find-LambekServerTarget -Text $Text -Servers $servers
     # A server name written wrong ("LNX1" for LNX01): the request read with the server it is closest to, and asked
     # before anything ("I know no server LNX1. Did you mean LNX01?"); yes sends the request written right
-    if (-not $target) { return (Get-LambekNearServerPlan -Text $Text -Servers $servers -Dependency $Dependency -Referent $Referent -NoRecall:$NoRecall -Bare:$Bare) }
+    if (-not $target) {
+        $near = Get-LambekNearServerPlan -Text $Text -Servers $servers @around
+        if ($near) { return $near }
+        return (Get-LambekElsewherePlan -Text $Text -Servers $servers @around)
+    }
     # Only servers named ("LNX01", "sur WIN01 et LNX01"): Lambek asks what to do there, with a request that works as an
     # example, in the language of the conversation (a name alone says no language)
     if (-not $target.Rest.Trim()) {
