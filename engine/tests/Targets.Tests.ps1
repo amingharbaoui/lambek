@@ -183,6 +183,8 @@ Describe 'Another machine, that no server of the inventory is' {
         @{ Language = 'es'; Text = 'muestra los archivos en una máquina remota'; Said = 'en una máquina remota'; Rest = 'muestra los archivos' }
         @{ Language = 'it'; Text = 'mostra i file sul computer remoto'; Said = 'sul computer remoto'; Rest = 'mostra i file' }
         @{ Language = 'nl'; Text = 'toon de bestanden op een externe computer'; Said = 'op een externe computer'; Rest = 'toon de bestanden' }
+        @{ Language = 'nl'; Text = 'toon de bestanden op de externe computer'; Said = 'op de externe computer'; Rest = 'toon de bestanden' }
+        @{ Language = 'nl'; Text = 'toon de bestanden op de andere computer'; Said = 'op de andere computer'; Rest = 'toon de bestanden' }
         @{ Language = 'de'; Text = 'zeige die Dateien auf einem anderen Rechner'; Said = 'auf einem anderen Rechner'; Rest = 'zeige die Dateien' }
         @{ Language = 'pt'; Text = 'mostre os ficheiros em outro computador'; Said = 'em outro computador'; Rest = 'mostre os ficheiros' }
     ) {
@@ -200,6 +202,7 @@ Describe 'Another machine, that no server of the inventory is' {
         @{ Text = 'affiche les fichiers sur cette machine' }
         @{ Text = 'muestra los archivos en el equipo local' }
         @{ Text = 'toon de bestanden op deze computer' }
+        @{ Text = 'toon de bestanden op de lokale computer' }
         @{ Text = 'zeige die Dateien auf diesem Computer' }
         @{ Text = 'convert the files to MP3' }
     ) {
@@ -246,6 +249,38 @@ Describe 'Another machine, that no server of the inventory is' {
         It 'keeps what is told of another machine' {
             (New-LambekPlan 'my sister works on another computer').Steps[0].Action | Should -BeNullOrEmpty
         }
+    }
+}
+
+Describe 'Another folder, that the request does not name' {
+
+    It 'asks which one, never lists the folder it is in: "<Text>"' -ForEach @(
+        @{ Text = 'list the files in another folder'; Question = 'In which folder?' }
+        @{ Text = 'list the files in the other folder'; Question = 'In which folder?' }
+        @{ Text = 'lista los archivos en otra carpeta'; Question = '¿En qué carpeta?' }
+        @{ Text = "elenca i file in un'altra cartella"; Question = 'In quale cartella?' }
+        @{ Text = 'toon de bestanden in een andere map'; Question = 'In welke map?' }
+        @{ Text = 'toon de bestanden in de andere map'; Question = 'In welke map?' }
+        @{ Text = 'zeige die Dateien in einem anderen Ordner'; Question = 'In welchem Ordner?' }
+        @{ Text = 'liste os ficheiros em outra pasta'; Question = 'Em que pasta?' }
+    ) {
+        $plan = New-LambekPlan $Text
+        $plan.Status | Should -Be 'NeedsInput'
+        $plan.Steps[0].Questions | Should -Be $Question
+
+        $there = (Resolve-LambekFollowUp -Plan $plan -Text 'C:\Temp').Plan
+        $there.Status | Should -Be 'Ready'
+        $there.Steps[0].Action | Should -Be 'files.list'
+        $there.Steps[0].Parameters['Path'] | Should -Be 'C:\Temp'
+    }
+
+    It 'asks nothing more for "<Text>"' -ForEach @(
+        @{ Text = 'list the files in a folder' }
+        @{ Text = 'list the files in this folder' }
+        @{ Text = 'list the files in the same folder' }
+        @{ Text = 'toon de bestanden in een map' }
+    ) {
+        (New-LambekPlan $Text).Status | Should -Be 'Ready'
     }
 }
 

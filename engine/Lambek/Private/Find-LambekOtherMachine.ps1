@@ -36,25 +36,22 @@ function Find-LambekOtherMachine {
     }
 
     $words = $null
+    $places = @{}
+    foreach ($place in @(Get-LambekPlacePhrase -Read $read)) { $places[$place.At] = $place }
     for ($i = 1; $i -lt $read.Count - 1; $i++) {
         if ($read[$i].Upos -ne 'ADP') { continue }
         $last = $i + 1
         $far = $false
         $next = "$($read[$last].Form)"
         if ($next -cmatch '^\p{Lu}[\p{Lu}-]*\p{Lu}-?\d+$' -and -not (Test-LambekKnownExtension -Extension ".$($next.ToLowerInvariant())")) { $far = $true }
-        else {
-            # The words of the noun: what comes before it, the noun, and the adjectives after it
-            while ($last -lt $read.Count - 1 -and $read[$last].Upos -in 'DET', 'PRON', 'ADJ', 'NUM') { $last++ }
-            if ($read[$last].Upos -ne 'NOUN' -or $last - $i -gt 4) { continue }
-            $noun = $last
-            while ($last -lt $read.Count - 1 -and $read[$last + 1].Upos -eq 'ADJ') { $last++ }
+        elseif ($places.ContainsKey($i)) {
+            $place = $places[$i]
+            $last = $place.Last
             if ($null -eq $words) { $words = Get-LambekMachineWord -Language $language }
             $said = { param($item, $set) $set.Contains([LambekDictionary]::Normalize("$($item.Form)")) -or $set.Contains([LambekDictionary]::Normalize("$($item.Lemma)")) }
-            $machine = & $said $read[$noun] $words.Nouns
-            $around = @(if ($last -gt $i + 1) { $read[($i + 1)..$last] | Where-Object { $_ -ne $read[$noun] } })
-            if (@($around | Where-Object { & $said $_ $words.Near }).Count -gt 0) { continue }
-            $far = @($around | Where-Object { & $said $_ $words.Remote }).Count -gt 0
-            if ($machine -and -not $far) { $far = @($around | Where-Object { "$($_.Feats)" -match 'Definite=Ind|PronType=(Ind|Tot)' -or (& $said $_ $words.Other) }).Count -gt 0 }
+            if (@($place.Around | Where-Object { & $said $_ $words.Near }).Count -gt 0) { continue }
+            $far = @($place.Around | Where-Object { & $said $_ $words.Remote }).Count -gt 0
+            if (-not $far -and (& $said $place.Noun $words.Nouns)) { $far = @($place.Around | Where-Object { "$($_.Feats)" -match 'Definite=Ind|PronType=(Ind|Tot)' -or (& $said $_ $words.Other) }).Count -gt 0 }
         }
         if (-not $far) { continue }
 

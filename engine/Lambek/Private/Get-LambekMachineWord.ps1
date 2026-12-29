@@ -1,8 +1,8 @@
 function Get-LambekMachineWord {
     # The words a language has for a computer (Nouns: the meaning of the English "computer" that is a kind of machine,
     # that machine itself, and a server), for being elsewhere (Remote: "remote"; Other: "other") and for being here (Near:
-    # "local", "current", "own"), all from WordNet, read in the language, with the English words several languages say
-    # as they are ("der Computer")
+    # "local", "current", "own"), from WordNet, read in the language, with the English words several languages say as
+    # they are ("der Computer"), and from the words tools/Learn-LambekPlaceWords.ps1 learned (Data/Forms/<language>.places)
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)]
@@ -36,6 +36,15 @@ function Get-LambekMachineWord {
     $remote = & $say @($english.Senses('remote', 'en', 'a'))
     $other = & $say @($english.Senses('other', 'en', 'a'))
     $near = & $say @(foreach ($word in 'local', 'current', 'own') { $english.Senses($word, 'en', 'a') })
+    $path = Join-Path $PSScriptRoot "../Data/Forms/$Language.places"
+    if (Test-Path -LiteralPath $path -PathType Leaf) {
+        $sets = @{ remote = $remote; other = $other; local = $near }
+        foreach ($line in [IO.File]::ReadAllLines($path)) {
+            if ($line.StartsWith('#')) { continue }
+            $kind, $word, $null = $line.Split("`t")
+            if ($sets.ContainsKey($kind)) { [void] $sets[$kind].Add([LambekDictionary]::Normalize($word)) }
+        }
+    }
     $remote.ExceptWith($near)
     $other.ExceptWith($near)
     $script:MachineWords[$Language] = [pscustomobject]@{ Nouns = $nouns; Servers = $servers; Remote = $remote; Other = $other; Near = $near }

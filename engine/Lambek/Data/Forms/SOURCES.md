@@ -270,6 +270,16 @@ A word keeps its contraries only when they are all of one meaning ("small": "big
 different meanings keeps none ("short": "long" and "tall"; German "kurz": "weit" and "lang"), as one of them would be
 wrong where the other is meant. Each file names its sources in its first lines.
 
+## The words for remote, local and other (`<language>.places`)
+
+Learned by `tools/Learn-LambekPlaceWords.ps1`, nothing written by hand, from the examples of
+[tldr-pages](https://github.com/tldr-pages/tldr) (commit fa448cac6e8e2701dcf1ded9c540a15a0b3ba144, tldr-pages
+contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) that say the same command in English and in
+the language. They are added to those of the dictionaries: the Dutch wordnet has no adjectives. A word read as an
+adjective or a determiner is kept when at least three pages say it where English says "remote", "local", "other" or
+"another", and when these are at least half of all the pages that say it. Each line gives the word, those pages and all
+its pages. The commands of `bench/phrasings.json` are never read.
+
 ## The dialogues learned (`<language>.dialogue.json`)
 
 German, Spanish, Dutch, Portuguese and Italian have no dialogue written for them: Lambek learned the one it reasons

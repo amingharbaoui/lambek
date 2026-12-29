@@ -344,6 +344,14 @@ function New-LambekIntentCard {
             }
         }
 
+        # "list the files in another folder": the folder Lambek takes when none is said is not the one meant, so it is asked
+        $folder = @($best.Action.Parameters | Where-Object { $_['Fallback'] -and 'path' -in @($_['Entities']) -and -not $parameters.Contains($_.Name) }) | Select-Object -First 1
+        if ($status -eq 'Ready' -and $folder -and $grammarLexicon.Questions.ContainsKey('d') -and (Test-LambekOtherPlace -Text $request.Original -Language $language)) {
+            $status = 'NeedsInput'
+            $pending.Add($folder.Name)
+            $questions.Add($grammarLexicon.Questions['d'])
+        }
+
         # Words taken as free text ("create note title Groceries for Sunday") are used, not unknown
         $freeText = @($best.Action.Parameters | Where-Object { $_.ContainsKey('Free') -and $_.Free -and $parameters.Contains($_.Name) } | ForEach-Object { ConvertTo-LambekNormalizedText -Text ([string] $parameters[$_.Name]) }) -join ' '
         $chosen = @($best.Action.Parameters | Where-Object { $_.ContainsKey('Words') -and $parameters.Contains($_.Name) } | ForEach-Object { $_.Words.Keys })
