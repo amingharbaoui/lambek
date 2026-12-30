@@ -113,7 +113,7 @@ def draw_reading():
     size = len(TYPES)
     labels = ["$" + t.replace("^l", "^{l}").replace("^r", "^{r}") + "$" for t in TYPES]
     figure, (a, b) = plt.subplots(1, 2, figsize=(13.4, 4.5), gridspec_kw={"width_ratios": [1.7, 1], "wspace": 0.14})
-    a.set_title("(a) Pairs of types that cancel")
+    a.set_title("(a) Types of the words: each arc joins two that cancel")
     a.set(xlim=(-0.7, size - 0.3), ylim=(-1.75, 4.7))
     a.axis("off")
     for i, j in pairs:
@@ -129,7 +129,7 @@ def draw_reading():
 
     shown = np.ma.array(left, mask=np.tril(np.ones((size, size)), -1).astype(bool))
     image = b.imshow(shown, cmap="RdYlBu_r", vmin=0, vmax=left.max())
-    b.set_title("(b) Chart of the reading")
+    b.set_title("(b) Chart that checks them")
     b.set_xticks(range(size), labels)
     b.set_yticks(range(size), labels)
     b.tick_params(length=0)
@@ -137,7 +137,6 @@ def draw_reading():
     for i, j in pairs:
         b.plot(j, i, "o", color="white", ms=4.5, mec="black", mew=0.7)
     b.add_patch(Rectangle((size - 1.5, -0.5), 1, 1, fill=False, ec="black", lw=1.8))
-    b.annotate("whole sentence:\none type left", xy=(size - 1.3, 0.5), xytext=(1.2, 11.8), fontsize=10, arrowprops={"arrowstyle": "->", "lw": 0.9})
     figure.colorbar(image, ax=b, fraction=0.046, pad=0.03, ticks=range(left.max() + 1)).set_label("Types left over")
     save(figure, "reading")
 

@@ -8,7 +8,7 @@ delete the .log files older than 30 days in D:\Logs
 
 Lambek reads this sentence as one action. It shows the files that would be deleted, waits for approval, moves them to its trash and records what it did. When a sentence is not clear, it asks. When it does not know, it says so.
 
-Lambek is a student project for the course *System Automation & Scripting* (EHB). This is version `0.13.0`.
+Lambek is a student project for the course *System Automation & Scripting* at Erasmus Brussels University of Applied Sciences and Arts.
 
 ## The goal
 
@@ -16,7 +16,7 @@ Lambek should let anyone manage files and servers in their own words, in any lan
 
 It should learn from public data and keep only what it can check. Every answer should say where it comes from, and the same request should always give the same result.
 
-This version is a first step. [Status and limitations](#status-and-limitations) says what is still missing.
+Lambek 0.13.0 is a first step. [Status and limitations](#status-and-limitations) says what is still missing.
 
 ## Why the name
 
@@ -28,11 +28,11 @@ The name comes from Joachim Lambek (1922-2014), a mathematician who described gr
 - [Why the name](#why-the-name)
 - [Why not a language model](#why-not-a-language-model)
 - [How it works](#how-it-works)
-- [What version 0.13.0 can do](#what-version-0130-can-do)
+- [What Lambek can do](#what-lambek-can-do)
 - [Results](#results)
 - [Parameters](#parameters)
 - [Languages](#languages)
-- [Analysis and design choices](#analysis-and-design-choices)
+- [Analysis and technical choices](#analysis-and-technical-choices)
 - [Tech stack](#tech-stack)
 - [Getting started](#getting-started)
 - [Usage](#usage)
@@ -59,13 +59,13 @@ In Lambek every step is a rule or a measured score, so a reading can be followed
 
 ## How it works
 
-Lambek works in five steps. Figure 1 shows the first one on a real request.
+Lambek works in five steps. Figure 1 shows the first one on a real request: the types of its words in part (a), and the chart that checks them in part (b).
 
 <p align="center">
   <img src="docs/images/reading.svg" alt="Two panels. Left, arcs join the types of the words that cancel. Right, a chart shows how many types are left over in every piece of the sentence." width="100%">
 </p>
 
-**Figure 1.** How Lambek reads a request. (a) Every word gets one or more types; each arc joins two that cancel. Only *s* is left, so the words form a sentence. (b) The chart Lambek fills to find this: each cell is a piece of the sentence, and its color says how many types are left over in it. The dots are the seven pairs of (a).
+**Figure 1.** How Lambek reads a request. **(a)** Every word gets one or more types; each arc joins two that cancel. Only *s* is left, so the words form a sentence. **(b)** The chart Lambek fills to find this: each cell is a piece of the sentence, and its color says how many types are left over in it. The dots are the seven pairs of part (a). The outlined cell is the whole sentence, with one type left.
 
 ### 1. Reading
 
@@ -119,7 +119,7 @@ Lambek only reads and changes files in the folders you give it.
 
 Every step goes into an audit log in which each line holds the hash of the previous one, so a later change can be detected.
 
-## What version 0.13.0 can do
+## What Lambek can do
 
 | Kind | Examples | Status |
 |---|---|---|
@@ -132,15 +132,15 @@ Every step goes into an audit log in which each line holds the hash of the previ
 
 ## Results
 
-The benchmarks mix two kinds of sentences, counted apart: those Lambek must act on or answer, and those it must leave alone, because it cannot do them or because nothing is asked. When Lambek asks or says it does not know, that counts as no answer, not as a wrong one. Figure 2 and Table 1 give the results.
+The benchmarks mix two kinds of sentences, counted apart: those Lambek must act on or answer, and those it must leave alone, because it cannot do them or because nothing is asked. When Lambek asks or says it does not know, that counts as no answer, not as a wrong one. Figure 2 shows the results in part (a) and the reading time in part (b). Table 1 gives the same results in numbers.
 
 <p align="center">
   <img src="docs/images/results.svg" alt="Two panels. Left, the share of sentences handled right for five benchmarks, with 95 percent intervals. Right, the reading time against the number of words." width="100%">
 </p>
 
-**Figure 2.** Results on December 30, 2026. (a) Share of the sentences handled right, for those Lambek must act on or answer and those it must leave alone; the bars are 95% confidence intervals. (b) Time to read a sentence against its length, for 876 sentences, on a Linux machine with two cores; the dashed line is the trend and *r* its correlation.
+**Figure 2.** Results of Lambek 0.13.0 on December 30, 2026. **(a)** Share of the sentences handled right, for those Lambek must act on or answer and those it must leave alone; the bars are 95% confidence intervals. **(b)** Time to read a sentence against its length, for 876 sentences, on a Linux machine with two cores; the dashed line is the trend and *r* its correlation.
 
-**Table 1.** The same results in numbers.
+**Table 1.** Results of Lambek 0.13.0 on December 30, 2026.
 
 <!-- results -->
 | Benchmark | Lambek is right when it... | Sentences | Right | No answer | Wrong | Wrong at most |
@@ -159,20 +159,22 @@ The benchmarks mix two kinds of sentences, counted apart: those Lambek must act 
 
 These are working sets: they are also read to find and correct mistakes.
 
-The frozen test is only measured: 120 real sentences, 50 to answer and 70 to leave alone. On December 15, 2026, Lambek answered 8 of the 50 and left 69 of the 70 alone, with 1 wrong answer; on October 22, 2026 it gave 7 wrong answers. It will be measured one last time before the release.
+The frozen test is only measured: 120 real sentences, 50 to answer and 70 to leave alone. On December 15, 2026, Lambek answered 8 of the 50 and left 69 of the 70 alone, with 1 wrong answer; on October 22, 2026 it gave 7 wrong answers. It will be measured one last time for the release of version 0.13.0.
 
 The sentences come from MASSIVE (FitzGerald et al., 2023), Mintaka (Sen et al., 2022), tldr-pages and OASST2; the conversations were written for this project.
 
 ## Parameters
 
-A parameter is a number that Lambek learned from data and uses to read or to speak. Table 2 counts them, and Figure 3 looks inside those that read words.
+A parameter is a number that Lambek calculated from examples; nobody typed it in. Most of them are weights: how much one clue counts for one answer.
+
+Take the clue "the word ends in *-ing*". In the English model it has a weight of +17.31 for "verb, present participle", +2.45 for "noun, singular" and -5.19 for "verb, infinitive". Lambek adds the weights of all the clues of a word and keeps the class with the highest sum. Each of these three numbers is one parameter.
 
 Facts and rules are not parameters. "Paris is the capital of France" is a fact: Lambek keeps it as a line of text in a file read from Wikidata, so it can be read, checked, corrected or removed. In a language model, such a fact is spread over many parameters and cannot simply be looked up.
 
 <!-- parameters -->
-Lambek has **10,454,852 parameters** today.
+Lambek 0.13.0 has **10,454,852 parameters**, counted on December 31, 2026. Table 2 says what they do, and Figure 3 looks inside those that read words.
 
-**Table 2.** The parameters of Lambek.
+**Table 2.** The parameters of Lambek 0.13.0.
 
 | Part | Parameters | What they do | Learned from |
 |---|---:|---|---|
@@ -186,11 +188,9 @@ Lambek has **10,454,852 parameters** today.
   <img src="docs/images/parameters.svg" alt="Three panels. Left, curves of the share of the total weight carried by the largest weights. Middle, a heat map of the similarity between word classes. Right, the accuracy for seven languages." width="100%">
 </p>
 
-**Figure 3.** Inside the weights that read words. (a) How the total weight is shared out, from the largest weight to the smallest, for each language. (b) How much two word classes look alike to the English model. Dark blue marks classes it had to learn to tell apart, such as *verb* and *aux* ("have" can be both). (c) Words read right on the test files of Universal Dependencies (de Marneffe et al., 2021), which Lambek never learned from.
+**Figure 3.** Inside the weights that read words. **(a)** How the total weight is shared out, from the largest weight to the smallest, for each language. **(b)** How much two word classes look alike to the English model. Dark blue marks classes it had to learn to tell apart, such as *verb* and *aux* ("have" can be both). **(c)** Words read right on the test files of Universal Dependencies (de Marneffe et al., 2021), which Lambek never learned from.
 
-**What one parameter means.** Take the clue "the word ends in *-ing*". Lambek holds one number for "this clue points to a verb" and another for "this clue points to a noun". It adds the numbers of all the clues and keeps the class with the highest sum.
-
-**How they were learned.** Lambek read about three million words labeled by linguists (de Marneffe et al., 2021). Each time it guessed wrong, the numbers of the wrong class went down by one and those of the right class went up by one; the averages were kept (an averaged perceptron). They are integers, so the same training gives the same model.
+**How they were learned.** Lambek read about three million words labeled by linguists (de Marneffe et al., 2021). Each time it guessed wrong, the weights of the wrong class went down by one and those of the right class went up by one; the averages were kept (an averaged perceptron). They are stored as integers, so the same training gives the same model.
 
 The fluency numbers come from counting which words follow each other.
 
@@ -204,7 +204,7 @@ Lambek reads seven languages: English, French, German, Spanish, Dutch, Portugues
 
 A language is data, not code. It needs a file in `engine/Lambek/Data/Languages`, a model of its words in `engine/Lambek/Data/Forms`, and the words of each pack: in `pack.json` for English and French, in the `languages` folder of the pack for the others. The audit pack only reads English and French.
 
-## Analysis and design choices
+## Analysis and technical choices
 
 The analysis of the infrastructure, the risks, the SWOT and the reasons are in [docs/analysis.md](docs/analysis.md).
 
@@ -354,7 +354,7 @@ Both lab servers run on one computer, so the network between two separate machin
 
 ## Status and limitations
 
-Everything in [What version 0.13.0 can do](#what-version-0130-can-do) works today. These are the limits:
+Everything in [What Lambek can do](#what-lambek-can-do) works in version 0.13.0. These are the limits:
 
 - **Coverage.** Most real questions still get no answer: see [Results](#results).
 - **Languages.** Coverage differs per language. Requests on files have been measured mostly in English, Spanish and Dutch.

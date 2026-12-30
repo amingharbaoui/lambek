@@ -16,6 +16,8 @@ $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $results = Get-Content -LiteralPath "$root/bench/results.json" -Raw | ConvertFrom-Json
 $counted = @(& "$PSScriptRoot/Measure-LambekParameters.ps1")
 $plain = [cultureinfo]::InvariantCulture
+$version = (Import-PowerShellDataFile -LiteralPath "$root/engine/Lambek/Lambek.psd1").ModuleVersion
+$day = [datetime]::Now.ToString('MMMM d, yyyy', $plain)
 
 function Format-Shape([string] $Template, [object[]] $Values) { [string]::Format($plain, $Template, $Values) }
 
@@ -47,9 +49,9 @@ $blocks = @{
         }
     )
     parameters = @(
-        "Lambek has **$(& $number ($counted | Measure-Object -Property Parameters -Sum).Sum) parameters** today."
+        "Lambek $version has **$(& $number ($counted | Measure-Object -Property Parameters -Sum).Sum) parameters**, counted on $day. Table 2 says what they do, and Figure 3 looks inside those that read words."
         ''
-        '**Table 2.** The parameters of Lambek.'
+        "**Table 2.** The parameters of Lambek $version."
         ''
         '| Part | Parameters | What they do | Learned from |'
         '|---|---:|---|---|'

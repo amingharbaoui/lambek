@@ -3,12 +3,12 @@
 | | |
 |---|---|
 | **Student** | Amin Gharbaoui |
-| **Course** | System Automation & Scripting, Erasmushogeschool Brussel (EHB) |
+| **Course** | System Automation & Scripting, Erasmus Brussels University of Applied Sciences and Arts |
 | **Date** | December 31, 2026 |
-| **Version** | 1.0, for Lambek 0.13.0 |
+| **Version** | 1.0 |
 | **Repository** | [github.com/amingharbaoui/lambek](https://github.com/amingharbaoui/lambek) |
 
-This analysis is part of the project for the course *System Automation & Scripting* at Erasmushogeschool Brussel (EHB). It follows the project proposal of November 9, 2026, revised on November 20, 2026.
+This analysis is part of the project for the course *System Automation & Scripting* at Erasmus Brussels University of Applied Sciences and Arts. It follows the project proposal of November 9, 2026, revised on November 20, 2026.
 
 ## Summary
 
@@ -79,9 +79,9 @@ PowerShell remoting over SSH does not support JEA (Microsoft, n.d.-b). The prote
 
 ## 3. SWOT analysis
 
-Table 2 judges today's way of working.
+Table 2 judges the way of working described in Section 1.1.
 
-**Table 2.** SWOT of today's way of working.
+**Table 2.** SWOT of the existing way of working.
 
 | Aspect | Situation |
 |---|---|
