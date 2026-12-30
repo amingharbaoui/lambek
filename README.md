@@ -1,6 +1,6 @@
 # Lambek
 
-**Lambek is a symbolic intelligence: it reads, reasons and acts through grammar and logic, without a neural network, and it can show why it answers what it answers.**
+**Lambek is a symbolic artificial intelligence. It reads plain language with grammar, reasons with logic, acts safely on files and servers, and can show why it answers what it answers. It uses no language model.**
 
 Lambek reads a sentence and works out what is asked. It then either does the task, in a safe way, or answers the question and shows why. It does not guess: when it does not understand, it asks or says that it does not know.
 
@@ -22,7 +22,7 @@ Lambek is a first step towards that goal, not the finished thing.
 
 ## Why the name
 
-The name comes from Joachim Lambek (1922-2014), a mathematician who described grammar with algebra. His type grammar (1958) and pregroups (1999) are how Lambek reads sentences.
+The name comes from Joachim Lambek (1922-2014), a mathematician who described grammar with algebra. His type grammar (Lambek, 1958) and his pregroups (Lambek, 1999, 2001) are how Lambek reads sentences.
 
 Lambek is a student project for the course *System Automation & Scripting* (EHB). This is version `0.13.0`.
 
@@ -31,7 +31,10 @@ Lambek is a student project for the course *System Automation & Scripting* (EHB)
 - [Why not a language model](#why-not-a-language-model)
 - [How it works](#how-it-works)
 - [What version 0.13.0 can do](#what-version-0130-can-do)
+- [Results](#results)
+- [Parameters](#parameters)
 - [Languages](#languages)
+- [Analysis and design choices](#analysis-and-design-choices)
 - [Tech stack](#tech-stack)
 - [Getting started](#getting-started)
 - [Usage](#usage)
@@ -84,11 +87,11 @@ What Lambek may conclude is written as Datalog rules, in `engine/Lambek/Data/kno
 inside(X, Z)  :-  inside(X, Y), inside(Y, Z).
 ```
 
-From "Lyon is in France" and "France is in Europe", Lambek concludes "Lyon is in Europe". Facts come from what the user tells Lambek and from Wikidata, and each answer can come with the facts and rules that give it (`Invoke-LambekQuery ... -Explain`).
+From "Lyon is in France" and "France is in Europe", Lambek concludes "Lyon is in Europe". Facts come from what the user tells Lambek and from Wikidata (Vrandečić & Krötzsch, 2014), and each answer can come with the facts and rules that give it (`Invoke-LambekQuery ... -Explain`).
 
 ### 3. Proving
 
-A proof can be written as a theorem for Lean 4, a proof assistant that shares no code with Lambek. "All cats are animals" becomes:
+A proof can be written as a theorem for Lean 4 (de Moura & Ullrich, 2021), a proof assistant that shares no code with Lambek. "All cats are animals" becomes:
 
 ```text
 forall x, cat x -> animal x
@@ -100,9 +103,9 @@ Lean must prove the conclusion from the premises, and must fail to prove the opp
 
 Lambek learns only what can be counted and measured:
 
-- **Forms of words** (plural, tense, lemma), from the Universal Dependencies treebanks.
+- **Forms of words** (plural, tense, lemma), from the Universal Dependencies treebanks (de Marneffe et al., 2021).
 - **How a sentence sounds**, with a Kneser-Ney model over the shapes of sentences, never their content.
-- **Words and meanings**, from open dictionaries such as WordNet.
+- **Words and meanings**, from open dictionaries such as WordNet (Miller, 1995).
 
 None of this writes the answer; it only helps Lambek read and choose.
 
@@ -129,9 +132,87 @@ Version `0.13.0`, December 2026.
 
 Everything is checked before it happens. Every step goes into an audit log in which each line holds the hash of the previous one, so a change in the past can be detected.
 
+## Results
+
+Every figure comes from a benchmark in the `bench` folder. A right answer is the expected action or the expected answer. When Lambek does not understand, it asks or says so; that counts as "no answer", not as wrong.
+
+The first graph is the honest one: 120 real sentences, never written for Lambek and never looked at to improve it.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/test-dark.svg">
+  <img alt="Frozen test of 120 real sentences. October 2026: 65 right, 48 without an answer, 7 wrong. December 2026: 77 right, 42 without an answer, 1 wrong." src="docs/images/test-light.svg">
+</picture>
+
+The next sets are also used to find and correct mistakes, so their figures are kinder.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/benchmarks-dark.svg">
+  <img alt="Benchmarks of 30 December 2026, right, without an answer and wrong, for each set; the figures are in the table below." src="docs/images/benchmarks-light.svg">
+</picture>
+
+<!-- results -->
+| Set | Sentences | Right | No answer | Wrong | Wrong actions | Wrong at most (95 %) |
+|---|---:|---:|---:|---:|---:|---:|
+| Frozen test, October 2026 | 120 | 65 (54 %) | 48 | 7 | 2 | 10.7 % |
+| Frozen test, December 2026 | 120 | 77 (64 %) | 42 | 1 | 0 | 3.9 % |
+| Conversations: free messages, as in the app | 221 | 213 (96 %) | 8 | 0 | 0 | 1.3 % |
+| Real sentences: requests to a voice assistant and questions, never written for Lambek | 150 | 112 (75 %) | 38 | 0 | 0 | 2.0 % |
+| Out of its domain: requests Lambek must mostly refuse | 505 | 502 (99 %) | 0 | 3 | 0 | 1.5 % |
+| World questions: hard questions on Wikidata, in six languages | 480 | 12 (3 %) | 466 | 2 | 0 | 1.3 % |
+<!-- /results -->
+
+"Wrong at most" is the highest rate of wrong answers that these counts still allow, with 95 % confidence, for sentences like those of the set.
+
+What the figures say:
+
+- Lambek is careful: on the 1,356 sentences of the four sets of today it is wrong 5 times, and never ran a wrong action.
+- Lambek still misses a lot: about a third of the real sentences get no answer, and almost all the hard questions about the world.
+
+The sentences come from MASSIVE (FitzGerald et al., 2023) and Mintaka (Sen et al., 2022); the conversations were written for this project. The last measure on the frozen test is from 15 December 2026.
+
+## Parameters
+
+A parameter is a number that Lambek learned from data and uses to read or to speak. It is not a word, a fact or a rule: those are data that can be read as they are.
+
+<!-- parameters -->
+Lambek has **9,972,502 parameters** today.
+
+| Part | Parameters | What they do | Learned from |
+|---|---:|---|---|
+| Words, 7 languages | 8,147,741 | Say what each word is in its sentence (noun, verb, plural, past) and its dictionary form | Universal Dependencies |
+| Fluency, French and English | 1,684,879 | Say how natural a sentence sounds, to choose between two ways of saying the same answer | Mozilla Common Voice, Europarl |
+| Proposer | 139,882 | Suggest an action when the grammar cannot read a sentence; it never decides | Examples of the packs, varied |
+<!-- /parameters -->
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/parameters-dark.svg">
+  <img alt="Parameters that read words, by language; the total is in the table above." src="docs/images/parameters-light.svg">
+</picture>
+
+**What one parameter means.** Take the clue "the word ends in *-ing*". Lambek holds one number for "this clue points to a verb" and another for "this clue points to a noun". It adds the numbers of all the clues in the sentence and keeps the class with the highest sum. Every number can be opened and explained.
+
+**How they were learned.** Lambek read about three million words that linguists had already labelled (de Marneffe et al., 2021). Each time it guessed wrong, the numbers of the wrong class went down by one and those of the right class went up by one. The averages were kept, and the numbers that ended at zero were dropped. This method is an averaged perceptron. The numbers are integers, so the same training always gives the same model. The numbers of the fluency part come from counting which words follow each other.
+
+**What they do not do.** The parameters say what a word probably is. The grammar decides whether the sentence holds together, the rules decide what follows, and the user approves what is risky. More parameters are not the goal: a language has more of them mostly because its labelled texts are longer.
+
+`tools/Measure-LambekParameters.ps1` counts them, and `tools/Update-LambekReadme.ps1` writes these tables and graphs again after a change.
+
 ## Languages
 
 Lambek reads several languages, and more are planned. A language is data, not code: each pack has a `languages/` folder with one file per language, holding the words of that language for the pack's actions. Adding a language does not change the engine.
+
+## Analysis and design choices
+
+Files on servers are often cleaned up by hand or with loose scripts. One wrong path deletes files for good, on every server at once, and nobody can show afterwards who approved it. The full analysis (the situation, the risks, a SWOT and the reason for each choice) is in [docs/analyse.md](docs/analyse.md), in Dutch.
+
+The main choices:
+
+| Choice | Instead of | Why |
+|---|---|---|
+| Lambek's grammar to read a request | A language model | The same sentence always gives the same action |
+| Its own planner for several servers | `Invoke-Command -ThrottleLimit` | A throttle limits the speed, not the damage: a failure on one server does not stop the others (Microsoft, n.d.-a). Lambek stops at the first failure for a deletion, an idea taken from Ansible (Ansible project contributors, n.d.) |
+| JEA on Windows, one forced command over SSH on Linux | Plain remoting | A server only runs what its endpoint allows |
+| Its own trash | `Remove-Item` | A deletion can be undone |
 
 ## Tech stack
 
@@ -218,7 +299,7 @@ A pack is a folder in `dsl/` with a `pack.json` that holds the words, the action
 
 ## Managing servers
 
-Lambek can run the same request on several servers. On Windows it uses PowerShell Remoting with a JEA endpoint. JEA is not available for PowerShell remoting over SSH, as Microsoft documents, so on Linux Lambek uses SSH with one fixed endpoint that rebuilds the same guarantees.
+Lambek can run the same request on several servers. On Windows it uses PowerShell Remoting with a JEA endpoint. JEA (Microsoft, n.d.-b) is not available for PowerShell remoting over SSH (Microsoft, n.d.-c), so on Linux Lambek uses SSH with one fixed endpoint that rebuilds the same guarantees.
 
 1. Copy `servers.example.psd1` to `servers.psd1` in the Lambek data folder (`%LOCALAPPDATA%\Lambek` on Windows) and describe the servers in it. The file contains no passwords.
 2. Install the endpoint on each server with `tools/Install-LambekEndpoint.ps1` (Windows) or `tools/Install-LambekLinuxEndpoint.ps1` (Linux).
@@ -268,6 +349,7 @@ Both lab servers run on one computer, so the network between two separate machin
 | `tools` | Helper scripts: installers, data building, measurements |
 | `bench` | The benchmarks and the first measurement |
 | `app` | The desktop app |
+| `docs` | The analysis of the situation and of the choices |
 
 ## Status and limitations
 
@@ -284,7 +366,7 @@ Working today:
 Not yet available:
 
 - **Universality.** Lambek is designed for it, but today it covers a few domains and only what its grammar and packs cover. An unknown wording gives a question or "I do not know", never an action based on a guess.
-- **Coverage.** On 15 December 2026, Lambek read 77 of 120 real test sentences correctly, left 42 unanswered and was wrong on 1, with no wrong action (zero measurement of 19 October: 65, 48, 7).
+- **Coverage.** On 15 December 2026, Lambek read 77 of 120 real test sentences correctly, left 42 unanswered and was wrong on 1, with no wrong action (first measurement, 22 October: 65, 48, 7).
 - **Languages.** Coverage differs per language and has not been measured for each one yet.
 - **Learning.** Lambek learns words and phrasings from what it executes. The same request gives the same result with the same learned data and the same date. The benchmarks start from an empty data folder.
 - **Platforms.** Windows is the most tested system. Linux is covered by the CI.
@@ -322,23 +404,33 @@ All rights reserved. You may read, download and run Lambek to evaluate it or to 
 
 ## References
 
-1. Lambek, J. (1958). The mathematics of sentence structure. *The American Mathematical Monthly*, 65(3), 154-170.
-   <https://doi.org/10.1080/00029890.1958.11989160>
-2. Lambek, J. (1999). Type grammar revisited. In A. Lecomte, F. Lamarche & G. Perrier (Eds.), *Logical Aspects of
-   Computational Linguistics* (LNAI 1582, pp. 1-27). Springer.
-3. Lambek, J. (2001). Type grammars as pregroups. *Grammars*, 4, 21-39. <https://doi.org/10.1023/A:1011444711686>
-4. de Marneffe, M.-C., Manning, C. D., Nivre, J., & Zeman, D. (2021). Universal Dependencies. *Computational
-   Linguistics*, 47(2), 255-308. <https://doi.org/10.1162/coli_a_00402>
-5. Miller, G. A. (1995). WordNet: A lexical database for English. *Communications of the ACM*, 38(11), 39-41.
-   <https://doi.org/10.1145/219717.219748>
-6. Vrandecic, D., & Kroetzsch, M. (2014). Wikidata: A free collaborative knowledgebase. *Communications of the ACM*,
-   57(10), 78-85. <https://doi.org/10.1145/2629489>
-7. de Moura, L., & Ullrich, S. (2021). The Lean 4 theorem prover and programming language. In *Automated Deduction -
-   CADE 28* (pp. 625-635). Springer. <https://doi.org/10.1007/978-3-030-79876-5_37>
-8. Microsoft. Just Enough Administration (JEA). PowerShell documentation.
-   <https://learn.microsoft.com/powershell/scripting/learn/remoting/jea/overview>
-9. Microsoft. PowerShell remoting over SSH. PowerShell documentation.
-   <https://learn.microsoft.com/powershell/scripting/security/remoting/ssh-remoting-in-powershell>
+The references follow the APA style, 7th edition.
+
+Ansible project contributors. (n.d.). *Error handling in playbooks*. Ansible Documentation. Retrieved December 30, 2026, from <https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_error_handling.html>
+
+de Marneffe, M.-C., Manning, C. D., Nivre, J., & Zeman, D. (2021). Universal Dependencies. *Computational Linguistics*, *47*(2), 255–308. <https://doi.org/10.1162/coli_a_00402>
+
+de Moura, L., & Ullrich, S. (2021). The Lean 4 theorem prover and programming language. In A. Platzer & G. Sutcliffe (Eds.), *Automated deduction – CADE 28* (pp. 625–635). Springer. <https://doi.org/10.1007/978-3-030-79876-5_37>
+
+FitzGerald, J., Hench, C., Peris, C., Mackie, S., Rottmann, K., Sanchez, A., Nash, A., Urbach, L., Kakarala, V., Singh, R., Ranganath, S., Crist, L., Britan, M., Leeuwis, W., Tur, G., & Natarajan, P. (2023). MASSIVE: A 1M-example multilingual natural language understanding dataset with 51 typologically-diverse languages. In A. Rogers, J. Boyd-Graber, & N. Okazaki (Eds.), *Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics (Volume 1: Long papers)* (pp. 4277–4302). Association for Computational Linguistics. <https://doi.org/10.18653/v1/2023.acl-long.235>
+
+Lambek, J. (1958). The mathematics of sentence structure. *The American Mathematical Monthly*, *65*(3), 154–170. <https://doi.org/10.1080/00029890.1958.11989160>
+
+Lambek, J. (1999). Type grammar revisited. In A. Lecomte, F. Lamarche, & G. Perrier (Eds.), *Logical aspects of computational linguistics* (pp. 1–27). Springer. <https://doi.org/10.1007/3-540-48975-4_1>
+
+Lambek, J. (2001). Type grammars as pregroups. *Grammars*, *4*, 21–39. <https://doi.org/10.1023/A:1011444711686>
+
+Microsoft. (n.d.-a). *Invoke-Command*. Microsoft Learn. Retrieved December 30, 2026, from <https://learn.microsoft.com/powershell/module/microsoft.powershell.core/invoke-command>
+
+Microsoft. (n.d.-b). *Overview of Just Enough Administration (JEA)*. Microsoft Learn. Retrieved December 30, 2026, from <https://learn.microsoft.com/powershell/scripting/security/remoting/jea/overview>
+
+Microsoft. (n.d.-c). *PowerShell remoting over SSH*. Microsoft Learn. Retrieved December 30, 2026, from <https://learn.microsoft.com/powershell/scripting/security/remoting/ssh-remoting-in-powershell>
+
+Miller, G. A. (1995). WordNet: A lexical database for English. *Communications of the ACM*, *38*(11), 39–41. <https://doi.org/10.1145/219717.219748>
+
+Sen, P., Aji, A. F., & Saffari, A. (2022). Mintaka: A complex, natural, and multilingual dataset for end-to-end question answering. In N. Calzolari et al. (Eds.), *Proceedings of the 29th International Conference on Computational Linguistics* (pp. 1604–1619). International Committee on Computational Linguistics. <https://aclanthology.org/2022.coling-1.138/>
+
+Vrandečić, D., & Krötzsch, M. (2014). Wikidata: A free collaborative knowledgebase. *Communications of the ACM*, *57*(10), 78–85. <https://doi.org/10.1145/2629489>
 
 ### Where the research was found
 
@@ -357,6 +449,8 @@ Lambek itself uses no language model when it runs. AI tools were used to build i
 
 - **Claude (Anthropic)** wrote a large part of the code, the tests, the helper scripts and the documentation, on the instructions of the author. It was also used for research and for the measurements.
 - **Perplexity, Gemini (Google), Qwen (Alibaba) and ChatGPT (OpenAI)** were used for research only.
+
+[readme.so](https://readme.so) helped to set up the sections of this README.
 
 The author chose the goal, the rules Lambek must follow and what went in or stayed out.
 
