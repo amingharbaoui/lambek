@@ -38,12 +38,14 @@ Lambek is a student project for the course *System Automation & Scripting* (EHB)
 - [Managing servers](#managing-servers)
 - [Desktop app](#desktop-app)
 - [Testing](#testing)
+- [Tested on](#tested-on)
 - [Project structure](#project-structure)
 - [Status and limitations](#status-and-limitations)
 - [Related work](#related-work)
 - [Getting help](#getting-help)
 - [Contributing](#contributing)
 - [Roadmap](#roadmap)
+- [License](#license)
 - [References](#references)
 - [Acknowledgements](#acknowledgements)
 - [Author and maintainer](#author-and-maintainer)
@@ -244,6 +246,17 @@ npm run tauri dev
 
 The CI runs the tests on Windows and Ubuntu and requires the same fingerprint on both. A third job lets Lean 4 check the proofs.
 
+## Tested on
+
+| System | How | What was tested |
+|---|---|---|
+| Windows 11 Home 26H2 (build 26300.10253), PowerShell 7.6.11 | By hand | The module and the desktop app |
+| Windows and Ubuntu, on GitHub Actions | On every commit | Code analysis, all tests, and the same answers on both |
+| WIN01: the same PC, over WinRM to itself | By hand, in the lab | The JEA endpoint: preview, delete, trash |
+| LNX01: Kali Linux in WSL2 on that PC, over SSH | By hand, in the lab | The Linux endpoint |
+
+Both lab servers run on one computer, so the network between two separate machines has not been tested yet. macOS has not been tested.
+
 ## Project structure
 
 | Folder | Content |
@@ -295,13 +308,17 @@ Open an [issue](https://github.com/amingharbaoui/lambek/issues) for a question, 
 
 ## Contributing
 
-Lambek is a course project. Suggestions and bug reports are welcome as issues. The code is not open for reuse; see the license shown on the repository page.
+Lambek is a course project. Suggestions and bug reports are welcome as issues. The code is not open for reuse; see [License](#license).
 
 ## Roadmap
 
 - Understand more sentences, in more languages.
 - Cover more domains.
 - Stay deterministic: every answer can be followed, tested and proven.
+
+## License
+
+All rights reserved. You may read, download and run Lambek to evaluate it or to try it for yourself, not to reuse or sell it. The data keeps its own licences. See the [LICENSE](LICENSE) file.
 
 ## References
 
@@ -336,7 +353,12 @@ Papers and theses were searched in these open repositories:
 
 ### Tools used
 
-Claude (Anthropic), Perplexity and ChatGPT (OpenAI) were used for research, for the structure of the documents and for help with general knowledge. All output was checked by the author.
+Lambek itself uses no language model when it runs. AI tools were used to build it:
+
+- **Claude (Anthropic)** wrote a large part of the code, the tests, the helper scripts and the documentation, on the instructions of the author. It was also used for research and for the measurements.
+- **Perplexity, Gemini (Google), Qwen (Alibaba) and ChatGPT (OpenAI)** were used for research only.
+
+The author chose the goal, the rules Lambek must follow and what went in or stayed out.
 
 ## Acknowledgements
 
