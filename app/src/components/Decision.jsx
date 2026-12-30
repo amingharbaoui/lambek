@@ -15,7 +15,6 @@ export function Decision({
   lines = [],
   choices,
   free = false,
-  placeholder = null,
   code = null,
   quiet = false,
   cancel = true,
@@ -188,8 +187,8 @@ export function Decision({
             <input
               ref={freeField}
               value={said}
-              placeholder={placeholder ?? t("Answer otherwise, or say more…")}
-              aria-label={placeholder ?? t("Answer otherwise, or say more…")}
+              placeholder={t("Answer otherwise, or say more…")}
+              aria-label={t("Answer otherwise, or say more…")}
               onFocus={() => setChosen(freeIndex)}
               onChange={(event) => setSaid(event.target.value)}
               onKeyDown={(event) => event.key === "Enter" && said.trim() && onSay(said.trim())}
@@ -214,9 +213,14 @@ export function Decision({
       )}
       <div className="decision-foot" style={{ "--i": shown + count }}>
         <p className="decision-keys" aria-hidden="true">
-          <kbd className="keycap">↑</kbd>
-          <kbd className="keycap">↓</kbd>
-          <span>{t("choose")}</span>
+          {/* (one line alone: there is nothing to choose between) */}
+          {count > 1 && (
+            <>
+              <kbd className="keycap">↑</kbd>
+              <kbd className="keycap">↓</kbd>
+              <span>{t("choose")}</span>
+            </>
+          )}
           <kbd className="keycap">
             <PiArrowElbowDownLeftBold size={11} />
           </kbd>

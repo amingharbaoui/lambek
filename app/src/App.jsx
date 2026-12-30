@@ -654,17 +654,17 @@ export default function App() {
     return step ? { message, step } : null;
   }, [messages]);
 
-  // Every other question of Lambek in the last answer ("In which folder?", "did you mean ...?") is asked over the chat
-  // box too, the same way: yes or no when a yes takes what it proposes, else the answer written on its free line
+  // A question a yes or a no answers ("did you mean ...?") is asked over the chat box too. Any other one ("In which
+  // folder?") stays in the answer: it is answered in the chat box, and a second line to write on would only repeat it
   const asking = useMemo(() => {
     const message = messages.at(-1);
     if (message?.role !== "lambek" || message.busy || message.dismissed || message.plan?.status !== "NeedsInput") return null;
+    if (!message.plan.suggestion) return null;
     const step = message.plan.steps?.find((item) => item.questions?.length > 0 && !(item.offers?.length > 0));
     const acts = message.plan.steps?.some((item) => item.action);
     // (a request not understood, said otherwise: the question is the proposal itself)
-    if (message.plan.suggestion && !acts) return { message, question: t("Did you mean “{0}”?", message.plan.suggestion), proposes: true };
-    if (!step) return null;
-    return { message, question: step.questions[0], proposes: Boolean(message.plan.suggestion) };
+    if (!acts) return { message, question: t("Did you mean “{0}”?", message.plan.suggestion) };
+    return step ? { message, question: step.questions[0] } : null;
   }, [messages]);
 
   // The last answer that needs a folder Lambek has no access to yet: it asks over the chat box, as its other questions
@@ -1199,15 +1199,13 @@ export default function App() {
                 onCancel={() => chats.updateMessage(chats.currentId, choosing.message.id, { dismissed: true })}
               />
             )}
-            {/* Any other question: yes or no for a proposal (yes sends it, no leaves everything as it is), else the
-                answer written on the free line, sent as if typed in the chat box */}
+            {/* A proposal: yes sends it, no leaves everything as it is, and the free line says something else */}
             {view === "chat" && asking && !choosing && !waiting && !busy && (
               <Choice
                 key={`question-${asking.message.id}`}
                 question={asking.question}
-                choices={asking.proposes ? [t("Yes"), t("No")] : []}
+                choices={[t("Yes"), t("No")]}
                 free
-                placeholder={asking.proposes ? null : t("Your answer…")}
                 onPick={(index) => {
                   chats.updateMessage(chats.currentId, asking.message.id, { dismissed: true });
                   if (index === 0) ask(t("Yes"));
