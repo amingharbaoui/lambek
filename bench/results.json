@@ -1,69 +1,129 @@
 {
-  "Description": "The figures the README shows, written by hand from the last run of each benchmark (./build.ps1 -Task Benchmark) and drawn by tools/Update-LambekReadme.ps1. The test sets are frozen and only read to measure; the calibration sets are also read to find and mend faults, so their figures are kinder.",
-  "Test": [
+  "Description": "The last results of the benchmarks, drawn and written in the README by tools/Update-LambekReadme.ps1. The working sets are the calibration splits: they are also read to find and mend faults, so they are no score of Lambek. The frozen test splits are measured once, before the release.",
+  "Date": "30 December 2026",
+  "Rows": [
     {
-      "Name": "October 2026",
-      "Date": "2026-10-22",
-      "Cases": 120,
-      "Right": 65,
-      "None": 48,
-      "Wrong": 7,
-      "WrongActions": 2
+      "Name": "Orders",
+      "Source": "tldr-pages, OASST2",
+      "File": "bench/phrasings.json",
+      "Do": {
+        "Is": "finds the right action (93 times with a question back, because these examples name no file)",
+        "Cases": 109,
+        "Right": 98,
+        "None": 11,
+        "Wrong": 0
+      },
+      "Refuse": {
+        "Is": "does nothing when no action is asked",
+        "Cases": 65,
+        "Right": 65,
+        "Wrong": 0
+      }
     },
-    {
-      "Name": "December 2026",
-      "Date": "2026-12-15",
-      "Cases": 120,
-      "Right": 77,
-      "None": 42,
-      "Wrong": 1,
-      "WrongActions": 0
-    }
-  ],
-  "Calibration": [
     {
       "Name": "Conversations",
-      "What": "free messages, as in the app",
+      "Source": "written for this project",
       "File": "bench/messages.json",
-      "Date": "2026-12-30",
-      "Cases": 221,
-      "Right": 213,
-      "None": 8,
-      "Wrong": 0,
-      "WrongActions": 0
+      "Do": {
+        "Is": "gives the expected answer or action",
+        "Cases": 196,
+        "Right": 188,
+        "None": 8,
+        "Wrong": 0
+      },
+      "Refuse": {
+        "Is": "says it cannot",
+        "Cases": 25,
+        "Right": 25,
+        "Wrong": 0
+      }
     },
     {
-      "Name": "Real sentences",
-      "What": "requests to a voice assistant and questions, never written for Lambek",
+      "Name": "Real questions",
+      "Source": "MASSIVE, Mintaka",
       "File": "bench/real.json",
-      "Date": "2026-12-30",
-      "Cases": 150,
-      "Right": 112,
-      "None": 38,
-      "Wrong": 0,
-      "WrongActions": 0
+      "Do": {
+        "Is": "gives the expected answer",
+        "Cases": 48,
+        "Right": 10,
+        "None": 38,
+        "Wrong": 0
+      },
+      "Refuse": {
+        "Is": "says it cannot",
+        "Cases": 102,
+        "Right": 102,
+        "Wrong": 0
+      }
     },
     {
-      "Name": "Out of its domain",
-      "What": "requests Lambek must mostly refuse",
+      "Name": "Outside its domain",
+      "Source": "MASSIVE",
       "File": "bench/hunt.json",
-      "Date": "2026-12-30",
-      "Cases": 505,
-      "Right": 502,
-      "None": 0,
-      "Wrong": 3,
-      "WrongActions": 0
+      "Do": null,
+      "Refuse": {
+        "Is": "says it cannot",
+        "Cases": 505,
+        "Right": 502,
+        "Wrong": 3
+      }
     },
     {
       "Name": "World questions",
-      "What": "hard questions on Wikidata, in six languages",
+      "Source": "Mintaka, six languages",
       "File": "bench/mintaka.json",
-      "Date": "2026-12-30",
-      "Cases": 480,
-      "Right": 12,
-      "None": 466,
-      "Wrong": 2,
-      "WrongActions": 0
+      "Do": {
+        "Is": "gives the expected answer",
+        "Cases": 480,
+        "Right": 12,
+        "None": 466,
+        "Wrong": 2
+      },
+      "Refuse": null
+    }
+  ],
+  "Languages": [
+    {
+      "Language": "Spanish",
+      "PartOfSpeech": 0.9744,
+      "Lemma": 0.9883,
+      "Treebank": "UD Spanish-AnCora, test"
+    },
+    {
+      "Language": "French",
+      "PartOfSpeech": 0.9708,
+      "Lemma": 0.9819,
+      "Treebank": "UD French-GSD, test"
+    },
+    {
+      "Language": "Dutch",
+      "PartOfSpeech": 0.954,
+      "Lemma": 0.9387,
+      "Treebank": "UD Dutch-Alpino, test"
+    },
+    {
+      "Language": "English",
+      "PartOfSpeech": 0.9493,
+      "Lemma": 0.9683,
+      "Treebank": "UD English-EWT, test"
+    },
+    {
+      "Language": "Portuguese",
+      "PartOfSpeech": 0.9459,
+      "Lemma": 0.9733,
+      "Treebank": "UD Portuguese-Bosque, test"
+    },
+    {
+      "Language": "German",
+      "PartOfSpeech": 0.9402,
+      "Lemma": 0.9669,
+      "Treebank": "UD German-GSD, test"
+    },
+    {
+      "Language": "Italian",
+      "PartOfSpeech": 0.9365,
+      "Lemma": 0.8642,
+      "Treebank": "UD Italian-MarkIT, test"
     }
   ]
 }

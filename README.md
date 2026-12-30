@@ -2,32 +2,30 @@
 
 **Lambek is a symbolic artificial intelligence. It reads plain language with grammar, reasons with logic, acts safely on files and servers, and can show why it answers what it answers. It uses no language model.**
 
-Lambek reads a sentence and works out what is asked. It then either does the task, in a safe way, or answers the question and shows why. It does not guess: when it does not understand, it asks or says that it does not know.
-
 ```text
 delete the .log files older than 30 days in D:\Logs
 ```
 
-Lambek turns this sentence into one action, deleting files. It shows which files would be deleted, waits for approval, moves them to its own trash and keeps a record.
-
-## The goal
-
-The goal is a universal intelligence that can be addressed freely, in the user's own words, in any language and on any subject. It should read, speak, understand and reason, and never be blocked by a formulation it has not seen.
-
-It should grow by itself by reading public data, as a language model grows from text, but keep only what it can check. Every answer should come with its proof and say what is proven, what was read in a source and what is only supposed.
-
-It should stay deterministic: every step can be followed, tested and proven. Nothing in it is written for one language; what depends on a language is data learned from open sources. Learning components may propose, but only rules and proofs decide.
-
-Lambek is a first step towards that goal, not the finished thing.
-
-## Why the name
-
-The name comes from Joachim Lambek (1922-2014), a mathematician who described grammar with algebra. His type grammar (Lambek, 1958) and his pregroups (Lambek, 1999, 2001) are how Lambek reads sentences.
+Lambek reads this sentence as one action. It shows the files that would be deleted, waits for approval, moves them to its trash and records what it did. When a sentence is not clear, it asks. When it does not know, it says so.
 
 Lambek is a student project for the course *System Automation & Scripting* (EHB). This is version `0.13.0`.
 
+## The goal
+
+Lambek should let anyone manage files and servers in their own words, in any language.
+
+It should learn from public data and keep only what it can check. Every answer should say where it comes from, and the same request should always give the same result.
+
+This version is a first step. [Status and limitations](#status-and-limitations) says what is still missing.
+
+## Why the name
+
+The name comes from Joachim Lambek (1922-2014), a mathematician who described grammar with algebra. Lambek reads sentences with his type grammar (Lambek, 1958) and his pregroups (Lambek, 1999, 2001).
+
 ## Table of contents
 
+- [The goal](#the-goal)
+- [Why the name](#why-the-name)
 - [Why not a language model](#why-not-a-language-model)
 - [How it works](#how-it-works)
 - [What version 0.13.0 can do](#what-version-0130-can-do)
@@ -55,161 +53,164 @@ Lambek is a student project for the course *System Automation & Scripting* (EHB)
 
 ## Why not a language model
 
-Language models are powerful, but they can invent facts or commands, they may answer differently each time, and nobody can check why they answered what they did. Lambek takes the other route: meaning built from rules that can be read, tested and proven.
+A language model can invent a command, and it can answer the same sentence in two ways. That is a risk when the command deletes files on a server.
 
-Freedom and determinism do not exclude each other. The freedom comes from understanding more language: more words, more forms, more ways to say the same thing. The determinism comes from every step being a rule or a measured score that can be inspected.
+In Lambek every step is a rule or a measured score, so a reading can be followed and repeated.
 
 ## How it works
 
-Lambek works in five steps, each based on a piece of mathematics.
+Lambek works in five steps. Figure 1 shows the first one on a real request.
+
+<p align="center">
+  <img src="docs/images/reading.svg" alt="Two panels. Left, arcs join the types of the words that cancel. Right, a chart shows how many types are left over in every piece of the sentence." width="100%">
+</p>
+
+**Figure 1. How Lambek reads a request.** (a) Every word gets one or more types; each arc joins two that cancel. Only *s* is left, so the words form a sentence. (b) The chart Lambek fills to find this: each cell is a piece of the sentence, and its color says how many types are left over in it. The dots are the seven pairs of (a).
 
 ### 1. Reading
 
-Every word gets a type, which says what the word needs next to it: `a^l` needs an `a` on its left, `a^r` needs one on its right. Two neighbouring types cancel out when they fit:
+Every word gets one or more types. `a^l` waits for an `a` on its right, `a^r` for an `a` on its left, and the pair cancels:
 
 ```text
 a^l . a  <=  1          a . a^r  <=  1
 ```
 
-A sentence is understood when all the types cancel down to `s`, "a complete sentence". The verb "generate" has the type `s . a^l` and "function" has the type `a`, so "generate a function" is a sentence:
+The words form a sentence when only `s` is left. "Generate" has the type `s . a^l` and "function" the type `a`, so "generate a function" is a sentence:
 
 ```text
 (s . a^l) . a  =  s . (a^l . a)  <=  s . 1  =  s
 ```
 
-This is a calculation, not a statistical guess. Small words ("a", "the", "of", "from", "in") are never typed by hand.
+The types of the words of an action ("delete", "file", "in") are written in its pack.
 
 ### 2. Knowing
 
-What Lambek may conclude is written as Datalog rules, in `engine/Lambek/Data/knowledge.dl`. One rule says that being inside a place that is inside another place means being inside both:
+What Lambek may conclude is written as Datalog rules, in `engine/Lambek/Data/knowledge.dl`:
 
 ```text
 inside(X, Z)  :-  inside(X, Y), inside(Y, Z).
 ```
 
-From "Lyon is in France" and "France is in Europe", Lambek concludes "Lyon is in Europe". Facts come from what the user tells Lambek and from Wikidata (Vrandečić & Krötzsch, 2014), and each answer can come with the facts and rules that give it (`Invoke-LambekQuery ... -Explain`).
+Told that Lyon is in France and France is in Europe, Lambek concludes that Lyon is in Europe, and says which facts it used. Facts come from the user and from Wikidata (Vrandečić & Krötzsch, 2014).
 
 ### 3. Proving
 
-A proof can be written as a theorem for Lean 4 (de Moura & Ullrich, 2021), a proof assistant that shares no code with Lambek. "All cats are animals" becomes:
-
-```text
-forall x, cat x -> animal x
-```
-
-Lean must prove the conclusion from the premises, and must fail to prove the opposite. The CI runs this check on every commit, in the job "Proofs judged by Lean".
+A proof can be written as a theorem for Lean 4 (de Moura & Ullrich, 2021), a proof assistant that shares no code with Lambek. Lean must prove the conclusion from the premises, and must fail to prove its opposite. The CI checks this on every commit.
 
 ### 4. Learning
 
-Lambek learns only what can be counted and measured:
-
-- **Forms of words** (plural, tense, lemma), from the Universal Dependencies treebanks (de Marneffe et al., 2021).
-- **How a sentence sounds**, with a Kneser-Ney model over the shapes of sentences, never their content.
-- **Words and meanings**, from open dictionaries such as WordNet (Miller, 1995).
-
-None of this writes the answer; it only helps Lambek read and choose.
+Lambek learns the forms of words from the Universal Dependencies treebanks (de Marneffe et al., 2021), the shapes of sentences with a Kneser-Ney model, and words and meanings from open dictionaries such as WordNet (Miller, 1995). See [Parameters](#parameters).
 
 ### 5. Deciding
 
-The riskier an action is, the surer Lambek must be of its reading: 50 %, 80 % or 95 % for low, medium and high risk. Low risk runs directly, medium risk needs approval, and high risk shows what would be touched before it asks for approval. A deletion goes to Lambek's own trash, and an action that cannot be undone also asks for a confirmation code. An approval is valid for 15 minutes, for that plan only.
+The riskier an action is, the surer Lambek must be of its reading.
 
-Before all of this, Lambek reads and changes nothing on your computer outside the folders you let it work in. When a request needs another folder, it asks first, and the access you give is kept until you take it back.
+| Risk | How sure Lambek must be | Before it runs |
+|---|---|---|
+| Low (show, create a folder) | 50% | Nothing |
+| Medium (copy, move, rename, restore) | 80% | A preview and an approval |
+| High (delete, free disk space) | 95% | A preview and an approval |
 
-A request that names no folder, such as "find the PDF files", looks in all the folders you gave. Lambek keeps an index of them and brings it up to date before each search: only the folders that changed are read again.
+A deletion goes to Lambek's trash. One that cannot be undone also asks for a code: the number of items it would remove.
+
+An approval is valid for 15 minutes, for that plan only.
+
+Lambek only reads and changes files in the folders you give it.
+
+Every step goes into an audit log in which each line holds the hash of the previous one, so a later change can be detected.
 
 ## What version 0.13.0 can do
-
-Version `0.13.0`, December 2026.
 
 | Kind | Examples | Status |
 |---|---|---|
 | **Do things on a computer** | show, copy, move, rename, restore and delete files; free disk space; see disks, services, processes, the system log | Works |
-| **Write code** | generate a script, function, class, module or test in PowerShell, Python, JavaScript, C#, Rust or Bash | Works |
-| **Answer questions** | questions about the world (Wikidata) and about what it was told, with the proof | Partly |
+| **Write code** | generate the skeleton of a script, function, class, module or test in PowerShell, Python, JavaScript, C#, Rust or Bash; turn a plan on files into a full script | Works |
+| **Answer questions** | questions about what it was told, with the proof; questions about the world, with the source (Wikidata) | Partly: most hard questions about the world get no answer |
 | **Several machines at once** | the same request on several servers, previewed for each one | Works |
-| **Several languages** | the same action from a request in any supported language | Works |
+| **Several languages** | the same action on files from a request in seven languages | Works for simple requests |
 | **New domains** | a new domain is a data file; `tools/New-LambekPack.ps1` builds one from a PowerShell module | Works, first domains only |
-
-Everything is checked before it happens. Every step goes into an audit log in which each line holds the hash of the previous one, so a change in the past can be detected.
 
 ## Results
 
-Every figure comes from a benchmark in the `bench` folder. A right answer is the expected action or the expected answer. When Lambek does not understand, it asks or says so; that counts as "no answer", not as wrong.
+The benchmarks mix two kinds of sentences, counted apart: those Lambek must act on or answer, and those it must leave alone, because it cannot do them or because nothing is asked. When Lambek asks or says it does not know, that counts as no answer, not as a wrong one. Figure 2 and Table 1 give the results.
 
-The first graph is the honest one: 120 real sentences, never written for Lambek and never looked at to improve it.
+<p align="center">
+  <img src="docs/images/results.svg" alt="Two panels. Left, the share of sentences handled right for five benchmarks, with 95 percent intervals. Right, the reading time against the number of words." width="100%">
+</p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/test-dark.svg">
-  <img alt="Frozen test of 120 real sentences. October 2026: 65 right, 48 without an answer, 7 wrong. December 2026: 77 right, 42 without an answer, 1 wrong." src="docs/images/test-light.svg">
-</picture>
+**Figure 2. Results on 30 December 2026.** (a) Share of the sentences handled right, for those Lambek must act on or answer and those it must leave alone; the bars are 95% confidence intervals. (b) Time to read a sentence against its length, for 876 sentences, on a Linux machine with two cores; the dashed line is the trend and *r* its correlation.
 
-The next sets are also used to find and correct mistakes, so their figures are kinder.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/benchmarks-dark.svg">
-  <img alt="Benchmarks of 30 December 2026, right, without an answer and wrong, for each set; the figures are in the table below." src="docs/images/benchmarks-light.svg">
-</picture>
+**Table 1. The same results in numbers.**
 
 <!-- results -->
-| Set | Sentences | Right | No answer | Wrong | Wrong actions | Wrong at most (95 %) |
-|---|---:|---:|---:|---:|---:|---:|
-| Frozen test, October 2026 | 120 | 65 (54 %) | 48 | 7 | 2 | 10.7 % |
-| Frozen test, December 2026 | 120 | 77 (64 %) | 42 | 1 | 0 | 3.9 % |
-| Conversations: free messages, as in the app | 221 | 213 (96 %) | 8 | 0 | 0 | 1.3 % |
-| Real sentences: requests to a voice assistant and questions, never written for Lambek | 150 | 112 (75 %) | 38 | 0 | 0 | 2.0 % |
-| Out of its domain: requests Lambek must mostly refuse | 505 | 502 (99 %) | 0 | 3 | 0 | 1.5 % |
-| World questions: hard questions on Wikidata, in six languages | 480 | 12 (3 %) | 466 | 2 | 0 | 1.3 % |
+| Benchmark | Lambek is right when it... | Sentences | Right | No answer | Wrong | Wrong at most |
+|---|---|---:|---:|---:|---:|---:|
+| Orders (tldr-pages, OASST2) | finds the right action (93 times with a question back, because these examples name no file) | 109 | 98 (90%) | 11 | 0 | 2.8% |
+| Orders (tldr-pages, OASST2) | does nothing when no action is asked | 65 | 65 (100%) | - | 0 | 4.6% |
+| Conversations (written for this project) | gives the expected answer or action | 196 | 188 (96%) | 8 | 0 | 1.6% |
+| Conversations (written for this project) | says it cannot | 25 | 25 (100%) | - | 0 | 11.3% |
+| Real questions (MASSIVE, Mintaka) | gives the expected answer | 48 | 10 (21%) | 38 | 0 | 6.1% |
+| Real questions (MASSIVE, Mintaka) | says it cannot | 102 | 102 (100%) | - | 0 | 2.9% |
+| Outside its domain (MASSIVE) | says it cannot | 505 | 502 (99%) | - | 3 | 1.6% |
+| World questions (Mintaka, six languages) | gives the expected answer | 480 | 12 (3%) | 466 | 2 | 1.4% |
 <!-- /results -->
 
-"Wrong at most" is the highest rate of wrong answers that these counts still allow, with 95 % confidence, for sentences like those of the set.
+"Wrong at most" is the highest rate of wrong answers these counts still allow, with 95% confidence.
 
-What the figures say:
+These are working sets: they are also read to find and correct mistakes.
 
-- Lambek is careful: on the 1,356 sentences of the four sets of today it is wrong 5 times, and never ran a wrong action.
-- Lambek still misses a lot: about a third of the real sentences get no answer, and almost all the hard questions about the world.
+The frozen test is only measured: 120 real sentences, 50 to answer and 70 to leave alone. On 15 December 2026, Lambek answered 8 of the 50 and left 69 of the 70 alone, with 1 wrong answer; on 22 October 2026 it gave 7 wrong answers. It will be measured one last time before the release.
 
-The sentences come from MASSIVE (FitzGerald et al., 2023) and Mintaka (Sen et al., 2022); the conversations were written for this project. The last measure on the frozen test is from 15 December 2026.
+The sentences come from MASSIVE (FitzGerald et al., 2023), Mintaka (Sen et al., 2022), tldr-pages and OASST2; the conversations were written for this project.
 
 ## Parameters
 
-A parameter is a number that Lambek learned from data and uses to read or to speak. It is not a word, a fact or a rule: those are data that can be read as they are.
+A parameter is a number that Lambek learned from data and uses to read or to speak. Table 2 counts them, and Figure 3 looks inside those that read words.
+
+Facts and rules are not parameters. "Paris is the capital of France" is a fact: Lambek keeps it as a line of text in a file read from Wikidata, so it can be read, checked, corrected or removed. In a language model, such a fact is spread over many parameters and cannot simply be looked up.
 
 <!-- parameters -->
-Lambek has **9,972,502 parameters** today.
+Lambek has **10,454,852 parameters** today.
+
+**Table 2. The parameters of Lambek.**
 
 | Part | Parameters | What they do | Learned from |
 |---|---:|---|---|
 | Words, 7 languages | 8,147,741 | Say what each word is in its sentence (noun, verb, plural, past) and its dictionary form | Universal Dependencies |
 | Fluency, French and English | 1,684,879 | Say how natural a sentence sounds, to choose between two ways of saying the same answer | Mozilla Common Voice, Europarl |
-| Proposer | 139,882 | Suggest an action when the grammar cannot read a sentence; it never decides | Examples of the packs, varied |
+| Counts, 7 languages | 482,350 | Say how often a word, a form or a meaning was seen, to prefer the usual one | Universal Dependencies, Tatoeba, Leipzig Corpora, Mintaka and others |
+| Proposer | 139,882 | Suggest a harmless action when the grammar cannot read a sentence; it never decides | Examples of the packs, varied |
 <!-- /parameters -->
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/parameters-dark.svg">
-  <img alt="Parameters that read words, by language; the total is in the table above." src="docs/images/parameters-light.svg">
-</picture>
+<p align="center">
+  <img src="docs/images/parameters.svg" alt="Three panels. Left, curves of the share of the total weight carried by the largest weights. Middle, a heat map of the similarity between word classes. Right, the accuracy for seven languages." width="100%">
+</p>
 
-**What one parameter means.** Take the clue "the word ends in *-ing*". Lambek holds one number for "this clue points to a verb" and another for "this clue points to a noun". It adds the numbers of all the clues in the sentence and keeps the class with the highest sum. Every number can be opened and explained.
+**Figure 3. Inside the weights that read words.** (a) How the total weight is shared out, from the largest weight to the smallest, for each language. (b) How much two word classes look alike to the English model. Dark blue marks classes it had to learn to tell apart, such as *verb* and *aux* ("have" can be both). (c) Words read right on the test files of Universal Dependencies (de Marneffe et al., 2021), which Lambek never learned from.
 
-**How they were learned.** Lambek read about three million words that linguists had already labelled (de Marneffe et al., 2021). Each time it guessed wrong, the numbers of the wrong class went down by one and those of the right class went up by one. The averages were kept, and the numbers that ended at zero were dropped. This method is an averaged perceptron. The numbers are integers, so the same training always gives the same model. The numbers of the fluency part come from counting which words follow each other.
+**What one parameter means.** Take the clue "the word ends in *-ing*". Lambek holds one number for "this clue points to a verb" and another for "this clue points to a noun". It adds the numbers of all the clues and keeps the class with the highest sum.
 
-**What they do not do.** The parameters say what a word probably is. The grammar decides whether the sentence holds together, the rules decide what follows, and the user approves what is risky. More parameters are not the goal: a language has more of them mostly because its labelled texts are longer.
+**How they were learned.** Lambek read about three million words labeled by linguists (de Marneffe et al., 2021). Each time it guessed wrong, the numbers of the wrong class went down by one and those of the right class went up by one; the averages were kept (an averaged perceptron). They are integers, so the same training gives the same model.
 
-`tools/Measure-LambekParameters.ps1` counts them, and `tools/Update-LambekReadme.ps1` writes these tables and graphs again after a change.
+The fluency numbers come from counting which words follow each other.
+
+**What they do not do.** They say what is probable. The grammar decides whether the words form a sentence, and the user approves what is risky.
+
+`tools/Measure-LambekParameters.ps1` counts them. After a change, `tools/Update-LambekReadme.ps1` writes the tables again and `python tools/draw_figures.py` draws the figures.
 
 ## Languages
 
-Lambek reads several languages, and more are planned. A language is data, not code: each pack has a `languages/` folder with one file per language, holding the words of that language for the pack's actions. Adding a language does not change the engine.
+Lambek reads seven languages: English, French, German, Spanish, Dutch, Portuguese and Italian. English and French are the most complete.
+
+A language is data, not code. It needs a file in `engine/Lambek/Data/Languages`, a model of its words in `engine/Lambek/Data/Forms`, and the words of each pack: in `pack.json` for English and French, in the `languages` folder of the pack for the others. The audit pack only reads English and French.
 
 ## Analysis and design choices
 
-Files on servers are often cleaned up by hand or with loose scripts. One wrong path deletes files for good, on every server at once, and nobody can show afterwards who approved it. The full analysis (the situation, the risks, a SWOT and the reason for each choice) is in [docs/analyse.md](docs/analyse.md), in Dutch.
-
-The main choices:
+The analysis of the infrastructure, the risks, the SWOT and the reasons are in [docs/analyse.md](docs/analyse.md), in Dutch.
 
 | Choice | Instead of | Why |
 |---|---|---|
-| Lambek's grammar to read a request | A language model | The same sentence always gives the same action |
+| Lambek's grammar to read a request | A language model | The same sentence gives the same action, with the same learned data and the same date |
 | Its own planner for several servers | `Invoke-Command -ThrottleLimit` | A throttle limits the speed, not the damage: a failure on one server does not stop the others (Microsoft, n.d.-a). Lambek stops at the first failure for a deletion, an idea taken from Ansible (Ansible project contributors, n.d.) |
 | JEA on Windows, one forced command over SSH on Linux | Plain remoting | A server only runs what its endpoint allows |
 | Its own trash | `Remove-Item` | A deletion can be undone |
@@ -242,8 +243,8 @@ Lambek is a PowerShell module, so PowerShell is the only required tool.
 
 | Tool | Needed for |
 |---|---|
-| PowerShell 7.6 or later (Windows, Linux or macOS) | Lambek itself |
-| .NET 10 SDK | Optional. Without it, the module compiles its C# parts on first use. |
+| PowerShell 7.6 or later, on Windows or Linux | Lambek itself |
+| .NET 10 SDK | Optional: it builds the C# parts ahead of time. Without it, the module compiles them on first use. |
 | Node.js and Rust | The desktop app only |
 | WinRM or SSH | Managing servers only |
 
@@ -269,7 +270,7 @@ Lambek works only in the folders you let it work in. Give it the folder once; it
 Grant-LambekAccess -Path D:\Logs
 ```
 
-Simulate the plan to see what would happen, then approve it and run it:
+Simulate the plan to see what would happen, then approve it and run it. The confirmation code is empty here, because the files go to the trash:
 
 ```powershell
 $simulation = Invoke-LambekPlan -Plan $plan -Simulate
@@ -278,7 +279,7 @@ $approval = Approve-LambekPlan -Simulation $simulation -Confirmation $simulation
 Invoke-LambekPlan -Plan $plan -Approval $approval
 ```
 
-When information is missing, Lambek asks instead of guessing. Here the status is `NeedsInput`, because the folder is not given:
+When something is not clear, Lambek asks instead of guessing. Here the status is `NeedsInput`, because Lambek wants to know what "old" means:
 
 ```powershell
 (New-LambekPlan 'delete the old logs').Status
@@ -325,7 +326,7 @@ npm run tauri dev
 ./build.ps1 -Task Fingerprint -OutFile fingerprint.txt   # the answer to every benchmark sentence, with one hash
 ```
 
-The CI runs the tests on Windows and Ubuntu and requires the same fingerprint on both. A third job lets Lean 4 check the proofs.
+The CI runs the tests on Windows and Ubuntu and requires the same fingerprint on both. Another job lets Lean 4 check the proofs.
 
 ## Tested on
 
@@ -353,54 +354,40 @@ Both lab servers run on one computer, so the network between two separate machin
 
 ## Status and limitations
 
-Working today:
+Everything in [What version 0.13.0 can do](#what-version-0130-can-do) works today. These are the limits:
 
-- reading sentences with pregroup grammar, in several languages
-- the packs for files, system, audit and code
-- preview, approval, execution and audit log
-- servers over WinRM/JEA and SSH
-- proofs checked by Lean
-- the desktop app
-- a CI on Windows and Ubuntu that requires identical answers on both
-
-Not yet available:
-
-- **Universality.** Lambek is designed for it, but today it covers a few domains and only what its grammar and packs cover. An unknown wording gives a question or "I do not know", never an action based on a guess.
-- **Coverage.** On 15 December 2026, Lambek read 77 of 120 real test sentences correctly, left 42 unanswered and was wrong on 1, with no wrong action (first measurement, 22 October: 65, 48, 7).
-- **Languages.** Coverage differs per language and has not been measured for each one yet.
+- **Coverage.** Most real questions still get no answer: see [Results](#results).
+- **Languages.** Coverage differs per language. Requests on files have been measured mostly in English, Spanish and Dutch.
+- **By hand.** Many words of a language are learned, but the answers and part of the vocabulary are still written by hand.
 - **Learning.** Lambek learns words and phrasings from what it executes. The same request gives the same result with the same learned data and the same date. The benchmarks start from an empty data folder.
-- **Platforms.** Windows is the most tested system. Linux is covered by the CI.
+- **Platforms.** Windows is the most tested system by hand. Linux is covered by the CI and by one lab server. The desktop app has only been tried on Windows.
 - **Out of scope.** Software installation, users and permissions.
 
 ## Related work
-
-Lambek is not the only way to turn language into actions; the closest projects differ in what they rely on.
 
 | Project | Approach | Difference with Lambek |
 |---|---|---|
 | [ShellGPT](https://github.com/TheR1D/shell_gpt), [ai-shell](https://github.com/BuilderIO/ai-shell) and similar tools | A large language model turns a sentence into a shell command | The command is generated by the model, so it can vary and cannot be proven. Lambek only runs actions from its own list. |
 | [Grammatical Framework](https://www.grammaticalframework.org/) | A programming language for multilingual grammars, used for controlled languages and translation | Grammars are written in GF's own language. Lambek also uses grammar, and learns words and forms from open data. |
-| [DisCoPy](https://github.com/oxford-quantum-group/discopy) | A Python library for computing with string diagrams, used for compositional models of language | A research library. Lambek is an application that acts on a system. |
-
-Lambek combines three things: a pregroup reading, rules with proofs, and actions that are previewed, approved and recorded.
+| [DisCoPy](https://github.com/discopy/discopy) | A Python library for computing with string diagrams, used for compositional models of language | A research library. Lambek is an application that acts on a system. |
 
 ## Getting help
 
-Open an [issue](https://github.com/amingharbaoui/lambek/issues) for a question, a bug or a suggestion, and describe the input, the expected result and the actual result.
+Open an [issue](https://github.com/amingharbaoui/lambek/issues) with the input, the expected result and the actual result.
 
 ## Contributing
 
-Lambek is a course project. Suggestions and bug reports are welcome as issues. The code is not open for reuse; see [License](#license).
+Suggestions and bug reports are welcome as issues. The code is not open for reuse; see [License](#license).
 
 ## Roadmap
 
-- Understand more sentences, in more languages.
-- Cover more domains.
-- Stay deterministic: every answer can be followed, tested and proven.
+- Read a sentence faster.
+- Offer real choices when something is missing: a folder, a file, a server or a date.
+- Answer more questions, and read more sentences in the seven languages.
 
 ## License
 
-All rights reserved. You may read, download and run Lambek to evaluate it or to try it for yourself, not to reuse or sell it. The data keeps its own licences. See the [LICENSE](LICENSE) file.
+All rights reserved. You may read, download and run Lambek to evaluate it or to try it for yourself, not to reuse or sell it. The data keeps its own license. See the [LICENSE](LICENSE) file.
 
 ## References
 
@@ -456,7 +443,7 @@ The author chose the goal, the rules Lambek must follow and what went in or stay
 
 ## Acknowledgements
 
-Thanks to Joachim Lambek for the grammars, to the authors of Universal Dependencies, WordNet and its national versions, Wikidata, Mozilla Common Voice, Tatoeba and the Leipzig Corpora Collection, and to the Lean community. Every data source and its licence is listed in the `SOURCES.md` files under `engine/Lambek/Data`.
+Thanks to Joachim Lambek for the grammars, to the authors of Universal Dependencies, WordNet and its national versions, Wikidata, Mozilla Common Voice, Tatoeba and the Leipzig Corpora Collection, and to the Lean community. Every data source and its license is listed in the `SOURCES.md` files under `engine/Lambek/Data`.
 
 ## Author and maintainer
 
