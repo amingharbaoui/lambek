@@ -3302,7 +3302,8 @@
       "First": "1er",
       "Month": "en {0}",
       "Year": "en {0}",
-      "BeforeEra": "{0} av. J.-C."
+      "BeforeEra": "{0} av. J.-C.",
+      "Gregorian": "{0} (calendrier grégorien)"
     },
     "Number": {
       "Group": " ",

@@ -27,6 +27,9 @@ function Clear-LambekForgottenTrace {
     $script:CategoryReadings = $null
     $script:SpeechReadings = $null
     $script:CategoryPending = $null
+    # (nor in the world the last question was asked of, which holds the names that were told)
+    $script:WorldUnread.Clear()
+    if ($script:AskedWorld) { $script:AskedWorld.Forget() }
     if ($script:HostState) {
         $script:HostState.Plans.Clear()
         if ($script:HostState.Contains('Failed')) { $script:HostState['Failed'].Clear() }

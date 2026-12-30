@@ -1,0 +1,1776 @@
+# lambek-questions 1	Mintaka train (CC BY 4.0, Amazon, sha256 c417cdb0631ae075ff366ec814a7c09bf8542c3aeb0d2a5483e33c7a50f1dff7) and Wikidata 2026-12-09 (CC0)
+asks	be	b	book,city,film,person,river,series,team,videogame
+asks	be the	b
+asks	be there	b
+asks	can	b
+asks	do	b	book,country,film,series,videogame
+asks	do the	b
+asks	for	cnt
+asks	have	b
+asks	have the	b
+asks	have there	b
+asks	how	c
+asks	how do	n
+asks	how many	c
+asks	in	nt	book,character,city,country,film,ocean,person,team,videogame
+asks	in the	bn
+asks	in what	nt	book,city,country,film,ocean,series,videogame
+asks	in which	nt	book,city,country,film,team,videogame
+asks	on	nt
+asks	on what	nt
+asks	since	nt
+asks	the	nt	city,country,film,person,videogame
+asks	what	n	album,book,city,country,film,mountain,person,river,team,videogame
+asks	what actor	n	person
+asks	what actress	n	person
+asks	what be	n	album,book,character,city,country,film,mountain,person,river,team,videogame
+asks	what book	n	book,series
+asks	what city	n	city
+asks	what country	n	city,country
+asks	what do	n
+asks	what game	n	book,character,series,videogame
+asks	what kind	n
+asks	what mountain	n	mountain
+asks	what movie	n	film
+asks	what party	n
+asks	what player	n
+asks	what president	n	person
+asks	what river	n	river
+asks	what state	n
+asks	what team	n	person,team
+asks	what type	n
+asks	what us	n	city,person
+asks	what video	n
+asks	what year	t
+asks	when	t
+asks	when be	t
+asks	when do	t
+asks	where	n	city,country
+asks	where be	n	city,country
+asks	where do	n	city,country
+asks	which	n	album,book,country,film,person,series,team,videogame
+asks	which actor	n	person
+asks	which actress	n	person
+asks	which album	n	album
+asks	which artist	n	band,person
+asks	which author	n	person
+asks	which band	n	band,person
+asks	which be	n	album,book,city,country,film,mountain,ocean,person,river,series,videogame
+asks	which book	n	book,series
+asks	which character	n
+asks	which city	n	city
+asks	which college	n
+asks	which continent	n
+asks	which country	n	city,country
+asks	which european	n	city,country,team
+asks	which famous	n	film,person
+asks	which former	n
+asks	which game	n	series,videogame
+asks	which governor	n	person
+asks	which male	n
+asks	which member	n	person
+asks	which mlb	n	person,team
+asks	which mountain	n	mountain
+asks	which movie	n	film,person,series
+asks	which nba	n	person,team
+asks	which nfl	n	person,team
+asks	which novel	n	book
+asks	which of	n	album,book,city,film,mountain,person,river,videogame
+asks	which party	n
+asks	which pitcher	n
+asks	which player	n	person
+asks	which president	n	person
+asks	which presidential	n
+asks	which rapper	n	person
+asks	which river	n	river
+asks	which sery	n	book,series,videogame
+asks	which singer	n	person
+asks	which song	n
+asks	which state	n
+asks	which team	n	team
+asks	which us	n	city,person
+asks	which video	n	band,series,videogame
+asks	which war	n
+asks	which year	t
+asks	who	n	character,person
+asks	who be	n	character,person
+asks	who create	n
+asks	who direct	n	person
+asks	who do	n	band,character,city,person,team
+asks	who have	n	band,person,team
+asks	who play	n	person
+asks	who run	n	person
+asks	who serve	n	person
+asks	who star	n	person
+asks	who win	n	person,team
+asks	who write	n	person
+says	and	Jand	0.493
+says	appear	R+P161	0.467
+says	author	R+P50	0.243
+says	bear	Lt:P569	0.574
+says	book	L-P179	0.158
+says	born	Lt:P569	0.614
+says	brother	L+P3373	0.367
+says	chronologically	L-P179	0.778
+says	develop	R+P178	0.367
+says	die	Lt:P570	0.908
+says	direct	R+P57	0.523
+says	direct	R-P57	0.304
+says	director	R+P57	0.741
+says	father	L+P22	0.757
+says	first	Rmin	0.295
+says	form	Lt:P571	0.7
+says	found	Lt:P571	0.86
+says	game	R-P179	0.178
+says	marry	L+P26	0.559
+says	marry	R+P26	0.332
+says	member	R+P527	0.888
+says	movie	L-P179	0.166
+says	out	Lt:P577	0.78
+says	release	Lt:P577	0.594
+says	second	Rmin2	0.766
+says	series	L-P179	0.388
+says	star	R+P161	0.238
+says	star	R-P161	0.41
+says	write	R+P50	0.85
+with	album	L-P175	band,person
+with	album	R-P175	band,person
+with	appear	R+P161	film
+with	author	R+P50	book,series
+with	band	R-P527	person
+with	bear	L+P19	person
+with	bear	Lt:P569	person
+with	bear	R-P19	city,value
+with	book	L-P155	book
+with	book	L-P179	book,series
+with	book	R+P800	person
+with	book	R-P179	book,series,value
+with	capital	R+P36	country
+with	championship	R+P106	person
+with	character	R-P1441	series,videogame
+with	child	R+P162	film
+with	child	R-P25	person
+with	chronologically	L-P179	series
+with	city	R+P36	country
+with	country	R+P17	city,mountain,river
+with	die	Lt:P570	person
+with	direct	R+P57	film
+with	direct	R-P57	person
+with	director	R+P57	film
+with	father	L+P22	person
+with	first	Lmin	person
+with	first	Rmin	book,person,team
+with	form	Lt:P571	band
+with	game	L-P179	series
+with	game	L-P8345	series
+with	game	R-P179	series,value
+with	how	Rcount	book,country,film,person,series,team,value,videogame
+with	installment	R-P179	series,value
+with	king	R-P26	person
+with	last	Rmax	book,film,team,videogame
+with	make	L+P527	series
+with	marry	L+P26	character,person
+with	marry	R+P26	person
+with	member	R+P527	band
+with	movie	L+P156	book,film
+with	movie	L-P179	series
+with	movie	R-P161	person
+with	movie	R-P179	series,value
+with	name	R-P175	person
+with	out	Lt:P577	book,film,series,videogame
+with	play	L+P54	person
+with	population	L+P36	country
+with	president	L+P35	country
+with	protagonist	R-P1441	series,videogame
+with	publish	Lt:P577	book,series
+with	release	Lt:P577	album,book,film,videogame
+with	second	Rmin2	book,person,team,videogame
+with	series	L+P179	film,videogame
+with	series	L-P155	book,film,videogame
+with	series	L-P179	book,series
+with	sery	L+P156	book,film,videogame
+with	star	R+P161	film
+with	star	R-P161	person
+with	team	R+P54	person
+with	third	Rmin3	book,film,videogame
+with	trilogy	L-P155	book,film
+with	wife	R+P26	person
+with	write	R+P50	book,series
+with	year	Rt:P577	album,book,film,series,videogame
+sees	at	person
+sees	author	person
+sees	base	film,person
+sees	bear	person
+sees	born	person
+sees	capital	city,country
+sees	championship	person
+sees	chronologically	film,series
+sees	city	city
+sees	copy	videogame
+sees	daughter	person
+sees	die	person
+sees	different	person,team
+sees	direct	film,person
+sees	director	film,person
+sees	final	person
+sees	for	person
+sees	form	band
+sees	game	videogame
+sees	installment	series,videogame
+sees	king	person
+sees	marry	person
+sees	medal	person
+sees	member	band,person
+sees	movie	film
+sees	nba	person
+sees	nfl	person,team
+sees	nickname	city
+sees	olympic	person
+sees	olympics	person
+sees	playable	videogame
+sees	presidential	person
+sees	protagonist	character
+sees	sell	videogame
+sees	son	person
+sees	star	film,person
+sees	team	person,team
+sees	wife	person
+sees	write	person
+genders	actor	R+P162	Q6581097
+genders	actress	R+P161	Q12964198,Q48270,Q6581072,Q6581097
+genders	actress	R-P800	Q6581072
+genders	antagonist	R-P1441	Q6581097
+genders	appear	R+P161	Q6581072,Q6581097
+genders	assassinate	L-P20	Q6581097
+genders	assassination	L-P20	Q6581097
+genders	author	R+P50	Q6581072,Q6581097
+genders	band	Lk:person	Q6581097
+genders	bear	R-P19	Q18116794,Q6581072,Q6581097
+genders	become	L+P22	Q6581097
+genders	brother	L+P3373	Q6581097
+genders	brother	R+P3373	Q6581097
+genders	brother	R-P3373	Q6581097
+genders	character	L-P1441	Q44148,Q6581072,Q6581097
+genders	character	L-P26	Q6581072
+genders	character	R-P1441	Q6581072,Q6581097
+genders	character	R-P26	Q6581072,Q6581097
+genders	child	R+P162	Q6581097
+genders	child	R+P3373	Q6581072,Q6581097
+genders	child	R-P22	Q6581097
+genders	child	R-P25	Q6581072,Q6581097
+genders	create	R+P170	Q6581097
+genders	daughter	L-P22	Q6581072,Q6581097
+genders	daughter	R+P25	Q6581072
+genders	daughter	R-P22	Q6581072,Q6581097
+genders	develop	R-P800	Q6581097
+genders	direct	L+P57	Q6581097
+genders	direct	R+P57	Q6581072,Q6581097
+genders	director	R+P57	Q6581072,Q6581097
+genders	director	R+P58	Q6581097
+genders	father	L+P22	Q6581097
+genders	fifth	Lmin6	Q6581072
+genders	first	Lmin	Q6581072
+genders	first	Rmin	Q6581072,Q6581097
+genders	fourth	Lmin5	Q6581072
+genders	governor	R-P20	Q6581097
+genders	group	L+P527	Q6581097
+genders	husband	L+P26	Q6581097
+genders	husband	R+P26	Q6581097
+genders	kid	R+P3373	Q6581072,Q6581097
+genders	king	R+P35	Q6581097
+genders	king	R-P22	Q6581072,Q6581097
+genders	king	R-P26	Q6581072
+genders	last	Lmax	Q6581097
+genders	lead	Rk:person	Q6581097
+genders	leader	R+P162	Q6581097
+genders	leader	R+P35	Q6581097
+genders	make	L+P170	Q6581097
+genders	male	Rk:person	Q6581097
+genders	marry	L+P26	Q6581072,Q6581097
+genders	marry	L-P26	Q6581097
+genders	marry	R+P26	Q6581072,Q6581097
+genders	member	L+P527	Q6581072,Q6581097
+genders	member	R+P527	Q6581072,Q6581097
+genders	mother	R+P25	Q6581072
+genders	novel	L+P50	Q6581097
+genders	novel	R+P50	Q6581072
+genders	paint	R+P170	Q6581072,Q6581097
+genders	perform	L+P175	Q6581097
+genders	perform	Lk:person	Q6581097
+genders	pick	R-P54	Q6581097
+genders	president	L+P35	Q6581097
+genders	president	R+P35	Q6581097
+genders	protagonist	R-P1441	Q6581072,Q6581097
+genders	reign	R-P22	Q6581072,Q6581097
+genders	screenplay	R+P58	Q6581072
+genders	screenwriter	R+P58	Q6581097
+genders	second	Lmin2	Q6581072
+genders	second	Rmin2	Q6581097
+genders	short	Rmin	Q6581072
+genders	sibling	R+P3373	Q6581072,Q6581097
+genders	singer	R+P175	Q6581072,Q6581097
+genders	singer	R+P527	Q6581072,Q6581097
+genders	son	L-P22	Q6581097
+genders	son	R-P22	Q6581072,Q6581097
+genders	spouse	R+P26	Q6581072,Q6581097
+genders	star	L+P58	Q6581097
+genders	star	R+P161	Q6581072,Q6581097
+genders	star	R+P58	Q6581097
+genders	star	R-P800	Q6581097
+genders	state	L-P20	Q6581097
+genders	story	L+P170	Q6581097
+genders	third	Lmin4	Q6581097
+genders	time	R+P26	Q6581072
+genders	twin	L+P3373	Q6581097
+genders	vocalist	R+P527	Q6581097
+genders	weasley	R-P26	Q6581072
+genders	wife	L+P26	Q6581072
+genders	wife	L-P26	Q6581072
+genders	wife	R+P26	Q6581072
+genders	wife	R-P26	Q6581072
+genders	write	L+P58	Q6581097
+genders	write	R+P50	Q6581072,Q6581097
+genders	write	R+P58	Q6581097
+genders	write	R-P800	Q6581072,Q6581097
+genders	writer	R+P50	Q6581072
+gives	album	L-P175	album,book
+gives	album	R-P175	album
+gives	appear	R+P161	band,person,value
+gives	author	R+P50	person
+gives	band	R-P527	band
+gives	bear	L+P19	city,value
+gives	bear	R-P19	person
+gives	book	L-P155	book
+gives	book	L-P179	book,film
+gives	book	R+P800	book,series
+gives	book	R-P179	book,film
+gives	capital	R+P36	city
+gives	championship	R+P106	value
+gives	character	R-P1441	character
+gives	child	R+P162	person,value
+gives	child	R-P25	person
+gives	chronologically	L-P179	film
+gives	city	R+P36	city
+gives	country	R+P17	country
+gives	direct	R+P57	person,value
+gives	direct	R-P57	film
+gives	director	R+P57	person
+gives	father	L+P22	person
+gives	fifth	Rmin5	book,film,videogame
+gives	first	Lmin	album,book,person,videogame
+gives	first	Rmin	album,book,film,videogame
+gives	fourth	Rmin4	film,videogame
+gives	game	L-P179	videogame
+gives	game	L-P8345	film,series,videogame
+gives	game	R-P179	videogame
+gives	installment	R-P179	videogame
+gives	king	R-P26	person
+gives	last	Rmax	book,film,videogame
+gives	make	L+P527	book,film,videogame
+gives	marry	L+P26	character,person,value
+gives	marry	R+P26	person
+gives	member	R+P527	person,value
+gives	movie	L+P156	book,film,value
+gives	movie	L-P179	film
+gives	movie	R-P161	film
+gives	movie	R-P179	film
+gives	name	R-P175	album
+gives	play	L+P54	team
+gives	population	L+P36	city
+gives	president	L+P35	person
+gives	protagonist	R-P1441	character
+gives	second	Rmin2	album,book,film,videogame
+gives	series	L+P179	series,value
+gives	series	L-P155	book,film,videogame
+gives	series	L-P179	book,film,videogame
+gives	sery	L+P156	book,film,videogame
+gives	star	R+P161	person,value
+gives	star	R-P161	film
+gives	team	R+P54	team
+gives	third	Rmin3	album,book,film,videogame
+gives	trilogy	L-P155	book,film
+gives	wife	R+P26	person,value
+gives	write	R+P50	person
+between	actor	R+P162	in:2
+between	actress	R+P161	in:2
+between	album	L-P175	-:32
+between	album	R-P175	-:5,by:3
+between	antagonist	R-P1441	in:2
+between	appear	L+P1441	-:3
+between	appear	R+P161	in:7
+between	assassination	L-P20	-:2
+between	author	R+P50	of:15
+between	band	R-P527	-:5
+between	bear	L+P19	-:3
+between	bear	L+P27	-:2
+between	bear	Lt:P569	-:15
+between	bear	R-P19	in:8
+between	book	L+P800	-:2
+between	book	L-P155	-:5
+between	book	L-P179	-:26
+between	book	R+P800	by:2,in:6
+between	book	R-P179	in:16,of:3
+between	bowls	L+P162	-:2
+between	brother	L+P3373	-:3
+between	capital	R+P36	of:4
+between	championship	R+P106	-:5
+between	character	L+P1441	-:4
+between	character	L-P1441	-:2
+between	character	R-P1441	in:4
+between	child	R+P162	-:2,of:2
+between	child	R+P170	-:2
+between	child	R+P3373	-:2
+between	child	R-P22	of:2
+between	child	R-P25	-:3
+between	chronologically	L-P179	-:7
+between	city	L+P36	-:2
+between	city	R+P36	in:4
+between	compete	L+P106	-:2
+between	copy	L-P8345	-:2
+between	country	R+P17	-:3
+between	country	R-P30	in:2
+between	create	R+P170	-:2
+between	daughter	R-P22	of:3
+between	develop	R+P178	-:3
+between	develop	R-P800	-:2
+between	die	Lt:P570	-:16
+between	direct	L-P57	-:3
+between	direct	R+P57	-:4,in:3,on:6
+between	direct	R-P161	by:2
+between	direct	R-P57	by:17
+between	director	R+P57	of:14
+between	director	R+P58	of:2
+between	father	L+P22	-:5
+between	final	R+P106	-:2
+between	final	R+P54	-:2
+between	form	Lt:P571	-:6
+between	found	Lt:P571	-:4
+between	franchise	L+P179	in:2
+between	game	L-P179	-:19
+between	game	L-P8345	-:7
+between	game	R-P179	-:6,in:7
+between	how	Rcount	-:71,in:15,of:12
+between	husband	L+P26	-:2
+between	include	L-P155	-:3
+between	installment	R-P179	in:3,of:11
+between	king	R-P26	-:5
+between	make	L+P527	-:7
+between	marry	L+P26	-:11
+between	marry	R+P26	to:6
+between	member	L+P527	-:2
+between	member	R+P527	in:23,of:12
+between	movie	L+P156	-:5
+between	movie	L-P161	-:2
+between	movie	L-P179	-:29
+between	movie	R-P161	-:7
+between	movie	R-P179	in:4
+between	name	R-P175	of:5
+between	novel	L-P50	-:3
+between	novel	R-P50	by:3
+between	out	Lt:P577	-:37
+between	paint	R+P170	-:2
+between	play	L+P54	-:30
+between	population	L+P36	in:5
+between	president	L+P35	-:6
+between	president	R+P35	of:2
+between	protagonist	R-P1441	in:3,of:6
+between	publish	Lt:P577	-:4,of:2
+between	release	Lt:P577	-:47
+between	series	L+P179	in:8,of:2
+between	series	L-P155	in:8
+between	series	L-P179	-:12,in:36
+between	sery	L+P156	-:2,in:3
+between	singer	R+P175	of:2
+between	singer	R+P527	of:3
+between	son	R-P22	-:2
+between	spouse	R+P26	-:2
+between	star	L-P161	-:3
+between	star	R+P161	in:8
+between	star	R-P161	-:16
+between	state	L-P20	-:3
+between	team	R+P54	-:2,at:2
+between	title	R-P175	of:2
+between	trilogy	L-P155	-:4
+between	wife	L+P26	-:4
+between	wife	R+P26	-:15
+between	wife	R-P26	-:2
+between	win	L+P166	-:2
+between	write	L+P800	-:2
+between	write	R+P50	-:84
+between	write	R-P800	-:4
+between	year	Rt:P570	-:2
+between	year	Rt:P577	-:7
+turns	by	
+heavy	10th	
+heavy	11th	
+heavy	12th	
+heavy	135th	
+heavy	13th	
+heavy	14th	
+heavy	152nd	
+heavy	15th	
+heavy	16th	
+heavy	17th	
+heavy	18th	
+heavy	19th	
+heavy	1st	
+heavy	20th	
+heavy	21st	
+heavy	22nd	
+heavy	23rd	
+heavy	23th	
+heavy	24th	
+heavy	25th	
+heavy	26th	
+heavy	27th	
+heavy	28th	
+heavy	29th	
+heavy	2nd	
+heavy	2nd high	
+heavy	30th	
+heavy	31st	
+heavy	32nd	
+heavy	33rd	
+heavy	34th	
+heavy	35th	
+heavy	36th	
+heavy	37th	
+heavy	38th	
+heavy	39th	
+heavy	3rd	
+heavy	40th	
+heavy	41st	
+heavy	42nd	
+heavy	43rd	
+heavy	44th	
+heavy	45th	
+heavy	46th	
+heavy	48th	
+heavy	49th	
+heavy	4th	
+heavy	4th most	
+heavy	50th	
+heavy	52nd	
+heavy	54th	
+heavy	56th	
+heavy	59th	
+heavy	5th	
+heavy	6ft	
+heavy	6in	
+heavy	6th	
+heavy	70th	
+heavy	74th	
+heavy	75th	
+heavy	7th	
+heavy	87th	
+heavy	88th	
+heavy	8th	
+heavy	92nd	
+heavy	93rd	
+heavy	9th	
+heavy	became	
+heavy	big	
+heavy	bloodiest	
+heavy	cheap	
+heavy	close	
+heavy	cold	
+heavy	controll	
+heavy	costly	
+heavy	deadly	
+heavy	deep	
+heavy	dry	
+heavy	early	
+heavy	easternmost	
+heavy	fast	
+heavy	feature	
+heavy	few	
+heavy	fifteenth	
+heavy	fifth	
+heavy	fiftieth	
+heavy	first	
+heavy	fourth	
+heavy	good	
+heavy	great	
+heavy	heavy	
+heavy	high	
+heavy	hot	
+heavy	large	
+heavy	last	
+heavy	late	
+heavy	least	
+heavy	less	
+heavy	long	
+heavy	low	
+heavy	midw	
+heavy	money	
+heavy	more	
+heavy	most	
+heavy	northernmost	
+heavy	old	
+heavy	page	
+heavy	rainy	
+heavy	rich	
+heavy	second	
+heavy	second larg	
+heavy	second long	
+heavy	short	
+heavy	sick	
+heavy	sixth	
+heavy	small	
+heavy	snowy	
+heavy	southernmost	
+heavy	tall	
+heavy	thick	
+heavy	third	
+heavy	wealthiest	
+heavy	well	
+heavy	young	
+still	a	
+still	all	
+still	an	
+still	be	
+still	by	
+still	do	
+still	his	
+still	it	
+still	s	
+still	that	
+still	the	
+still	their	
+still	to	
+still	what	
+still	which	
+still	who	
+whole	-P179>min	
+silent	actor	0.81
+silent	author	0.746
+silent	base	0.889
+silent	book	0.579
+silent	by	0.981
+silent	come	0.898
+silent	do	0.996
+silent	game	0.551
+silent	in	0.997
+silent	movie	0.674
+silent	name	0.891
+silent	of	0.995
+silent	on	0.974
+silent	original	0.882
+silent	series	0.396
+silent	to	0.976
+silent	trilogy	0.429
+silent	when	0.993
+silent	year	0.857
+common	a	1494
+common	able	4
+common	about	27
+common	above	8
+common	access	4
+common	according	7
+common	across	4
+common	act	6
+common	acted	9
+common	acting	9
+common	action	4
+common	active	36
+common	actor	171
+common	actors	10
+common	actress	87
+common	actually	4
+common	adapted	8
+common	admitted	8
+common	adopted	4
+common	after	132
+common	against	33
+common	age	34
+common	album	355
+common	albums	91
+common	alive	25
+common	all	112
+common	alliance	10
+common	allow	8
+common	allowed	5
+common	ally	4
+common	also	130
+common	amount	25
+common	an	249
+common	ancient	35
+common	and	1357
+common	animal	5
+common	another	6
+common	antagonist	24
+common	any	75
+common	appear	61
+common	appearance	7
+common	appearances	7
+common	appeared	34
+common	appointed	5
+common	arcade	6
+common	are	538
+common	area	70
+common	aren	6
+common	arena	5
+common	army	4
+common	around	9
+common	artist	43
+common	artists	4
+common	as	397
+common	assassinated	40
+common	assassination	7
+common	assume	7
+common	at	241
+common	athlete	11
+common	atomic	9
+common	attack	10
+common	attacked	10
+common	attend	19
+common	attendance	4
+common	attended	9
+common	author	164
+common	available	20
+common	average	9
+common	award	32
+common	awarded	6
+common	awards	34
+common	away	14
+common	back	14
+common	band	70
+common	banned	5
+common	base	4
+common	baseball	35
+common	based	68
+common	basketball	33
+common	battle	40
+common	battles	4
+common	be	122
+common	beat	9
+common	became	36
+common	because	7
+common	become	56
+common	becoming	8
+common	been	273
+common	before	364
+common	begin	18
+common	beginning	7
+common	being	16
+common	belong	35
+common	below	4
+common	besides	6
+common	best	75
+common	better	7
+common	between	23
+common	big	5
+common	bigger	33
+common	biggest	38
+common	billion	12
+common	bird	8
+common	birth	5
+common	birthplace	7
+common	bit	4
+common	black	19
+common	blood	4
+common	blue	4
+common	blues	6
+common	bomb	6
+common	bombs	7
+common	book	561
+common	books	307
+common	border	39
+common	borders	14
+common	born	338
+common	boss	17
+common	both	56
+common	box	7
+common	boxer	8
+common	boxing	6
+common	boy	5
+common	break	5
+common	bridge	5
+common	bronze	8
+common	brother	23
+common	brothers	10
+common	budget	26
+common	build	5
+common	building	46
+common	built	31
+common	businessman	4
+common	but	276
+common	by	555
+common	called	122
+common	came	102
+common	campaign	4
+common	can	30
+common	cancer	4
+common	candidate	17
+common	candidates	5
+common	canyon	4
+common	capital	167
+common	captain	16
+common	car	4
+common	career	40
+common	cast	5
+common	casualties	14
+common	category	5
+common	caused	5
+common	causes	4
+common	center	5
+common	century	23
+common	ceremony	4
+common	champion	7
+common	champions	5
+common	championship	41
+common	championships	39
+common	chancellor	6
+common	change	5
+common	chapters	4
+common	character	206
+common	characters	50
+common	chart	5
+common	charts	4
+common	chief	11
+common	child	26
+common	children	91
+common	chronologically	20
+common	cities	19
+common	citizens	5
+common	city	301
+common	civilization	28
+common	class	4
+common	classes	4
+common	climbed	4
+common	close	6
+common	clothes	4
+common	club	5
+common	co	10
+common	coach	67
+common	coast	6
+common	coastline	8
+common	code	4
+common	collection	5
+common	college	35
+common	colonies	12
+common	colonized	5
+common	color	11
+common	combat	4
+common	come	312
+common	comedian	4
+common	commander	4
+common	commissioned	4
+common	communist	9
+common	company	6
+common	compete	8
+common	competed	8
+common	complete	8
+common	completed	9
+common	composer	4
+common	concert	8
+common	conflict	9
+common	congressional	4
+common	congressman	7
+common	congressperson	4
+common	connected	8
+common	connects	6
+common	conquer	11
+common	conquered	9
+common	consecutive	8
+common	considered	14
+common	console	34
+common	consoles	6
+common	construction	5
+common	contain	6
+common	contains	9
+common	contiguous	16
+common	continent	48
+common	continental	7
+common	continents	14
+common	control	6
+common	copies	86
+common	cost	5
+common	could	7
+common	count	12
+common	counties	8
+common	countries	124
+common	country	383
+common	court	4
+common	cousin	6
+common	cover	11
+common	crash	5
+common	create	6
+common	created	29
+common	credited	4
+common	cross	5
+common	cups	4
+common	current	111
+common	currently	25
+common	d	4
+common	date	11
+common	dated	4
+common	daughter	31
+common	day	9
+common	days	14
+common	de	14
+common	deadliest	4
+common	death	16
+common	deaths	6
+common	debut	18
+common	dedicated	6
+common	deepest	27
+common	defeat	6
+common	defeated	7
+common	degree	7
+common	democracy	7
+common	democratic	10
+common	desert	14
+common	designed	10
+common	destroyed	4
+common	detective	4
+common	develop	29
+common	developed	51
+common	developer	8
+common	devices	4
+common	dictator	5
+common	did	1432
+common	didn	20
+common	die	117
+common	died	141
+common	different	31
+common	direct	13
+common	directed	116
+common	director	62
+common	discovered	5
+common	district	4
+common	divided	4
+common	do	105
+common	does	360
+common	doesn	6
+common	don	6
+common	down	4
+common	draft	18
+common	drafted	18
+common	drop	6
+common	dropped	4
+common	drummer	24
+common	due	10
+common	dungeon	4
+common	during	122
+common	dynasty	21
+common	e	4
+common	each	10
+common	earlier	19
+common	earliest	7
+common	early	8
+common	earn	7
+common	earned	4
+common	earth	7
+common	eight	5
+common	eighth	10
+common	either	8
+common	eldest	6
+common	elected	134
+common	election	47
+common	elections	13
+common	electoral	43
+common	elevation	8
+common	eligible	4
+common	emperor	83
+common	empire	11
+common	end	35
+common	ended	5
+common	enemy	7
+common	enter	7
+common	entire	4
+common	entirely	4
+common	entirety	4
+common	equator	7
+common	era	4
+common	erupted	11
+common	eruption	17
+common	established	13
+common	estimated	7
+common	estimates	5
+common	even	4
+common	event	4
+common	eventually	5
+common	ever	217
+common	every	8
+common	ex	5
+common	exist	6
+common	existed	4
+common	expansion	13
+common	expedition	4
+common	expensive	13
+common	fail	4
+common	failed	6
+common	fall	8
+common	family	13
+common	famous	50
+common	fantasy	5
+common	far	5
+common	father	28
+common	favorite	4
+common	feature	69
+common	featured	31
+common	features	28
+common	featuring	5
+common	feet	9
+common	female	86
+common	fewer	7
+common	fewest	8
+common	fi	4
+common	fiction	5
+common	field	11
+common	fifteenth	5
+common	fifth	62
+common	fight	18
+common	film	10
+common	filmed	9
+common	final	23
+common	finals	13
+common	find	8
+common	finish	6
+common	finished	4
+common	first	1326
+common	five	18
+common	flag	4
+common	flight	5
+common	flow	6
+common	flows	23
+common	fly	4
+common	food	4
+common	foot	5
+common	football	32
+common	for	965
+common	foreign	4
+common	form	18
+common	formed	14
+common	former	51
+common	formerly	6
+common	fought	20
+common	found	17
+common	founded	46
+common	founder	9
+common	four	24
+common	fourth	78
+common	franchise	49
+common	free	11
+common	fresh	4
+common	friend	12
+common	friends	6
+common	from	300
+common	full	20
+common	furthest	4
+common	gain	5
+common	game	807
+common	games	270
+common	gaming	6
+common	gave	8
+common	gay	6
+common	general	20
+common	genre	4
+common	get	61
+common	giant	4
+common	give	6
+common	given	8
+common	global	4
+common	go	20
+common	goal	8
+common	goals	11
+common	going	4
+common	gold	73
+common	golfer	12
+common	gone	7
+common	got	17
+common	government	24
+common	governor	88
+common	governors	73
+common	graduate	6
+common	graduated	23
+common	granted	4
+common	great	6
+common	greater	7
+common	greatest	12
+common	green	5
+common	gross	8
+common	grossed	5
+common	grossing	23
+common	ground	4
+common	group	33
+common	grow	5
+common	guitar	5
+common	guitarist	14
+common	gymnastics	6
+common	had	285
+common	half	4
+common	handheld	5
+common	happen	4
+common	happened	6
+common	has	1161
+common	hasn	6
+common	have	802
+common	he	123
+common	head	42
+common	height	7
+common	heir	4
+common	held	24
+common	help	5
+common	her	45
+common	hero	13
+common	high	7
+common	higher	22
+common	highest	116
+common	him	10
+common	himself	4
+common	his	211
+common	history	74
+common	hit	35
+common	hits	20
+common	hitter	5
+common	hobbits	4
+common	hold	10
+common	holds	22
+common	home	109
+common	horror	8
+common	horse	4
+common	host	8
+common	hosted	15
+common	house	6
+common	houses	4
+common	how	36
+common	human	8
+common	husband	20
+common	impeached	19
+common	in	4423
+common	inauguration	6
+common	include	16
+common	included	4
+common	including	5
+common	independence	7
+common	independent	5
+common	individual	5
+common	inducted	6
+common	inhabited	4
+common	inspired	5
+common	installment	49
+common	instrument	8
+common	interest	10
+common	into	94
+common	introduced	5
+common	invade	11
+common	invaded	23
+common	invented	7
+common	involved	13
+common	is	3090
+common	island	30
+common	islands	15
+common	isn	5
+common	it	98
+common	its	49
+common	jazz	16
+common	join	21
+common	joined	4
+common	junior	5
+common	just	8
+common	justice	5
+common	kids	13
+common	killed	17
+common	kind	11
+common	king	59
+common	kingdom	4
+common	km	5
+common	known	56
+common	label	4
+common	lake	39
+common	lakes	10
+common	land	44
+common	landed	4
+common	language	16
+common	languages	4
+common	large	5
+common	larger	63
+common	largest	230
+common	last	266
+common	lasted	30
+common	later	21
+common	latest	12
+common	lead	81
+common	leader	63
+common	leaders	5
+common	leading	15
+common	league	14
+common	least	46
+common	leave	10
+common	led	15
+common	left	14
+common	legitimate	4
+common	length	15
+common	less	28
+common	letter	4
+common	level	14
+common	life	11
+common	lifetime	4
+common	like	6
+common	line	5
+common	lineup	5
+common	little	4
+common	live	40
+common	lived	14
+common	living	9
+common	located	147
+common	location	9
+common	logo	4
+common	long	29
+common	longer	112
+common	longest	375
+common	lose	14
+common	losing	5
+common	lost	32
+common	love	15
+common	lower	4
+common	lowest	11
+common	made	178
+common	main	191
+common	mainland	7
+common	mainline	7
+common	major	41
+common	majority	6
+common	make	45
+common	making	7
+common	male	26
+common	man	14
+common	manager	32
+common	many	1746
+common	married	97
+common	marry	20
+common	martial	4
+common	mascot	4
+common	mass	12
+common	matches	4
+common	mate	4
+common	mayor	16
+common	medal	43
+common	medalist	4
+common	medals	60
+common	member	172
+common	members	92
+common	men	30
+common	metal	8
+common	meters	5
+common	middle	6
+common	miles	17
+common	military	15
+common	million	34
+common	minimum	4
+common	minister	66
+common	mobile	7
+common	modern	7
+common	monarch	32
+common	monarchy	5
+common	money	41
+common	month	6
+common	months	4
+common	monument	16
+common	moon	12
+common	more	414
+common	most	684
+common	mother	9
+common	mountain	130
+common	mountains	11
+common	move	6
+common	movie	752
+common	movies	206
+common	much	4
+common	multiple	5
+common	museum	4
+common	music	28
+common	musical	10
+common	musician	16
+common	name	275
+common	named	57
+common	names	6
+common	nation	9
+common	national	31
+common	nationality	6
+common	native	5
+common	natural	10
+common	nemesis	6
+common	net	5
+common	never	60
+common	new	15
+common	newest	7
+common	next	7
+common	nickname	16
+common	nicknamed	24
+common	night	4
+common	ninth	9
+common	no	25
+common	nominated	152
+common	nomination	10
+common	nominations	27
+common	nominee	5
+common	non	11
+common	north	12
+common	northern	11
+common	not	1246
+common	novel	85
+common	novelist	4
+common	novels	23
+common	now	13
+common	nuclear	6
+common	number	72
+common	occur	5
+common	occurred	5
+common	ocean	18
+common	oceans	13
+common	of	4144
+common	off	18
+common	office	128
+common	official	20
+common	officially	8
+common	often	4
+common	old	241
+common	older	176
+common	oldest	168
+common	on	489
+common	once	8
+common	one	130
+common	online	4
+common	only	90
+common	open	4
+common	openly	4
+common	or	825
+common	order	5
+common	original	113
+common	originally	26
+common	other	38
+common	out	412
+common	outside	8
+common	over	51
+common	overall	11
+common	own	17
+common	owned	6
+common	owner	6
+common	page	4
+common	pages	20
+common	paid	8
+common	park	12
+common	part	84
+common	participate	11
+common	participated	4
+common	parties	7
+common	party	54
+common	pass	9
+common	passed	9
+common	passing	5
+common	past	13
+common	people	36
+common	per	10
+common	percentage	5
+common	perform	9
+common	performance	5
+common	performed	11
+common	period	12
+common	person	118
+common	pet	4
+common	pharaoh	12
+common	pick	11
+common	pitcher	22
+common	place	75
+common	planet	8
+common	platform	10
+common	platinum	6
+common	play	152
+common	playable	56
+common	played	285
+common	player	165
+common	players	16
+common	playing	18
+common	playoffs	7
+common	plays	71
+common	point	16
+common	points	12
+common	political	38
+common	politician	6
+common	politics	4
+common	pop	8
+common	pope	5
+common	popular	28
+common	populated	17
+common	population	232
+common	populous	18
+common	portray	5
+common	portrayed	5
+common	position	10
+common	posthumously	4
+common	power	8
+common	powers	5
+common	prequel	5
+common	presidency	26
+common	president	921
+common	presidential	47
+common	presidents	114
+common	previous	4
+common	previously	5
+common	primaries	16
+common	primary	7
+common	prime	65
+common	princess	4
+common	principal	7
+common	prior	5
+common	prize	5
+common	pro	4
+common	produce	7
+common	produced	20
+common	producer	6
+common	production	4
+common	profession	7
+common	professional	31
+common	protagonist	88
+common	provinces	5
+common	pseudonym	4
+common	public	7
+common	publish	5
+common	published	127
+common	put	12
+common	puzzle	5
+common	quarter	5
+common	quarterback	69
+common	queen	24
+common	queens	4
+common	race	11
+common	races	4
+common	racing	4
+common	ran	66
+common	range	9
+common	ranges	6
+common	ranked	5
+common	rap	6
+common	rapper	19
+common	rated	4
+common	re	29
+common	reach	5
+common	real	27
+common	rebounds	4
+common	receive	13
+common	received	21
+common	recent	23
+common	recently	5
+common	record	52
+common	recorded	23
+common	records	5
+common	red	9
+common	reelection	4
+common	region	16
+common	regions	4
+common	regular	9
+common	reign	43
+common	reigning	9
+common	related	4
+common	relative	4
+common	release	71
+common	released	538
+common	religion	5
+common	remake	6
+common	represent	8
+common	representative	4
+common	representatives	15
+common	responsible	5
+common	rest	4
+common	resulted	5
+common	retire	8
+common	retired	5
+common	return	4
+common	richest	5
+common	ring	4
+common	rings	13
+common	river	160
+common	rivers	10
+common	road	5
+common	rock	11
+common	role	24
+common	roles	4
+common	rookie	4
+common	rule	6
+common	ruled	13
+common	ruler	23
+common	run	47
+common	running	17
+common	runs	26
+common	rushing	5
+common	s	957
+common	saga	11
+common	said	6
+common	sales	18
+common	same	52
+common	sang	12
+common	saves	4
+common	school	27
+common	schools	4
+common	sci	4
+common	score	5
+common	scored	16
+common	scorer	5
+common	scoring	7
+common	script	4
+common	sea	16
+common	season	56
+common	seasons	5
+common	seat	6
+common	seats	10
+common	second	335
+common	see	5
+common	selected	4
+common	sell	8
+common	selling	70
+common	senate	4
+common	senator	95
+common	senators	21
+common	sent	4
+common	sequel	24
+common	sequels	5
+common	series	756
+common	serve	51
+common	served	77
+common	serves	5
+common	serving	66
+common	set	27
+common	setting	6
+common	seventh	12
+common	several	4
+common	share	13
+common	shares	4
+common	she	30
+common	ship	5
+common	ships	4
+common	short	5
+common	shorter	13
+common	shortest	143
+common	show	15
+common	shows	6
+common	sibling	6
+common	siblings	4
+common	side	4
+common	sidekick	5
+common	sign	11
+common	signed	13
+common	silver	10
+common	since	94
+common	sing	13
+common	singer	165
+common	single	44
+common	singles	10
+common	sings	5
+common	sister	17
+common	sisters	4
+common	site	4
+common	six	10
+common	sixth	27
+common	size	21
+common	slaves	6
+common	small	4
+common	smaller	12
+common	smallest	42
+common	so	7
+common	soccer	32
+common	sold	133
+common	soldiers	6
+common	solo	22
+common	some	4
+common	son	26
+common	song	146
+common	songs	29
+common	sons	9
+common	south	8
+common	southeastern	4
+common	southern	6
+common	space	8
+common	speak	4
+common	species	5
+common	spent	11
+common	spin	12
+common	sports	8
+common	spouse	5
+common	square	14
+common	stadium	7
+common	stage	6
+common	stand	7
+common	star	65
+common	starred	102
+common	starring	12
+common	stars	15
+common	start	44
+common	started	20
+common	starting	15
+common	state	381
+common	states	133
+common	step	4
+common	still	36
+common	store	4
+common	story	16
+common	strikeouts	5
+common	student	5
+common	studio	76
+common	style	4
+common	successful	11
+common	suicide	4
+common	superhero	4
+common	surrender	4
+common	survive	10
+common	surviving	5
+common	sworn	4
+common	system	25
+common	systems	4
+common	t	69
+common	take	53
+common	taken	7
+common	takes	12
+common	tall	68
+common	taller	62
+common	tallest	141
+common	team	368
+common	teams	85
+common	television	5
+common	temperature	5
+common	ten	9
+common	tennis	23
+common	tenth	8
+common	tenure	6
+common	term	65
+common	terms	46
+common	territories	7
+common	territory	13
+common	than	350
+common	that	432
+common	the	11823
+common	their	87
+common	them	12
+common	theme	4
+common	then	7
+common	there	316
+common	they	18
+common	third	214
+common	this	23
+common	three	37
+common	throne	7
+common	through	37
+common	throw	5
+common	time	157
+common	times	97
+common	title	41
+common	titled	9
+common	titles	26
+common	to	1075
+common	today	8
+common	together	14
+common	took	22
+common	top	21
+common	total	18
+common	touch	14
+common	touchdown	5
+common	touchdowns	13
+common	tour	5
+common	touring	4
+common	tournament	15
+common	town	8
+common	track	7
+common	tracks	5
+common	travel	6
+common	tribe	4
+common	tried	5
+common	trilogy	52
+common	trio	4
+common	trophy	6
+common	true	8
+common	tsar	4
+common	turned	17
+common	twice	7
+common	twin	9
+common	two	56
+common	type	16
+common	under	19
+common	union	6
+common	units	9
+common	universities	4
+common	university	16
+common	until	6
+common	up	40
+common	upon	4
+common	use	17
+common	used	51
+common	uses	5
+common	vampire	4
+common	version	8
+common	very	8
+common	vice	84
+common	victories	5
+common	video	97
+common	villain	41
+common	vocalist	9
+common	voice	7
+common	voiced	4
+common	volcanic	5
+common	volcano	32
+common	volcanoes	21
+common	volume	7
+common	vote	29
+common	voted	5
+common	votes	56
+common	voyage	4
+common	vs	4
+common	walked	4
+common	war	114
+common	wars	8
+common	was	3332
+common	wasn	10
+common	water	8
+common	waterfall	12
+common	weapon	10
+common	wear	5
+common	week	4
+common	weeks	6
+common	well	8
+common	went	14
+common	were	264
+common	west	4
+common	western	4
+common	what	215
+common	when	182
+common	where	66
+common	which	157
+common	while	26
+common	white	8
+common	who	297
+common	whose	7
+common	wife	117
+common	will	5
+common	win	729
+common	winner	41
+common	winners	4
+common	winning	19
+common	wins	40
+common	with	220
+common	without	15
+common	wives	42
+common	wizard	6
+common	woman	49
+common	women	17
+common	won	724
+common	word	13
+common	words	9
+common	world	228
+common	worldwide	15
+common	worth	6
+common	would	7
+common	wrestler	5
+common	write	55
+common	writer	14
+common	writing	4
+common	written	83
+common	wrote	164
+common	yards	15
+common	year	406
+common	years	58
+common	yet	23
+common	you	52
+common	younger	28
+common	youngest	138
+common	your	5

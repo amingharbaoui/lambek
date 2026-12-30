@@ -50,6 +50,8 @@ function Resolve-LambekFactCompare {
             for ($k = $mention.Start; $k -lt $mention.Start + $mention.Length; $k++) { $marks[$k] = $true }
         }
         if ($names.Count -ne 2 -or $names[0].Thing.Id -eq $names[1].Thing.Id) { continue }
+        # (two names with no word between are one name that is not known as such: "Little Mix" is no Little and no Mix)
+        if ($names[0].Mention.Start + $names[0].Mention.Length -eq $names[1].Mention.Start) { continue }
         # Every other word: a question word, "ou", the kind of the things, small words
         $question = $false
         $others = @($Facts['Questions'].Values | ForEach-Object { @($_) })

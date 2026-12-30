@@ -2673,7 +2673,8 @@
       "First": "",
       "Month": "in {0}",
       "Year": "in {0}",
-      "BeforeEra": "{0} BC"
+      "BeforeEra": "{0} BC",
+      "Gregorian": "{0} (Gregorian calendar)"
     },
     "Number": {
       "Group": ",",

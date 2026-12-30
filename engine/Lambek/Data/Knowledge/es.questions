@@ -1,0 +1,1937 @@
+# lambek-questions 1	Mintaka train (CC BY 4.0, Amazon, sha256 c417cdb0631ae075ff366ec814a7c09bf8542c3aeb0d2a5483e33c7a50f1dff7) and Wikidata 2026-12-09 (CC0)
+asks	a	n	band,character,city,person
+asks	a que	n	band,city,person
+asks	a quien	n
+asks	alguna	b
+asks	alguna vez	b
+asks	como	n	album,book,character,film,person,videogame
+asks	como morir	n
+asks	como se	n	album,book,character,film,person,videogame
+asks	con	n	band,character,film,person,team
+asks	con que	n	band,character,film,person,team
+asks	con quien	n	band,character,person
+asks	cual	n	album,book,city,country,film,mountain,person,river,team,videogame
+asks	cual album	n	album,film
+asks	cual de	n	album,book,city,country,film,mountain,person,videogame
+asks	cual equipo	n	team
+asks	cual estado	n
+asks	cual guerra	n
+asks	cual haber	n
+asks	cual integrante	n	person
+asks	cual juego	n	videogame
+asks	cual libro	n	book
+asks	cual novela	n	book
+asks	cual pais	n	country
+asks	cual pelicula	n	film
+asks	cual presidente	n	person
+asks	cual ser	n	album,book,city,country,film,mountain,person,river,team,videogame
+asks	cual serie	n	book,film,series
+asks	cuales	n	book,country,ocean,person,river
+asks	cuales de	n	book,mountain,river,videogame
+asks	cuales libro	n	book
+asks	cuales ser	n
+asks	cuando	t	album,city,film,person,videogame
+asks	cuando comenzar	nt
+asks	cuando ganar	t
+asks	cuando lanzar	t
+asks	cuando morir	t
+asks	cuando nacer	t
+asks	cuando salir	t
+asks	cuando se	t
+asks	cuando ser	t
+asks	cuando terminar	nt
+asks	cuantas	c
+asks	cuantas esposo	c
+asks	cuantas pelicula	c
+asks	cuantas vez	c
+asks	cuantos	c
+asks	cuantos album	c
+asks	cuantos ano	cn
+asks	cuantos estado	c
+asks	cuantos gobernador	c
+asks	cuantos hijo	c
+asks	cuantos integrante	c
+asks	cuantos juego	c
+asks	cuantos libro	c
+asks	cuantos miembro	c
+asks	cuantos presidente	c
+asks	de	n	band,book,city,country,person,series,team,videogame
+asks	de donde	n	city,country
+asks	de que	n	band,book,character,city,country,person,series,team,videogame
+asks	desde	n	person
+asks	donde	n	city,country
+asks	donde estar	n
+asks	donde nacer	n	city,country
+asks	donde se	nt	city,country
+asks	el	b	city,country,person,river,series,team
+asks	el album	b
+asks	el libro	b
+asks	el primero	b
+asks	en	nt	album,book,city,country,film,team,videogame
+asks	en cual	n	book,country,film,ocean,videogame
+asks	en cuales	nt
+asks	en cuantas	c
+asks	en cuanto	cn
+asks	en cuantos	c
+asks	en donde	n
+asks	en la	bcn
+asks	en que	nt	album,book,city,country,film,team,videogame
+asks	estar	b
+asks	existir	b
+asks	ganar	b
+asks	haber	b
+asks	haber ganar	bn
+asks	haber haber	b
+asks	haber mas	b
+asks	haber un	b
+asks	la	b
+asks	la guerra	bn
+asks	la pelicula	b
+asks	la serie	b
+asks	los	b
+asks	para	cn	award,film,person,team
+asks	para cuantos	c
+asks	para que	n	award,film,person,team
+asks	poder	b
+asks	por	cn	character,film,person
+asks	por que	n	film
+asks	que	n	album,book,city,country,film,person,series,team,videogame
+asks	que actor	n	person
+asks	que actriz	n	person
+asks	que album	n	album
+asks	que artista	n	band,person
+asks	que autor	n	person
+asks	que banda	n	band,person
+asks	que batalla	n
+asks	que cancion	n
+asks	que cantante	n	person
+asks	que ciudad	n	city
+asks	que continente	n
+asks	que disco	n	album
+asks	que emperador	n	person
+asks	que equipo	n	team
+asks	que estado	n
+asks	que famoso	n	film,person
+asks	que gobernador	n	person
+asks	que grupo	n	band
+asks	que guerra	n
+asks	que integrante	n	person
+asks	que juego	n	videogame
+asks	que jugador	n	person
+asks	que libro	n	book,series
+asks	que lider	n	person
+asks	que mariscal	n
+asks	que miembro	n	person
+asks	que monarca	n	person
+asks	que montana	n	mountain
+asks	que novela	n	book
+asks	que pais	n	city,country
+asks	que partido	n
+asks	que pelicula	n	film
+asks	que personaje	n	character,film,person
+asks	que presidente	n	person
+asks	que rapero	n	person
+asks	que rey	n	person
+asks	que rio	n	river
+asks	que saga	n	series
+asks	que ser	n	city,mountain,river,videogame
+asks	que serie	n	series,videogame
+asks	que territorio	n
+asks	que tipo	n
+asks	que videojuego	n	series,videogame
+asks	quien	n	character,person
+asks	quien compiter	n	person
+asks	quien crear	n
+asks	quien dirigir	n	person
+asks	quien disenar	n
+asks	quien escribir	n	person
+asks	quien estar	n	person
+asks	quien ganar	n	band,film,person,team
+asks	quien gobernar	n	person
+asks	quien haber	n	band,person,team
+asks	quien hacer	n	band,film,person
+asks	quien interpretar	n	person
+asks	quien jugar	n	person,team
+asks	quien nacer	n	person
+asks	quien protagonizar	n	character,person
+asks	quien se	n	person
+asks	quien ser	n	character,person
+asks	quien tener	n	band,country,person,team
+asks	quienes	n	character,person,team
+asks	quienes ser	n	character,person,team
+asks	salir	b
+asks	se	b
+asks	ser	b
+asks	ser el	b
+asks	tener	b
+says	aparecer	R+P161	0.267
+says	asesinar	Rt:P570	0.429
+says	autor	R+P50	0.959
+says	capital	R+P36	0.755
+says	crear	Rt:P571	0.429
+says	director	R+P57	0.782
+says	escribir	R+P50	0.62
+says	escribir	R-P50	0.228
+says	estrenar	Rt:P577	0.711
+says	fallecer	Rt:P570	0.556
+says	formar	Rt:P571	0.444
+says	lanzar	Rt:P577	0.633
+says	miembro	R+P527	0.741
+says	miembro	R-P527	0.273
+says	morir	Rt:P570	0.972
+says	nacer	R+P19	0.222
+says	nacer	Rt:P569	0.673
+says	padre	R+P22	0.46
+says	pelicula	R-P179	0.221
+says	primero	Rmin	0.449
+says	saga	R-P179	0.286
+says	salir	Rt:P577	0.667
+says	venta	Rt:P577	0.875
+with	album	R-P175	band,person
+with	ano	Rt:P577	album,book,film
+with	aparecer	R+P161	film
+with	aparecer	Rt:P577	book,film,series,videogame
+with	autor	R+P50	book
+with	capital	R+P36	country
+with	casar	R-P26	character,person
+with	cuantas	Rcount	character,film,person,team,value
+with	cuanto	Rcount	person,series,team,value,videogame
+with	cuantos	Rcount	album,book,country,film,person,series,team,value,videogame
+with	director	R+P57	film
+with	dirigir	R+P57	film
+with	dirigir	R-P57	person
+with	disco	R-P175	band,person
+with	entrega	R-P179	series,value
+with	escribir	R+P50	book,series
+with	esposa	R+P26	person
+with	estrenar	Rt:P577	album,film,videogame
+with	existir	L+P179	film,videogame
+with	fallecer	Rt:P570	person
+with	hermano	R+P3373	character,person
+with	hijo	R+P162	film
+with	hijo	R-P25	person
+with	juego	R-P179	series,value
+with	juego	R-P8345	series
+with	jugar	R+P54	person
+with	lanzar	Rt:P577	album,series,videogame
+with	libro	R+P156	book,film
+with	libro	R-P179	series
+with	libro	R-P50	person
+with	miembro	R+P527	band
+with	morir	Rt:P570	person
+with	nacer	R+P19	person
+with	nacer	Rt:P569	person
+with	novela	R-P50	person,value
+with	pais	R+P17	city,mountain
+with	pelicula	R+P156	film
+with	pelicula	R-P161	person
+with	pelicula	R-P179	series
+with	presidente	R+P35	country
+with	primero	Lmin	person
+with	primero	Rmin	book,person,team
+with	protagonista	R-P1441	series,videogame
+with	protagonizar	R-P161	person
+with	publicar	L+P156	book
+with	publicar	Rt:P577	book,series
+with	saga	R-P179	series
+with	salir	Rt:P577	book,film,videogame
+with	segundo	Rmin2	person,team,videogame
+with	serie	R+P156	book,film,videogame
+with	serie	R+P179	book,film,videogame
+with	tercero	Rmin3	book,videogame
+with	ultimo	Rmax	book,team,videogame
+with	venta	Rt:P577	album,book,series,videogame
+sees	asesinar	person
+sees	autor	book,person
+sees	autora	person
+sees	banda	band
+sees	basado	film
+sees	capital	city
+sees	ciudad	city
+sees	completo	person
+sees	copia	videogame
+sees	cronologicamente	film
+sees	desarrollar	videogame
+sees	diferente	person,team
+sees	director	film,person
+sees	dirigir	film,person
+sees	disco	album
+sees	emperador	person
+sees	entrega	videogame
+sees	escribir	person
+sees	esposa	person
+sees	esposo	person
+sees	fallecer	person
+sees	juego	videogame
+sees	jugable	videogame
+sees	jugar	person
+sees	medalla	person
+sees	morir	person
+sees	nacer	person
+sees	nfl	person,team
+sees	novela	book
+sees	pelicula	film
+sees	protagonizar	film,person
+sees	rey	person
+sees	solista	person
+sees	supertazones	person
+sees	vender	videogame
+sees	videojuego	videogame
+genders	actor	R+P161	Q48270,Q6581072,Q6581097
+genders	actor	R-P800	Q6581072
+genders	actriz	R+P161	Q6581072,Q6581097
+genders	alcanzar	L+P527	Q6581097
+genders	antagonista	R-P1441	Q6581097
+genders	aparecer	R+P161	Q18116794,Q48270,Q6581072,Q6581097
+genders	asesinar	L-P20	Q6581097
+genders	autor	R+P170	Q6581097
+genders	autor	R+P50	Q6581072,Q6581097
+genders	autora	R+P50	Q6581072
+genders	banda	R+P527	Q6581097
+genders	cantante	R+P175	Q6581072,Q6581097
+genders	cantante	R+P527	Q6581097
+genders	casar	R-P26	Q6581072,Q6581097
+genders	crear	R-P800	Q6581097
+genders	cuarto	Rmin5	Q6581072
+genders	director	R+P57	Q6581097
+genders	dirigir	L+P57	Q6581097
+genders	dirigir	R+P57	Q6581072,Q6581097
+genders	durar	R-P20	Q6581097
+genders	emperador	R-P22	Q6581097
+genders	escribir	R+P50	Q6581072,Q6581097
+genders	escritor	R+P50	Q6581097
+genders	escritora	R+P50	Q6581072
+genders	esposa	R+P26	Q6581072
+genders	esposa	R-P26	Q6581072
+genders	esposo	R+P26	Q6581097
+genders	esposo	R-P26	Q6581097
+genders	fallecer	Lk:person	Q6581097
+genders	formar	R+P527	Q6581097
+genders	franquicia	R-P1441	Q6581097
+genders	futbol	R-P20	Q6581097
+genders	gobernador	R-P19	Q1052281,Q6581072,Q6581097
+genders	grupo	L+P527	Q6581097
+genders	guion	R+P58	Q6581072,Q6581097
+genders	guionista	R+P58	Q6581097
+genders	habitante	L+P527	Q6581097
+genders	hermano	L-P26	Q6581072
+genders	hermano	R+P3373	Q6581072,Q6581097
+genders	hija	R+P25	Q6581072
+genders	hijo	R+P162	Q6581097
+genders	hijo	R-P22	Q6581072,Q6581097
+genders	hijo	R-P25	Q6581072,Q6581097
+genders	integrante	R+P527	Q6581097
+genders	interpretar	R-P800	Q6581072,Q6581097
+genders	madre	R+P25	Q6581072
+genders	marido	R+P26	Q6581097
+genders	miembro	R+P527	Q6581072,Q6581097
+genders	mismo	Lmin7	Q6581097
+genders	nacer	R-P19	Q6581072,Q6581097
+genders	novela	R+P50	Q6581072,Q6581097
+genders	padre	L+P22	Q6581097
+genders	padre	R+P22	Q6581097
+genders	parte	R+P162	Q6581072,Q6581097
+genders	personaje	R-P26	Q6581097
+genders	pintar	R+P170	Q6581072,Q6581097
+genders	presidente	R+P35	Q6581097
+genders	primero	Lmin	Q6581072
+genders	primero	Rmin	Q6581072,Q6581097
+genders	protagonista	R-P1441	Q6581072,Q6581097
+genders	protagonizar	R-P800	Q6581097
+genders	quinto	Rmin6	Q6581072
+genders	rey	R+P26	Q6581072
+genders	rey	R-P22	Q6581072,Q6581097
+genders	rey	R-P3373	Q6581072,Q6581097
+genders	sacar	R+P175	Q6581097
+genders	seguir	Lmin	Q6581097
+genders	segundo	Lmin2	Q6581072
+genders	segundo	Rmin2	Q6581072,Q6581097
+genders	supertazones	R-P54	Q6581097
+genders	tercero	Rmin3	Q6581072
+genders	ultimo	Lmax	Q6581097
+genders	unico	Rk:person	Q6581097
+genders	vocalista	R+P527	Q6581097
+genders	weasley	L-P26	Q6581072
+genders	whig	L-P20	Q6581097
+gives	album	R-P175	album
+gives	aparecer	R+P161	person,value
+gives	autor	R+P50	person
+gives	capital	R+P36	city
+gives	casar	R-P26	character,person
+gives	cuarto	Rmin4	film,videogame
+gives	cuarto	Rmin5	album,person,videogame
+gives	director	R+P57	person
+gives	dirigir	R+P57	person,value
+gives	dirigir	R-P57	film
+gives	disco	R-P175	album
+gives	entrega	R-P179	videogame
+gives	escribir	R+P50	person
+gives	esposa	R+P26	person
+gives	existir	L+P179	series,value
+gives	hermano	R+P3373	character,person
+gives	hijo	R+P162	person,value
+gives	hijo	R-P25	person
+gives	juego	R-P179	videogame
+gives	juego	R-P8345	film,series,videogame
+gives	jugar	R+P54	team
+gives	libro	R+P156	book,film
+gives	libro	R-P179	book,film
+gives	libro	R-P50	book,series
+gives	miembro	R+P527	person,value
+gives	nacer	R+P19	city,value
+gives	novela	R-P50	book,series
+gives	pais	R+P17	country
+gives	pelicula	R+P156	film,value
+gives	pelicula	R-P161	film
+gives	pelicula	R-P179	film
+gives	presidente	R+P35	person
+gives	primero	Lmin	album,book,film,person,videogame
+gives	primero	Rmin	album,book,film,person,videogame
+gives	protagonista	R-P1441	character
+gives	protagonizar	R-P161	film
+gives	publicar	L+P156	book
+gives	quinto	Rmin5	album,book,film,videogame
+gives	saga	R-P179	book,videogame
+gives	segundo	Rmin2	album,film,person,videogame
+gives	serie	R+P156	book,film,value,videogame
+gives	serie	R+P179	series,value
+gives	tercero	Rmin3	album,book,film,videogame
+gives	ultimo	Rmax	album,book,film,videogame
+between	actor	R+P170	de:2
+between	album	R-P175	de:52
+between	ano	Rt:P577	-:2
+between	antagonista	R-P1441	de:2
+between	aparecer	R+P1441	-:3
+between	aparecer	R+P161	en:7
+between	aparecer	Rt:P577	-:3,de:2
+between	asesinar	L-P20	de:3
+between	asesinar	Rt:P570	-:3
+between	autor	R+P50	-:20,de:19
+between	autora	R+P50	de:2
+between	banda	R-P527	-:4
+between	cantante	R+P175	de:2
+between	capital	R+P36	de:5
+between	casar	R-P26	-:6,con:4
+between	ciudad	R+P36	de:4
+between	copia	L-P8345	de:2
+between	crear	Rt:P571	-:3
+between	cuantas	Rcount	-:18,de:8
+between	cuanto	Rcount	-:2,de:3
+between	cuantos	Rcount	-:27,de:37,en:10
+between	desarrollar	R+P178	-:2
+between	desarrollar	R-P178	por:2
+between	director	R+P57	de:12
+between	dirigir	R+P57	-:3,de:6
+between	dirigir	R-P161	-:2
+between	dirigir	R-P57	-:3,por:7
+between	dirigir	R-P58	-:3
+between	disco	R-P175	de:15
+between	dr	R-P175	-:2
+between	emperador	R+P106	-:2
+between	emperador	R-P22	-:2
+between	empezar	Rt:P571	-:2
+between	entrega	R-P179	de:11
+between	escribir	R+P50	-:37,de:7
+between	escritor	R+P50	de:2
+between	esposa	R+P26	de:16
+between	esposa	R-P26	de:3
+between	esposo	R+P26	de:3
+between	estrenar	Rt:P577	-:15,de:10
+between	estudio	R-P161	-:2
+between	existir	L+P179	de:5
+between	fallecer	Rt:P570	-:2
+between	formar	Rt:P571	-:4
+between	franquicia	R+P156	de:2
+between	gobernador	R-P19	-:3
+between	hermano	R+P3373	-:2,de:5
+between	hijo	R+P162	a:2,de:3
+between	hijo	R-P22	de:2
+between	hijo	R-P25	-:3
+between	interpretar	R+P170	a:2
+between	interpretar	R-P800	a:2
+between	juego	R-P179	-:6,de:29
+between	juego	R-P8345	de:4
+between	jugar	R+P54	-:20
+between	lanzar	Rt:P577	-:16,de:5,por:4
+between	libro	R+P156	de:10
+between	libro	R-P179	-:3,de:19,en:5
+between	libro	R-P50	de:7,por:2
+between	miembro	R+P527	-:2,de:13,en:5
+between	morir	Rt:P570	-:12
+between	nacer	R+P19	-:4
+between	nacer	R-P19	en:2
+between	nacer	Rt:P569	-:16
+between	nacir	R+P527	en:3
+between	novela	R-P179	de:3
+between	novela	R-P50	de:6
+between	padre	L+P22	-:2
+between	padre	R+P22	de:2
+between	pais	R+P17	-:2,de:3
+between	pelicula	R+P156	de:8
+between	pelicula	R-P161	de:7,en:4
+between	pelicula	R-P179	de:29
+between	personaje	L+P1441	-:2,a:2
+between	personaje	R-P179	de:2
+between	pintar	R+P170	-:2
+between	poblacion	L+P36	de:4
+between	presidente	R+P35	de:11
+between	protagonista	R-P1441	de:7,en:3
+between	protagonizar	R-P161	-:2,por:2
+between	protagonizar	R-P800	-:2
+between	publicar	L+P156	de:4
+between	publicar	L-P50	-:2,de:2
+between	publicar	R-P50	por:2
+between	publicar	Rt:P577	de:10
+between	rey	R+P26	-:2
+between	rey	R-P22	-:2
+between	rey	R-P3373	-:2
+between	sacar	R+P175	-:2
+between	saga	R-P179	-:10,de:4
+between	salir	Rt:P577	-:14,de:9
+between	serie	R+P156	-:2,de:3
+between	serie	R+P179	-:6,de:7
+between	solista	L-P527	-:2
+between	supertazones	R-P54	-:4
+between	venta	Rt:P577	-:3,de:2
+between	weasley	L-P26	de:2
+turns	en	
+turns	por	
+turned	escribir	R-P50
+turned	miembro	R-P527
+heavy	5ª	
+heavy	8vo	
+heavy	9ª	
+heavy	cuarto	
+heavy	decimo	
+heavy	decimoctavo	
+heavy	duodecimo	
+heavy	mas	
+heavy	maximo	
+heavy	mayor	
+heavy	mejor	
+heavy	menor	
+heavy	menos	
+heavy	minimo	
+heavy	noveno	
+heavy	octavo	
+heavy	penultimo	
+heavy	peor	
+heavy	porto	
+heavy	primero	
+heavy	quinto	
+heavy	segundo	
+heavy	septimo	
+heavy	sexto	
+heavy	tercero	
+heavy	trigesimo	
+heavy	ultimo	
+heavy	undecimo	
+heavy	vendido	
+heavy	vigesimo	
+still	cual	
+still	el	
+still	en	
+still	estar	
+still	haber	
+still	la	
+still	las	
+still	le	
+still	los	
+still	poder	
+still	por	
+still	que	
+still	quien	
+still	se	
+still	ser	
+still	su	
+still	un	
+still	una	
+whole	-P179>min	
+silent	a	0.981
+silent	ano	0.928
+silent	ciudad	0.844
+silent	cuando	0.993
+silent	de	0.999
+silent	en	0.997
+silent	escribir	0.366
+silent	libro	0.549
+silent	novela	0.333
+silent	pelicula	0.591
+silent	por	0.368
+silent	salir	0.311
+silent	serie	0.778
+common	a	1029
+common	abiertamente	5
+common	abierto	8
+common	abril	9
+common	abrio	4
+common	academia	12
+common	acceso	5
+common	accidente	5
+common	accion	4
+common	activo	23
+common	activos	12
+common	actor	189
+common	actores	11
+common	actriz	108
+common	actua	6
+common	actuacion	9
+common	actuado	6
+common	actual	94
+common	actualidad	9
+common	actualmente	34
+common	actuo	31
+common	acuerdo	8
+common	adaptacion	6
+common	adaptada	4
+common	adaptado	15
+common	adaptados	4
+common	ademas	9
+common	admitido	4
+common	adopto	4
+common	adversario	4
+common	africano	8
+common	afroamericano	16
+common	agosto	6
+common	agua	11
+common	ahora	11
+common	al	321
+common	alberga	10
+common	album	329
+common	albumes	83
+common	alcalde	13
+common	aleman	10
+common	alguien	4
+common	algun	35
+common	alguna	72
+common	aliadas	4
+common	aliado	4
+common	aliados	6
+common	alianza	11
+common	alli	6
+common	alta	134
+common	altas	8
+common	altitud	4
+common	alto	153
+common	altura	19
+common	ambientado	8
+common	americana	11
+common	americano	25
+common	americanos	7
+common	amigo	13
+common	amigos	4
+common	amoroso	5
+common	and	35
+common	anfitrion	8
+common	anillo	7
+common	anillos	48
+common	animada	4
+common	animal	5
+common	animales	6
+common	ano	501
+common	anos	207
+common	anotaciones	10
+common	anotado	4
+common	anoto	6
+common	antagonista	21
+common	anterior	10
+common	anteriormente	5
+common	antes	390
+common	antigua	37
+common	antiguedad	4
+common	antiguo	34
+common	antiguos	6
+common	aparece	90
+common	aparecen	5
+common	aparecieron	4
+common	aparecio	74
+common	apoda	4
+common	apodo	12
+common	arana	4
+common	arcade	5
+common	area	49
+common	arma	9
+common	arte	4
+common	artista	59
+common	asesinado	36
+common	asesinados	9
+common	asesinato	5
+common	asesino	6
+common	asiatico	8
+common	asistencia	4
+common	asistio	6
+common	asumio	11
+common	asumir	6
+common	at	7
+common	ataco	7
+common	ataque	12
+common	atleta	13
+common	atomica	4
+common	atomicas	4
+common	atraviesa	6
+common	aun	18
+common	autor	145
+common	autora	17
+common	ave	4
+common	ayudo	4
+common	azteca	12
+common	azul	4
+common	baja	8
+common	bajas	12
+common	bajo	23
+common	baloncesto	21
+common	banda	59
+common	bandera	5
+common	barco	5
+common	basa	5
+common	basada	45
+common	basado	6
+common	base	11
+common	bases	4
+common	basquetbol	9
+common	batalla	53
+common	batallas	4
+common	baterista	22
+common	beisbol	38
+common	blues	6
+common	bomba	6
+common	bombas	7
+common	bordea	7
+common	bordean	5
+common	boxeador	8
+common	boxeo	6
+common	breve	7
+common	britanica	10
+common	britanico	26
+common	britanicos	9
+common	bronce	7
+common	bruja	4
+common	caballo	4
+common	cabo	17
+common	cada	8
+common	cadena	4
+common	caida	4
+common	calificacion	5
+common	caliz	4
+common	calle	5
+common	camara	4
+common	cambio	9
+common	campana	4
+common	campanas	5
+common	campeon	13
+common	campeonato	71
+common	campeonatos	50
+common	campo	69
+common	canadiense	8
+common	cancer	4
+common	canciller	9
+common	cancion	167
+common	canciones	34
+common	candidato	24
+common	candidatos	6
+common	canon	5
+common	canta	9
+common	cantante	147
+common	cantidad	209
+common	canto	12
+common	capital	164
+common	capitales	5
+common	capitan	16
+common	capitulos	4
+common	cara	5
+common	cargo	106
+common	caro	5
+common	carrera	43
+common	carreras	16
+common	carretera	4
+common	casa	34
+common	casada	16
+common	casado	41
+common	casaron	4
+common	casarse	5
+common	cascada	9
+common	caso	45
+common	categoria	20
+common	catolico	4
+common	causa	7
+common	causas	4
+common	cayo	6
+common	celebro	5
+common	centeno	7
+common	central	6
+common	centro	5
+common	cerca	9
+common	ceremonia	6
+common	chico	5
+common	chicos	4
+common	china	7
+common	ciencia	7
+common	cima	5
+common	cinco	21
+common	cincuenta	4
+common	cine	14
+common	cinematografica	8
+common	ciudad	306
+common	ciudadanos	4
+common	ciudades	19
+common	civil	15
+common	civilizacion	28
+common	clase	6
+common	club	9
+common	codigo	5
+common	coleccion	6
+common	colegial	5
+common	colegio	7
+common	colinda	4
+common	colonias	13
+common	color	15
+common	comandante	7
+common	combate	4
+common	combatio	4
+common	comenzo	37
+common	comienzan	4
+common	como	443
+common	companero	9
+common	comparte	7
+common	comparten	4
+common	competido	5
+common	compitio	26
+common	completa	4
+common	completamente	7
+common	completo	16
+common	componen	4
+common	compositor	5
+common	compuso	4
+common	computadora	5
+common	comunista	8
+common	con	390
+common	concierto	8
+common	condados	8
+common	conecta	6
+common	conectado	5
+common	conflicto	9
+common	congresista	13
+common	congreso	4
+common	conoce	20
+common	conocida	18
+common	conocido	25
+common	conquisto	16
+common	consecutivos	11
+common	considera	6
+common	considerado	6
+common	consola	35
+common	consolas	6
+common	construccion	8
+common	construido	9
+common	construir	4
+common	construyo	23
+common	contar	14
+common	contendio	18
+common	contiene	11
+common	continental	12
+common	continentales	4
+common	continente	50
+common	continentes	15
+common	conto	4
+common	contra	29
+common	convertido	7
+common	convertirse	12
+common	convirtio	30
+common	copa	10
+common	copas	9
+common	copias	85
+common	cordillera	7
+common	cordilleras	5
+common	corredor	5
+common	corta	45
+common	corto	48
+common	costa	11
+common	costera	5
+common	costo	4
+common	costosa	4
+common	country	10
+common	creacion	4
+common	creado	7
+common	crecio	4
+common	creo	31
+common	cronicas	17
+common	cronologicamente	14
+common	cronologico	5
+common	cuadradas	14
+common	cual	88
+common	cuales	31
+common	cualquier	12
+common	cuando	162
+common	cuantas	61
+common	cuanto	15
+common	cuantos	120
+common	cuarta	25
+common	cuarto	59
+common	cuatro	22
+common	cuenta	26
+common	cuento	6
+common	cumplio	5
+common	cuya	6
+common	cuyo	9
+common	da	5
+common	dama	8
+common	de	10937
+common	debe	6
+common	debido	7
+common	debut	8
+common	debuto	6
+common	decada	12
+common	decima	4
+common	decimo	16
+common	decir	6
+common	declaro	4
+common	dejar	4
+common	dejo	13
+common	del	1792
+common	democracia	6
+common	democrata	35
+common	democratas	33
+common	democraticas	5
+common	democratico	11
+common	densidad	6
+common	dentro	6
+common	deporte	4
+common	deportes	5
+common	derecho	4
+common	derrotado	5
+common	derroto	8
+common	desafortunados	7
+common	desarrolla	13
+common	desarrollado	36
+common	desarrollador	7
+common	desarrollan	4
+common	desarrollo	41
+common	descubrio	6
+common	desde	108
+common	desierto	14
+common	designado	4
+common	despues	124
+common	detective	5
+common	dia	13
+common	dias	11
+common	dice	4
+common	diciembre	6
+common	dictador	5
+common	diez	8
+common	diferentes	17
+common	dinastia	31
+common	dinero	22
+common	dio	16
+common	director	78
+common	dirigida	61
+common	dirigidas	4
+common	dirigido	7
+common	dirigio	60
+common	disco	58
+common	discos	10
+common	discurso	4
+common	diseno	10
+common	disponible	15
+common	disponibles	7
+common	dispositivos	4
+common	distintos	7
+common	distrito	5
+common	distritos	4
+common	division	7
+common	dolares	8
+common	donde	125
+common	dos	74
+common	draft	13
+common	dragon	10
+common	dragones	4
+common	dueno	4
+common	dulce	4
+common	dura	5
+common	duracion	15
+common	durante	182
+common	duro	54
+common	e	30
+common	ecuador	4
+common	edad	188
+common	edicion	6
+common	edificio	44
+common	ejemplares	7
+common	ejercicio	4
+common	ejercio	15
+common	ejercito	11
+common	el	5673
+common	eleccion	37
+common	elecciones	129
+common	electa	11
+common	electo	41
+common	electoral	8
+common	electorales	47
+common	electos	5
+common	elegida	9
+common	elegido	39
+common	elegidos	6
+common	elevacion	5
+common	eligio	4
+common	ella	5
+common	ellas	7
+common	emperador	85
+common	empezo	18
+common	empresa	4
+common	en	4436
+common	encontraba	4
+common	encuentra	79
+common	encuentran	8
+common	enemigo	10
+common	enero	4
+common	entre	45
+common	entrega	49
+common	entrenador	77
+common	entrenar	4
+common	entro	7
+common	episodio	6
+common	epoca	7
+common	equipo	370
+common	equipos	80
+common	era	275
+common	eran	29
+common	erupcion	28
+common	es	2691
+common	esa	5
+common	escalada	4
+common	escanos	5
+common	esclavos	5
+common	escribio	219
+common	escribir	5
+common	escrita	13
+common	escrito	45
+common	escritor	18
+common	escritos	8
+common	escuela	16
+common	escuelas	6
+common	ese	8
+common	espacial	6
+common	espacio	8
+common	especiales	4
+common	especie	4
+common	esposa	114
+common	esposas	42
+common	esposo	16
+common	esta	235
+common	estaba	62
+common	estaban	5
+common	establecio	10
+common	estadio	14
+common	estado	381
+common	estados	133
+common	estadounidense	104
+common	estadounidenses	37
+common	estan	29
+common	estatua	5
+common	estatura	10
+common	este	30
+common	estelarizo	5
+common	estilo	5
+common	estimada	6
+common	estos	15
+common	estrella	30
+common	estrellas	8
+common	estrenada	8
+common	estrenado	19
+common	estrenaron	24
+common	estreno	187
+common	estudiante	6
+common	estudio	77
+common	estudios	4
+common	estuvieron	13
+common	estuvo	88
+common	europea	6
+common	europeo	10
+common	europeos	6
+common	eventos	9
+common	ex	20
+common	existen	27
+common	exito	15
+common	exitos	7
+common	exitosa	5
+common	exitoso	7
+common	expansion	15
+common	expedicion	5
+common	expresidente	4
+common	extension	5
+common	extenso	20
+common	fallecio	57
+common	fama	9
+common	familia	13
+common	famosa	16
+common	famoso	35
+common	fantasia	5
+common	faraon	12
+common	febrero	4
+common	fecha	13
+common	femenina	16
+common	femenino	7
+common	ficcion	18
+common	figura	8
+common	filmo	5
+common	fin	7
+common	final	47
+common	finales	39
+common	finalmente	5
+common	firmaron	6
+common	firmo	12
+common	fluye	17
+common	for	8
+common	forma	25
+common	formaban	6
+common	forman	15
+common	formaron	5
+common	formo	25
+common	formula	4
+common	frances	17
+common	franja	4
+common	franquicia	51
+common	frente	4
+common	frontera	29
+common	fue	2331
+common	fuego	25
+common	fuera	9
+common	fueron	85
+common	fuerzas	6
+common	funciones	17
+common	fundada	7
+common	fundado	6
+common	fundador	11
+common	fundadores	4
+common	fundaron	4
+common	fundo	28
+common	futbol	59
+common	futuro	4
+common	galaxias	8
+common	ganado	273
+common	ganador	44
+common	ganadora	9
+common	ganadores	4
+common	ganados	8
+common	ganancias	4
+common	ganar	110
+common	ganaron	114
+common	gano	925
+common	gay	5
+common	general	29
+common	generales	4
+common	genero	5
+common	gente	6
+common	gerente	7
+common	gigante	5
+common	gira	6
+common	global	4
+common	gobernador	75
+common	gobernadora	11
+common	gobernadores	68
+common	gobernante	27
+common	gobernantes	4
+common	goberno	18
+common	gobierno	36
+common	gol	7
+common	goles	10
+common	golf	6
+common	golfista	10
+common	grabada	4
+common	grabado	4
+common	grabo	11
+common	graduo	28
+common	gran	19
+common	grande	273
+common	grandes	20
+common	granja	5
+common	griego	4
+common	griegos	4
+common	grupo	49
+common	guardian	11
+common	guerra	181
+common	guerras	11
+common	guion	6
+common	guitarra	4
+common	guitarrista	15
+common	ha	680
+common	haber	13
+common	habia	29
+common	habido	43
+common	habitada	6
+common	habitantes	58
+common	hace	13
+common	hacer	7
+common	hacia	13
+common	hambre	54
+common	han	235
+common	hasta	27
+common	hay	312
+common	haya	4
+common	hecho	32
+common	hemisferio	5
+common	heredero	5
+common	hermana	18
+common	hermanas	4
+common	hermano	26
+common	hermanos	22
+common	heroe	13
+common	hicieron	6
+common	hielo	19
+common	hija	35
+common	hijo	44
+common	hijos	94
+common	hispano	7
+common	historia	108
+common	hit	11
+common	hits	8
+common	hizo	68
+common	hobbit	6
+common	hobbits	4
+common	hogar	38
+common	hombre	25
+common	hombres	17
+common	horas	4
+common	hoy	5
+common	hubo	25
+common	humano	4
+common	idioma	7
+common	idiomas	4
+common	imperio	33
+common	importante	7
+common	importantes	4
+common	impugnado	10
+common	in	24
+common	inauguracion	4
+common	inaugural	4
+common	inca	7
+common	incluia	7
+common	incluir	11
+common	incluye	18
+common	incluyen	4
+common	incluyo	5
+common	incorporarse	5
+common	independencia	9
+common	individual	9
+common	inferior	5
+common	ingles	15
+common	inglesa	14
+common	ingresos	13
+common	inicial	7
+common	inicio	16
+common	instrumento	8
+common	integrante	29
+common	integrantes	44
+common	intento	7
+common	interes	8
+common	interpreta	23
+common	interpretado	6
+common	interpretar	5
+common	interpreto	128
+common	interviene	6
+common	intervino	4
+common	invadio	25
+common	invasion	4
+common	invento	7
+common	involucrado	5
+common	involucrados	5
+common	ira	4
+common	is	5
+common	isla	30
+common	islas	16
+common	it	10
+common	jamas	18
+common	jazz	15
+common	jefe	26
+common	jonrones	18
+common	joven	161
+common	jovenes	4
+common	juega	76
+common	juegan	9
+common	juego	724
+common	juegos	333
+common	juez	11
+common	jugaba	9
+common	jugable	15
+common	jugables	25
+common	jugado	25
+common	jugador	175
+common	jugadores	21
+common	jugando	5
+common	jugar	37
+common	jugaron	13
+common	jugarse	7
+common	jugo	158
+common	juicio	5
+common	julio	5
+common	junto	7
+common	juntos	12
+common	juramento	4
+common	la	5342
+common	lago	48
+common	lagos	13
+common	lanzada	29
+common	lanzado	127
+common	lanzador	13
+common	lanzados	9
+common	lanzamiento	10
+common	lanzar	5
+common	lanzaron	7
+common	lanzo	137
+common	larga	103
+common	largo	195
+common	largos	5
+common	las	575
+common	le	50
+common	legislatura	4
+common	lengua	13
+common	leon	4
+common	les	6
+common	letra	6
+common	leyenda	10
+common	libro	555
+common	libros	321
+common	lider	63
+common	lideres	6
+common	lidero	9
+common	liga	16
+common	ligas	7
+common	limitan	6
+common	linea	7
+common	lista	8
+common	listas	5
+common	llama	113
+common	llamaba	25
+common	llamada	15
+common	llamado	28
+common	llaman	6
+common	llamo	29
+common	llegado	8
+common	llegar	17
+common	llegaron	9
+common	llego	41
+common	lleva	15
+common	llevo	14
+common	lo	51
+common	localiza	7
+common	localizado	7
+common	logro	4
+common	longevo	4
+common	longitud	4
+common	los	1922
+common	luchador	5
+common	luego	26
+common	lugar	52
+common	luna	8
+common	luz	7
+common	m	4
+common	madre	10
+common	mago	7
+common	manager	6
+common	mandato	55
+common	mandatos	14
+common	manera	6
+common	mantiene	5
+common	mar	27
+common	maravillas	5
+common	marido	4
+common	mariscal	66
+common	mas	2553
+common	masa	10
+common	mascota	7
+common	masculino	22
+common	matar	7
+common	mato	4
+common	matrimonio	4
+common	mayo	5
+common	mayor	567
+common	mayores	24
+common	mayoria	21
+common	medalla	47
+common	medallas	69
+common	media	5
+common	medio	8
+common	mejor	150
+common	mejores	10
+common	memorial	5
+common	menor	67
+common	menos	101
+common	mercado	5
+common	mes	4
+common	meses	5
+common	metal	6
+common	metros	7
+common	mide	24
+common	miembro	145
+common	miembros	57
+common	mientras	20
+common	mil	22
+common	militar	8
+common	millas	19
+common	millon	9
+common	millones	43
+common	minima	4
+common	ministra	4
+common	ministro	38
+common	ministros	5
+common	misma	7
+common	mismo	54
+common	modo	4
+common	momento	13
+common	monarca	32
+common	monarquia	5
+common	mongol	7
+common	montana	112
+common	montanas	14
+common	montanosa	5
+common	monte	25
+common	monumento	31
+common	morir	14
+common	mortal	5
+common	moviles	4
+common	muchos	4
+common	muere	5
+common	muerte	15
+common	muertes	11
+common	muerto	10
+common	mujer	84
+common	mujeres	9
+common	mundial	40
+common	mundiales	25
+common	mundo	216
+common	murieron	10
+common	murio	170
+common	museo	5
+common	musica	29
+common	musical	20
+common	musico	15
+common	muy	4
+common	n	10
+common	nacido	22
+common	nacieron	20
+common	nacio	289
+common	nacion	10
+common	nacional	26
+common	nacionales	8
+common	nacionalidad	6
+common	nativo	5
+common	naturales	6
+common	nave	4
+common	negocios	5
+common	negra	4
+common	negro	13
+common	nfl	6
+common	ni	24
+common	ningun	17
+common	ninguna	11
+common	nino	6
+common	ninos	12
+common	nivel	19
+common	no	1308
+common	noche	5
+common	nombrada	4
+common	nombrado	7
+common	nombre	190
+common	nombres	4
+common	nominacion	8
+common	nominaciones	27
+common	nominada	76
+common	nominadas	9
+common	nominado	65
+common	nominados	7
+common	norte	25
+common	norteamericana	5
+common	norteamericano	5
+common	novato	6
+common	novela	95
+common	novelas	33
+common	novena	4
+common	noveno	8
+common	noventa	4
+common	noviembre	7
+common	nuclear	4
+common	nucleares	4
+common	nueva	14
+common	nuevas	4
+common	nuevo	19
+common	numero	108
+common	nunca	63
+common	o	799
+common	obtuvo	51
+common	oceano	23
+common	oceanos	12
+common	ocho	6
+common	octava	4
+common	octavo	9
+common	octubre	9
+common	ocupa	8
+common	ocupo	17
+common	ocurre	4
+common	ocurrio	10
+common	oeste	12
+common	of	233
+common	off	6
+common	oficial	16
+common	oficialmente	9
+common	oficina	5
+common	ojos	4
+common	olimpiadas	6
+common	olimpica	15
+common	olimpicas	29
+common	olimpico	12
+common	olimpicos	12
+common	on	6
+common	opera	4
+common	or	7
+common	orden	14
+common	origen	6
+common	original	88
+common	originales	21
+common	originalmente	22
+common	originario	5
+common	oscura	9
+common	otra	5
+common	otro	23
+common	otros	10
+common	padre	30
+common	padres	4
+common	padrino	4
+common	pagado	6
+common	paginas	24
+common	pais	361
+common	paises	145
+common	palabra	7
+common	palabras	14
+common	papa	7
+common	papel	29
+common	para	393
+common	parcialmente	4
+common	pareja	4
+common	parque	15
+common	parte	125
+common	participacion	5
+common	participado	12
+common	participaron	7
+common	participo	34
+common	partido	91
+common	partidos	16
+common	partir	12
+common	pasa	8
+common	pasado	14
+common	paso	12
+common	patrimonio	4
+common	peleas	6
+common	peleo	9
+common	pelicula	773
+common	peliculas	218
+common	pequena	6
+common	pequeno	35
+common	perdieron	5
+common	perdio	45
+common	periodo	33
+common	periodos	16
+common	permite	8
+common	pero	260
+common	persona	103
+common	personaje	197
+common	personajes	53
+common	personas	19
+common	pertenece	15
+common	pertenecia	20
+common	pertenecio	9
+common	pesado	6
+common	pesar	4
+common	peso	7
+common	pies	11
+common	pinto	4
+common	pitcher	12
+common	planeta	10
+common	plata	10
+common	plataforma	13
+common	platino	6
+common	playoffs	6
+common	poblacion	185
+common	poblada	19
+common	poblado	15
+common	poder	18
+common	poderes	8
+common	podia	6
+common	politica	8
+common	politico	40
+common	politicos	5
+common	poner	4
+common	pop	14
+common	popular	20
+common	populares	7
+common	por	681
+common	porcentaje	5
+common	portada	7
+common	posesion	4
+common	posicion	6
+common	postulo	35
+common	potencia	5
+common	potencias	7
+common	practica	4
+common	precuela	4
+common	premier	4
+common	premio	207
+common	premios	172
+common	preparatoria	6
+common	presenta	12
+common	presento	25
+common	presidencia	52
+common	presidencial	35
+common	presidenciales	79
+common	presidenta	7
+common	presidente	787
+common	presidentes	118
+common	presupuesto	26
+common	primarias	47
+common	primer	878
+common	primera	358
+common	primeras	10
+common	primero	112
+common	primeros	21
+common	princesa	11
+common	principal	233
+common	principales	43
+common	principe	7
+common	prisionero	4
+common	problemas	4
+common	produccion	4
+common	producida	4
+common	producido	6
+common	productor	7
+common	produjo	15
+common	profesion	8
+common	profesional	33
+common	profesionales	5
+common	profundo	32
+common	programa	9
+common	promedio	8
+common	propia	4
+common	propietario	4
+common	protagonista	105
+common	protagonistas	4
+common	protagoniza	18
+common	protagonizaba	6
+common	protagonizada	46
+common	protagonizado	6
+common	protagonizaron	4
+common	protagonizo	60
+common	provincia	21
+common	provincias	10
+common	publicacion	4
+common	publicada	16
+common	publicado	116
+common	publicados	8
+common	publicaron	9
+common	publico	90
+common	pudo	7
+common	pueblo	7
+common	puede	24
+common	pueden	14
+common	puedes	4
+common	puente	9
+common	puesto	12
+common	punto	12
+common	puntos	17
+common	que	2430
+common	quien	92
+common	quinta	15
+common	quinto	58
+common	rap	7
+common	rapero	15
+common	ratones	4
+common	re	6
+common	real	18
+common	realizada	4
+common	realizado	5
+common	realizo	19
+common	rebotes	4
+common	recaudacion	16
+common	recaudado	9
+common	recaudo	13
+common	receptor	4
+common	recibido	5
+common	recibio	27
+common	recibir	5
+common	reciente	24
+common	recientemente	7
+common	record	36
+common	reeleccion	7
+common	reelecto	8
+common	reelegido	13
+common	reggae	4
+common	region	14
+common	regiones	4
+common	registrada	4
+common	registrado	4
+common	registro	5
+common	regreso	6
+common	regular	8
+common	reina	26
+common	reinado	34
+common	reinas	4
+common	reino	25
+common	religion	5
+common	remake	5
+common	reparto	9
+common	representa	6
+common	representante	8
+common	representantes	18
+common	represento	4
+common	republicanas	4
+common	republicano	32
+common	republicanos	57
+common	responsable	5
+common	resto	4
+common	retirado	4
+common	retiro	12
+common	retrato	6
+common	rey	64
+common	rico	10
+common	rio	166
+common	rios	17
+common	rock	12
+common	rojo	5
+common	rol	7
+common	roma	4
+common	romana	6
+common	romano	35
+common	romanos	6
+common	rompecabezas	5
+common	ropa	4
+common	rueda	13
+common	ruisenor	10
+common	s	72
+common	sacado	5
+common	saco	23
+common	saga	229
+common	salido	7
+common	salieron	4
+common	salio	265
+common	salon	5
+common	se	1328
+common	sea	5
+common	sean	6
+common	secretario	8
+common	secuela	24
+common	secuelas	5
+common	secundaria	5
+common	secundario	5
+common	sede	13
+common	segun	15
+common	segunda	95
+common	segundo	259
+common	seis	9
+common	seleccion	13
+common	seleccionado	10
+common	semana	4
+common	semanas	6
+common	senado	8
+common	senador	89
+common	senadora	9
+common	senadores	21
+common	sencillo	12
+common	sencillos	6
+common	senor	34
+common	separo	4
+common	septimo	12
+common	ser	91
+common	serie	562
+common	series	30
+common	servicio	13
+common	servido	7
+common	servir	6
+common	seudonimo	5
+common	sexta	12
+common	sexto	18
+common	show	4
+common	sido	166
+common	siete	4
+common	siglo	33
+common	sigue	6
+common	sin	48
+common	sino	5
+common	sirve	5
+common	sirvio	29
+common	sistema	25
+common	sistemas	4
+common	sitio	5
+common	situa	4
+common	situada	6
+common	situado	4
+common	sobre	33
+common	sobrenombre	10
+common	sobrevivio	9
+common	soccer	12
+common	sola	14
+common	solamente	5
+common	soldado	4
+common	soldados	7
+common	solia	18
+common	solista	17
+common	solitario	5
+common	solo	35
+common	sombras	12
+common	son	87
+common	spin	6
+common	su	432
+common	sucedio	5
+common	sudamericano	4
+common	sudamericanos	4
+common	suele	4
+common	super	5
+common	superficie	22
+common	superheroes	4
+common	superior	8
+common	sur	25
+common	sureste	5
+common	sus	43
+common	t	6
+common	tal	6
+common	tamano	14
+common	tambien	98
+common	tan	30
+common	tanto	20
+common	taquilla	5
+common	taquillera	11
+common	te	10
+common	teatro	5
+common	television	12
+common	tema	5
+common	temperatura	5
+common	temporada	52
+common	temporadas	8
+common	tener	30
+common	tenia	188
+common	tenido	82
+common	tenis	19
+common	tercer	161
+common	tercera	62
+common	terminaron	5
+common	termino	35
+common	terminos	5
+common	terrestre	10
+common	territorio	22
+common	territorios	6
+common	terror	7
+common	the	98
+common	tiempo	193
+common	tiempos	69
+common	tienda	4
+common	tiene	1013
+common	tienen	112
+common	tierra	24
+common	tipo	27
+common	tiros	4
+common	titular	10
+common	titulo	42
+common	titulos	25
+common	to	25
+common	toca	8
+common	tocan	6
+common	toco	7
+common	toda	17
+common	todas	7
+common	todavia	16
+common	todo	13
+common	todos	89
+common	toma	4
+common	tomo	10
+common	torneo	12
+common	torneos	4
+common	torre	7
+common	total	15
+common	touchdown	5
+common	touchdowns	10
+common	trabajo	12
+common	tratado	4
+common	traves	9
+common	tres	45
+common	tribu	5
+common	trilogia	53
+common	trio	4
+common	trofeo	8
+common	trono	5
+common	tronos	9
+common	tu	8
+common	tuvieron	15
+common	tuvo	296
+common	u	12
+common	ubica	31
+common	ubicada	26
+common	ubicado	28
+common	ultima	86
+common	ultimo	163
+common	un	822
+common	una	461
+common	unica	15
+common	unico	56
+common	unidades	10
+common	unio	12
+common	union	6
+common	unirse	5
+common	universidad	31
+common	universidades	4
+common	universitario	9
+common	universo	6
+common	uno	44
+common	usa	7
+common	usaba	4
+common	usar	5
+common	utiliza	6
+common	uvas	4
+common	va	4
+common	valioso	14
+common	vampiro	5
+common	varios	5
+common	varonil	4
+common	veces	121
+common	vendida	12
+common	vendido	122
+common	vendieron	5
+common	vendio	70
+common	venta	19
+common	ventas	14
+common	verano	13
+common	verdadero	15
+common	verde	6
+common	version	10
+common	vez	176
+common	viaje	9
+common	viajo	4
+common	vicepresidenta	14
+common	vicepresidente	61
+common	vicepresidentes	5
+common	victorias	28
+common	vida	19
+common	video	22
+common	videojuego	50
+common	videojuegos	31
+common	vieja	18
+common	viejo	67
+common	viene	6
+common	viento	7
+common	vigesimo	4
+common	villano	38
+common	vive	13
+common	viven	4
+common	vivio	20
+common	vivo	18
+common	vocal	5
+common	vocalista	27
+common	volcan	35
+common	volcanes	21
+common	volcanica	5
+common	volumen	8
+common	volvio	6
+common	votar	6
+common	votaron	5
+common	voto	18
+common	votos	71
+common	voz	12
+common	vs	4
+common	y	1242
+common	ya	14
+common	yardas	14

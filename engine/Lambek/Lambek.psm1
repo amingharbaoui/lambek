@@ -127,6 +127,10 @@ $script:ForgotTold = $false
 $script:FactBase = $null
 # The names of the properties read in Wikidata, by language (Get-LambekPropertyName)
 $script:PropertyNames = $null
+# The words of the questions about the world, by language, and the world they are asked of
+$script:QuestionReaders = @{}
+$script:AskedWorld = $null
+$script:WorldUnread = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
 # What Lambek asked Wikidata itself, with the day (Get-LambekWorldOnline), and its settings (Online: whether it may ask).
 # A bench reads only the answers frozen beside it (WorldCache) and never asks
 $script:WorldOnlinePath = Join-Path $dataFolder 'wikidata'

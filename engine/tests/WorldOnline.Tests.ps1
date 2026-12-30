@@ -50,6 +50,34 @@ Describe 'A question about the world in any language' {
         }
     }
 
+    It 'gives a sister to who asks for one, and never to who asks for a brother: <Language>' -ForEach @(
+        @{ Language = 'en'; Sister = "Who is Serena Williams' sister?"; Brother = "Who is Serena Williams' brother?" }
+        @{ Language = 'fr'; Sister = 'Qui est la sœur de Serena Williams ?'; Brother = 'Qui est le frère de Serena Williams ?' }
+        @{ Language = 'es'; Sister = '¿Quién es la hermana de Serena Williams?'; Brother = '¿Quién es el hermano de Serena Williams?' }
+        @{ Language = 'nl'; Sister = 'Wie is de zus van Serena Williams?'; Brother = 'Wie is de broer van Serena Williams?' }
+        @{ Language = 'de'; Sister = 'Wer ist die Schwester von Serena Williams?'; Brother = 'Wer ist der Bruder von Serena Williams?' }
+        @{ Language = 'it'; Sister = 'Chi è la sorella di Serena Williams?'; Brother = 'Chi è il fratello di Serena Williams?' }
+        @{ Language = 'pt'; Sister = 'Quem é a irmã de Serena Williams?'; Brother = 'Quem é o irmão de Serena Williams?' }
+    ) {
+        Get-WorldReply -Text $Sister -Language $Language | Should -Match '^Venus Williams\.'
+        Get-WorldReply -Text $Brother -Language $Language | Should -BeNullOrEmpty
+    }
+
+    It 'says nothing of a person whose first name it does not know, nor of the only one it knows of many' {
+        Get-WorldReply -Text "What is Yuriko Yamamoto's profession?" -Language 'en' | Should -BeNullOrEmpty
+        Get-WorldReply -Text "What is yuriko yamamoto's profession?" -Language 'en' | Should -BeNullOrEmpty
+        Get-WorldReply -Text 'what is the occupation of mine mutlu' -Language 'en' | Should -BeNullOrEmpty
+        Get-WorldReply -Text 'What is the occupation of Halil Mutlu?' -Language 'en' | Should -Match '^Weightlifter\.'
+        Get-WorldReply -Text 'Who was born in Crete?' -Language 'en' | Should -BeNullOrEmpty
+        Get-WorldReply -Text 'What is Ottawa the capital of?' -Language 'en' | Should -Match '^Canada\.'
+    }
+
+    It 'gives no husband for a wife' {
+        Get-WorldReply -Text 'Who is the wife of Barack Obama?' -Language 'en' | Should -Match '^Michelle Obama\.'
+        Get-WorldReply -Text 'Who is the wife of Michelle Obama?' -Language 'en' | Should -BeNullOrEmpty
+        Get-WorldReply -Text 'Who is the spouse of Michelle Obama?' -Language 'en' | Should -Match '^Barack Obama\.'
+    }
+
     It 'says nothing of a thing it does not know when Wikidata may not be asked' {
         Get-WorldReply -Text 'Who is the director of Zorglubbia Flux?' -Language 'en' | Should -BeNullOrEmpty
     }

@@ -37,3 +37,24 @@ of a count).
 Wikidata is under [CC0](https://creativecommons.org/publicdomain/zero/1.0/): its facts may be copied without asking.
 Lambek still says where each answer comes from ("d'après Wikidata"), puts what it read on its board as read, with its
 source and the day, and says it when asked why.
+
+## The words of questions
+
+`<language>.questions` (English, French, German, Spanish, Italian, Portuguese) is what `tools/Learn-LambekQuestions.ps1`
+learned from the train file of [Mintaka](https://github.com/amazon-science/mintaka) (Sen, Aji and Saffari, 2022, Amazon,
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)): questions asked by people, each with its answer in Wikidata.
+No question is kept, only what the words showed; the questions of `bench/mintaka.json` and `bench/real.json` are never
+read. One line a thing learned, plain text:
+
+| Line | What it says |
+| --- | --- |
+| `asks` | a way to open a question, and the type of its answers: `n` things, `t` a day, `c` how many, `b` yes or no |
+| `says` | a word, the side of what it takes (`R` right, `L` left) with its meaning (`+P50`: the author of; `-P50`: what they wrote; `t:P570`: the day of death; `min2`: the second), and how often it has it |
+| `silent`, `still` | a word, a small word that says nothing of its own |
+| `echo` | a word that says nothing beside another of the same meaning ("the author who wrote") |
+| `heavy` | a rank, a superlative: never left unread |
+| `between`, `turns`, `turned` | the small words seen between a word and what it takes, those that turn a relation round ("directed X", "directed by X"), and the entries made so |
+| `with`, `gives`, `sees` | the kinds of things a word takes, gives and goes with |
+| `genders` | the genders of the people a word gave (P21 of Wikidata): `wife` a woman, `author` either |
+| `whole` | the orders that hold on this slice of Wikidata (`tools/questions.json`) |
+| `common` | a word written without a capital, and how often: alone it is no name |

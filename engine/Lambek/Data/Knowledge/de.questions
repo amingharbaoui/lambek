@@ -1,0 +1,1336 @@
+# lambek-questions 1	Mintaka train (CC BY 4.0, Amazon, sha256 c417cdb0631ae075ff366ec814a7c09bf8542c3aeb0d2a5483e33c7a50f1dff7) and Wikidata 2026-12-09 (CC0)
+asks	an	cnt
+asks	an welchem	nt
+asks	an wie	ct
+asks	auf	n	album,city,country
+asks	auf welche	n
+asks	auf welchem	n
+asks	auf welcher	n
+asks	aus	cn	city,country,film,series,videogame
+asks	aus welch	n	country,videogame
+asks	aus wie	c
+asks	befinden	b
+asks	befinden sich	b
+asks	bei	cn	album,band,film,series,team,videogame
+asks	bei welchem	n	album,film,series,team,videogame
+asks	bei welchen	nt
+asks	bei wie	c
+asks	das	n	book,city,country,person,videogame
+asks	der	n
+asks	erscheinen	b
+asks	erschie	b
+asks	fur	cn	award,film,team
+asks	fur welche	n	character,film,team
+asks	fur welchen	n	award,film
+asks	fur welches	n	book,person,team
+asks	fur wie	c
+asks	geben	b
+asks	geben es	b
+asks	gewann	b
+asks	haben	b	book,character,film,person,team,videogame
+asks	haben das	b
+asks	haben der	b
+asks	haben die	b
+asks	hat	b
+asks	heissen	b
+asks	in	nt	book,city,country,film,series,videogame
+asks	in welch	n	city,country,videogame
+asks	in welchem	nt	book,country,film,team,videogame
+asks	in welchen	n	book,city,country,film,ocean,videogame
+asks	in welcher	n	band,city,series,videogame
+asks	in wie	c
+asks	ist	bn
+asks	kommen	b
+asks	konnen	b
+asks	konnen man	b
+asks	liegen	b
+asks	mit	n	band,country,film,person,team
+asks	mit wem	n	band,person
+asks	sein	b	book,city,film,person,river,series
+asks	sein das	b
+asks	sein der	b
+asks	sein die	bn
+asks	spielen	b
+asks	spielt	b
+asks	von	n	album,person,team,videogame
+asks	von welchem	n	album,book,country,team,videogame
+asks	von welcher	n
+asks	von wem	n
+asks	wann	t	album,city,country,person,videogame
+asks	wann beginnen	t
+asks	wann enden	nt
+asks	wann erscheinen	t
+asks	wann gewinnen	t
+asks	wann haben	t
+asks	wann kommen	nt
+asks	wann sein	t
+asks	wann sterben	t
+asks	wann werden	t
+asks	was	n	album,book,city,country,film,mountain,person,river,videogame
+asks	was sein	n	album,book,city,country,film,mountain,person,river,videogame
+asks	welche	n	band,book,character,city,country,person,series,team
+asks	welche band	n	band,person
+asks	welche buch	n	book
+asks	welche der	n	book,city,country,mountain,ocean,person,river,videogame
+asks	welche figur	n	book,character
+asks	welche gouverneur	n	person
+asks	welche land	n	city,country
+asks	welche partei	n
+asks	welche reihe	n	series
+asks	welche schlacht	n
+asks	welche sein	n	book,character,city,country,mountain,series
+asks	welche stadt	n	city,country
+asks	welchen	n	award,book,film,person,river
+asks	welcher	n	book,film,mountain,person,river
+asks	welcher amerikanisch	n	country,person
+asks	welcher autor	n	person
+asks	welcher berg	n	mountain
+asks	welcher beruhmen	n	film,person
+asks	welcher britisch	n	person
+asks	welcher bundesstaat	n
+asks	welcher der	n	book,film,mountain,person
+asks	welcher ehemalig	n
+asks	welcher film	n	film
+asks	welcher fluss	n	river
+asks	welcher kontinent	n
+asks	welcher krieg	n
+asks	welcher nba	n	person
+asks	welcher partei	n
+asks	welcher politischen	n
+asks	welcher roman	n	book
+asks	welcher romisch	n	person
+asks	welcher sein	n	book,film,mountain,ocean,person,river
+asks	welcher staat	n
+asks	welcher us	n	person
+asks	welcher us bundesstaat	n
+asks	welches	n	album,book,country,person,team,videogame
+asks	welches album	n	album
+asks	welches buch	n	book,series
+asks	welches der	n	book,country,person,river,videogame
+asks	welches nfl team	n	team
+asks	welches sein	n	album,book,city,country,film,mountain,river,team,videogame
+asks	welches spiel	n	videogame
+asks	welches team	n	team
+asks	welches von	n	book,character,person,videogame
+asks	wen	n	character,city,person
+asks	wer	n	character,person
+asks	wer fuhren	n	person
+asks	wer gewinnen	n	album,band,person,team
+asks	wer haben	n	band,person,team
+asks	wer kandidieren	n	person
+asks	wer schreiben	n	person
+asks	wer sein	n	character,person
+asks	wer spielen	n	person
+asks	wer werden	n	person
+asks	werden	b
+asks	werden das	b
+asks	werden der	b
+asks	werden die	b
+asks	wie	cn	album,book,character,city,film,person,videogame
+asks	wie heissen	n	album,book,character,city,film,person,videogame
+asks	wie lauten	n	album,book,character,city,film,person
+asks	wie oft	c
+asks	wie sein	n
+asks	wie viele	c
+asks	wie werden	n
+asks	wo	n	city,country
+asks	wo befinden	n	city,country
+asks	wo haben	n
+asks	wo sein	n
+asks	wo werden	n	city,country
+asks	woher	n	city,country
+asks	woher kommen	n
+asks	zu	n
+asks	zu welcher	n
+says	autor	R+P50	0.984
+says	entwickeln	R+P178	0.55
+says	erscheinen	Rt:P577	0.626
+says	grunden	Lt:P571	0.93
+says	hauptstadt	R+P36	0.9
+says	herausgeben	Lt:P577	0.7
+says	schreiben	L+P50	0.187
+says	schreiben	R+P50	0.442
+says	sterben	Lt:P570	0.392
+says	sterben	Rt:P570	0.572
+says	veroffentlichen	Lt:P577	0.657
+with	album	L-P175	band,person
+with	album	R-P175	band,person
+with	autor	R+P50	book,series
+with	autorin	R+P50	book,series
+with	bestehen	R+P527	book,series
+with	buch	L-P179	series
+with	buch	R-P155	book
+with	buch	R-P179	book,series
+with	bucher	L-P179	book,series
+with	drehen	L-P161	person
+with	dritt	Rmin3	book,film,videogame
+with	ehefrau	R+P26	person
+with	erscheinen	Lt:P577	book,series
+with	erscheinen	Rt:P577	album,film,series,videogame
+with	erst	Rmin	team
+with	film	L+P156	film
+with	film	L+P527	series
+with	film	R+P156	film
+with	film	R-P161	person
+with	film	R-P57	person,value
+with	frau	R-P26	person,value
+with	gebaren	L+P19	person
+with	gebaren	Lt:P569	person
+with	grunden	Lt:P571	band,team
+with	hauptrolle	L-P161	person
+with	hauptstadt	R+P36	country
+with	heraus	Lt:P577	album,book,film,series,videogame
+with	herausgeben	Lt:P577	videogame
+with	kommen	Lmin	album,film,videogame
+with	letzt	Rmax	book,film,team,videogame
+with	mannschaft	R+P54	person
+with	mitglied	R+P527	band
+with	regie	L+P57	film
+with	regie	L-P57	person
+with	regie	R+P57	film
+with	reihe	L+P179	book,film,videogame
+with	reihe	L+P527	series
+with	reihe	L-P155	book,film,videogame
+with	schreiben	L+P50	book,series
+with	schreiben	R+P50	book,series
+with	seite	Lmin	book
+with	spiel	L-P179	series
+with	spiel	L-P8345	series
+with	spiel	R-P179	series,value
+with	stadt	R+P36	country
+with	sterben	Lt:P570	person
+with	sterben	Rt:P570	person
+with	team	R+P54	person
+with	veroffentlichen	Lt:P577	album,book,film,series,videogame
+with	viele	Rcount	book,country,film,person,series,team,value,videogame
+with	vielen	Rcount	book,film,person,series,value,videogame
+with	wie	Rcount	award,person,team,value
+with	zweit	Rmin2	book,person,team
+sees	1990	person
+sees	album	album
+sees	autor	book,person
+sees	autorin	person
+sees	basieren	person
+sees	basierend	film
+sees	bucher	book,series
+sees	chronologisch	film
+sees	drehen	film,person
+sees	ehefrau	person
+sees	einnahme	film
+sees	entstehen	film
+sees	film	film
+sees	folge	series,videogame
+sees	frau	person
+sees	fuhren	film,person
+sees	gebaren	person
+sees	hauptrolle	film,person
+sees	hauptstadt	city,country
+sees	kino	film
+sees	mannschaft	person
+sees	mitglied	band,person
+sees	oft	person
+sees	olympischen	person
+sees	regie	film,person
+sees	roman	person
+sees	schreiben	person
+sees	spiel	videogame
+sees	spitzname	city
+sees	stadt	city
+sees	sterben	person
+sees	unter	film,person
+sees	verfilmen	book
+sees	wo	person
+genders	amtszeit	L-P106	Q6581072,Q6581097
+genders	amtszeit	R-P106	Q6581097
+genders	auszeichnen	L-P166	Q48270,Q6581097
+genders	autor	R+P50	Q6581072,Q6581097
+genders	autorin	R+P50	Q6581072
+genders	bandmitglied	R+P527	Q6581097
+genders	bandmitglieder	R+P527	Q6581072,Q6581097
+genders	bundesland	R-P20	Q6581072,Q6581097
+genders	dafur	R-P800	Q6581097
+genders	david	R-P166	Q48270,Q6581097
+genders	drehbuch	R+P58	Q6581072
+genders	drehbuchautor	R+P58	Q6581097
+genders	ehefrau	R+P26	Q6581072
+genders	ehefrau	R+P3373	Q6581072,Q6581097
+genders	ehepartner	R+P26	Q6581097
+genders	figur	R+P170	Q6581097
+genders	frau	L-P26	Q6581072
+genders	frau	R-P26	Q6581072
+genders	gegenspieler	R-P1441	Q6581097
+genders	geschwister	R+P3373	Q6581072,Q6581097
+genders	gouverneur	R-P19	Q1052281,Q6581072,Q6581097
+genders	gouverneur	R-P20	Q6581072,Q6581097
+genders	hauptcharakter	R-P1441	Q6581097
+genders	hauptfigur	R-P1441	Q6581072,Q6581097
+genders	hauptprotagonist	R-P1441	Q6581072
+genders	heiraten	L-P26	Q6581097
+genders	heiraten	R-P26	Q6581072,Q6581097
+genders	hobbit	L+P162	Q6581072,Q6581097
+genders	kind	R+P162	Q6581097
+genders	konigreich	R+P161	Q6581072,Q6581097
+genders	mann	L-P26	Q6581097
+genders	mann	R-P26	Q6581097
+genders	mehr	L-P20	Q6581072,Q6581097
+genders	mitglied	R+P162	Q6581072,Q6581097
+genders	mitglied	R+P527	Q6581072,Q6581097
+genders	regie	L+P57	Q6581072,Q6581097
+genders	regie	R+P57	Q6581072,Q6581097
+genders	rhode	R-P20	Q6581097
+genders	romanreihe	L+P50	Q6581072,Q6581097
+genders	romanreihe	R+P50	Q6581072
+genders	schreiben	L+P50	Q6581072,Q6581097
+genders	schreiben	L-P800	Q6581097
+genders	schreiben	R+P50	Q6581072,Q6581097
+genders	schreiben	R-P800	Q6581097
+genders	singen	Lk:person	Q6581072,Q6581097
+genders	sohn	R-P22	Q6581072,Q6581097
+genders	spiele	L+P170	Q6581097
+genders	treten	R+P26	Q6581072
+genders	vater	L+P22	Q6581097
+genders	verfassen	L+P50	Q6581097
+genders	verheiraten	R-P26	Q6581072
+genders	viert	Rmin5	Q6581072
+genders	wahlerstimme	L-P20	Q6581097
+genders	weasley	L-P26	Q6581072
+genders	zweit	Rmin2	Q6581072,Q6581097
+gives	album	L-P175	album
+gives	album	R-P175	album,book
+gives	autor	R+P50	person
+gives	autorin	R+P50	person,value
+gives	bestehen	R+P527	book,film,value
+gives	buch	L-P179	book,film
+gives	buch	R-P155	book
+gives	buch	R-P179	book,film
+gives	bucher	L-P179	book
+gives	drehen	L-P161	film
+gives	dritt	Rmin3	album,book,film,videogame
+gives	ehefrau	R+P26	person,value
+gives	erst	Rmin	album,book,film
+gives	film	L+P156	film
+gives	film	L+P527	film
+gives	film	R+P156	film,value
+gives	film	R-P161	film
+gives	film	R-P57	film
+gives	frau	R-P26	person
+gives	funft	Rmin5	book,film,videogame
+gives	gebaren	L+P19	city,value
+gives	hauptrolle	L-P161	film
+gives	hauptstadt	R+P36	city
+gives	kommen	Lmin	album,film,videogame
+gives	letzt	Rmax	album,book,film
+gives	mannschaft	R+P54	team
+gives	mitglied	R+P527	person,value
+gives	regie	L+P57	person
+gives	regie	L-P57	film
+gives	regie	R+P57	person
+gives	reihe	L+P179	series,value
+gives	reihe	L+P527	book,film,videogame
+gives	reihe	L-P155	book,film,videogame
+gives	schreiben	L+P50	person,value
+gives	schreiben	R+P50	person
+gives	seite	Lmin	book
+gives	spiel	L-P179	videogame
+gives	spiel	L-P8345	film,series,videogame
+gives	spiel	R-P179	videogame
+gives	stadt	R+P36	city
+gives	team	R+P54	team
+gives	viert	Rmin4	album,film,videogame
+gives	zweit	Rmin2	album,book,film,team,videogame
+between	album	L-P175	-:15
+between	album	R-P175	-:5,von:26
+between	amtszeit	R-P106	-:2
+between	autor	R+P50	-:13,von:29
+between	autorin	R+P50	-:3,von:4
+between	band	R-P527	-:4
+between	bandmitglieder	R+P527	-:4
+between	bestehen	R+P527	-:5
+between	buch	L-P155	-:2
+between	buch	L-P179	-:12
+between	buch	R-P179	-:9,in:5,von:6
+between	bucher	L-P179	-:7
+between	bundesland	R-P20	an:2
+between	david	R-P166	mit:2
+between	drehen	L-P161	von:5
+between	ehefrau	R+P26	-:8
+between	ehefrau	R+P3373	-:4
+between	entstehen	R-P162	von:4
+between	entwickeln	R+P178	-:3
+between	ermorden	Lt:P570	-:2
+between	erscheinen	Lt:P577	-:2
+between	erscheinen	R-P400	fur:2
+between	erscheinen	Rt:P577	-:17
+between	figur	R-P179	-:2
+between	film	L+P156	-:7
+between	film	L+P527	-:25,wie:3
+between	film	R+P156	-:3
+between	film	R+P527	von:2
+between	film	R-P161	-:5,mit:3,von:2
+between	film	R-P57	von:2
+between	filme	L+P156	-:2
+between	filmreihe	L+P527	in:2
+between	folge	R-P179	-:2
+between	frau	R-P26	von:4
+between	gebaren	L+P19	-:2
+between	gebaren	Lt:P569	-:14
+between	gouverneur	R-P19	-:4
+between	grunden	Lt:P571	-:9
+between	halbzeitshows	R+P21	-:2
+between	hauptcharakter	R-P1441	in:2
+between	hauptfigur	R-P1441	in:3
+between	hauptrolle	L-P161	-:6,mit:6
+between	hauptserie	L-P179	-:3
+between	hauptstadt	R+P36	von:2
+between	heiraten	R-P26	-:2
+between	heraus	Lt:P577	-:7
+between	herausgeben	Lt:P577	-:7
+between	jahr	Rt:P570	-:2
+between	jahr	Rt:P577	-:3
+between	kino	Lt:P577	-:2
+between	kontinent	R+P30	-:2
+between	land	R+P17	in:4
+between	mal	Lt:P571	-:2
+between	mannschaft	R+P54	-:13
+between	mitglied	R+P162	-:2
+between	mitglied	R+P527	-:14,in:2
+between	nba team	R+P54	-:2,fur:2
+between	nfl team	R+P54	fur:2
+between	oft	R+P106	-:3
+between	regie	L+P57	-:2,bei:2
+between	regie	L-P57	-:7,bei:2
+between	regie	R+P57	auf:2,bei:4,von:2
+between	regie	R-P161	-:2
+between	regie	R-P57	von:3
+between	reihe	L+P179	-:9,in:6
+between	reihe	L+P527	-:8,in:7
+between	reihe	L-P155	-:7
+between	roman	R-P50	von:3
+between	romanreihe	L+P50	-:2
+between	schreiben	L+P50	-:5,uber:2
+between	schreiben	R+P50	-:22
+between	schreiben	R-P800	-:2
+between	spiel	L-P179	-:13
+between	spiel	L-P8345	-:6,in:3
+between	spiel	R-P179	-:9,von:2
+between	stadt	R+P36	in:6
+between	sterben	Rt:P570	-:13
+between	studio album	R-P161	-:2
+between	studio album	R-P175	-:2
+between	studioalbum	R-P175	-:2,von:2
+between	team	R+P54	fur:6
+between	teilnehmen	L+P106	-:4
+between	treten	Rt:P571	-:2
+between	trilogie	L-P155	-:2
+between	umfassen	R+P527	-:3
+between	vater	L+P22	-:2
+between	verleihung	Lt:P571	-:2
+between	veroffentlichen	Lt:P577	-:52
+between	viele	Rcount	-:48,in:17,von:10
+between	vielen	Rcount	-:7
+between	vorkommen	L+P1441	in:2
+between	wie	Rcount	-:3
+heavy	29	
+heavy	achtgross	
+heavy	aeiss	
+heavy	aivers	
+heavy	allererste	
+heavy	alt	
+heavy	ander	
+heavy	aweitkalt	
+heavy	beliebt	
+heavy	bevolkerungsreich	
+heavy	dienstalt	
+heavy	dritt	
+heavy	dritthochst	
+heavy	dritthung	
+heavy	drittlang	
+heavy	erfolgreich	
+heavy	erschienen	
+heavy	erst	
+heavy	frohlich	
+heavy	fruh	
+heavy	fruher	
+heavy	funft	
+heavy	funft grosst	
+heavy	funftgross	
+heavy	funfthochst	
+heavy	funftlang	
+heavy	funftreichst	
+heavy	funfzig	
+heavy	gering	
+heavy	grand slam tennisturni	
+heavy	gross	
+heavy	gunstig	
+heavy	gut	
+heavy	haufig	
+heavy	hoch	
+heavy	hochgewachsener	
+heavy	hocht	
+heavy	hung	
+heavy	jun	
+heavy	jung	
+heavy	kalt	
+heavy	klein	
+heavy	kommen	
+heavy	kostspielig	
+heavy	kuittkurz	
+heavy	kur	
+heavy	kurz	
+heavy	kurze	
+heavy	lang	
+heavy	langst	
+heavy	letzt	
+heavy	mehrere	
+heavy	mehreren	
+heavy	mei	
+heavy	meiste	
+heavy	meisten	
+heavy	meistverkauft	
+heavy	meistverkaufte	
+heavy	mojave wu	
+heavy	nah	
+heavy	neue	
+heavy	neuest	
+heavy	niedrig	
+heavy	ober	
+heavy	ofter	
+heavy	ostlich	
+heavy	popularst	
+heavy	rei	
+heavy	schlecht	
+heavy	schneereach	
+heavy	schnell	
+heavy	schwer	
+heavy	sechst	
+heavy	sechster	
+heavy	sechstgross	
+heavy	sechsthochst	
+heavy	seite	
+heavy	siebenunddreissig	
+heavy	siebt	
+heavy	siebthach	
+heavy	siebtlung	
+heavy	spat	
+heavy	stark	
+heavy	teuer	
+heavy	tie	
+heavy	tief	
+heavy	todlich	
+heavy	todlung	
+heavy	trocken	
+heavy	umsatzstark	
+heavy	viert	
+heavy	vierthochst	
+heavy	viertlang	
+heavy	viertreichst	
+heavy	w	
+heavy	weit	
+heavy	wenig	
+heavy	weniger	
+heavy	wertvoll	
+heavy	westlich	
+heavy	zehnt	
+heavy	zehnthung	
+heavy	zwanzig	
+heavy	zweit	
+heavy	zweit grosst	
+heavy	zweitalt	
+heavy	zweitbestverkauft	
+heavy	zweithoch	
+heavy	zweithochster	
+heavy	zweitjung	
+heavy	zweitniedung	
+heavy	zweitstark	
+heavy	zweitziert	
+still	das	
+still	dem	
+still	den	
+still	der	
+still	des	
+still	die	
+still	ein	
+still	eine	
+still	einem	
+still	einen	
+still	es	
+still	haben	
+still	keine	
+still	konnen	
+still	man	
+still	sein	
+still	sich	
+still	was	
+still	welche	
+still	welchem	
+still	welchen	
+still	welches	
+still	wenigsten	
+still	wer	
+still	werden	
+whole	-P179>min	
+silent	haben	0.995
+silent	heissen	0.981
+silent	in	0.996
+silent	jahr	0.916
+silent	schreiben	0.309
+silent	von	0.993
+silent	wann	0.992
+silent	wie	0.969
+common	a	22
+common	ab	15
+common	aber	234
+common	abgehalten	4
+common	abgeschlossen	7
+common	abgeworfen	6
+common	absolviert	5
+common	absolvierte	4
+common	acht	5
+common	achte	5
+common	achten	4
+common	afrikanische	8
+common	afroamerikanische	9
+common	aktive	23
+common	aktiven	9
+common	aktuell	4
+common	aktuelle	24
+common	aktuellen	7
+common	aktuellste	4
+common	album	5
+common	alle	13
+common	allein	7
+common	allen	10
+common	aller	91
+common	allererste	7
+common	alliierten	10
+common	als	969
+common	alt	240
+common	alte	17
+common	alten	19
+common	alter	171
+common	alteste	160
+common	altesten	10
+common	am	322
+common	amerikanische	84
+common	amerikanischen	49
+common	amerikanischer	6
+common	amtierende	25
+common	amtierenden	4
+common	amtierender	9
+common	amtierte	9
+common	an	280
+common	and	62
+common	andere	17
+common	anderen	21
+common	angegriffen	12
+common	angeklagt	13
+common	angesiedelt	11
+common	antiken	4
+common	antrat	5
+common	at	8
+common	auch	136
+common	auf	374
+common	aufeinanderfolgende	5
+common	aufeinanderfolgenden	4
+common	aufgenommen	33
+common	aufgetreten	16
+common	aufgewachsen	4
+common	aufgezeichnete	4
+common	aufgrund	7
+common	aus	296
+common	ausbrach	5
+common	ausgebrochen	7
+common	ausgetragen	8
+common	ausgewahlt	6
+common	ausgezeichnet	43
+common	ausser	9
+common	ausserdem	8
+common	ausserhalb	7
+common	australischen	5
+common	basierend	5
+common	basierenden	9
+common	basiert	25
+common	basierte	4
+common	bedeutende	5
+common	beendet	6
+common	beendete	4
+common	befand	13
+common	befinden	16
+common	befindet	121
+common	begann	37
+common	beginnen	4
+common	beginnt	5
+common	beheimatet	6
+common	beherbergt	20
+common	bei	307
+common	beiden	17
+common	beim	27
+common	beitrat	6
+common	bekam	8
+common	bekannt	57
+common	bekannte	5
+common	bekleidete	4
+common	bekommen	12
+common	beliebte	5
+common	belletristische	8
+common	benannt	8
+common	bereits	7
+common	berufen	4
+common	beruhmt	6
+common	beruhmte	23
+common	beruhmten	8
+common	beruhmter	5
+common	beruhrt	5
+common	besass	4
+common	besiegen	4
+common	besiegt	7
+common	besiegte	6
+common	besser	6
+common	bestand	4
+common	beste	68
+common	bestehen	7
+common	besteht	43
+common	besten	78
+common	bester	31
+common	bestes	4
+common	bestiegen	5
+common	besucht	14
+common	besuchte	16
+common	beteiligt	21
+common	bevolkerungsreichste	19
+common	bevolkerungsreichsten	7
+common	bevor	26
+common	bezeichnet	9
+common	bildeten	4
+common	bis	51
+common	bisher	20
+common	bislang	5
+common	blaue	5
+common	blauen	4
+common	blieb	5
+common	brach	5
+common	brachte	8
+common	britische	32
+common	britischen	9
+common	chinesische	11
+common	chronologisch	16
+common	da	6
+common	dabei	14
+common	dafur	12
+common	dann	6
+common	das	1603
+common	dass	20
+common	dauert	6
+common	dauerte	23
+common	davon	5
+common	de	17
+common	dem	542
+common	demokratische	16
+common	demokratischen	9
+common	demokratisches	7
+common	den	1352
+common	denen	6
+common	der	6570
+common	deren	9
+common	derzeit	16
+common	derzeitige	41
+common	des	842
+common	dessen	9
+common	deutsche	5
+common	deutschen	4
+common	die	3576
+common	dienstalteste	7
+common	diente	7
+common	diese	6
+common	diesem	7
+common	dieser	7
+common	dieses	11
+common	dir	4
+common	dort	8
+common	drei	33
+common	dritt	7
+common	dritte	132
+common	dritten	25
+common	dritter	4
+common	drittes	8
+common	drittgrosste	17
+common	dritthochste	6
+common	drittlangste	9
+common	du	6
+common	durch	49
+common	durchschnittliche	4
+common	e	8
+common	ebenfalls	12
+common	ehemalige	18
+common	ehemaligen	4
+common	ehemaliger	19
+common	eigenen	5
+common	ein	406
+common	eine	391
+common	einem	153
+common	einen	319
+common	einer	129
+common	eines	51
+common	eingefallen	6
+common	eingefuhrt	8
+common	eingespielt	7
+common	eingeweiht	5
+common	einige	4
+common	einmal	10
+common	einmarschiert	10
+common	eins	13
+common	einzige	60
+common	einzigen	25
+common	einziger	6
+common	endete	15
+common	enger	4
+common	englische	7
+common	englischen	7
+common	englischsprachige	8
+common	entdeckt	4
+common	enthalt	11
+common	enthalten	4
+common	enthielt	9
+common	entstand	9
+common	entwarf	7
+common	entwickelt	77
+common	entwickelte	16
+common	entworfen	4
+common	er	149
+common	erfand	6
+common	erfolgreich	7
+common	erfolgreichste	6
+common	erfolgreichsten	4
+common	erfunden	4
+common	erhalt	4
+common	erhalten	32
+common	erhaltlich	10
+common	erhielt	39
+common	erklart	4
+common	erlangte	8
+common	erlaubt	4
+common	ermordert	4
+common	ermordet	32
+common	ernannt	4
+common	erobert	14
+common	eroberte	5
+common	erreicht	18
+common	errichtet	9
+common	errichtete	5
+common	erscheint	7
+common	erschien	118
+common	erschienen	88
+common	erschienene	4
+common	erschienenen	6
+common	erst	7
+common	erste	852
+common	erstem	6
+common	ersten	259
+common	erster	31
+common	erstes	50
+common	erstmals	5
+common	erwahnt	4
+common	erzielt	51
+common	erzielte	11
+common	es	568
+common	europaische	9
+common	europaischen	9
+common	fahren	4
+common	fand	34
+common	fanden	10
+common	fertiggestellt	4
+common	fiel	9
+common	finden	11
+common	findet	16
+common	fing	4
+common	flachenmassig	43
+common	fliesst	30
+common	flog	5
+common	for	9
+common	franzosische	7
+common	fruher	63
+common	fruhere	10
+common	fuhrt	7
+common	fuhrte	72
+common	fuhrten	6
+common	funf	19
+common	funft	4
+common	funfte	39
+common	funften	8
+common	funftgrosste	5
+common	funftlangste	4
+common	fungierte	11
+common	fur	740
+common	gab	79
+common	ganz	7
+common	gebaut	17
+common	geboren	319
+common	geborene	13
+common	gebracht	5
+common	gedauert	16
+common	gedient	20
+common	gedraftet	8
+common	gedreht	22
+common	gefangen	7
+common	gefuhrt	27
+common	gegeben	26
+common	gegen	40
+common	gegeneinander	4
+common	gegrundet	71
+common	gehabt	16
+common	gehalten	4
+common	geheiratet	20
+common	gehoren	14
+common	gehort	50
+common	gehorte	49
+common	gehorten	4
+common	geht	9
+common	gekampft	7
+common	gekauft	5
+common	gelebt	9
+common	gemacht	57
+common	gemass	4
+common	gemeinsame	4
+common	gemessen	5
+common	genannt	26
+common	genommen	4
+common	genutzt	4
+common	gerade	4
+common	geringste	6
+common	gesagt	4
+common	geschaffen	4
+common	geschafft	13
+common	geschatzte	5
+common	geschlagen	10
+common	geschrieben	137
+common	geschriebene	8
+common	gesehen	6
+common	gespielt	261
+common	gesprochen	4
+common	gestellt	4
+common	gestimmt	4
+common	gestorben	52
+common	gesungen	22
+common	getotet	7
+common	gewahlt	123
+common	gewahlte	9
+common	gewann	332
+common	gewannen	17
+common	gewesen	4
+common	gewinnen	40
+common	gewonnen	975
+common	geworden	11
+common	geworfen	6
+common	gezahlt	4
+common	gezeigt	5
+common	gibt	354
+common	gilt	4
+common	ging	15
+common	gleichen	16
+common	gleichzeitig	8
+common	grenzen	21
+common	grenzt	24
+common	griechische	5
+common	gross	90
+common	grosse	18
+common	grossen	12
+common	grosser	87
+common	grossere	45
+common	grosseres	5
+common	grosste	173
+common	grossten	42
+common	grundete	11
+common	haben	275
+common	halt	17
+common	handelt	5
+common	hat	2346
+common	hatte	354
+common	hatten	14
+common	haufigsten	8
+common	heiratet	4
+common	heiratete	9
+common	heissen	11
+common	heisst	262
+common	her	8
+common	heraus	73
+common	herausgebracht	28
+common	herausgegeben	30
+common	herausgekommen	44
+common	herauskam	7
+common	herrschte	5
+common	heute	5
+common	hielt	4
+common	hiess	114
+common	hoch	38
+common	hochstbezahlte	4
+common	hochste	153
+common	hochsten	38
+common	hoher	22
+common	hohere	10
+common	hoheres	6
+common	horen	4
+common	ihm	6
+common	ihn	41
+common	ihr	27
+common	ihre	22
+common	ihrem	10
+common	ihren	31
+common	ihrer	21
+common	im	904
+common	immer	14
+common	in	2581
+common	indischen	4
+common	inne	7
+common	ins	37
+common	insgesamt	14
+common	irgendwelche	9
+common	is	5
+common	ist	2575
+common	it	10
+common	jahrlichen	4
+common	japanische	5
+common	japanischen	7
+common	je	94
+common	jeder	8
+common	jedes	5
+common	jedoch	33
+common	jemals	92
+common	jetzt	15
+common	junger	29
+common	jungste	137
+common	jungsten	4
+common	kalifornische	5
+common	kam	100
+common	kamen	12
+common	kampft	5
+common	kampfte	5
+common	kanadische	4
+common	kanadischen	6
+common	kandidiert	24
+common	kandidierte	59
+common	kann	28
+common	kehrte	4
+common	kein	57
+common	keine	126
+common	keinen	43
+common	keiner	4
+common	kleine	8
+common	kleiner	16
+common	kleinere	5
+common	kleinste	47
+common	km	5
+common	kolonisiert	5
+common	kommen	5
+common	kommt	63
+common	kommunistische	4
+common	kommunistisches	5
+common	konnen	15
+common	konnte	37
+common	konnten	9
+common	korperlich	6
+common	kostenlos	4
+common	kurzer	4
+common	kurzeste	100
+common	kurzesten	25
+common	landete	4
+common	lang	21
+common	lange	22
+common	langer	104
+common	langere	10
+common	langsam	4
+common	langste	220
+common	langsten	75
+common	langstgediente	22
+common	lassen	4
+common	laufenden	5
+common	laut	4
+common	lautet	54
+common	lautete	15
+common	leben	14
+common	lebende	7
+common	lebt	12
+common	lebte	14
+common	lebten	4
+common	letzte	187
+common	letzten	37
+common	letzter	6
+common	letztes	14
+common	liegen	21
+common	liegt	80
+common	m	8
+common	macht	6
+common	machte	6
+common	malte	4
+common	man	52
+common	mannliche	13
+common	mehr	420
+common	mehrere	8
+common	meiste	27
+common	meisten	543
+common	meistverkaufte	54
+common	militarische	4
+common	mindestens	13
+common	mit	436
+common	mitgespielt	34
+common	mitgewirkt	4
+common	mitspielte	9
+common	mundet	6
+common	n	8
+common	nach	207
+common	nachdem	8
+common	nahm	10
+common	nahmen	4
+common	namens	23
+common	nationale	5
+common	naturlichen	7
+common	neben	4
+common	neue	12
+common	neuen	11
+common	neueste	13
+common	neunte	6
+common	nicht	1056
+common	nie	56
+common	niedrigste	7
+common	niemals	14
+common	noch	93
+common	nominiert	164
+common	nordamerikanischen	9
+common	nordlich	9
+common	nordlichen	5
+common	nordlichste	4
+common	nun	7
+common	nur	22
+common	obwohl	4
+common	oder	822
+common	of	369
+common	offiziell	7
+common	offizielle	10
+common	oft	66
+common	ofters	7
+common	ohne	32
+common	olympische	39
+common	olympischen	9
+common	on	7
+common	or	9
+common	originale	4
+common	originalen	12
+common	politische	11
+common	politischen	25
+common	prasentiert	4
+common	pro	10
+common	produziert	17
+common	produzierte	8
+common	professionelle	4
+common	regierende	12
+common	regiert	26
+common	regierte	17
+common	regularen	7
+common	reichste	6
+common	republikanisch	6
+common	republikanische	32
+common	republikanischen	6
+common	romische	29
+common	romischen	10
+common	rote	7
+common	s	132
+common	sang	13
+common	schaffte	5
+common	schied	7
+common	schloss	4
+common	schlussendlich	4
+common	schon	20
+common	schrieb	87
+common	schwarze	14
+common	sechs	10
+common	sechste	19
+common	sehen	12
+common	sehr	4
+common	sein	41
+common	seine	103
+common	seinem	35
+common	seinen	85
+common	seiner	64
+common	seines	9
+common	seit	99
+common	selben	27
+common	selbst	9
+common	sich	281
+common	sie	62
+common	siebte	5
+common	siebten	5
+common	siebzig	5
+common	sind	180
+common	singt	4
+common	so	5
+common	soll	4
+common	sondern	4
+common	sowohl	42
+common	spater	21
+common	spielbar	11
+common	spielbare	26
+common	spielbaren	9
+common	spielen	30
+common	spielt	132
+common	spielte	232
+common	spielten	11
+common	stammt	31
+common	stammte	7
+common	stammten	5
+common	stand	4
+common	starb	127
+common	starben	10
+common	startete	6
+common	statt	64
+common	stattgefunden	4
+common	steht	9
+common	sterben	4
+common	stort	8
+common	studiert	7
+common	studierte	5
+common	sudamerikanische	4
+common	sudlich	6
+common	t	4
+common	teil	10
+common	teilgenommen	29
+common	teilnehmen	8
+common	teuerste	13
+common	the	126
+common	tiefste	24
+common	to	30
+common	toten	4
+common	tragen	5
+common	tragt	18
+common	trat	24
+common	traten	4
+common	tritt	6
+common	trug	6
+common	uber	87
+common	uberdauert	4
+common	uberhaupt	8
+common	uberlebt	5
+common	uberlebte	4
+common	ubernahm	7
+common	um	45
+common	umfasst	13
+common	umgebracht	4
+common	ums	8
+common	und	1138
+common	uns	4
+common	unter	54
+common	unterzeichnet	10
+common	unterzeichnete	5
+common	ursprunglich	31
+common	ursprungliche	25
+common	ursprunglichen	33
+common	v	4
+common	verantwortlich	4
+common	verboten	5
+common	verbracht	11
+common	verbunden	9
+common	verfasst	8
+common	verfilmt	47
+common	verfugbar	7
+common	verfugt	8
+common	vergeben	5
+common	verheiratet	77
+common	verkauft	135
+common	verkaufte	21
+common	verkorperte	5
+common	verlassen	12
+common	verliehen	5
+common	verliess	5
+common	verlor	16
+common	verloren	28
+common	veroffentlicht	546
+common	veroffentlichte	43
+common	veroffentlichten	9
+common	verschiedene	23
+common	verschiedenen	7
+common	verstarb	18
+common	verstorben	18
+common	versuchte	5
+common	vertritt	4
+common	verweht	8
+common	verwendet	12
+common	verwickelt	4
+common	viel	14
+common	viele	1543
+common	vielen	145
+common	vier	23
+common	viert	4
+common	vierte	49
+common	vierten	10
+common	viertgrosste	5
+common	viertlangste	4
+common	volle	5
+common	voller	4
+common	vollstandig	4
+common	vollstandige	5
+common	vom	42
+common	von	2340
+common	vor	411
+common	vorkam	8
+common	vorkommt	7
+common	vorletzte	4
+common	vs	4
+common	wahrend	98
+common	war	2029
+common	waren	132
+common	warf	5
+common	was	16
+common	weder	9
+common	wegen	19
+common	weibliche	55
+common	weiblichen	5
+common	weil	5
+common	weisse	5
+common	welche	49
+common	welchem	765
+common	welchen	159
+common	welcher	163
+common	welches	40
+common	weltweit	21
+common	wem	33
+common	wen	7
+common	weniger	41
+common	wenigsten	31
+common	wenn	12
+common	werden	44
+common	westlich	4
+common	westlichste	6
+common	wichtigen	7
+common	wichtigste	4
+common	wie	260
+common	wieder	11
+common	wiedergewahlt	22
+common	wird	75
+common	wirkliche	5
+common	wo	5
+common	worden	25
+common	wurde	1339
+common	wurden	227
+common	zehn	6
+common	zehnte	5
+common	zeigt	4
+common	zeigte	4
+common	zu	192
+common	zuerst	92
+common	zuletzt	17
+common	zum	176
+common	zur	77
+common	zuruck	7
+common	zuruckgetreten	6
+common	zusammen	37
+common	zusammenhangenden	8
+common	zwei	55
+common	zweimal	7
+common	zweit	15
+common	zweite	193
+common	zweiten	59
+common	zweiter	4
+common	zweites	5
+common	zweitgrosste	28
+common	zweithochste	13
+common	zweitlangste	17
+common	zwischen	20
+common	zwolf	5

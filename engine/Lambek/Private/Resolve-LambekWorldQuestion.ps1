@@ -106,16 +106,22 @@ function Resolve-LambekWorldQuestion {
         if (Test-LambekWorldTold -Name $name) { return $null }
         $online = Get-LambekWorldOnline -Name $name -Property $property -Language $Language
         if (-not $online -or $online.Values.Count -gt 10) { return $null }
+        if (-not (Test-LambekRelationGender -Word $kept[0].Name -Property $property -Language $Language -Unseen)) { return $null }
         return ConvertTo-LambekWorldReply -Language $Language -Thing $online.Label -Id $online.Id -Property $property -PropertyName $propertyName[0] -Values $online.Values -Day $online.Day -Online
     }
     if ($spans.Count -ne 1) { return $null }
-    # (a noun, an adjective or a verb outside the property and the thing asks something more of it: "the tallest
+    # (a word outside the property and the thing asks something more of it, or is a part of its name that is not known: "the tallest
     # building of the capital of China", "when did the director of Jaws die?")
     if ($tokens.Count -eq $readings.Count) {
         $more = @(for ($i = 0; $i -lt $tokens.Count; $i++) {
                 $inCue = @($kept | Where-Object { $_.Start -le $i -and $i -lt $_.Start + $_.Length }).Count -gt 0
                 $inThing = $mentions[0].Start -le $i -and $i -lt $mentions[0].Start + $mentions[0].Length
-                if (-not $inCue -and -not $inThing -and $i -notin $askAt -and "$($readings[$i].Upos)" -in 'NOUN', 'ADJ', 'PROPN', 'VERB' -and -not ($lexicon.StopWords.Contains($tokens[$i]) -or $lexicon.GrammarWords.Contains($tokens[$i]))) { $i }
+                $small = $lexicon.StopWords.Contains($tokens[$i]) -or $lexicon.GrammarWords.Contains($tokens[$i])
+                # (a word right before a name is a part of it, whatever its reading: "Yuriko Yamamoto" is not the admiral, nor
+                # "Mine Mutlu" the weightlifter; only an article, a preposition or a verb stands there)
+                $upos = "$($readings[$i].Upos)"
+                $beside = $i -eq $mentions[0].Start - 1 -and ($upos -eq 'PRON' -or ($mentions[0].Surname -and -not $small))
+                if (-not $inCue -and -not $inThing -and $i -notin $askAt -and ($beside -or (-not $small -and $upos -notin 'PRON', 'AUX', 'DET', 'ADP', 'CCONJ', 'SCONJ', 'PART', 'PUNCT'))) { $i }
             })
         if ($more.Count -gt 0) { return $null }
     }
@@ -137,20 +143,25 @@ function Resolve-LambekWorldQuestion {
     # (a property the slice does not hold for that thing: asked to Wikidata by the id of the thing only)
     if ($values.Count -eq 0 -and @($thing.Values($property)).Count -eq 0) {
         $online = Get-LambekWorldOnline -Id $thing.Id -Property $property -Language $Language
-        if ($online) {
+        if ($online -and (Test-LambekRelationGender -Word $kept[0].Name -Property $property -Language $Language -Unseen)) {
             $said = @($online.Values | Where-Object { $_ -cne $self })
             if ($said.Count -gt 0 -and $said.Count -le 10) {
                 return ConvertTo-LambekWorldReply -Language $Language -Thing $self -Id $thing.Id -Property $property -PropertyName $propertyName[0] -Values $said -Day $online.Day -Online
             }
         }
     }
-    # (the one thing whose value it is, only one: "which building of the series Harry Potter..." asks one of many)
+    # (the one thing whose value it is, only one: "which building of the series Harry Potter..." asks one of many; and only
+    # where there is never more than one: many were born in a town, whoever of them is known)
     if ($values.Count -eq 0) {
+        if (-not $base.LeadsBackToOne($property)) { return $null }
         $values = @($base.Having($property, $thing.Id) | Where-Object { $_.Id -cne $thing.Id } | ForEach-Object { $_.Label($Language) } | Where-Object { $_ -and $_ -cne $self } | Select-Object -Unique)
         $inverse = $true
         if ($values.Count -ne 1) { return $null }
     }
     if ($values.Count -eq 0 -or $values.Count -gt 10) { return $null }
+    # (a brother is no sister, and a husband no wife)
+    $people = $(if ($inverse) { @($base.Having($property, $thing.Id) | ForEach-Object Id) } else { @($thing.Values($property) | ForEach-Object Value) })
+    if (-not (Test-LambekRelationGender -Word $kept[0].Name -Property $property -Language $Language -Things $people)) { return $null }
 
     ConvertTo-LambekWorldReply -Language $Language -Thing $self -Id $thing.Id -Property $property -PropertyName $propertyName[0] -Values $values -Day $base.Day -Inverse:$inverse
 }

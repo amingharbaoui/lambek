@@ -150,7 +150,7 @@ public sealed class LambekFacts
                         if (parts.Length > 3) { thing.Descriptions[once(parts[2])] = parts[3]; }
                         break;
                     case "F":
-                        thing.Facts.Add(new LambekFact { Property = once(parts[2]), Value = parts.Length > 3 ? once(parts[3]) : "", Extra = parts.Length > 4 ? once(parts[4]) : "" });
+                        thing.Facts.Add(new LambekFact { Property = once(parts[2]), Value = parts.Length > 3 ? once(parts.Length > 4 && parts[4] == "11" ? AsLived(parts[3]) : parts[3]) : "", Extra = parts.Length > 4 ? once(parts[4]) : "" });
                         break;
                 }
             }
@@ -158,6 +158,66 @@ public sealed class LambekFacts
         facts.Index();
         return facts;
     }
+
+    readonly Dictionary<string, bool> mutual = new Dictionary<string, bool>(StringComparer.Ordinal);
+
+    // Whether a relation goes both ways: the brother of someone has them for a brother or a sister, a husband for a wife.
+    // Nearly none does, so one in four seen from both ends is enough
+    public bool Mutual(string property)
+    {
+        bool known;
+        if (mutual.TryGetValue(property, out known)) { return known; }
+        int all = 0, back = 0;
+        foreach (LambekThing thing in things.Values)
+        {
+            foreach (LambekFact fact in thing.Facts)
+            {
+                LambekThing other;
+                if (fact.Property != property || !things.TryGetValue(fact.Value, out other)) { continue; }
+                all++;
+                if (other.Facts.Any(x => x.Property == property && x.Value == thing.Id)) { back++; }
+            }
+        }
+        known = all > 0 && back * 4 >= all;
+        mutual[property] = known;
+        return known;
+    }
+
+    readonly Dictionary<string, bool> alone = new Dictionary<string, bool>(StringComparer.Ordinal);
+
+    // Whether a relation leads back to one thing: a town is the capital of one country, but many were born there, and the
+    // only one known is no answer to "who was born in Crete?"
+    public bool LeadsBackToOne(string property)
+    {
+        bool known;
+        if (alone.TryGetValue(property, out known)) { return known; }
+        int[] having = pointing.Where(x => x.Key.StartsWith(property + "|", StringComparison.Ordinal)).Select(x => x.Value.Distinct().Count()).ToArray();
+        known = having.Length > 0 && having.Count(x => x == 1) * 100 >= having.Length * 97;
+        alone[property] = known;
+        return known;
+    }
+
+    // Wikidata gives every day on the Gregorian calendar, the days before it existed too: Dante would have died on
+    // 22 September 1321. A day before 15 October 1582 is said as it was lived, on the Julian calendar (14 September)
+    public static string AsLived(string day)
+    {
+        bool before = day.Length > 0 && day[0] == '-';
+        string[] parts = (before ? day.Substring(1) : day).Split('-');
+        int y, m, d;
+        if (parts.Length != 3 || !int.TryParse(parts[0], out y) || !int.TryParse(parts[1], out m) || !int.TryParse(parts[2], out d)) { return day; }
+        if (before) { y = -y; }
+        if (y > 1582 || (y == 1582 && (m > 10 || (m == 10 && d >= 15)))) { return day; }
+        // The number of the day, from the Gregorian date, then the Julian date of that number
+        Func<long, long, long> floor = (a, b) => a >= 0 ? a / b : -((-a + b - 1) / b);
+        long shift = (14 - m) / 12, year = y + 4800L - shift, month = m + 12 * shift - 3;
+        long number = d + (153 * month + 2) / 5 + 365 * year + floor(year, 4) - floor(year, 100) + floor(year, 400) - 32045;
+        long c = number + 32082, e = floor(4 * c + 3, 1461), f = c - floor(1461 * e, 4), g = (5 * f + 2) / 153;
+        long day2 = f - (153 * g + 2) / 5 + 1, month2 = g + 3 - 12 * (g / 10), year2 = e - 4800 + g / 10;
+        return string.Format(CultureInfo.InvariantCulture, "{0}{1}-{2:00}-{3:00}", year2 < 0 ? "-" : "", Math.Abs(year2), month2, day2);
+    }
+
+    // The properties that lead from a thing to another
+    public string[] Relations() { return pointing.Keys.Select(x => x.Substring(0, x.IndexOf('|'))).Distinct(StringComparer.Ordinal).OrderBy(x => x, StringComparer.Ordinal).ToArray(); }
 
     void Index()
     {

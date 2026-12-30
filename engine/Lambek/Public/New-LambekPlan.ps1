@@ -128,6 +128,13 @@ function New-LambekPlan {
                 # "tous les chats de ma soeur sont noirs... Minou est-il noir ?": kept as told, and answered yes, no, or that it
                 # cannot be known, with what the answer rests on
                 $category = Resolve-LambekCategory -Text $Text
+                # (neither yes nor no from what was told of kinds: the question may be about the world, the one Lambek read
+                # or the one that was told)
+                if ($category -and @($category.Facts).Count -eq 0 -and -not ($category.PSObject.Properties['Settled'] -and $category.Settled)) {
+                    $asked = Resolve-LambekWorldQuestion -Text $Text -Language $category.Language
+                    if (-not $asked) { $asked = Resolve-LambekReducedQuestion -Text $Text -Language $category.Language }
+                    if ($asked) { return ConvertTo-LambekReplyPlan -Text $Text -Language $asked.Language -Reply $asked.Reply -Spoken }
+                }
                 if ($category) {
                     if (@($category.Facts).Count -gt 0) { Add-LambekTold -Plan ([pscustomobject]@{ Steps = @($category.Facts | ForEach-Object { [pscustomobject]@{ Statement = $_ } }) }) }
                     $reply = Confirm-LambekProof -Reply $category.Reply -Language $category.Language
@@ -362,6 +369,31 @@ function New-LambekPlan {
                 $world = Resolve-LambekWorldQuestion -Text $Text -Language $plan.Steps[0].Language
                 if ($world) {
                     $reply = ConvertTo-LambekReplyPlan -Text $Text -Language $world.Language -Reply $world.Reply -Spoken
+                    $reply.Trace = $trace.ToArray()
+                    return $reply
+                }
+            }
+
+            # The question reduced to s with the meanings its words showed in others ("when did the author who wrote Dune
+            # die?"), over what was told and what Lambek read. It names its things and leaves no word unread: it goes before
+            # an order that lacks something ("what did Zorg write?": a file to write), and after what was told in its words
+            if (-not $NoRecall -and $clauses.Count -eq 1 -and $plan.Steps.Count -eq 1 -and $plan.Status -ne 'Ready') {
+                $asked = Get-LambekQuestionLanguage -Text $Text -Language $plan.Steps[0].Language | ForEach-Object { Resolve-LambekReducedQuestion -Text $Text -Language $_ } | Select-Object -First 1
+                if ($asked -and -not (Test-LambekToldKnown -Asked $plan.Steps[0].Asked)) {
+                    Add-LambekTrace -Trace $trace -Clock $clock -Stage 'Type' -Detail "$($asked.Types) -> s"
+                    $reply = ConvertTo-LambekReplyPlan -Text $Text -Language $asked.Language -Reply $asked.Reply -Spoken
+                    $reply.Trace = $trace.ToArray()
+                    return $reply
+                }
+            }
+
+            # A fact of the world told in the same words ("Zorg a realise le film Blip"), which no reader has as a thing told,
+            # or only takes for an order with things missing ("Zorg died in 1990": 1990 files)
+            if (-not $NoRecall -and $clauses.Count -eq 1 -and $plan.Steps.Count -eq 1 -and $plan.Status -ne 'Ready' -and -not $plan.Steps[0].Statement -and -not $plan.Steps[0].Asked) {
+                $telling = Get-LambekQuestionLanguage -Text $Text -Language $plan.Steps[0].Language | ForEach-Object { Resolve-LambekReducedTelling -Text $Text -Language $_ } | Select-Object -First 1
+                if ($telling) {
+                    Add-LambekTold -Plan ([pscustomobject]@{ Steps = @([pscustomobject]@{ Statement = $telling.Statement }) })
+                    $reply = ConvertTo-LambekReplyPlan -Text $Text -Language $telling.Language -Reply $telling.Reply -Spoken
                     $reply.Trace = $trace.ToArray()
                     return $reply
                 }
