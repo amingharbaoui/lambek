@@ -49,7 +49,7 @@ $blocks = @{
     parameters = @(
         "Lambek has **$(& $number ($counted | Measure-Object -Property Parameters -Sum).Sum) parameters** today."
         ''
-        '**Table 2. The parameters of Lambek.**'
+        '**Table 2.** The parameters of Lambek.'
         ''
         '| Part | Parameters | What they do | Learned from |'
         '|---|---:|---|---|'

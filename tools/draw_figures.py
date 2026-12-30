@@ -4,7 +4,7 @@ Needs Python 3.10 or later with numpy and matplotlib. From the folder of the rep
 
     python tools/draw_figures.py
 
-Writes docs/images/reading.svg, results.svg and parameters.svg.
+Writes docs/images/infrastructure.svg, reading.svg, results.svg and parameters.svg.
 """
 import gzip
 import json
@@ -15,7 +15,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.patches import Arc, Rectangle
+from matplotlib.patches import Arc, FancyArrowPatch, Rectangle
 
 ROOT = Path(__file__).resolve().parent.parent
 FORMS = ROOT / "engine" / "Lambek" / "Data" / "Forms"
@@ -42,6 +42,31 @@ def save(figure, name):
 def open_sides(*axes):
     for axis in axes:
         axis.spines[["top", "right"]].set_visible(False)
+
+
+# ---------------------------------------------------------------- the servers Lambek works on
+
+def draw_infrastructure():
+    figure, axis = plt.subplots(figsize=(10.4, 3.9))
+    axis.set(xlim=(0, 104), ylim=(0, 39))
+    axis.axis("off")
+    boxes = [
+        (1, 9, 32, 21, "Management PC", ["Windows 11, PowerShell 7.6", "Lambek and its app", "Inventory of the servers", "Audit log of all servers"], "black"),
+        (69, 21.5, 34, 16.5, "WIN01, Windows", ["JEA endpoint \u201cLambek\u201d", "Virtual account", r"Only C:\LambekLab"], BLUE),
+        (69, 1, 34, 16.5, "LNX01, Kali Linux (WSL2)", ["ForceCommand, one script", "User \u201clambek\u201d", "Only /srv/lambek-lab"], RED),
+    ]
+    for x, y, width, height, title, lines, color in boxes:
+        axis.add_patch(Rectangle((x, y), width, height, fill=False, ec=color, lw=1.3))
+        axis.plot([x, x + width], [y + height - 4.9] * 2, color=color, lw=0.8)
+        axis.text(x + width / 2, y + height - 2.6, title, ha="center", va="center", fontsize=12, weight="bold", color=color)
+        for row, line in enumerate(lines):
+            axis.text(x + width / 2, y + height - 7.6 - 3.6 * row, line, ha="center", va="center", fontsize=11)
+    for start, end, color, over, under, height in (((33, 23), (69, 29.7), BLUE, "WinRM, port 5985", "Windows sign-in", 26.4), ((33, 16), (69, 9.3), RED, "SSH, port 2222", "ed25519 key", 12.7)):
+        axis.add_patch(FancyArrowPatch(start, end, arrowstyle="-|>", mutation_scale=14, color=color, lw=1.6, shrinkA=0, shrinkB=0))
+        turn = 10.5 if end[1] > start[1] else -10.5
+        axis.text(51, height + 2.1, over, ha="center", va="center", fontsize=11, color=color, rotation=turn)
+        axis.text(51, height - 2.1, under, ha="center", va="center", fontsize=11, style="italic", color=color, rotation=turn)
+    save(figure, "infrastructure")
 
 
 # ---------------------------------------------------------------- how a sentence is read
@@ -300,6 +325,7 @@ def draw_parameters():
 
 
 if __name__ == "__main__":
+    draw_infrastructure()
     draw_reading()
     draw_results()
     draw_parameters()

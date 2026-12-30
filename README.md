@@ -65,7 +65,7 @@ Lambek works in five steps. Figure 1 shows the first one on a real request.
   <img src="docs/images/reading.svg" alt="Two panels. Left, arcs join the types of the words that cancel. Right, a chart shows how many types are left over in every piece of the sentence." width="100%">
 </p>
 
-**Figure 1. How Lambek reads a request.** (a) Every word gets one or more types; each arc joins two that cancel. Only *s* is left, so the words form a sentence. (b) The chart Lambek fills to find this: each cell is a piece of the sentence, and its color says how many types are left over in it. The dots are the seven pairs of (a).
+**Figure 1.** How Lambek reads a request. (a) Every word gets one or more types; each arc joins two that cancel. Only *s* is left, so the words form a sentence. (b) The chart Lambek fills to find this: each cell is a piece of the sentence, and its color says how many types are left over in it. The dots are the seven pairs of (a).
 
 ### 1. Reading
 
@@ -138,9 +138,9 @@ The benchmarks mix two kinds of sentences, counted apart: those Lambek must act 
   <img src="docs/images/results.svg" alt="Two panels. Left, the share of sentences handled right for five benchmarks, with 95 percent intervals. Right, the reading time against the number of words." width="100%">
 </p>
 
-**Figure 2. Results on 30 December 2026.** (a) Share of the sentences handled right, for those Lambek must act on or answer and those it must leave alone; the bars are 95% confidence intervals. (b) Time to read a sentence against its length, for 876 sentences, on a Linux machine with two cores; the dashed line is the trend and *r* its correlation.
+**Figure 2.** Results on December 30, 2026. (a) Share of the sentences handled right, for those Lambek must act on or answer and those it must leave alone; the bars are 95% confidence intervals. (b) Time to read a sentence against its length, for 876 sentences, on a Linux machine with two cores; the dashed line is the trend and *r* its correlation.
 
-**Table 1. The same results in numbers.**
+**Table 1.** The same results in numbers.
 
 <!-- results -->
 | Benchmark | Lambek is right when it... | Sentences | Right | No answer | Wrong | Wrong at most |
@@ -159,7 +159,7 @@ The benchmarks mix two kinds of sentences, counted apart: those Lambek must act 
 
 These are working sets: they are also read to find and correct mistakes.
 
-The frozen test is only measured: 120 real sentences, 50 to answer and 70 to leave alone. On 15 December 2026, Lambek answered 8 of the 50 and left 69 of the 70 alone, with 1 wrong answer; on 22 October 2026 it gave 7 wrong answers. It will be measured one last time before the release.
+The frozen test is only measured: 120 real sentences, 50 to answer and 70 to leave alone. On December 15, 2026, Lambek answered 8 of the 50 and left 69 of the 70 alone, with 1 wrong answer; on October 22, 2026 it gave 7 wrong answers. It will be measured one last time before the release.
 
 The sentences come from MASSIVE (FitzGerald et al., 2023), Mintaka (Sen et al., 2022), tldr-pages and OASST2; the conversations were written for this project.
 
@@ -172,7 +172,7 @@ Facts and rules are not parameters. "Paris is the capital of France" is a fact: 
 <!-- parameters -->
 Lambek has **10,454,852 parameters** today.
 
-**Table 2. The parameters of Lambek.**
+**Table 2.** The parameters of Lambek.
 
 | Part | Parameters | What they do | Learned from |
 |---|---:|---|---|
@@ -186,7 +186,7 @@ Lambek has **10,454,852 parameters** today.
   <img src="docs/images/parameters.svg" alt="Three panels. Left, curves of the share of the total weight carried by the largest weights. Middle, a heat map of the similarity between word classes. Right, the accuracy for seven languages." width="100%">
 </p>
 
-**Figure 3. Inside the weights that read words.** (a) How the total weight is shared out, from the largest weight to the smallest, for each language. (b) How much two word classes look alike to the English model. Dark blue marks classes it had to learn to tell apart, such as *verb* and *aux* ("have" can be both). (c) Words read right on the test files of Universal Dependencies (de Marneffe et al., 2021), which Lambek never learned from.
+**Figure 3.** Inside the weights that read words. (a) How the total weight is shared out, from the largest weight to the smallest, for each language. (b) How much two word classes look alike to the English model. Dark blue marks classes it had to learn to tell apart, such as *verb* and *aux* ("have" can be both). (c) Words read right on the test files of Universal Dependencies (de Marneffe et al., 2021), which Lambek never learned from.
 
 **What one parameter means.** Take the clue "the word ends in *-ing*". Lambek holds one number for "this clue points to a verb" and another for "this clue points to a noun". It adds the numbers of all the clues and keeps the class with the highest sum.
 
@@ -206,7 +206,7 @@ A language is data, not code. It needs a file in `engine/Lambek/Data/Languages`,
 
 ## Analysis and design choices
 
-The analysis of the infrastructure, the risks, the SWOT and the reasons are in [docs/analyse.md](docs/analyse.md), in Dutch.
+The analysis of the infrastructure, the risks, the SWOT and the reasons are in [docs/analysis.md](docs/analysis.md).
 
 | Choice | Instead of | Why |
 |---|---|---|
