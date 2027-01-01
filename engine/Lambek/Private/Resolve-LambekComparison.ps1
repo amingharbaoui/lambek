@@ -16,6 +16,7 @@ function Resolve-LambekComparison {
     $languages = @(@($detected) + @(Get-LambekAvailableLanguage | Where-Object { $_ -ne $detected } | Sort-Object))
     foreach ($language in $languages) {
         if (-not (Get-LambekComparisonWord -Language $language)) { continue }
+        if (-not (Test-LambekComparisonSaid -Text $Text -Language $language)) { continue }
         $sentences = @(Split-LambekCategorySentence -Text $Text -Language $language)
         if ($sentences.Count -eq 0) { continue }
         $items = [System.Collections.Generic.List[object]]::new()

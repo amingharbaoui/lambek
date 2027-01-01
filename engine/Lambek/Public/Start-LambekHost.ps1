@@ -31,6 +31,9 @@ function Start-LambekHost {
         $mcpError = $_.Exception.Message
     }
 
+    # What the first message needs is read while the window opens
+    Start-LambekLoading
+
     # UTF-8 in both directions, whatever the code page of the console
     $utf8 = [System.Text.UTF8Encoding]::new($false)
     $reader = [System.IO.StreamReader]::new([Console]::OpenStandardInput(), $utf8)

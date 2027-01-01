@@ -61,6 +61,14 @@ function Get-LambekTalk {
         $other++
     }
     if ($other -gt 1) { return $null }
+    # Nor an agreement said with the "not" of the language: "pas cool", "non va bene" agree with nothing ("no, vale" does)
+    if ($found[0] -eq 'Okay' -and $lexicon.Dialogue -and $lexicon.Dialogue['General']) {
+        foreach ($denial in @(@($lexicon.Dialogue['General']['Negations']) + @($lexicon.Dialogue['General']['Not']) | Where-Object { $_ } | Select-Object -Unique)) {
+            $plainDenial = ConvertTo-LambekNormalizedText -Text "$denial"
+            $at = [array]::IndexOf($words, $plainDenial)
+            if ($at -ge 0 -and -not $covered[$at] -and (ConvertTo-LambekNormalizedText -Text $Text) -notmatch "(^|[^\p{L}])$([regex]::Escape($plainDenial))\s*[,;.!]") { return $null }
+        }
+    }
     # Nor "how are you" said of something named after it by an adposition: the question asks after that thing, not
     # after Lambek ("quoi de neuf sur le climat", "how is it going with the move")
     if ($found[0] -eq 'HowAreYou' -and $other -gt 0) {

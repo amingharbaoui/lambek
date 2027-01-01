@@ -335,3 +335,126 @@ Describe 'An order that opens with its verb and names files is one, even when th
         @($step.Questions) -join ' ' | Should -BeLike '*win01*'
     }
 }
+
+Describe 'The user is lost' {
+
+    BeforeEach { InModuleScope Lambek { Clear-LambekTold } }
+
+    It 'says how to go on, and keeps nothing as told: "<Text>"' -ForEach @(
+        @{ Text = 'je sais pas'; Reply = 'Pas de souci*' }
+        @{ Text = 'je n''ai pas compris'; Reply = 'Pas de souci*' }
+        @{ Text = 'pas compris'; Reply = 'Pas de souci*' }
+        @{ Text = 'I don''t know'; Reply = 'No problem*' }
+        @{ Text = 'I did not understand'; Reply = 'No problem*' }
+        @{ Text = 'ich weiß es nicht'; Reply = 'Kein Problem*' }
+        @{ Text = 'no entiendo'; Reply = 'No pasa nada*' }
+        @{ Text = 'non lo so'; Reply = 'Nessun problema*' }
+        @{ Text = 'ik begrijp het niet'; Reply = 'Geen probleem*' }
+        @{ Text = 'não sei'; Reply = 'Não faz mal*' }
+    ) {
+        New-LambekPlan -Text $Text | ConvertTo-LambekAnswer | Should -BeLike $Reply
+        InModuleScope Lambek { (Get-LambekTold).Count } | Should -Be 0
+    }
+
+    It 'still keeps what is told with a "not": "<Text>"' -ForEach @(
+        @{ Text = 'je ne fume pas' }
+        @{ Text = 'ma soeur ne sait pas' }
+        @{ Text = 'I don''t know him' }
+    ) {
+        New-LambekPlan -Text $Text | Out-Null
+        InModuleScope Lambek { (Get-LambekTold).Count } | Should -Be 1
+    }
+
+    It 'takes no agreement from a message that says not' {
+        InModuleScope Lambek { Get-LambekTalk -Text 'pas cool' -Language 'fr' } | Should -BeNullOrEmpty
+        InModuleScope Lambek { Get-LambekTalk -Text 'cool' -Language 'fr' } | Should -Not -BeNullOrEmpty
+    }
+}
+
+Describe 'A noun said next to another' {
+
+    BeforeEach { InModuleScope Lambek { Clear-LambekTold } }
+
+    It 'keeps "<Told>", is a kind of its main noun only' -ForEach @(
+        @{ Told = 'Tom is a taxi driver'; Yes = 'Is Tom a driver?'; Not = 'Is Tom a taxi?'; Start = 'Yes*' }
+        @{ Told = 'Tom est un camion poubelle'; Yes = 'Tom est-il un camion ?'; Not = 'Tom est-il une poubelle ?'; Start = 'Oui*' }
+    ) {
+        New-LambekPlan -Text $Told | Out-Null
+        InModuleScope Lambek { (Get-LambekTold).Count } | Should -Be 1
+        New-LambekPlan -Text $Yes | ConvertTo-LambekAnswer | Should -BeLike $Start
+        New-LambekPlan -Text $Not | ConvertTo-LambekAnswer | Should -Not -BeLike $Start
+    }
+
+    It 'keeps what a name is: "<Text>"' -ForEach @(
+        @{ Text = 'WIN01 est mon serveur web'; Said = '*votre serveur web*' }
+        @{ Text = 'WIN01 is a web server'; Said = '*WIN01 is a web server*' }
+        @{ Text = 'my cat drinks milk'; Said = '*Your cat drinks milk*' }
+    ) {
+        New-LambekPlan -Text $Text | ConvertTo-LambekAnswer | Should -BeLike $Said
+    }
+
+    It 'takes a few nouns for nothing told: "<Text>"' -ForEach @(
+        @{ Text = 'my car keys' }
+        @{ Text = 'a web server room' }
+    ) {
+        New-LambekPlan -Text $Text | Out-Null
+        InModuleScope Lambek { (Get-LambekTold).Count } | Should -Be 0
+    }
+
+    It 'says how someone is when it was told with what that one is' {
+        New-LambekPlan -Text 'Minou est un chat noir' | Out-Null
+        New-LambekPlan -Text 'Minou est-il noir ?' | ConvertTo-LambekAnswer | Should -BeLike 'Oui*'
+        New-LambekPlan -Text 'Minou est-il blanc ?' | ConvertTo-LambekAnswer | Should -Not -BeLike 'Oui*'
+    }
+}
+
+Describe 'Where things are, told with a folder' {
+
+    BeforeEach { InModuleScope Lambek { Clear-LambekTold } }
+
+    It 'keeps "<Told>" and answers with it' -ForEach @(
+        @{ Told = 'mes photos sont dans D:\Photos'; Asked = 'où sont mes photos ?'; Said = '*D:\Photos*' }
+        @{ Told = 'my backups are in E:\Saves'; Asked = 'where are my backups?'; Said = '*E:\Saves*' }
+    ) {
+        $plan = New-LambekPlan -Text $Told
+        @($plan.Steps | Where-Object { $_.Action }).Count | Should -Be 0
+        New-LambekPlan -Text $Asked | ConvertTo-LambekAnswer | Should -BeLike $Said
+    }
+}
+
+Describe 'All the files, and how many' {
+
+    It 'reads "<Text>" whole' -ForEach @(
+        @{ Text = 'copie tous les fichiers de C:\A vers D:\B'; Action = 'files.copy' }
+        @{ Text = 'copie tout les fichiers de C:\A vers D:\B'; Action = 'files.copy' }
+        @{ Text = 'affiche tout les fichiers de C:\Temp'; Action = 'files.list' }
+        @{ Text = 'supprime tout les fichiers .tmp de C:\Temp'; Action = 'files.delete' }
+    ) {
+        $plan = New-LambekPlan -Text $Text
+        $plan.Status | Should -Be 'Ready'
+        $plan.Steps[0].Action | Should -Be $Action
+    }
+
+    It 'lists the files for "<Text>"' -ForEach @(
+        @{ Text = 'combien de fichiers dans C:\Temp ?' }
+        @{ Text = 'combien y a-t-il de fichiers dans C:\Temp ?' }
+        @{ Text = 'how many .log files are in C:\Temp?' }
+        @{ Text = 'wie viele Dateien sind in C:\Temp?' }
+        @{ Text = 'quanti file ci sono in C:\Temp?' }
+        @{ Text = 'hoeveel bestanden staan in C:\Temp?' }
+    ) {
+        $plan = New-LambekPlan -Text $Text
+        $plan.Status | Should -Be 'Ready'
+        $plan.Steps[0].Action | Should -Be 'files.list'
+        $plan.Steps[0].Parameters['Path'] | Should -Be 'C:\Temp'
+        $plan.Original | Should -Be $Text
+    }
+
+    It 'never counts folders by their files' {
+        (New-LambekPlan -Text 'how many folders in C:\Temp?').Status | Should -Not -Be 'Ready'
+    }
+
+    It 'says where a country is, asked in few words' {
+        New-LambekPlan -Text 'où est la France ?' | ConvertTo-LambekAnswer | Should -BeLike 'La France se trouve en Europe*'
+    }
+}

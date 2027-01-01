@@ -562,6 +562,7 @@
     "Unknown": "Das habe ich nicht verstanden. Sagen Sie es bitte anders.",
     "Open": "Das kann ich noch nicht: Ich erfinde keine Geschichten oder Gedichte, gebe keine Ratschläge oder Meinungen und sage nicht die Zukunft voraus.",
     "Elsewhere": "Das kann ich nicht: Ich habe keinen Zugriff auf Nachrichten, Telefon, Einkäufe oder das Haus. Ich kann mich um Folgendes kümmern: {0}.",
+    "Lost": "Kein Problem. Sagen Sie mir mit Ihren Worten, was Sie tun möchten. Zum Beispiel: {0}",
     "Feeling": "Danke, dass Sie mir das sagen. Über Gefühle kann ich noch nicht gut sprechen, aber wenn ich Ihnen bei etwas helfen kann, sagen Sie es mir.",
     "Foreign": "Ich verstehe, dass Sie mir etwas sagen oder fragen, aber Gesagtes merken und daraus schließen kann ich bisher nur auf Französisch und Englisch. Auf Deutsch kann ich rechnen, ein Wort erklären und mich um Folgendes kümmern: {0}.",
     "Stopped": "Ich habe angehalten, bevor irgendetwas ausgeführt wurde.",

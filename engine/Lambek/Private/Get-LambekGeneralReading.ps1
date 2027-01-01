@@ -148,10 +148,23 @@ function Get-LambekGeneralReading {
         }
     }
 
+    # "my cat drinks milk" read as four nouns: when no word of the sentence was read as a verb, those the dictionary of the
+    # language also gives as a verb said of someone else may be it (never the first word; the grammar chooses)
+    $maybe = @{}
+    $model = Get-LambekFormModel -Language $language
+    if ($model -and @($tokens | Where-Object { $_ -in @($general['Verbs']) -or $_ -in @($general['Auxiliaries']) -or 'v' -in @($dictionary.Lemmas($_, $language) | ForEach-Object { $_.Pos }) }).Count -eq 0) {
+        for ($i = 1; $i -lt $tokens.Count; $i++) {
+            $finite = @($model.Analyze($tokens[$i]) | Where-Object { "$($_.Upos)" -eq 'VERB' -and "|$($_.Feats)|" -like '*|VerbForm=Fin|*' -and "|$($_.Feats)|" -like '*|Person=3|*' -and "|$($_.Feats)|" -notlike '*|Number=Plur|*' } | Select-Object -First 1)
+            if ($finite.Count -eq 1) { $maybe[$tokens[$i]] = "$($finite[0].Lemma)" }
+        }
+    }
     # The types each word may have: the small words from the language file, the others from what the word was read as
     $typed = [System.Collections.Generic.List[object]]::new()
     $kinds = @{}
     $lemmas = @{}
+    $small = @($general['Auxiliaries']) + @($general['Verbs']) + @($general['Determiners']) + @($general['Prepositions']) + @($general['Pronouns']) + @($first) + @($second) + @($general['Where']) + @($questions)
+    $asWritten = (ConvertTo-LambekNormalizedText -Text "$($Request.Original)") -replace '\s+', ' '
+    $nounOnly = { param($word) $read = @($dictionary.Lemmas($word, $language) | ForEach-Object { $_.Pos }); 'n' -in $read -and 'v' -notin $read -and -not $maybe.ContainsKey("$word") }
     for ($i = 0; $i -lt $tokens.Count; $i++) {
         $token = $tokens[$i]
         if ($timeAt[$i] -eq 'rest' -or $token -in @($general['Skipped'])) { continue }
@@ -195,7 +208,7 @@ function Get-LambekGeneralReading {
             $found = @($dictionary.Lemmas($token, $language))
             $pos = @($found | ForEach-Object { $_.Pos } | Select-Object -Unique)
             if ($token -in @($general['Auxiliaries'])) { $kind = 'auxiliary'; $types.AddRange([string[]] @('n^r n', 'n n^l')) }
-            if ('v' -in $pos -or $token -in @($general['Verbs'])) {
+            if ('v' -in $pos -or $token -in @($general['Verbs']) -or $maybe.ContainsKey($token)) {
                 $types.AddRange([string[]] @('n^r s', 'n^r s n^l'))
                 # In a question the subject may come after the verb ("ou habite ma soeur", "is Lyon in France"):
                 # the verb then takes it on its right (s n^l), after what it asks for when it asks for something (s n^l n^l)
@@ -203,7 +216,7 @@ function Get-LambekGeneralReading {
                 # ("suis" is "etre" before it is "suivre": a verb that also helps the others is read as itself)
                 $helps = @($found | Where-Object { $_.Pos -like 'aux*' } | ForEach-Object { $_.Lemma })
                 $verb = @(@($found | Where-Object { $_.Pos -eq 'v' -and $_.Lemma -in $helps }) + @($found | Where-Object { $_.Pos -eq 'v' }) | Select-Object -First 1)
-                $lemmas[$i] = $(if ($verb.Count -gt 0) { if ($verb[0].Shown) { $verb[0].Shown } else { $verb[0].Lemma } } else { $token })
+                $lemmas[$i] = $(if ($verb.Count -gt 0) { if ($verb[0].Shown) { $verb[0].Shown } else { $verb[0].Lemma } } elseif ($maybe.ContainsKey($token)) { $maybe[$token] } else { $token })
             }
             # A word no dictionary knows is a name only when it is written like one ("Amin", "Felix")
             if ($pos.Count -eq 0 -and $kind -eq 'word' -and (Get-LambekWritten -Request $typedAs -Words @($token)) -cnotmatch '^\p{Lu}') { return $null }
@@ -214,6 +227,18 @@ function Get-LambekGeneralReading {
             if ('det' -in $pos) { $types.Add('n n^l') }
             if ('prep' -in $pos -and $kind -eq 'word') { $types.AddRange([string[]] @('s^r s n^l', 's s^l n^l')) }
             if ($token -in @($general['Prepositions'])) { $types.AddRange([string[]] @('s^r s n^l', 's s^l n^l')) }
+            # ("a web server", "un serveur web": a noun next to another, neither of them a verb here, says which one of its kind
+            # it is, as an adjective does, n n^l before it and n^r n after it)
+            if ('n' -in $pos -and 'v' -notin $pos -and $kind -eq 'word' -and -not $maybe.ContainsKey($token)) {
+                # (written with only a space between them: "tea, coffee" are two things)
+                $beside = {
+                    param($at)
+                    $at -ge 0 -and $at -lt $tokens.Count -and -not $timeAt.ContainsKey($at) -and $tokens[$at] -notin $small -and (& $nounOnly $tokens[$at]) -and
+                    $asWritten -match "(?<![\p{L}\p{N}])$([regex]::Escape($tokens[[math]::Min($i, $at)])) $([regex]::Escape($tokens[[math]::Max($i, $at)]))(?![\p{L}\p{N}])"
+                }
+                if (& $beside ($i + 1)) { $types.Add('n n^l') }
+                if (& $beside ($i - 1)) { $types.Add('n^r n') }
+            }
             if ($types.Count -eq 0) { $types.Add('n') }
         }
         $kinds[$i] = $kind
@@ -229,6 +254,8 @@ function Get-LambekGeneralReading {
     $readings = @(foreach ($choice in $root['s|0']) { Get-LambekGeneralChoice -Request $typedAs -Typed $typed -Choice $choice -Kinds $kinds -Lemmas $lemmas -General $general -First $first -Whether:$whether -Question:($asks -or $whether) })
     foreach ($reading in $readings) { if ($reading -and $reading.Kind -ne 'unresolved') { $reading | Add-Member -NotePropertyName Negated -NotePropertyValue $negated -Force } }
     $readings = @($readings | Where-Object { $_ })
+    # ("my car keys" is no one who keys: such a verb is one only with what it is done to)
+    if ($maybe.Count -gt 0) { $readings = @($readings | Where-Object { $_.Kind -ne 'statement' -or @($_.Roles.Keys).Count -gt 0 }) }
     if ($readings.Count -eq 0) { return $null }
     $whole = @($readings | Where-Object { $_.Kind -ne 'unresolved' })
     if ($whole.Count -eq 0) { return $readings[0] }

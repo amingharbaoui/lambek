@@ -1796,6 +1796,7 @@
     "Unknown": "I did not understand that. Say it another way.",
     "Open": "I cannot do that. I do not make up stories, give advice or predict the future.",
     "Elsewhere": "I cannot do that. I have no access to messages, phones, shopping or the house.",
+    "Lost": "No problem. Tell me in your own words what you want to do. For example: {0}",
     "Feeling": "Thank you for telling me. I cannot talk about feelings, but I can help you on your computer.",
     "Stopped": "I stopped before running anything.",
     "Matches": "{0} {0:item matches|items match}, {1} in total.",
@@ -2407,6 +2408,7 @@
         "great",
         "nice",
         "perfect",
+        "understood",
         "got it",
         "sounds good"
       ],

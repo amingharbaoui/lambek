@@ -11,6 +11,7 @@ using System.Linq;
 using System.IO;
 using System.IO.Compression;
 using System.Text;
+using System.Threading.Tasks;
 
 public sealed class LambekFact
 {
@@ -101,6 +102,28 @@ public sealed class LambekFacts
     // The names of one word, by their length, made when a name is first looked for one slip away
     Dictionary<int, List<string>> single;
 
+    static string Once(Dictionary<string, string>.AlternateLookup<ReadOnlySpan<char>> pool, ReadOnlySpan<char> text)
+    {
+        string kept;
+        if (pool.TryGetValue(text, out kept)) { return kept; }
+        kept = text.ToString();
+        pool[text] = kept;
+        return kept;
+    }
+
+    // Where the first parts of a line lie, cut at its tabs; how many there are
+    static int Cut(ReadOnlySpan<char> line, Range[] at)
+    {
+        int count = 0, from = 0;
+        for (int i = 0; i <= line.Length && count < at.Length; i++)
+        {
+            if (i < line.Length && line[i] != '\t') { continue; }
+            at[count++] = new Range(from, i);
+            from = i + 1;
+        }
+        return count;
+    }
+
     public static LambekFacts Load(string path)
     {
         LambekFacts facts = new LambekFacts();
@@ -113,44 +136,59 @@ public sealed class LambekFacts
             // (the same short texts again and again: a property, a language, a thing a fact points at, a year; kept
             // once each, a slice of a hundred thousand things fits in a third of the memory)
             Dictionary<string, string> pool = new Dictionary<string, string>(StringComparer.Ordinal);
-            Func<string, string> once = text => { string kept; if (pool.TryGetValue(text, out kept)) { return kept; } pool[text] = text; return text; };
+            Dictionary<string, string>.AlternateLookup<ReadOnlySpan<char>> kept = pool.GetAlternateLookup<ReadOnlySpan<char>>();
+            // (the parts of a line are looked for where they lie in it: a copy is made only of one never seen)
+            Range[] at = new Range[16];
             while ((line = reader.ReadLine()) != null)
             {
                 if (line.Length == 0) { continue; }
-                string[] parts = line.Split('\t');
-                if (parts[0] == "# lambek-facts-1")
+                if (line[0] == '#')
                 {
-                    if (parts.Length > 1) { facts.Source = parts[1]; }
-                    if (parts.Length > 2) { facts.Endpoint = parts[2]; }
-                    if (parts.Length > 3) { facts.Day = parts[3]; }
+                    string[] parts = line.Split('\t');
+                    if (parts[0] == "# lambek-facts-1")
+                    {
+                        if (parts.Length > 1) { facts.Source = parts[1]; }
+                        if (parts.Length > 2) { facts.Endpoint = parts[2]; }
+                        if (parts.Length > 3) { facts.Day = parts[3]; }
+                    }
                     continue;
                 }
-                if (parts.Length < 3) { continue; }
-                if (thing == null || thing.Id != parts[1])
+                ReadOnlySpan<char> text = line.AsSpan();
+                int count = Cut(text, at);
+                if (count < 3) { continue; }
+                ReadOnlySpan<char> id = text[at[1]];
+                if (thing == null || !id.SequenceEqual(thing.Id.AsSpan()))
                 {
-                    if (!facts.things.TryGetValue(parts[1], out thing))
+                    string name = id.ToString();
+                    if (!facts.things.TryGetValue(name, out thing))
                     {
-                        thing = new LambekThing { Id = parts[1] };
+                        thing = new LambekThing { Id = name };
                         facts.things[thing.Id] = thing;
                     }
                 }
-                switch (parts[0])
+                if (at[0].End.Value != 1) { continue; }
+                switch (text[0])
                 {
-                    case "K":
-                        thing.Kinds = parts[2].Split(',').Select(once).ToArray();
-                        if (parts.Length > 3) { int.TryParse(parts[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out thing.Links); }
+                    case 'K':
+                        thing.Kinds = text[at[2]].ToString().Split(',').Select(x => Once(kept, x.AsSpan())).ToArray();
+                        if (count > 3) { int.TryParse(text[at[3]], NumberStyles.Integer, CultureInfo.InvariantCulture, out thing.Links); }
                         break;
-                    case "L":
-                        if (parts.Length > 3) { thing.Labels[once(parts[2])] = once(parts[3]); }
+                    case 'L':
+                        if (count > 3) { thing.Labels[Once(kept, text[at[2]])] = Once(kept, text[at[3]]); }
                         break;
-                    case "A":
-                        if (parts.Length > 3) { thing.Aliases.Add(once(parts[3])); thing.AliasLanguages.Add(once(parts[2])); }
+                    case 'A':
+                        if (count > 3) { thing.Aliases.Add(Once(kept, text[at[3]])); thing.AliasLanguages.Add(Once(kept, text[at[2]])); }
                         break;
-                    case "D":
-                        if (parts.Length > 3) { thing.Descriptions[once(parts[2])] = parts[3]; }
+                    case 'D':
+                        if (count > 3) { thing.Descriptions[Once(kept, text[at[2]])] = text[at[3]].ToString(); }
                         break;
-                    case "F":
-                        thing.Facts.Add(new LambekFact { Property = once(parts[2]), Value = parts.Length > 3 ? once(parts.Length > 4 && parts[4] == "11" ? AsLived(parts[3]) : parts[3]) : "", Extra = parts.Length > 4 ? once(parts[4]) : "" });
+                    case 'F':
+                        thing.Facts.Add(new LambekFact
+                        {
+                            Property = Once(kept, text[at[2]]),
+                            Value = count > 3 ? (count > 4 && text[at[4]].SequenceEqual("11") ? Once(kept, AsLived(text[at[3]].ToString()).AsSpan()) : Once(kept, text[at[3]])) : "",
+                            Extra = count > 4 ? Once(kept, text[at[4]]) : ""
+                        });
                         break;
                 }
             }
@@ -219,33 +257,55 @@ public sealed class LambekFacts
     // The properties that lead from a thing to another
     public string[] Relations() { return pointing.Keys.Select(x => x.Substring(0, x.IndexOf('|'))).Distinct(StringComparer.Ordinal).OrderBy(x => x, StringComparer.Ordinal).ToArray(); }
 
+    // The names of a thing as they are looked for
+    sealed class Ready
+    {
+        public readonly HashSet<string> Own = new HashSet<string>(StringComparer.Ordinal);
+        public readonly Dictionary<string, HashSet<string>> Others = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+        public readonly HashSet<string> First = new HashSet<string>(StringComparer.Ordinal);
+        public readonly HashSet<string> Last = new HashSet<string>(StringComparer.Ordinal);
+    }
+
+    static Ready Prepare(LambekThing thing)
+    {
+        Ready ready = new Ready();
+        foreach (KeyValuePair<string, string> label in thing.Labels) { Own(ready.Own, ready.Others, label.Key, label.Value); }
+        for (int a = 0; a < thing.Aliases.Count; a++) { Own(ready.Own, ready.Others, a < thing.AliasLanguages.Count ? thing.AliasLanguages[a] : "mul", thing.Aliases[a]); }
+        if (!thing.Is("person")) { return ready; }
+        // The first word of a person's name ("Tom" of "Tom Moore") names everyone given that name: kept apart, and
+        // an alias that is only that word ("Tom") is no name of that one person. A person is often named by the last
+        // word of their name alone ("Mozart", "Einstein")
+        foreach (KeyValuePair<string, string> label in thing.Labels)
+        {
+            if (!Base.Contains(label.Key)) { continue; }
+            string[] words = Plain(label.Value).Split(' ');
+            if (words.Length > 1 && words[0].Length >= 3) { ready.First.Add(words[0]); }
+            if (words.Length > 1 && words[words.Length - 1].Length >= 4) { ready.Last.Add(words[words.Length - 1]); }
+        }
+        return ready;
+    }
+
     void Index()
     {
-        foreach (LambekThing thing in things.Values)
+        // The names of the things made ready on every core, then put in the index one thing after the other, in order
+        // (a block of things at a time: what was made ready is let go before the next block)
+        LambekThing[] all = things.Values.ToArray();
+        Ready[] names = new Ready[4096];
+        for (int at = 0; at < all.Length; at++)
         {
-            HashSet<string> own = new HashSet<string>(StringComparer.Ordinal);
-            Dictionary<string, HashSet<string>> others = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
-            foreach (KeyValuePair<string, string> label in thing.Labels) { Own(own, others, label.Key, label.Value); }
-            for (int a = 0; a < thing.Aliases.Count; a++) { Own(own, others, a < thing.AliasLanguages.Count ? thing.AliasLanguages[a] : "mul", thing.Aliases[a]); }
-            // The first word of a person's name ("Tom" of "Tom Moore") names everyone given that name: kept apart, and
-            // an alias that is only that word ("Tom") is no name of that one person
-            HashSet<string> first = new HashSet<string>(StringComparer.Ordinal);
-            if (thing.Is("person"))
-            {
-                foreach (KeyValuePair<string, string> label in thing.Labels)
-                {
-                    if (!Base.Contains(label.Key)) { continue; }
-                    string[] words = Plain(label.Value).Split(' ');
-                    if (words.Length > 1 && words[0].Length >= 3) { first.Add(words[0]); }
-                }
-                foreach (string word in first) { Add(givens, word, thing); }
-            }
+            int place = at % names.Length;
+            if (place == 0) { int start = at; Parallel.For(0, Math.Min(names.Length, all.Length - start), i => { names[i] = Prepare(all[start + i]); }); }
+            LambekThing thing = all[at];
+            HashSet<string> own = names[place].Own;
+            Dictionary<string, HashSet<string>> others = names[place].Others;
+            HashSet<string> first = names[place].First;
+            foreach (string word in first) { Add(givens, word, thing); }
             foreach (string name in own)
             {
                 // A name of one or two letters is a word of the sentence, not a name ("a", "us")
                 if (name.Length < 3) { continue; }
                 if (first.Contains(name)) { continue; }
-                Add(names, name, thing);
+                Add(this.names, name, thing);
                 int words = name.Split(' ').Length;
                 if (words > longest) { longest = words; }
             }
@@ -261,18 +321,7 @@ public sealed class LambekFacts
                     if (words > longest) { longest = words; }
                 }
             }
-            // A person is often named by the last word of their name alone ("Mozart", "Einstein")
-            if (thing.Is("person"))
-            {
-                HashSet<string> last = new HashSet<string>(StringComparer.Ordinal);
-                foreach (KeyValuePair<string, string> pair in thing.Labels)
-                {
-                    if (!Base.Contains(pair.Key)) { continue; }
-                    string[] words = Plain(pair.Value).Split(' ');
-                    if (words.Length > 1 && words[words.Length - 1].Length >= 4) { last.Add(words[words.Length - 1]); }
-                }
-                foreach (string word in last) { Add(surnames, word, thing); }
-            }
+            foreach (string word in names[place].Last) { Add(surnames, word, thing); }
             foreach (LambekFact fact in thing.Facts)
             {
                 if (fact.Value.Length > 1 && fact.Value[0] == 'Q') { Add(pointing, fact.Property + "|" + fact.Value, thing); }
@@ -286,7 +335,7 @@ public sealed class LambekFacts
             }
         }
         // The better known first: the order every answer is read in
-        foreach (Dictionary<string, List<LambekThing>> index in new[] { names, surnames, givens, pointing, kinds })
+        foreach (Dictionary<string, List<LambekThing>> index in new[] { this.names, surnames, givens, pointing, kinds })
         {
             foreach (List<LambekThing> list in index.Values) { list.Sort(Better); }
         }
@@ -334,7 +383,8 @@ public sealed class LambekFacts
     {
         List<LambekThing> list;
         if (!index.TryGetValue(key, out list)) { list = new List<LambekThing>(); index[key] = list; }
-        if (!list.Contains(thing)) { list.Add(thing); }
+        // (the things come one after the other: when this one is already in the list, it is the last)
+        if (list.Count == 0 || !ReferenceEquals(list[list.Count - 1], thing)) { list.Add(thing); }
     }
 
     public LambekThing Thing(string id)
@@ -490,6 +540,22 @@ public sealed class LambekFacts
     public static string Plain(string text)
     {
         if (string.IsNullOrEmpty(text)) { return ""; }
+        // (most names are plain letters: no accent to take off)
+        bool simple = true;
+        foreach (char c in text) { if (c > '\u007F') { simple = false; break; } }
+        if (simple)
+        {
+            char[] kept = new char[text.Length];
+            int n = 0;
+            foreach (char c in text)
+            {
+                if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) { kept[n++] = c; }
+                else if (c >= 'A' && c <= 'Z') { kept[n++] = (char)(c + 32); }
+                else if (n > 0 && kept[n - 1] != ' ') { kept[n++] = ' '; }
+            }
+            while (n > 0 && kept[n - 1] == ' ') { n--; }
+            return new string(kept, 0, n);
+        }
         string decomposed = text.Normalize(NormalizationForm.FormD);
         StringBuilder builder = new StringBuilder(decomposed.Length);
         bool space = true;

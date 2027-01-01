@@ -90,6 +90,16 @@ function New-LambekIntentCard {
             $act = [pscustomobject]@{ Kind = $kind; Rule = 'general'; Say = $lexicon.Dialogue.Say[$kind]; Subject = $null }
         }
     }
+    # "mes photos sont dans D:\Photos", "my backups are in E:\Saves": where things are, told with a place the packs know and no
+    # action of theirs, is a thing told too. Only what is, with the verb that says so: anything done with a place is an order
+    elseif ($theirs -gt 0 -and $selection.Status -eq 'Unknown' -and $act.Rule -notin 'told', 'forget' -and $act.Kind -ne 'Question' -and "$($request.Original)".TrimEnd() -notmatch '\?$' -and
+        @($request.Entities | Where-Object { "$($_.Type)" -ne 'path' -and "$($_.Type)" -notin $quantities }).Count -eq 0) {
+        $placed = Get-LambekGeneralReading -Request $request
+        if ($placed -and $placed.Kind -eq 'statement' -and $placed.Helper -and @($placed.Roles.Keys).Count -in 1, 2) {
+            $general = $placed
+            $act = [pscustomobject]@{ Kind = 'Report'; Rule = 'general'; Say = $lexicon.Dialogue.Say['Report']; Subject = $null }
+        }
+    }
     if ($act.Kind -ne 'Order') {
         # A question about what was told is answered from the conversation
         if ($act.Kind -eq 'Question') { $recall = Get-LambekAsked -Request $request -Grammar $grammar -Act $act -Candidates @($Evidence.Candidates) }
@@ -320,6 +330,8 @@ function New-LambekIntentCard {
             $consumed = [System.Collections.Generic.HashSet[string]]::new()
             # Words the action itself means ("free up space": space is what it frees)
             foreach ($word in @($best.Action['Uses'])) { if ($word) { [void] $consumed.Add($word) } }
+            # ("supprime tout les fichiers .tmp": the word that says all of them narrows nothing)
+            if ($best.Action['Which']) { foreach ($word in @($best.Action['Which']['All'])) { if ($word) { [void] $consumed.Add($word) } } }
             foreach ($parameter in $best.Action.Parameters) {
                 if (-not $parameters.Contains($parameter.Name)) { continue }
                 if ($parameter.ContainsKey('After')) { foreach ($word in $parameter.After) { [void] $consumed.Add($word) } }

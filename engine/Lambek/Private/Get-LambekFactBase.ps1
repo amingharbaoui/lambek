@@ -7,7 +7,7 @@ function Get-LambekFactBase {
     if ($script:FactBase -isnot [LambekFacts]) {
         $path = Join-Path $PSScriptRoot '../Data/Knowledge/wikidata.facts.gz'
         if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { $script:FactBase = $false; return $null }
-        $script:FactBase = [LambekFacts]::Load([IO.Path]::GetFullPath($path))
+        $script:FactBase = [LambekLoading]::Facts([IO.Path]::GetFullPath($path))
     }
     $script:FactBase.Speaking = $(if ($Language) { $Language } else { $null })
     return $script:FactBase

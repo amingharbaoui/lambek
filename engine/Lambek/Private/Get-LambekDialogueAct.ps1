@@ -175,6 +175,10 @@ function Get-LambekDialogueAct {
                 $wished = @($wordsRead[0..([math]::Max(0, $verb - 1))] | Where-Object { $_ -ne $wordsRead[$verb] -and "$($_.Upos)" -in 'VERB', 'AUX' -and "|$($_.Feats)|" -match '\|(VerbForm=Inf|Mood=Cnd|Mood=Sub)\|' }).Count -gt 0
                 if ($wished) { continue }
                 $feats = "|$($wordsRead[$verb].Feats)|"
+                # (the word that opens the message, read as a participle when it is also written so for an order: "copie tous
+                # les fichiers...")
+                if ($verb -eq 0 -and $feats -match '\|VerbForm=Part\|' -and
+                    @($model.Analyze($tokens[0]) | Where-Object { "$($_.Upos)" -eq 'VERB' -and "|$($_.Feats)|" -match '\|VerbForm=Fin\|' -and "|$($_.Feats)|" -notmatch '\|Tense=(Past|Imp|Fut)\|' }).Count -gt 0) { continue }
                 if ($feats -match '\|Tense=(Past|Fut)\|' -or ($feats -match '\|VerbForm=Part\|' -and $feats -notmatch '\|VerbForm=Inf\|')) { return & $act 'Report' 'form' }
             }
             # (and so is a sentence whose verbs before the one of the action say the past or the future, "Ich dachte

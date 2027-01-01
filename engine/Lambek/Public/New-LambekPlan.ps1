@@ -27,6 +27,7 @@ function New-LambekPlan {
     )
 
     process {
+        Start-LambekLoading
         # A new message: what the one before read is forgotten (a plan made inside this one keeps what it read)
         # (and the message as it was typed is kept, for a word a repair made never to pass for one the user wrote)
         # "... on WIN01", "... on all servers": the servers of the inventory the request names are set aside, and the
@@ -78,6 +79,12 @@ function New-LambekPlan {
                 if ($recalled) { return $recalled }
             }
 
+            # "je sais pas", "I did not understand": the user is lost, and that is no thing told
+            if (-not $NoRecall) {
+                $lost = Resolve-LambekLost -Text $Text
+                if ($lost) { return ConvertTo-LambekReplyPlan -Text $Text -Language $lost.Language -Reply $lost.Reply -Spoken }
+            }
+
             # What the message is (an order, a fact, a question about the world, a story asked...), before any reader
             # reads it: the router of acts only proposes, the readers still decide
             $route = $null
@@ -101,6 +108,9 @@ function New-LambekPlan {
                     $fact = Resolve-LambekFact -Text $Text
                     if ($fact) { return ConvertTo-LambekReplyPlan -Text $Text -Language $fact.Language -Reply (Confirm-LambekProof -Reply $fact.Reply -Language $fact.Language) -Spoken }
                 }
+                # "combien de fichiers dans C:\Temp ?": how many, said by the list of them
+                $many = Resolve-LambekHowManyFile -Text $Text
+                if ($many) { return $many }
                 # "Marie a 2 ans de plus que Paul... quel age a Marie ?", "qui est au milieu ?": solved and checked
                 $problem = Resolve-LambekProblem -Text $Text
                 if ($problem) { return ConvertTo-LambekReplyPlan -Text $Text -Language $problem.Language -Reply $problem.Reply -Spoken }

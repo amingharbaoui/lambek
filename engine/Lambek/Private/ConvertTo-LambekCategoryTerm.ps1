@@ -115,6 +115,25 @@ function ConvertTo-LambekCategoryTerm {
             if ($article) { $tags = @($tags | Select-Object -Skip 1) }
             $nouns = @(for ($i = 0; $i -lt $tags.Count; $i++) { if ($tags[$i] -eq 'NOUN') { $i } })
             $adjectives = @(for ($i = 0; $i -lt $tags.Count; $i++) { if ($tags[$i] -eq 'ADJ') { $i } })
+            # A noun said next to another only says which one of its kind it is: "a taxi driver" is a driver and no taxi, "un
+            # camion poubelle" a camion and no poubelle. It is kept with the noun it goes with, never alone. The one it is a kind
+            # of is the first where the language says one of a kind by gender, as its adjectives follow, else the last; where
+            # that is not known, neither is kept alone (a word the dictionary also gives as an adjective is left as it is)
+            $book = Get-LambekDictionary -Language $Language
+            $kinds = @(for ($i = 0; $i -lt $tags.Count; $i++) {
+                    $pos = @($(if ($book) { $book.Lemmas($head[$i], $Language) }) | ForEach-Object { $_.Pos })
+                    if ($tags[$i] -in 'NOUN', 'ADJ' -and 'n' -in $pos -and 'a' -notin $pos) { $i }
+                })
+            if ($kinds.Count -ge 1 -and @(@($kinds) + @($nouns) | Select-Object -Unique).Count -ge 2 -and $nouns.Count + $adjectives.Count -eq $head.Count) {
+                $named = @(@($kinds) + @($nouns) | Sort-Object -Unique)
+                $indefinite = $data['Indefinite']
+                $main = $(if (-not $indefinite -or -not $indefinite['m']) { -1 } elseif ($indefinite['f'] -ne $indefinite['m']) { $named[0] } else { $named[-1] })
+                $beside = @($kinds | Where-Object { $_ -ne $main })
+                if ($beside.Count -gt 0) {
+                    foreach ($i in $beside) { [void] $atoms.Remove($lemmaOf[$i]) }
+                    [void] $atoms.Add("$(@($beside | ForEach-Object { $lemmaOf[$_] }) -join '+')/$(if ($main -ge 0) { $lemmaOf[$main] } else { 'kind' })")
+                }
+            }
             if ($nouns.Count -eq 1 -and $adjectives.Count -ge 1 -and $nouns.Count + $adjectives.Count -eq $head.Count) {
                 $noun = $lemmaOf[$nouns[0]]
                 foreach ($i in $adjectives) { if ($lemmaOf[$i] -cne $noun) { [void] $atoms.Add("$($lemmaOf[$i])/$noun") } }

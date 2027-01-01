@@ -11,13 +11,10 @@ function Get-LambekFormModel {
     $path = Join-Path $PSScriptRoot "../Data/Forms/$Language.forms.gz"
     $model = $null
     if (Test-Path -LiteralPath $path -PathType Leaf) {
-        $model = [LambekForms]::Load([IO.Path]::GetFullPath($path))
-        # What Lambek learned on its own from plain text (tools/Learn-LambekWords.ps1), when it was written down
-        $learned = Join-Path $PSScriptRoot "../Data/Forms/$Language.learned.gz"
-        if (Test-Path -LiteralPath $learned -PathType Leaf) { $model.AddLearned([LambekSelfReader]::Load([IO.Path]::GetFullPath($learned))) }
-        # The words of the language as a dictionary says them (tools/Learn-LambekLexicon.ps1), when there is one
-        $lexicon = Join-Path $PSScriptRoot "../Data/Forms/$Language.lexicon.gz"
-        if (Test-Path -LiteralPath $lexicon -PathType Leaf) { $model.Lexicon = [LambekLexicon]::Load([IO.Path]::GetFullPath($lexicon)) }
+        # (with what Lambek learned on its own from plain text, tools/Learn-LambekWords.ps1, and the words of the language
+        # as a dictionary says them, tools/Learn-LambekLexicon.ps1, when these were written down)
+        $folder = [IO.Path]::GetDirectoryName([IO.Path]::GetFullPath($path))
+        $model = [LambekLoading]::Forms([IO.Path]::GetFullPath($path), (Join-Path $folder "$Language.learned.gz"), (Join-Path $folder "$Language.lexicon.gz"))
     }
     $script:FormModels[$Language] = $model
     # (and the dictionary of the language, once the model is kept: a word it knows is never read as a name only

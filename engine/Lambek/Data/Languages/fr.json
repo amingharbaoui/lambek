@@ -2227,6 +2227,7 @@
     "Unknown": "Je n'ai pas compris cette phrase. Dites-la autrement.",
     "Open": "Je ne sais pas faire ça. Je n'invente pas d'histoires, je ne donne pas de conseils et je ne prédis pas l'avenir.",
     "Elsewhere": "Je ne peux pas faire ça. Je n'ai accès ni aux messages, ni au téléphone, ni aux achats, ni à la maison.",
+    "Lost": "Pas de souci. Dites-moi avec vos mots ce que vous voulez faire. Par exemple : {0}",
     "Feeling": "Merci de me le dire. Je ne sais pas parler des émotions, mais je peux vous aider sur votre ordinateur.",
     "Stopped": "Je me suis arrêté avant d'exécuter quoi que ce soit.",
     "Matches": "{0} {0:élément concerné|éléments concernés}, {1} au total.",
@@ -3855,7 +3856,8 @@
           "est situe",
           "est situee",
           "situe",
-          "situee"
+          "situee",
+          "est"
         ],
         "Say": "{subject} se trouve en {bare}",
         "Bare": "{label} : continent {bare}",

@@ -163,8 +163,13 @@ $script:CategoryLemmas = $null
 $script:CategoryReadings = $null
 # The words that put one sentence inside another in each language ("si", "croire", "que")
 $script:CategoryEmbeddingWords = $null
+# The verbs a language says it has understood with (Get-LambekGraspingVerb)
+$script:GraspingVerbs = $null
 # The words of time in each language ("avant", "hier")
 $script:TimeWords = $null
+# The words that compare in each language, and those that may open a comparison or a time (Test-LambekComparisonSaid)
+$script:ComparisonWords = $null
+$script:ComparisonOpeners = $null
 # How many meanings of a word the dictionary is asked about, and how far up its kinds are followed
 $script:CategoryCircleSenses = 6
 $script:CategoryCircleHops = 12
@@ -186,6 +191,8 @@ $script:WorldReads = $null
 $script:Alphabets = $null
 # How often each language writes its words, bare (Get-LambekWrittenWord), loaded once
 $script:WrittenWords = $null
+# Whether the files of the first message are being read in the background (Start-LambekLoading)
+$script:LoadingBegun = $false
 # The small words each language writes, learned from its treebanks (Get-LambekLearnedSmallWord), loaded once
 $script:LearnedSmallWords = $null
 # The contraries of each language, learned (Data/Forms/<language>.antonyms), loaded once

@@ -4,9 +4,7 @@ function Get-LambekPlainForm {
 
     if ($null -eq $script:PlainForms) { $script:PlainForms = @{} }
     if ($script:PlainForms.ContainsKey($Language)) { return , $script:PlainForms[$Language] }
-    $plainForms = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-    if ($Forms.Lexicon) { foreach ($form in $Forms.Lexicon.Forms.Keys) { [void] $plainForms.Add((ConvertTo-LambekNormalizedText -Text "$form")) } }
-    foreach ($form in $Forms.Tags.Keys) { [void] $plainForms.Add((ConvertTo-LambekNormalizedText -Text "$form")) }
+    $plainForms = [LambekPlainText]::Forms($Forms)
     $script:PlainForms[$Language] = $plainForms
     return , $plainForms
 }

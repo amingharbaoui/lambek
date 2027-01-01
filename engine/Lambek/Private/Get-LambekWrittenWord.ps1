@@ -12,15 +12,9 @@ function Get-LambekWrittenWord {
     $path = Join-Path $PSScriptRoot "../Data/Forms/$Language.forms.gz"
     $known = $null
     if (Test-Path -LiteralPath $path -PathType Leaf) {
-        $bare = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-        $lexicon = Join-Path $PSScriptRoot "../Data/Forms/$Language.lexicon.gz"
-        if (Test-Path -LiteralPath $lexicon -PathType Leaf) {
-            foreach ($form in [LambekLexicon]::Load([IO.Path]::GetFullPath($lexicon)).Forms.Keys) { [void] $bare.Add([LambekForms]::Bare($form)) }
-        }
         # (and the letters of the same words, as written, for a word that tells languages apart only by them: "e" with a grave accent)
-        $letters = $null
-        $counts = [LambekFormCounts]::Load([IO.Path]::GetFullPath($path), [ref] $letters)
-        $known = [pscustomobject]@{ Counts = $counts; Lexicon = $bare; Letters = $letters }
+        $folder = [IO.Path]::GetDirectoryName([IO.Path]::GetFullPath($path))
+        $known = [LambekLoading]::Written([IO.Path]::GetFullPath($path), (Join-Path $folder "$Language.lexicon.gz"))
     }
     $script:WrittenWords[$Language] = $known
     return $known

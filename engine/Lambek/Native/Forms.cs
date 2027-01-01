@@ -483,6 +483,18 @@ public class LambekForms
         return builder.ToString().Normalize(System.Text.NormalizationForm.FormC).ToLowerInvariant().Replace("\u00DF", "ss");
     }
 
+    // The counts the first sentence would make, made now (a model read in the background, before anything reads with it)
+    public void Prepare()
+    {
+        FormLemmaCount("", "", "");
+        LemmaWeight("", "");
+        Seen("-", "-");
+        NameCounts("");
+        Speak();
+        Heard();
+        if (verbForms == null) verbForms = Verbs.Keys.ToArray();
+    }
+
     // How often the treebanks met a form with a lemma and a part of speech
     Dictionary<string, int> formLemmaCounts;
     int FormLemmaCount(string upos, string lemma, string form)
@@ -1774,7 +1786,8 @@ public class LambekForms
     {
         using (FileStream file = File.OpenRead(path))
         using (GZipStream zip = new GZipStream(file, CompressionMode.Decompress))
-        using (BinaryReader reader = new BinaryReader(zip, Encoding.UTF8))
+        using (BufferedStream buffered = new BufferedStream(zip, 1 << 16))
+        using (BinaryReader reader = new BinaryReader(buffered, Encoding.UTF8))
         {
             string format = reader.ReadString();
             if (format != Format) throw new InvalidDataException("Not a forms model of Lambek: " + format);
@@ -1830,6 +1843,8 @@ public sealed class LambekFormCounts
     readonly Dictionary<string, int> counts;
     readonly Dictionary<string, int> small;
     public long Total { get; private set; }
+    // What the language writes as one word and reads as several ("du", "de le")
+    public IDictionary<string, string> Contractions { get; private set; }
 
     LambekFormCounts(Dictionary<string, int> counts, Dictionary<string, int> small, long total) { this.counts = counts; this.small = small; Total = total; }
 
@@ -1844,6 +1859,20 @@ public sealed class LambekFormCounts
         int count;
         return small.TryGetValue(form ?? "", out count) ? count : 0;
     }
+
+    // The pieces of the words that hide one of these when read as several ("del" is "di il" and hides "di"), bare
+    public string[] Hiding(HashSet<string> sought)
+    {
+        List<string> pieces = new List<string>();
+        foreach (KeyValuePair<string, string> pair in Contractions)
+        {
+            if (Pieces(pair.Value).Any(piece => sought.Contains(LambekPlainText.Of(piece)))) pieces.AddRange(Pieces(LambekPlainText.Of(pair.Key)));
+        }
+        return pieces.ToArray();
+    }
+
+    // The runs of letters and digits of a text
+    static IEnumerable<string> Pieces(string text) { return System.Text.RegularExpressions.Regex.Split(text, @"[^\p{L}\p{N}]+").Where(piece => piece.Length > 0); }
 
     // The words written as small words, in the order of the ordinal comparer
     public string[] SmallWords()
@@ -1886,7 +1915,7 @@ public sealed class LambekFormCounts
                 small[key] = n + seen.Value;
             }
         }
-        return new LambekFormCounts(counts, small, total);
+        return new LambekFormCounts(counts, small, total) { Contractions = forms.Contractions };
     }
 }
 

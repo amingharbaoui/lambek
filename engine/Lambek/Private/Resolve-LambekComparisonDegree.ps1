@@ -10,10 +10,10 @@ function Resolve-LambekComparisonDegree {
     $detected = $null
     foreach ($language in @(@($first) + @(Get-LambekAvailableLanguage | Where-Object { $_ -ne $first } | Sort-Object))) {
         if (-not $language -or -not (Get-LambekComparisonWord -Language $language)) { continue }
-        $sentences = @(Split-LambekCategorySentence -Text $Text -Language $language)
-        if ($sentences.Count -ne 1 -or -not $sentences[0].Question) { continue }
         $known = @(Get-LambekComparisonKnown -Language $language)
         if ($known.Count -eq 0) { continue }
+        $sentences = @(Split-LambekCategorySentence -Text $Text -Language $language)
+        if ($sentences.Count -ne 1 -or -not $sentences[0].Question) { continue }
         $ask = Read-LambekCategorySentence -Sentence $sentences[0].Text -Language $language -Question
         if (-not $ask -or $ask.Kind -ne 'askis' -or -not $ask.Individual -or $ask.Verb -or $ask.Quantifier) { continue }
         $atoms = @($ask.Predicate.Atoms)

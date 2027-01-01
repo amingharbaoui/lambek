@@ -87,6 +87,17 @@ function Resolve-LambekCategoryMessage {
         $who = $asked[0].Item.Individual.Key
         $about = @($known | Where-Object { "$($_.Fact.Action)" -eq 'verb:category' -and $_.Item.Individual -and $_.Item.Individual.Key -eq $who }).Count -gt 0
     }
+    # (and how someone is, when it was told with what that one is, "Minou est un chat noir", then "Minou est-il noir ?": the
+    # memory holds only the whole of it)
+    if ($asked.Count -eq 1 -and -not $about) {
+        $who = $asked[0].Item.Individual.Key
+        $wanted = @($asked[0].Item.Predicate.Atoms)
+        $about = @($known | Where-Object {
+                $told = $_
+                $told.Item.Kind -eq 'is' -and $told.Item.Individual -and $told.Item.Individual.Key -eq $who -and $told.Item.Predicate -and @($told.Item.Predicate.Atoms).Count -gt $wanted.Count -and
+                @($wanted | Where-Object { $_ -cnotin @($told.Item.Predicate.Atoms) }).Count -eq 0
+            }).Count -gt 0
+    }
     # (and what someone does, the same: "Rex et Max aboient", then "Rex aboie-t-il ?")
     $doing = @($items | Where-Object { $_.Item.Kind -eq 'askdoes' -and $_.Item.PSObject.Properties['Individual'] -and $_.Item.Individual })
     if ($doing.Count -eq 1 -and -not $about) {
