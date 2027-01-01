@@ -47,7 +47,7 @@ function Invoke-LambekPursuit {
     }
 
     # Kept on disk, except in an incognito chat
-    if ($observed -and -not $script:Incognito) {
+    if ($observed -and (Test-LambekKept -What 'Requests')) {
         try {
             $folder = Split-Path -Path $script:PursuitPath -Parent
             if ($folder -and -not (Test-Path -LiteralPath $folder)) { New-Item -Path $folder -ItemType Directory -Force | Out-Null }

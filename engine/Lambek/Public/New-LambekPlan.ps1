@@ -170,6 +170,8 @@ function New-LambekPlan {
             if ($method) { $clauses = @($method.Steps) }
             else {
                 $clauses = @(Split-LambekClause -Text $Text)
+                # ("..." has no clause to cut: it is read as it is written)
+                if ($clauses.Count -eq 0) { $clauses = @($Text) }
                 # (a message that ends with a question mark asks in each of its parts: "Quem foi a princesa da Tailandia
                 # e parceira romantica de um cidadao americano?" tells nothing in its first part)
                 if ($clauses.Count -gt 1 -and $Text.TrimEnd() -match '[?\uFF1F]$') {

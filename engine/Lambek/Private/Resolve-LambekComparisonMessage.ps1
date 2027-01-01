@@ -30,7 +30,7 @@ function Resolve-LambekComparisonMessage {
     if ($asks.Count -eq 0) {
         # Told: said back; and said at once when it goes back on what was told (more and less than the same one)
         $shape = 'Noted'
-        if ($script:Incognito) { $shape += 'Here' }
+        if (-not (Test-LambekKept -What 'Told')) { $shape += 'Here' }
         # (a sentence of several said back once)
         $once = @(Select-LambekComparisonOnce -Items $facts -Key { param($f) "$($f.Joined)" })
         $lines.Add(($say[$shape] -f (@($once | ForEach-Object { Format-LambekFact -Fact $_ -Language $Language -Register 'vous' }) -join ' ')))

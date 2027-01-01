@@ -463,7 +463,7 @@
   "Category": {
     "en": {
       "Title": "System",
-      "Summary": "Disks, services, processes and the system log, on this machine and on each server.",
+      "Summary": "Disks, services, processes and the system log, here and on your servers.",
       "Examples": [
         "show the disk space on all servers",
         "restart the nginx service on LNX01",
@@ -472,7 +472,7 @@
     },
     "fr": {
       "Title": "Système",
-      "Summary": "Disques, services, processus et journal du système, sur cette machine et sur chaque serveur.",
+      "Summary": "Disques, services, processus et journal du système, ici et sur vos serveurs.",
       "Examples": [
         "affiche l'espace disque sur tous les serveurs",
         "redémarre le service nginx sur LNX01",

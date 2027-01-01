@@ -6,7 +6,7 @@ function Resolve-LambekCountTold {
     $say = (Get-LambekLexicon -Language $Language).Dialogue.Say
     $facts = @(foreach ($entry in $Items) { ConvertTo-LambekCountFact -Sentence $entry.Sentence -Item $entry.Item -Language $Language })
     $shape = 'Noted'
-    if ($script:Incognito) { $shape += 'Here' }
+    if (-not (Test-LambekKept -What 'Told')) { $shape += 'Here' }
     Set-LambekLastProof
     return [pscustomobject]@{ Language = $Language; Reply = ($say[$shape] -f (@($facts | ForEach-Object { Format-LambekFact -Fact $_ -Language $Language -Register 'vous' }) -join ' ')); Facts = $facts }
 }

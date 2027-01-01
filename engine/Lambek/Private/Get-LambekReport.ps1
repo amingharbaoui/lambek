@@ -64,7 +64,7 @@ function Get-LambekReport {
     }
     if ($Summary.Newest -and (-not $Summary.Largest -or $Summary.Newest.Name -ne $Summary.Largest.Name)) {
         $culture = [cultureinfo]::GetCultureInfo($answer.Files.Culture)
-        $more.Add(($report.Newest -f $Summary.Newest.Name, $Summary.Newest.When.ToString($answer.Files.DateFormat, $culture)))
+        $more.Add(($report.Newest -f $Summary.Newest.Name, (Format-LambekDay -Day $Summary.Newest.When -Language $Language -Pattern $answer.Files.DateFormat -Culture $culture)))
     }
     return $more -join ' '
 }

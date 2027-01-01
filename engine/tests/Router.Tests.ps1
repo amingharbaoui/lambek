@@ -62,11 +62,11 @@ Describe 'What the router lets Lambek say' {
     BeforeEach { Reset-TestConversation }
 
     It 'says it cannot tell stories or give advice yet, rather than that it did not understand' {
-        Get-TestAnswer 'raconte-moi une blague' | Should -BeLike 'Ça, je ne sais pas encore le faire*fichiers et code.'
+        Get-TestAnswer 'raconte-moi une blague' | Should -BeLike 'Je ne sais pas faire ça*'
     }
 
     It 'says it has no hold on what is done elsewhere' {
-        Get-TestAnswer 'envoie un mail à Paul' | Should -BeLike 'Ça, je ne peux pas le faire*'
+        Get-TestAnswer 'envoie un mail à Paul' | Should -BeLike 'Je ne peux pas faire ça*'
     }
 
     # (German now remembers and reasons with a dialogue learned, and reads a question about one thing of the world

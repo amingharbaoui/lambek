@@ -2153,9 +2153,9 @@
       ]
     },
     "Say": {
-      "Report": "Je lis cela comme une information, pas comme une demande. Je ne l'ai pas assez bien comprise pour la retenir.",
-      "Question": "C'est une question, pas une demande d'action. Je ne sais pas encore répondre à ce genre de question.",
-      "Other": "Je lis cela comme un sujet autre que ceux dont je m'occupe : je ne fais donc rien.",
+      "Report": "C'est une information, mais je ne l'ai pas comprise. Dites-la plus simplement.",
+      "Question": "Je ne sais pas répondre à cette question.",
+      "Other": "Je ne m'occupe pas de ça. Tapez « aide » pour voir ce que je sais faire.",
       "Speaker": "vous",
       "When": " ({0})",
       "ToldOn": " (dit {0})",
@@ -2173,9 +2173,9 @@
       "NotedHere": "C'est noté. {0} Je m'en souviendrai pour cette conversation seulement.",
       "Quoted": "Vous m'avez dit : « {0} ».",
       "Doubt": "{0} {0:ligne|lignes} de mon journal {0:a été modifiée|ont été modifiées} en dehors de Lambek : je {0:l'ai laissée|les ai laissées} de côté.",
-      "NotKnown": "Je ne sais pas : on ne me l'a pas dit, et je ne sais pas encore le trouver seul.",
+      "NotKnown": "Je ne sais pas. Je n'ai pas cette information.",
       "Because": "déduit avec : {0}",
-      "WhoIs": "Je lis cela comme une information, mais je ne sais pas qui est « {0} » : dites-le-moi d'abord, par exemple « ma sœur habite à Lyon ».",
+      "WhoIs": "Je ne sais pas qui est « {0} ». Dites-le-moi d'abord, par exemple : ma sœur habite à Lyon.",
       "Contradicted": "Vous m'avez dit deux choses contraires :",
       "ButAlso": "mais vous m'avez aussi dit : {0}",
       "Opposite": "Vous m'avez dit le contraire avant : {0} Je garde les deux.",
@@ -2195,7 +2195,7 @@
       "Why": "Parce que vous m'avez dit :",
       "WhyRead": "Je l'ai lu dans {0} (données lues {1}) :",
       "WhyCalculated": "Et le calcul : {0}.",
-      "WhyNothing": "Pourquoi quoi ? Je n'ai rien répondu à partir de ce que vous m'avez dit juste avant.",
+      "WhyNothing": "Je ne sais pas de quelle réponse vous parlez.",
       "Unproved": "Je ne sais pas : je ne peux pas le prouver avec ce que vous m'avez dit.",
       "WhyWeakest": "Le point le moins sûr, c'est {0} : exact dans {1} cas sur {2} que j'ai vérifiés.",
       "WhyWeakestUnchecked": "Le point le moins sûr, c'est {0}, que je n'ai encore jamais vérifié.",
@@ -2203,8 +2203,8 @@
       "TrustRead": "ce que dit {0}",
       "TrustDictionary": "ce que dit le dictionnaire ({0})",
       "TrustWords": "ce que disent les mots eux-mêmes",
-      "ReactionWrong": "Qu'est-ce qui ne va pas dans ma réponse ? Dis-le-moi avec tes mots, et je relis ta demande autrement.",
-      "ReactionUnknown": "J'ai vu ta réaction {0}, mais je ne sais pas ce qu'elle veut dire ici. Tu peux me le dire avec des mots ?"
+      "ReactionWrong": "Qu'est-ce qui ne va pas ? Dites-le autrement, et je relis votre demande.",
+      "ReactionUnknown": "Je ne sais pas ce que {0} veut dire ici. Dites-le avec des mots."
     }
   },
   "Answer": {
@@ -2217,17 +2217,17 @@
     "RiskUndo": "Ceci modifie des fichiers, mais ils restent récupérables. Simulez d'abord pour voir exactement quoi.",
     "OnServers": "Sur {0}.",
     "WhichServer": "Sur quel serveur ? Il y a {0}.",
-    "OtherMachine": "Vous dites « {0} », et je ne connais que cette machine-ci. Faut-il le faire ici ? Répondez oui.",
+    "OtherMachine": "Vous dites « {0} », mais je ne connais que cet ordinateur. Faut-il le faire ici ? Répondez oui.",
     "OutsideRoots": "Sur {0}, Lambek ne peut travailler que dans {1}.",
     "InProtected": "Sur {0}, {1} est protégé et Lambek n'y touche jamais.",
     "CodeOnly": "Voici le code, prêt à copier.",
     "Waits": "L'étape {0} attend l'étape {1} car {2}.",
     "NeedOne": "Il me manque un détail. {0}",
     "NeedMany": "Il me manque quelques détails :",
-    "Unknown": "Je n'ai pas compris cette phrase. Je sais retenir ce que vous me dites et raisonner dessus, calculer, définir un mot, répondre à des questions de culture générale, et m'occuper de : {0}.",
-    "Open": "Ça, je ne sais pas encore le faire : je n'invente ni histoires ni poèmes, je ne donne ni conseils ni avis, et je ne prédis pas l'avenir. Je sais retenir ce que vous me dites et raisonner dessus, calculer, définir un mot, répondre à des questions de culture générale, et m'occuper de : {0}.",
-    "Elsewhere": "Ça, je ne peux pas le faire : je n'ai accès ni aux messages, ni au téléphone, ni aux achats, ni à la maison. Je peux m'occuper de : {0}.",
-    "Feeling": "Merci de me le dire. Je ne sais pas encore bien parler de ce qu'on ressent, mais si je peux vous aider à quelque chose, dites-le-moi.",
+    "Unknown": "Je n'ai pas compris cette phrase. Dites-la autrement.",
+    "Open": "Je ne sais pas faire ça. Je n'invente pas d'histoires, je ne donne pas de conseils et je ne prédis pas l'avenir.",
+    "Elsewhere": "Je ne peux pas faire ça. Je n'ai accès ni aux messages, ni au téléphone, ni aux achats, ni à la maison.",
+    "Feeling": "Merci de me le dire. Je ne sais pas parler des émotions, mais je peux vous aider sur votre ordinateur.",
     "Stopped": "Je me suis arrêté avant d'exécuter quoi que ce soit.",
     "Matches": "{0} {0:élément concerné|éléments concernés}, {1} au total.",
     "MatchesCount": "{0} {0:élément concerné|éléments concernés}.",
@@ -2367,6 +2367,15 @@
     },
     "DictionaryPropose": "Par « {0} », voulez-vous dire « {1} » ? Répondez oui pour le faire, et je retiendrai ce mot.",
     "Report": {
+      "In": " dans {0}",
+      "Here": "Voici {0}.",
+      "Same": "{0} {0:autre a|autres ont} exactement le même poids.",
+      "First": {
+        "largest": "Le plus gros est {0} ({1}), dans {2}.",
+        "smallest": "Le plus petit est {0} ({1}), dans {2}.",
+        "newest": "Le plus récent est {0}, modifié le {1}, dans {2}.",
+        "oldest": "Le plus ancien est {0}, modifié le {1}, dans {2}."
+      },
       "Read": "J'ai trouvé {0}{1}.",
       "Did": "J'ai {0} {1}{2}.",
       "To": " vers {0}",
@@ -2761,7 +2770,7 @@
         "vous etes un robot",
         "etes vous un robot"
       ],
-      "Reply": "Je suis Lambek. Je réponds à partir de ce que vous me dites et de ce que j'ai lu, je calcule, et je transforme vos demandes en actions sur votre ordinateur, en vous montrant chaque étape avant d'exécuter quoi que ce soit."
+      "Reply": "Je suis Lambek. Je réponds à vos questions, je calcule et j'agis sur votre ordinateur. Je demande votre accord avant de modifier ou de supprimer."
     },
     "Limits": {
       "Phrases": [
@@ -2780,7 +2789,7 @@
         "tu ne sais pas",
         "vous ne savez pas"
       ],
-      "Reply": "Je n'ai pas accès à internet : je ne connais ni la météo, ni l'actualité, ni ce qui change chaque jour, et ce que je sais du monde, je l'ai lu dans Wikidata, à la date où je l'ai lu. Je n'invente ni histoires ni poèmes, je ne donne ni conseils ni avis, et je ne peux ni envoyer de messages, ni téléphoner, ni acheter, ni m'occuper de la maison. Je comprends le français et l'anglais."
+      "Reply": "Je ne sais pas :\n- donner la météo ou l'actualité\n- inventer une histoire, donner un conseil ou un avis\n- envoyer un message, téléphoner ou acheter\nCe que je sais du monde vient de Wikidata."
     },
     "Abilities": {
       "Phrases": [
@@ -2801,7 +2810,7 @@
         "comment tu fonctionnes",
         "comment ca fonctionne"
       ],
-      "Reply": "Je sais retenir ce que vous me dites et raisonner dessus, calculer, donner la date et l'heure, définir un mot, répondre à des questions de culture générale d'après Wikidata (pays, capitales, villes, langues, monnaies, personnes, livres, films, tableaux), et m'occuper de : {0}. Dites ce que vous voulez avec vos mots, par exemple : {1}"
+      "Reply": "Je sais :\n- m'occuper de ces domaines : {0}\n- répondre à des questions de culture générale d'après Wikidata, sur les pays, les villes, les personnes, les livres ou les films\n- définir un mot, calculer, donner la date et l'heure\n- retenir ce que vous me dites et raisonner dessus\nPar exemple : {1}"
     },
     "Languages": {
       "Phrases": [
@@ -2823,7 +2832,7 @@
         "tu parles francais",
         "tu parles anglais"
       ],
-      "Reply": "Je comprends le français et l'anglais. Écrivez dans la langue que vous préférez."
+      "Reply": "Je comprends vos demandes en français, anglais, néerlandais, allemand, espagnol, italien et portugais. Je retiens et je raisonne en français et en anglais."
     },
     "HowAreYou": {
       "Phrases": [

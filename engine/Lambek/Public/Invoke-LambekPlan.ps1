@@ -207,7 +207,7 @@ function Invoke-LambekPlan {
                 # And each scorer's bias moves towards what this run showed (Kalman)
                 Add-LambekDrift -Step $step
                 # The user's own adapter of the proposer (LoRA) learns the request that was run; the base never changes
-                if (-not $script:Incognito -and $step.PSObject.Properties['Clause'] -and $step.Clause) {
+                if ((Test-LambekKept -What 'Requests') -and $step.PSObject.Properties['Clause'] -and $step.Clause) {
                     try { $null = Add-LambekProposalExample -Text $step.Clause -Action $step.Action }
                     catch { Write-Verbose "The proposer did not learn this request: $($_.Exception.Message)" }
                 }

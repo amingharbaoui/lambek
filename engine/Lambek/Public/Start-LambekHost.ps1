@@ -19,6 +19,7 @@ function Start-LambekHost {
     foreach ($path in $PackPath) {
         Import-LambekPack -Path $path | Out-Null
     }
+    Import-LambekUserPack
 
     # MCP tools from the cache, servers start when a tool runs
     $mcpError = $null
@@ -37,10 +38,8 @@ function Start-LambekHost {
     $writer.AutoFlush = $true
     $script:HostWriter = $writer
 
-    # Ready message, with the user name for the greeting
-    $user = [Environment]::UserName
-    if ($user) { $user = $user.Substring(0, 1).ToUpperInvariant() + $user.Substring(1) }
-    $ready = [ordered]@{ event = 'ready'; version = (Get-Module Lambek).Version.ToString(); user = $user; packs = @(Get-LambekPack | ForEach-Object { $_.Name }); mcpError = $mcpError }
+    # Ready message (nothing about who uses the computer)
+    $ready = [ordered]@{ event = 'ready'; version = (Get-Module Lambek).Version.ToString(); packs = @(Get-LambekPack | ForEach-Object { $_.Name }); mcpError = $mcpError }
     $writer.WriteLine(($ready | ConvertTo-Json -Compress))
 
     # Progress lines while a request runs: { "event": "progress", "id": 3, "stage": "Match", "step": 1, "percent": 40 }
@@ -58,10 +57,15 @@ function Start-LambekHost {
         $script:HostWriter.WriteLine($line)
     }
 
-    # One request per line until standard input closes; while none is waiting, the caches warm up
+    # One request per line until standard input closes; while none is waiting, the caches warm up. The app asks for what
+    # its pages show as soon as Lambek is ready, one small request after the other: a piece of the warm-up may take
+    # seconds, so none starts before the app has been quiet for a moment (longer the first time, the window opens)
+    $quiet = 3000
     $warmUp = [System.Collections.Generic.Queue[object]]::new([object[]] @(Get-LambekWarmUp))
     while ($true) {
         $pending = $reader.ReadLineAsync()
+        if ($warmUp.Count -gt 0) { [void] $pending.Wait($quiet) }
+        $quiet = 250
         while (-not $pending.IsCompleted -and $warmUp.Count -gt 0) {
             Invoke-LambekWarmUpPiece -Piece $warmUp.Dequeue()
         }

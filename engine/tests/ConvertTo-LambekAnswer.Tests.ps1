@@ -57,7 +57,7 @@ Describe 'ConvertTo-LambekAnswer' {
     }
 
     It 'says what it can do when nothing matches' {
-        New-LambekPlan 'what is the weather' | ConvertTo-LambekAnswer | Should -Be 'I do not know: nobody told me, and I cannot find it out by myself yet.'
+        New-LambekPlan 'what is the weather' | ConvertTo-LambekAnswer | Should -Be 'I do not know. I do not have that information.'
     }
 
     It 'answers small talk in the language of the message' -ForEach @(
@@ -65,14 +65,14 @@ Describe 'ConvertTo-LambekAnswer' {
         @{ Text = 'Hello!'; Expected = 'Hello! What would you like to do?' }
         @{ Text = 'merci beaucoup'; Expected = 'Avec plaisir.' }
         @{ Text = 'Salut Lambek, ça va ?'; Expected = 'Très bien, merci. Que voulez-vous faire ?' }
-        @{ Text = 'parles tu anglais ?'; Expected = "Je comprends le français et l'anglais. Écris dans la langue que tu préfères." }
+        @{ Text = 'parles tu anglais ?'; Expected = "Je comprends tes demandes en français, anglais, néerlandais, allemand, espagnol, italien et portugais. Je retiens et je raisonne en français et en anglais." }
         @{ Text = 'who are you?'; Expected = "I'm Lambek. *" }
     ) {
         New-LambekPlan $Text | ConvertTo-LambekAnswer | Should -BeLike $Expected
     }
 
     It 'understands small talk with a typo' {
-        New-LambekPlan 'saisttu parler fracais ?' | ConvertTo-LambekAnswer | Should -BeLike 'Je comprends le français*'
+        New-LambekPlan 'saisttu parler fracais ?' | ConvertTo-LambekAnswer | Should -BeLike 'Je comprends vos demandes en français*'
     }
 
     It 'asks only for what is really missing' {
@@ -85,7 +85,7 @@ Describe 'ConvertTo-LambekAnswer' {
 
     It 'lists its domains with an example when asked what it can do' {
         $answer = New-LambekPlan 'what can you do' | ConvertTo-LambekAnswer
-        $answer | Should -BeLike 'I can remember what you tell me and reason about it, calculate, *, and take care of files and code. Say what you want in your own words, for example: *'
+        $answer | Should -BeLike "I can:`n- take care of files and code`n- *`nFor example: *"
     }
 
     It 'does not treat a request with more words as small talk' {
@@ -111,6 +111,40 @@ Describe 'Format-LambekHumanValue' {
         InModuleScope Lambek -Parameters $_ {
             $units = (Get-LambekLexicon -Language 'en').Answer.Units
             Format-LambekHumanValue -Name $Name -Value $Value -Units $units | Should -Be $Expected
+        }
+    }
+
+    Context 'what a reading found, said before its rows' {
+        BeforeAll {
+            $lab = Join-Path $TestDrive 'lab'
+            New-Item -ItemType Directory -Path $lab, (Join-Path $lab 'sub') | Out-Null
+            [System.IO.File]::WriteAllBytes((Join-Path $lab 'big.log'), [byte[]]::new(2048))
+            [System.IO.File]::WriteAllBytes((Join-Path $lab 'sub' 'twin.log'), [byte[]]::new(2048))
+            [System.IO.File]::WriteAllBytes((Join-Path $lab 'small.txt'), [byte[]]::new(1024))
+            (Get-Item (Join-Path $lab 'small.txt')).LastWriteTime = [datetime]'2020-01-05 10:00'
+            function Read-Answer($Text) {
+                $plan = New-LambekPlan $Text
+                ConvertTo-LambekAnswer -Plan $plan -Execution (Invoke-LambekPlan -Plan $plan -AuditPath (Join-Path $TestDrive 'audit.jsonl')) -Brief
+            }
+        }
+
+        It 'says how many files there are, where, and their size' {
+            Read-Answer "affiche les fichiers dans ""$lab""" | Should -BeExactly "J'ai trouvé 3 fichiers dans $lab, 5 Ko au total."
+            Read-Answer "list the files in ""$lab""" | Should -BeExactly "I found 3 files in $lab, 5 KB in total."
+        }
+
+        It 'answers which one first, and says when another one is as large' {
+            $said = Read-Answer "trie les fichiers de ""$lab"" par taille"
+            $said | Should -BeLike 'Le plus gros est *.log (2 Ko), dans *. 1 autre a exactement le même poids. *'
+            Read-Answer "quel est le plus ancien fichier dans ""$lab"" ?" | Should -BeExactly "Le plus ancien est small.txt, modifié le 5 janv. 2020, dans $lab."
+        }
+
+        It 'says nothing was found when nothing was' {
+            Read-Answer "affiche les images de ""$lab""" | Should -BeExactly "Je n'ai rien trouvé."
+        }
+
+        It 'writes a large number in groups' {
+            InModuleScope Lambek { Format-LambekPlural -Template '{0} {0:file|files}' -Language 'en' -Values @(15903) } | Should -BeExactly '15,903 files'
         }
     }
 }

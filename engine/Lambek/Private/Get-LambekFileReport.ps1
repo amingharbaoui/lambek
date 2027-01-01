@@ -22,7 +22,7 @@ function Get-LambekFileReport {
 
         # Folders: how many items, and when they last changed
         $info = Get-Item -LiteralPath $item -Force
-        $changed = $info.LastWriteTime.ToString($texts.DateFormat, $culture)
+        $changed = Format-LambekDay -Day $info.LastWriteTime -Language $Language -Pattern $texts.DateFormat -Culture $culture
         if ($info.PSIsContainer) {
             $count = @(Get-ChildItem -LiteralPath $item -Force -ErrorAction SilentlyContinue).Count
             $lines.Add(($texts.Folder -f $name, $count, $changed))
@@ -39,7 +39,7 @@ function Get-LambekFileReport {
             else { $lines.Add(($texts.ImageNoSize -f $name, $image.Format, $size, $changed)) }
 
             $taken = $null
-            if ($image.Taken) { $taken = $image.Taken.ToString($texts.DateFormat, $culture) }
+            if ($image.Taken) { $taken = Format-LambekDay -Day $image.Taken -Language $Language -Pattern $texts.DateFormat -Culture $culture }
             if ($taken -and $image.Camera) { $lines.Add(($texts.TakenWith -f $taken, $image.Camera)) }
             elseif ($taken) { $lines.Add(($texts.Taken -f $taken)) }
             elseif ($image.Camera) { $lines.Add(($texts.Camera -f $image.Camera)) }

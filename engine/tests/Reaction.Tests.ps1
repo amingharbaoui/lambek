@@ -38,7 +38,7 @@ Describe 'Reactions: an emoji read as the words Unicode gives it' {
         $laugh = [char]::ConvertFromUtf32(0x1F602)
         $read = Send-TestReaction -Emoji $laugh -Language 'en'
         $read.act | Should -Be 'unknown'
-        $read.answer | Should -Be "I saw your reaction $laugh, but I do not know what it means here. Can you tell me in words?"
+        $read.answer | Should -Be "I do not know what $laugh means here. Say it in words."
     }
 
     It 'never runs a plan: a thumb up is no yes to an order' {

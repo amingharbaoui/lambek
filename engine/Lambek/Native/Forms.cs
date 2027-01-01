@@ -101,6 +101,8 @@ public static class LambekFormRule
         int end = int.Parse(parts[3], CultureInfo.InvariantCulture);
         string lower = form.ToLowerInvariant();
         if (start + end >= lower.Length) return null;
+        // (a sign written as two halves, an emoji, is never cut between them)
+        if (char.IsLowSurrogate(lower[start]) || char.IsHighSurrogate(lower[lower.Length - end - 1])) return lower;
         string lemma = parts[2] + lower.Substring(start, lower.Length - start - end) + parts[4];
         switch (parts[0])
         {
@@ -1378,10 +1380,10 @@ public class LambekForms
     }
 
     static readonly System.Text.RegularExpressions.Regex Pieces = new System.Text.RegularExpressions.Regex(
-        @"(?:[A-Za-z]:\\|\\\\)[^\s,;?!""]*|[\p{L}\p{M}\p{N}](?:[\p{L}\p{M}\p{N}'\-_.]*[\p{L}\p{M}\p{N}'])?|[^\s]",
+        @"(?:[A-Za-z]:\\|\\\\)[^\s,;?!""]*|[\p{L}\p{M}\p{N}](?:[\p{L}\p{M}\p{N}'\-_.]*[\p{L}\p{M}\p{N}'])?|[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\s]",
         System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
-    // The words of a written sentence, cut as the treebanks cut them
+    // The words of a written sentence, cut as the treebanks cut them (an emoji is one sign, never its two halves)
     public string[] Tokenize(string text)
     {
         List<string> words = new List<string>();

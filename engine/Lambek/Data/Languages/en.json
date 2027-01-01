@@ -1722,9 +1722,9 @@
       ]
     },
     "Say": {
-      "Report": "I read that as something you are telling me, not as something to do. I did not understand it well enough to keep it.",
-      "Question": "That is a question, not something to do. I cannot answer that kind of question yet.",
-      "Other": "I read that as being about something other than what I take care of, so I am not doing anything.",
+      "Report": "You are telling me something, but I did not understand it. Say it more simply.",
+      "Question": "I cannot answer that question.",
+      "Other": "That is not something I do. Type help to see what I can do.",
       "Speaker": "you",
       "When": " ({0})",
       "ToldOn": " (told {0})",
@@ -1742,9 +1742,9 @@
       "NotedHere": "Noted. {0} I will remember it for this conversation only.",
       "Quoted": "You told me: \"{0}\".",
       "Doubt": "{0} {0:line|lines} of my journal {0:was|were} changed outside Lambek: I left {0:it|them} out.",
-      "NotKnown": "I do not know: nobody told me, and I cannot find it out by myself yet.",
+      "NotKnown": "I do not know. I do not have that information.",
       "Because": "deduced with: {0}",
-      "WhoIs": "I read that as something you are telling me, but I do not know who \"{0}\" is: tell me first, for example \"my sister lives in Lyon\".",
+      "WhoIs": "I do not know who \"{0}\" is. Tell me first, for example: my sister lives in Lyon.",
       "Contradicted": "You told me two things that say the opposite:",
       "ButAlso": "but you also told me: {0}",
       "Opposite": "You told me the opposite before: {0} I am keeping both.",
@@ -1764,7 +1764,7 @@
       "Why": "Because you told me:",
       "WhyRead": "I read it in {0} (data read {1}):",
       "WhyCalculated": "And the calculation: {0}.",
-      "WhyNothing": "Why what? I did not answer anything from what you told me just before.",
+      "WhyNothing": "I do not know which answer you mean.",
       "Unproved": "I don't know: I cannot prove it from what you told me.",
       "WhyWeakest": "The least sure part is {0}: right in {1} of the {2} cases I checked.",
       "WhyWeakestUnchecked": "The least sure part is {0}, which I have never checked yet.",
@@ -1772,8 +1772,8 @@
       "TrustRead": "what {0} says",
       "TrustDictionary": "what the dictionary ({0}) says",
       "TrustWords": "what the words themselves say",
-      "ReactionWrong": "What is wrong with my answer? Tell me in your own words, and I will read your request another way.",
-      "ReactionUnknown": "I saw your reaction {0}, but I do not know what it means here. Can you tell me in words?"
+      "ReactionWrong": "What is wrong? Say it another way, and I will read your request again.",
+      "ReactionUnknown": "I do not know what {0} means here. Say it in words."
     }
   },
   "Answer": {
@@ -1786,17 +1786,17 @@
     "RiskUndo": "This changes files, but they can be brought back. Simulate first to see exactly what.",
     "OnServers": "On {0}.",
     "WhichServer": "Which server? There are {0}.",
-    "OtherMachine": "You said “{0}”, and this is the only machine I know. Do it here? Answer yes.",
+    "OtherMachine": "You said “{0}”, but this is the only computer I know. Do it here? Answer yes.",
     "OutsideRoots": "On {0}, Lambek may only work in {1}.",
     "InProtected": "On {0}, {1} is protected and Lambek never touches it.",
     "CodeOnly": "Here is the code, ready to copy.",
     "Waits": "Step {0} waits for step {1} because {2}.",
     "NeedOne": "I need one more detail. {0}",
     "NeedMany": "I need a few details:",
-    "Unknown": "I did not understand that. I can remember what you tell me and reason about it, calculate, define a word, answer general knowledge questions, and take care of {0}.",
-    "Open": "That I cannot do yet: I do not make up stories or poems, I give no advice or opinions, and I do not predict the future. I can remember what you tell me and reason about it, calculate, define a word, answer general knowledge questions, and take care of {0}.",
-    "Elsewhere": "That I cannot do: I have no access to messages, phones, shopping or the house. I can take care of {0}.",
-    "Feeling": "Thank you for telling me. I am not good at talking about feelings yet, but if I can help you with something, just say so.",
+    "Unknown": "I did not understand that. Say it another way.",
+    "Open": "I cannot do that. I do not make up stories, give advice or predict the future.",
+    "Elsewhere": "I cannot do that. I have no access to messages, phones, shopping or the house.",
+    "Feeling": "Thank you for telling me. I cannot talk about feelings, but I can help you on your computer.",
     "Stopped": "I stopped before running anything.",
     "Matches": "{0} {0:item matches|items match}, {1} in total.",
     "MatchesCount": "{0} {0:item matches|items match}.",
@@ -1936,6 +1936,15 @@
     },
     "DictionaryPropose": "By \"{0}\", do you mean \"{1}\"? Answer yes to do it, and I will remember the word.",
     "Report": {
+      "In": " in {0}",
+      "Here": "Here you go: {0}.",
+      "Same": "{0} {0:other has|others have} exactly the same size.",
+      "First": {
+        "largest": "The largest is {0} ({1}), in {2}.",
+        "smallest": "The smallest is {0} ({1}), in {2}.",
+        "newest": "The newest is {0}, changed on {1}, in {2}.",
+        "oldest": "The oldest is {0}, changed on {1}, in {2}."
+      },
       "Read": "I found {0}{1}.",
       "Did": "I {0} {1}{2}.",
       "To": " to {0}",
@@ -2274,7 +2283,7 @@
         "are you a machine",
         "are you a person"
       ],
-      "Reply": "I'm Lambek. I answer from what you tell me and what I have read, I calculate, and I turn your requests into actions on your computer, showing you each step before anything runs."
+      "Reply": "I'm Lambek. I answer your questions, I calculate, and I act on your computer. I ask before I change or delete anything."
     },
     "Limits": {
       "Phrases": [
@@ -2290,7 +2299,7 @@
         "what don t you do",
         "what can t you"
       ],
-      "Reply": "I have no access to the internet: I do not know the weather, the news or anything that changes every day, and what I know of the world I read in Wikidata, on the day I read it. I do not make up stories or poems, I give no advice or opinions, and I cannot send messages, call, shop or run the house. I understand English and French."
+      "Reply": "I cannot:\n- tell the weather or the news\n- make up a story, give advice or an opinion\n- send a message, call or buy\nWhat I know of the world comes from Wikidata."
     },
     "Abilities": {
       "Phrases": [
@@ -2304,7 +2313,7 @@
         "how do you work",
         "how does this work"
       ],
-      "Reply": "I can remember what you tell me and reason about it, calculate, tell the date and the time, define a word, answer general knowledge questions from Wikidata (countries, capitals, cities, languages, currencies, people, books, films, paintings), and take care of {0}. Say what you want in your own words, for example: {1}"
+      "Reply": "I can:\n- take care of {0}\n- answer general questions from Wikidata, about countries, cities, people, books or films\n- define a word, calculate, tell the date and the time\n- remember what you tell me and reason about it\nFor example: {1}"
     },
     "Languages": {
       "Phrases": [
@@ -2322,7 +2331,7 @@
         "understand french",
         "understand english"
       ],
-      "Reply": "I understand English and French. Write in whichever you prefer."
+      "Reply": "I understand requests in English, French, Dutch, German, Spanish, Italian and Portuguese. I remember and reason in English and French."
     },
     "HowAreYou": {
       "Phrases": [

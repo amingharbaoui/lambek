@@ -613,8 +613,8 @@
     "Waits": "El paso {0} espera al paso {1} porque {2}.",
     "NeedOne": "Me falta un detalle. {0}",
     "NeedMany": "Me faltan algunos detalles:",
-    "Unknown": "No he entendido esa frase. Sé calcular, definir una palabra y encargarme de: {0}.",
-    "Open": "Eso todavía no sé hacerlo: no invento historias ni poemas, no doy consejos ni opiniones, y no predigo el futuro. Sé calcular, definir una palabra y encargarme de: {0}.",
+    "Unknown": "No he entendido esa frase. Dígala de otra manera.",
+    "Open": "Eso todavía no sé hacerlo: no invento historias ni poemas, no doy consejos ni opiniones, y no predigo el futuro.",
     "Elsewhere": "Eso no puedo hacerlo: no tengo acceso a mensajes, teléfono, compras ni a la casa. Puedo encargarme de: {0}.",
     "Feeling": "Gracias por decírmelo. Todavía no sé hablar bien de lo que se siente, pero si puedo ayudarle en algo, dígamelo.",
     "Foreign": "Entiendo que me dice o me pregunta algo, pero recordar lo que me dicen y razonar sobre ello solo sé hacerlo en francés y en inglés por ahora. En español sé calcular, definir una palabra y encargarme de: {0}.",
@@ -764,6 +764,14 @@
     },
     "DictionaryPropose": "Con «{0}», ¿quiere decir «{1}»? Responda sí para hacerlo, y recordaré la palabra.",
     "Report": {
+      "In": " en {0}",
+      "Same": "{0} {0:otro tiene|otros tienen} exactamente el mismo tamaño.",
+      "First": {
+        "largest": "El más grande es {0} ({1}), en {2}.",
+        "smallest": "El más pequeño es {0} ({1}), en {2}.",
+        "newest": "El más reciente es {0}, modificado el {1}, en {2}.",
+        "oldest": "El más antiguo es {0}, modificado el {1}, en {2}."
+      },
       "Read": "He encontrado {0}{1}.",
       "Did": "He {0} {1}{2}.",
       "To": " a {0}",

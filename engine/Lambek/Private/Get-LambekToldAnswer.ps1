@@ -80,7 +80,7 @@ function Get-LambekToldAnswer {
     if ($older.Count -gt 0) {
         $lines.Add($say['RecalledBefore'])
         foreach ($answer in $older) {
-            $lines.Add("- $($say['OnDay'] -f $answer.Fact.Told, (Format-LambekFact -Fact $answer.Fact -Language $Language -Register $Register -Undated))")
+            $lines.Add("- $($say['OnDay'] -f (Format-LambekDay -Day ([datetime] $answer.Fact.Told) -Language $Language), (Format-LambekFact -Fact $answer.Fact -Language $Language -Register $Register -Undated))")
             & $explain $answer
         }
     }

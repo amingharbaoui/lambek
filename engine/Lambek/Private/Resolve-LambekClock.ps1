@@ -16,7 +16,7 @@ function Resolve-LambekClock {
         if ($time.Success) {
             $said = $answer[$(if ($time.Groups['place'].Success) { 'NowElsewhere' } else { 'NowTime' })] -f $now.ToString($answer['TimeFormat'], $culture)
         }
-        elseif ([regex]::IsMatch($asked, $calculate.Now['Today'])) { $said = $answer['NowToday'] -f $now.ToString($answer['TodayFormat'], $culture) }
+        elseif ([regex]::IsMatch($asked, $calculate.Now['Today'])) { $said = $answer['NowToday'] -f (Format-LambekDay -Day $now -Language $tongue -Pattern $answer['TodayFormat'] -Culture $culture -Weekday) }
         elseif ([regex]::IsMatch($asked, $calculate.Now['Year'])) { $said = $answer['NowYear'] -f $now.Year }
         if ($said) { return [pscustomobject]@{ Language = $tongue; Answer = $said } }
     }

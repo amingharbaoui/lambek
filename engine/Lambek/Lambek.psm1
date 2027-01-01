@@ -108,6 +108,8 @@ $script:GuardWords = $null
 # The language each chat is in, as a belief over the languages (a filter over the turns)
 $script:LanguageBelief = $null
 $script:Incognito = $false
+# (a sentence being written on the page of the memory)
+$script:NoteWritten = $false
 $script:Told = $null
 # The blackboard: every thing told, here or in the journal, once, with its status, source, day and key
 $script:Board = $null
@@ -217,6 +219,14 @@ $script:Mcp = @{
     Servers    = [ordered]@{}
     ConfigPath = Join-Path $dataFolder 'mcp.json'
     CachePath  = Join-Path $dataFolder 'mcp-tools.json'
+}
+# The packs the user wrote (Import-LambekUserPack): the folder they are in, what was found there, the
+# files of the packs that came with Lambek they replace, and the files as they were, to read them again only when one changed
+$script:UserPacks = @{
+    Path     = Join-Path $dataFolder 'packs'
+    Found    = @()
+    Replaced = @{}
+    Stamp    = ''
 }
 # The servers Lambek may work on besides this machine (phase 2): read again at each use, so a change to the file counts at once
 $script:Inventory = @{

@@ -368,8 +368,8 @@ Describe 'The clock, the door and the register' {
     }
 
     It 'says what it cannot do, and what it can' {
-        Ask "qu'est-ce que tu ne sais pas faire ?" | Should -Match "^Je n'ai pas accès à internet"
-        Ask 'what can you do?' | Should -Match 'general knowledge questions from Wikidata'
+        Ask "qu'est-ce que tu ne sais pas faire ?" | Should -Match "^Je ne sais pas :\n- donner la météo"
+        Ask 'what can you do?' | Should -Match 'general questions from Wikidata'
     }
 
     It 'keeps saying tu in a chat where the user said it' {
@@ -379,8 +379,8 @@ Describe 'The clock, the door and the register' {
             InModuleScope Lambek -Parameters @{ Line = $line; Audit = (Join-Path $TestDrive 'audit.jsonl') } { param($Line, $Audit) (Invoke-LambekHostRequest -Line $Line -AuditPath $Audit | ConvertFrom-Json).result.answer }
         }
         & $ask 'salut, tu vas bien ?' | Out-Null
-        & $ask 'aide' | Should -Match 'Dis ce que tu veux'
-        & $ask 'que savez-vous faire ?' | Should -Match 'Dites ce que vous voulez'
+        & $ask 'aide' | Should -Match 'retenir ce que tu me dis'
+        & $ask 'que savez-vous faire ?' | Should -Match 'retenir ce que vous me dites'
     }
 
     It 'never keeps a question typed without its mark as something told' {

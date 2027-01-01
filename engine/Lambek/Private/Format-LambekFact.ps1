@@ -13,7 +13,7 @@ function Format-LambekFact {
         # back is only quoted, "...", not "vous m'avez dit : ..." again
         [switch] $Bare,
 
-        # In a line that already says the day it was told ("Dit le 2026-10-06. ..."): not said again
+        # In a line that already says the day it was told ("Dit le 6 octobre 2026. ..."): not said again
         [switch] $Undated
     )
 
@@ -68,7 +68,7 @@ function Format-LambekFact {
         $sentence = Get-LambekFactSentence -Fact $Fact -Register $Register
         if ($sentence) {
             # "yesterday" told another day is said with the day it was
-            if ($Fact.PSObject.Properties['PreviousHash'] -and $Fact.Time -and $Fact.Day) { $sentence += " ($($Fact.Day))" }
+            if ($Fact.PSObject.Properties['PreviousHash'] -and $Fact.Time -and $Fact.Day) { $sentence += " ($(Format-LambekDay -Day ([datetime] $Fact.Day) -Language $Language))" }
             if ($Undated) { return $sentence }
             return (Add-LambekFactAge -Sentence $sentence -Fact $Fact -Language $Language)
         }
@@ -87,7 +87,7 @@ function Format-LambekFact {
     $when = ''
     if ($Fact.Time) { $when = $say['When'] -f $Fact.Time }
     # "yesterday" told another day is said as the day it was
-    if ($Fact.PSObject.Properties['PreviousHash'] -and $Fact.Day) { $when = $say['When'] -f $Fact.Day }
+    if ($Fact.PSObject.Properties['PreviousHash'] -and $Fact.Day) { $when = $say['When'] -f (Format-LambekDay -Day ([datetime] $Fact.Day) -Language $Language) }
     $shape = 'Fact'
     if ($Fact.Wish) { $shape = 'FactWished' }
     return $say[$shape] -f $who, $what, $when

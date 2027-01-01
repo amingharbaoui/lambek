@@ -127,6 +127,9 @@ Describe 'Invoke-LambekHostRequest' {
         $response.result.trace.stage | Should -Contain 'Type'
         $response.result.steps[0].parameters.Extension | Should -Be '.log'
         $response.result.steps[0].safe | Should -BeTrue
+        $response.result.steps[0].reads | Should -BeFalse
+        $listed = Send-HostRequest @{ id = 3; method = 'ask'; params = @{ text = "list the .log files in ""$source""" } } $audit
+        $listed.result.steps[0].reads | Should -BeTrue
     }
 
     It 'answers a message it cannot match with or without a context' -ForEach @(
@@ -137,6 +140,27 @@ Describe 'Invoke-LambekHostRequest' {
         $response = Send-HostRequest @{ id = 3; method = 'ask'; params = $Params } $audit
         $response.ContainsKey('error') | Should -BeFalse
         $response.result.status | Should -Be 'NeedsInput'
+        $response.result.answer | Should -Not -BeNullOrEmpty
+    }
+
+    It 'keeps the id of the request on an answer from the world' {
+        $response = Send-HostRequest @{ id = 41; method = 'ask'; params = @{ text = 'what is the capital of Japan?'; language = 'en' } } $audit
+        $response.id | Should -Be 41
+        $response.result.answer | Should -BeLike '*Tokyo*'
+        $response.result.sources.id | Should -Contain 'Q1490'
+    }
+
+    It 'answers <Text>, never with an error' -ForEach @(
+        @{ Text = '...' }
+        @{ Text = '.' }
+        @{ Text = '??' }
+        @{ Text = [char]::ConvertFromUtf32(0x1F600) }
+        @{ Text = [char]::ConvertFromUtf32(0x1F44D) + [char]::ConvertFromUtf32(0x1F3FD) + ' !' }
+        @{ Text = 'ok ' + [char]::ConvertFromUtf32(0x1F44D) + [char]::ConvertFromUtf32(0x1F3FD) }
+    ) {
+        $response = Send-HostRequest @{ id = 42; method = 'ask'; params = @{ text = $Text; language = 'fr' } } $audit
+        $response.id | Should -Be 42
+        $response.ContainsKey('error') | Should -BeFalse
         $response.result.answer | Should -Not -BeNullOrEmpty
     }
 

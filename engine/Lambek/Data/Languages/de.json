@@ -559,8 +559,8 @@
     "Waits": "Schritt {0} wartet auf Schritt {1}, weil {2}.",
     "NeedOne": "Mir fehlt noch eine Angabe. {0}",
     "NeedMany": "Mir fehlen noch ein paar Angaben:",
-    "Unknown": "Das habe ich nicht verstanden. Ich kann rechnen, ein Wort erklären und mich um Folgendes kümmern: {0}.",
-    "Open": "Das kann ich noch nicht: Ich erfinde keine Geschichten oder Gedichte, gebe keine Ratschläge oder Meinungen und sage nicht die Zukunft voraus. Ich kann rechnen, ein Wort erklären und mich um Folgendes kümmern: {0}.",
+    "Unknown": "Das habe ich nicht verstanden. Sagen Sie es bitte anders.",
+    "Open": "Das kann ich noch nicht: Ich erfinde keine Geschichten oder Gedichte, gebe keine Ratschläge oder Meinungen und sage nicht die Zukunft voraus.",
     "Elsewhere": "Das kann ich nicht: Ich habe keinen Zugriff auf Nachrichten, Telefon, Einkäufe oder das Haus. Ich kann mich um Folgendes kümmern: {0}.",
     "Feeling": "Danke, dass Sie mir das sagen. Über Gefühle kann ich noch nicht gut sprechen, aber wenn ich Ihnen bei etwas helfen kann, sagen Sie es mir.",
     "Foreign": "Ich verstehe, dass Sie mir etwas sagen oder fragen, aber Gesagtes merken und daraus schließen kann ich bisher nur auf Französisch und Englisch. Auf Deutsch kann ich rechnen, ein Wort erklären und mich um Folgendes kümmern: {0}.",
@@ -723,6 +723,14 @@
     },
     "DictionaryPropose": "Meinen Sie mit „{0}“ „{1}“? Antworten Sie mit ja, um es auszuführen, und ich merke mir das Wort.",
     "Report": {
+      "In": " in {0}",
+      "Same": "{0} {0:weitere hat|weitere haben} genau dieselbe Größe.",
+      "First": {
+        "largest": "Die größte ist {0} ({1}), in {2}.",
+        "smallest": "Die kleinste ist {0} ({1}), in {2}.",
+        "newest": "Die neueste ist {0}, geändert am {1}, in {2}.",
+        "oldest": "Die älteste ist {0}, geändert am {1}, in {2}."
+      },
       "Read": "Ich habe {0}{1} gefunden.",
       "Did": "Ich habe {1}{2} {0}.",
       "To": " nach {0}",

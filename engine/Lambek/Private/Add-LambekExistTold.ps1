@@ -28,7 +28,7 @@ function Add-LambekExistTold {
     $lines = [System.Collections.Generic.List[string]]::new()
     $last = @(Get-LambekExistTold -Thing $Told.Thing -Language $Language)
     $shape = 'Noted'
-    if ($script:Incognito) { $shape += 'Here' }
+    if (-not (Test-LambekKept -What 'Told')) { $shape += 'Here' }
     $lines.Add(($say[$shape] -f (Format-LambekFact -Fact $fact -Language $Language -Register 'vous')))
     $taken = @($last | Where-Object { "$(Get-LambekExistValue -Fact $_ -Name 'number')" -ne "$($Told.Number)" })
     foreach ($old in $taken) { Set-LambekToldReplaced -Fact $old -By $fact }

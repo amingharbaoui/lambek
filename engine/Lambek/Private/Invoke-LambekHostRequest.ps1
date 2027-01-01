@@ -103,10 +103,20 @@ function Invoke-LambekHostRequest {
                 }
             }
             'settings' {
-                # Whether Lambek may ask Wikidata what its own slice does not hold (a name or an id, never a sentence):
-                # yes, until the user turns it off
-                if ($params.ContainsKey('online')) { Save-LambekSetting -Name 'Online' -Value ([bool] $params.online) }
-                $result = [ordered]@{ online = [bool] (Get-LambekSetting -Name 'Online' -Default $true); offline = [bool] $env:LAMBEK_OFFLINE }
+                # What the user may turn off, each on until then: asking Wikidata what Lambek's own slice does not hold (a
+                # name or an id, never a sentence), keeping what is told in the chats, keeping the requests run
+                $names = [ordered]@{ online = 'Online'; told = 'KeepTold'; requests = 'KeepRequests' }
+                $result = [ordered]@{}
+                foreach ($name in $names.Keys) {
+                    if ($params.ContainsKey($name)) { Save-LambekSetting -Name $names[$name] -Value ([bool] $params[$name]) }
+                    $result[$name] = [bool] (Get-LambekSetting -Name $names[$name] -Default $true)
+                }
+                # How a day is written, and how this computer writes it ("dd/MM/yyyy")
+                if ($params['dates'] -in 'system', 'words', 'dmy', 'mdy', 'iso') { Save-LambekSetting -Name 'DateFormat' -Value ([string] $params.dates) }
+                $result.dates = Get-LambekDayFormat
+                $written = [cultureinfo]::CurrentCulture.DateTimeFormat
+                $result.system = $written.ShortDatePattern.Replace('/', $written.DateSeparator)
+                $result.offline = [bool] $env:LAMBEK_OFFLINE
             }
             'access' {
                 # The folders of this computer the user let Lambek work in: one more given (path), one taken back
@@ -114,6 +124,45 @@ function Invoke-LambekHostRequest {
                 if ($params.ContainsKey('path') -and $params['revoke']) { Revoke-LambekAccess -Path ([string] $params.path) -Confirm:$false }
                 elseif ($params.ContainsKey('path')) { Grant-LambekAccess -Path ([string] $params.path) -Confirm:$false | Out-Null }
                 $result = @(Get-LambekAccessFolder | ForEach-Object { [ordered]@{ path = $_.Path; granted = $_.Granted } })
+            }
+            'memory' {
+                # What Lambek keeps about the user. "add" gives it something to know, "forget" takes one thing back by its
+                # id, "forgetAll" everything told, "word" a word taught, "forgetRequests" the requests run, and "reset" all of it
+                $kept = $null
+                if ($params['add']) { $kept = Add-LambekMemoryNote -Text ([string] $params.add) }
+                if ($params['forget']) {
+                    $gone = @((Get-LambekToldJournal).ToArray() | Where-Object { $_.Hash -ceq [string] $params.forget })
+                    if ($gone.Count -gt 0) { Remove-LambekToldFact -Facts $gone }
+                }
+                if ($params.ContainsKey('forgetAll') -and $params.forgetAll -eq $true) { Clear-LambekTold }
+                if ($params['word']) { Remove-LambekLearnedWord -Word ([string] $params.word) -Language ([string] $params['language']) }
+                if ($params.ContainsKey('forgetRequests') -and $params.forgetRequests -eq $true) { Clear-LambekHistory -Confirm:$false }
+                if ($params.ContainsKey('reset') -and $params.reset -eq $true) {
+                    Clear-LambekTold
+                    Clear-LambekHistory -Confirm:$false
+                    foreach ($taught in @((Get-LambekMemoryPage).words)) { Remove-LambekLearnedWord -Word $taught.word -Language $taught.language }
+                }
+                $result = Get-LambekMemoryPage
+                $result.kept = $kept
+            }
+            'userPacks' {
+                # The packs the user wrote, read again when a file changed, with an example to copy (example) and the folder
+                # of one that came with Lambek to improve (given). "folder" makes the folder they go in; "remove" takes one
+                # away, by its file. The stamp tells the app that something changed
+                if ($params.ContainsKey('folder') -and $params.folder -eq $true) { $null = New-Item -Path $script:UserPacks.Path -ItemType Directory -Force }
+                if ($params['remove']) { Remove-LambekUserPack -File ([string] $params.remove) }
+                Import-LambekUserPack
+                $new = New-LambekUserPack
+                # (the first pack that came with Lambek and has no version of the user yet)
+                $given = @($script:Packs.Values | Where-Object { $_.Path -and $_.Name -notlike 'mcp-*' } | ForEach-Object { [ordered]@{ name = $_.Name; folder = Split-Path -Path $(if ($script:UserPacks.Replaced.ContainsKey($_.Name)) { $script:UserPacks.Replaced[$_.Name] } else { $_.Path }) -Parent } } |
+                        Where-Object { -not $_.folder.StartsWith($script:UserPacks.Path) -and -not (Test-Path -LiteralPath (Join-Path $script:UserPacks.Path $_.name)) }) | Select-Object -First 1
+                $result = [ordered]@{
+                    path    = $script:UserPacks.Path
+                    stamp   = $script:UserPacks.Stamp
+                    packs   = @($script:UserPacks.Found | ForEach-Object { [ordered]@{ name = $_.Name; file = $_.File; same = $_.Same; error = $_.Error } })
+                    example = [ordered]@{ name = $new.Name; text = $new.Text; requests = $new.Requests }
+                    given   = $given
+                }
             }
             'packs' {
                 $result = @(Get-LambekPack | ForEach-Object {
@@ -124,6 +173,8 @@ function Invoke-LambekHostRequest {
                 if (-not $params.ContainsKey('text') -or [string]::IsNullOrWhiteSpace($params.text)) {
                     throw 'ask needs a text.'
                 }
+                # A pack written or changed since the last message counts from this one
+                Import-LambekUserPack
                 # A message about the current plan edits it, explains it, or runs it
                 $kind = 'new'
                 $answer = $null
@@ -256,11 +307,11 @@ function Invoke-LambekHostRequest {
                 $said = [string] $result['answer']
                 $base = $(if ($result.read.Count -gt 0 -and $said) { Get-LambekFactBase })
                 $result.sources = @(if ($base) {
-                        foreach ($id in @($result.read | ForEach-Object { [regex]::Matches($_, '\bQ\d+\b') | ForEach-Object Value } | Select-Object -Unique)) {
-                            $thing = $base.Thing($id)
+                        foreach ($known in @($result.read | ForEach-Object { [regex]::Matches($_, '\bQ\d+\b') | ForEach-Object Value } | Select-Object -Unique)) {
+                            $thing = $base.Thing($known)
                             if ($thing) {
                                 $label = $thing.Label($result.language)
-                                if ($label -and $said.IndexOf($label, [StringComparison]::OrdinalIgnoreCase) -ge 0) { [ordered]@{ id = $id; label = $label } }
+                                if ($label -and $said.IndexOf($label, [StringComparison]::OrdinalIgnoreCase) -ge 0) { [ordered]@{ id = $known; label = $label } }
                             }
                         }
                     })
@@ -350,6 +401,8 @@ function Invoke-LambekHostRequest {
                                 status = $_.Status
                                 error  = $_.Error
                                 output = @($_.Output | Select-Object -First 100 | ForEach-Object { ConvertTo-LambekHostValue -Value $_ })
+                                # (how many there are, when only the first ones are sent)
+                                total  = [Math]::Max([int] $_.Count, @($_.Output).Count)
                             }
                         })
                     servers = @(if ($execution.PSObject.Properties['Servers']) { ConvertTo-LambekHostServer -Servers $execution.Servers -Language (Get-LambekPlanLanguage -Plan $plan) })

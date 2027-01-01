@@ -66,7 +66,7 @@ function Set-LambekPlanParameter {
     }
     # What stopped the step is not answered by a value: a request said not, with a doubt, on a condition, or that leaves
     # something out stays asked ("ne supprime pas les fichiers", then "les pdf", deletes nothing)
-    $guards = @(Get-LambekGuardQuestion -Step $original -Name $(if ([string]::IsNullOrWhiteSpace($Value)) { '' } else { $Name }))
+    $guards = @(Get-LambekGuardQuestion -Step $original -Name $(if ([string]::IsNullOrWhiteSpace($Value)) { '' } else { $Name }) -Parameters $parameters)
     if ($guards.Count -gt 0) {
         $status = $(if ($original.Status -eq 'Ambiguous') { 'Ambiguous' } else { 'NeedsInput' })
         $cardHash = $null

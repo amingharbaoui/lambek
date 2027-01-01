@@ -253,7 +253,7 @@ function Resolve-LambekCategoryMessage {
     if ($question.Count -eq 0) {
         # Told: said back, and said at once when it cannot be true with what was told before
         $shape = 'Noted'
-        if ($script:Incognito) { $shape += 'Here' }
+        if (-not (Test-LambekKept -What 'Told')) { $shape += 'Here' }
         # (what was told in one sentence of several names is said back once, in that sentence)
         $said = [System.Collections.Generic.List[string]]::new()
         $joined = $null
@@ -353,7 +353,7 @@ function Resolve-LambekCategoryMessage {
     $ask = $question[0].Item
     if ($Noted -and @($facts).Count -gt 0) {
         $shape = 'Noted'
-        if ($script:Incognito) { $shape += 'Here' }
+        if (-not (Test-LambekKept -What 'Told')) { $shape += 'Here' }
         # (what was told in one sentence of several names is said back once, in that sentence)
         $said = [System.Collections.Generic.List[string]]::new()
         $joined = $null

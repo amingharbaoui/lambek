@@ -18,6 +18,9 @@ function Format-LambekFactDate {
             if ($day -eq 1 -and $dates['First']) { $number = $dates['First'] }
             # (English says the month first: "on February 26, 1802")
             $said = $(if ($dates['Day'] -like 'on *') { "$name $day, $yearSaid" } else { "$number $name $yearSaid" })
+            # (in figures when the user chose so in the settings; a year before our era has none)
+            $figures = $(if ($year -gt 0) { Format-LambekDay -Day ([datetime]::new($year, $month, $day)) -Language 'en' -OnlyFigures })
+            if ($figures) { $said = $figures }
             # Until the last countries of the West took the Gregorian calendar, one day had two dates: Shakespeare died on
             # 23 April 1616 in England, 3 May on the calendar Wikidata counts by. Which one it is, is said
             if ($dates['Gregorian'] -and $year -lt 1753 -and "$($year.ToString('0000'))-$($month.ToString('00'))-$($day.ToString('00'))" -ge '1582-10-15') { $said = $dates['Gregorian'] -f $said }

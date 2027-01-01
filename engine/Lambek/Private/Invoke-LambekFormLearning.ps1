@@ -13,7 +13,7 @@ function Invoke-LambekFormLearning {
     $forms[$pair.Language][$pair.Key] = [ordered]@{ To = $pair.To; Slots = @($pair.Slots); Action = "$(@($Plan.Steps)[0].Action)" }
 
     # Kept on disk, sorted, except in an incognito chat
-    if (-not $script:Incognito) {
+    if (Test-LambekKept -What 'Requests') {
         try {
             $folder = Split-Path -Path $script:FormsPath -Parent
             if ($folder -and -not (Test-Path -LiteralPath $folder)) { New-Item -Path $folder -ItemType Directory -Force | Out-Null }

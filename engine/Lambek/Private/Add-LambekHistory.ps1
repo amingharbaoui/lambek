@@ -8,8 +8,8 @@ function Add-LambekHistory {
         [string] $Outcome = 'done'
     )
 
-    # Nothing is kept from an incognito chat
-    if ($script:Incognito) { return }
+    # Nothing is kept from an incognito chat, nor when the user turned it off
+    if (-not (Test-LambekKept -What 'Requests')) { return }
 
     $action = (Get-LambekAction -Id $Step.Action).Action
     $habits = [ordered]@{}

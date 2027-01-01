@@ -584,8 +584,8 @@
     "Waits": "Il passaggio {0} aspetta il passaggio {1} perché {2}.",
     "NeedOne": "Mi manca un dettaglio. {0}",
     "NeedMany": "Mi mancano alcuni dettagli:",
-    "Unknown": "Non ho capito questa frase. So fare calcoli, definire una parola e occuparmi di: {0}.",
-    "Open": "Questo non so ancora farlo: non invento storie o poesie, non do consigli né opinioni e non prevedo il futuro. So fare calcoli, definire una parola e occuparmi di: {0}.",
+    "Unknown": "Non ho capito questa frase. Dilla in un altro modo.",
+    "Open": "Questo non so ancora farlo: non invento storie o poesie, non do consigli né opinioni e non prevedo il futuro.",
     "Elsewhere": "Questo non posso farlo: non ho accesso a messaggi, telefono, acquisti o alla casa. Posso occuparmi di: {0}.",
     "Feeling": "Grazie di avermelo detto. Non so ancora parlare bene di sentimenti, ma se posso aiutarti in qualcosa, dimmelo.",
     "Foreign": "Capisco che mi dici o mi chiedi qualcosa, ma per ora so ricordare ciò che mi si dice e ragionarci sopra solo in francese e in inglese. In italiano so fare calcoli, definire una parola e occuparmi di: {0}.",
@@ -728,6 +728,14 @@
     },
     "DictionaryPropose": "Con «{0}» intendi «{1}»? Rispondi sì per farlo, e mi ricorderò questa parola.",
     "Report": {
+      "In": " in {0}",
+      "Same": "{0} {0:altro ha|altri hanno} esattamente la stessa dimensione.",
+      "First": {
+        "largest": "Il più grande è {0} ({1}), in {2}.",
+        "smallest": "Il più piccolo è {0} ({1}), in {2}.",
+        "newest": "Il più recente è {0}, modificato il {1}, in {2}.",
+        "oldest": "Il più vecchio è {0}, modificato il {1}, in {2}."
+      },
       "Read": "Ho trovato {0}{1}.",
       "Did": "Ho {0} {1}{2}.",
       "To": " in {0}",

@@ -73,8 +73,8 @@ function ConvertTo-LambekAnswer {
                     # about anything else ("my sister lives in Lyon") there was nothing to do: it is simply noted
                     $shape = 'Told'
                     if (@($facts | Where-Object { -not "$($_.Action)".StartsWith('verb:') }).Count -eq 0 -and $said.Say['Noted']) { $shape = 'Noted' }
-                    # In an incognito chat it is kept for the conversation only
-                    if ($script:Incognito) { $shape += 'Here' }
+                    # In an incognito chat, or when the user turned the memory off, it is kept for the conversation only
+                    if (-not (Test-LambekKept -What 'Told')) { $shape += 'Here' }
                     $told_ = (@($facts | ForEach-Object { Format-LambekFact -Fact $_ -Language $language -Register $Register })) -join ' '
                     # (a language that learned no sentence to answer with says what it read, and nothing more)
                     $reply = $(if ("$($said.Say[$shape])") { $said.Say[$shape] -f $told_ } else { $told_ })
@@ -217,12 +217,17 @@ function ConvertTo-LambekAnswer {
         # What happens next
         if ($Execution) {
             if ($Execution.Status -eq 'Completed') {
-                # What each step did, in numbers: "I deleted 3 files (1.2 GB)."
+                # What each step did, in numbers: "I deleted 3 files (1.2 GB)."; in a brief answer, what a reading step
+                # found: its rows come under it
+                $readings = [System.Collections.Generic.List[string]]::new()
                 $reports = @(foreach ($result in $Execution.Steps) {
-                        if (-not $result.PSObject.Properties['Summary'] -or -not $result.Summary) { continue }
                         $done = $Plan.Steps[$result.Step - 1]
-                        # Rows speak for a reading step in a brief answer
-                        if ($Brief -and -not @($done.Writes).Count -and $done.Risk -eq 'low') { continue }
+                        if ($Brief -and $done.Output -notin 'code', 'mcp' -and -not @($done.Writes).Count -and $done.Risk -eq 'low') {
+                            $found = Get-LambekReadingAnswer -Step $done -Result $result -Language $language
+                            if ($found) { $readings.Add($found) }
+                            continue
+                        }
+                        if (-not $result.PSObject.Properties['Summary'] -or -not $result.Summary) { continue }
                         Get-LambekReport -Step $done -Summary $result.Summary -Language $language -Short:$Brief
                     })
                 if ($onlyCode) { $lines.Add($answer.DoneCode) }
@@ -231,8 +236,7 @@ function ConvertTo-LambekAnswer {
                     foreach ($report in $reports) { $lines.Add($report) }
                 }
                 elseif ($Brief) {
-                    # Rows speak for a reading step; a change is only said to be done. A reading that found nothing
-                    # says so, or the answer would be empty
+                    # A change is only said to be done; a reading that found nothing says so, or the answer would be empty
                     $rows = 0
                     foreach ($result in $Execution.Steps) { if ($result.PSObject.Properties['Output'] -and $null -ne $result.Output) { $rows += @($result.Output).Count } }
                     if (@($commandSteps | Where-Object { @($_.Writes).Count -gt 0 }).Count -gt 0) { $lines.Add($answer.DoneBrief) }
@@ -243,6 +247,7 @@ function ConvertTo-LambekAnswer {
                     $count = ($Execution.Steps | Where-Object { $_.Step -notin $mcpNumbers } | Measure-Object -Property Count -Sum).Sum
                     $lines.Add((Format-LambekPlural -Template $answer.Done -Language $language -Values @([int] $count)))
                 }
+                foreach ($found in $readings) { $lines.Add($found) }
                 # The check after the run: only said when something did not change as planned
                 $unverified = @($Execution.Steps | ForEach-Object { if ($_.PSObject.Properties['Unverified']) { $_.Unverified } })
                 if ($unverified.Count -gt 0) { $lines.Add((Format-LambekPlural -Template $answer.Unverified -Language $language -Values @($unverified.Count))) }

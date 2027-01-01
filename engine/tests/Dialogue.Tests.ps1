@@ -127,8 +127,8 @@ Describe 'Dialogue act' {
     }
 
     It 'says it cannot make what is no file: <Text>' -ForEach @(
-        @{ Text = 'make me a coffee'; Like = 'That I cannot do*' }
-        @{ Text = 'make me a sandwich'; Like = 'That I cannot do*' }
+        @{ Text = 'make me a coffee'; Like = 'I cannot do that*' }
+        @{ Text = 'make me a sandwich'; Like = 'I cannot do that*' }
     ) {
         $plan = New-LambekPlan $Text
         @($plan.Steps | Where-Object { $_.Action }).Count | Should -Be 0
@@ -166,11 +166,11 @@ Describe 'Dialogue act' {
         $plan = New-LambekPlan 'she deleted her account last week'
         $plan.Steps[0].Act | Should -Be 'Report'
         $plan.PSObject.Properties['Suggestion'] | Should -BeNullOrEmpty
-        $plan | ConvertTo-LambekAnswer | Should -BeLike 'I read that as something you are telling me*'
-        New-LambekPlan 'how do I delete the .log files in C:\Temp' | ConvertTo-LambekAnswer | Should -BeLike 'That is a question*'
+        $plan | ConvertTo-LambekAnswer | Should -BeLike 'I do not know who "she" is*'
+        New-LambekPlan 'how do I delete the .log files in C:\Temp' | ConvertTo-LambekAnswer | Should -BeLike 'I cannot answer that question*'
         # (the router of acts knows it for an order for elsewhere, and says so)
-        New-LambekPlan 'find me a good restaurant in Brussels' | ConvertTo-LambekAnswer | Should -BeLike 'That I cannot do: I have no access*'
-        New-LambekPlan 'ils ont déplacé la réunion à jeudi' | ConvertTo-LambekAnswer | Should -BeLike 'Je lis cela comme une information*'
+        New-LambekPlan 'find me a good restaurant in Brussels' | ConvertTo-LambekAnswer | Should -BeLike 'I cannot do that*'
+        New-LambekPlan 'ils ont déplacé la réunion à jeudi' | ConvertTo-LambekAnswer | Should -BeLike 'Je ne sais pas qui est « ils »*'
     }
 
     It 'reads the meaning of what is told: <Text>' -ForEach @(
@@ -299,7 +299,7 @@ Describe 'Dialogue act' {
             New-LambekPlan 'yesterday I deleted the files in C:\Temp' | Out-Null
             Start-Conversation
             Start-Day '2026-10-09 09:00'
-            New-LambekPlan 'what did I delete' | ConvertTo-LambekAnswer | Should -Be ('From what you told me before:', '- Told on 2026-10-06. Yesterday you deleted the files in C:\Temp. (2026-10-05)' -join "`n")
+            New-LambekPlan 'what did I delete' | ConvertTo-LambekAnswer | Should -Be ('From what you told me before:', '- Told on October 6, 2026. Yesterday you deleted the files in C:\Temp. (October 5, 2026)' -join "`n")
         }
 
         It 'does not take the yesterday of another day for the yesterday of today' {
@@ -320,14 +320,14 @@ Describe 'Dialogue act' {
                     'From what you told me in this conversation:'
                     '- Yesterday you deleted the .log files in C:\Logs.'
                     'From what you told me before:'
-                    '- Told on 2026-10-06. Yesterday you deleted the files in C:\Temp. (2026-10-05)'
+                    '- Told on October 6, 2026. Yesterday you deleted the files in C:\Temp. (October 5, 2026)'
                 ) -join "`n")
         }
 
         It 'keeps the words of the day: accents, and the language it was told in' {
             New-LambekPlan 'mon collègue a copié l''été.txt vers D:\Backup ce matin' | Out-Null
             Start-Conversation
-            New-LambekPlan 'what have I told you' | ConvertTo-LambekAnswer | Should -Be ('From what you told me before:', '- Told on 2026-10-06. Votre collègue a copié l''été.txt vers D:\Backup ce matin. (2026-10-06)' -join "`n")
+            New-LambekPlan 'what have I told you' | ConvertTo-LambekAnswer | Should -Be ('From what you told me before:', '- Told on October 6, 2026. Votre collègue a copié l''été.txt vers D:\Backup ce matin. (October 6, 2026)' -join "`n")
         }
 
         It 'leaves out a line changed by hand and those after it, says so, and still keeps what is told next' {
@@ -449,7 +449,7 @@ Describe 'Dialogue act' {
         ) {
             New-LambekPlan 'my sister lives in Lyon' | Out-Null
             New-LambekPlan 'I bought a red car yesterday' | Out-Null
-            New-LambekPlan $Ask | ConvertTo-LambekAnswer | Should -Be 'I do not know: nobody told me, and I cannot find it out by myself yet.'
+            New-LambekPlan $Ask | ConvertTo-LambekAnswer | Should -Be 'I do not know. I do not have that information.'
         }
 
         It 'reads the word typed, not a word of a pack that looks like it' {
@@ -460,7 +460,7 @@ Describe 'Dialogue act' {
         It 'keeps it across conversations like anything else told' {
             New-LambekPlan 'my sister lives in Lyon' | Out-Null
             & (Get-Module Lambek) { $script:Told = $null; $script:ToldJournal = $null }
-            New-LambekPlan 'where does my sister live' | ConvertTo-LambekAnswer | Should -Be ('From what you told me before:', '- Told on 2026-10-06. Your sister lives in Lyon.' -join "`n")
+            New-LambekPlan 'where does my sister live' | ConvertTo-LambekAnswer | Should -Be ('From what you told me before:', '- Told on October 6, 2026. Your sister lives in Lyon.' -join "`n")
         }
 
         It 'still takes a reply to its own question as a reply' {
@@ -510,7 +510,7 @@ Describe 'Dialogue act' {
         It 'deduces nothing that does not follow' {
             New-LambekPlan 'my sister lives in Lyon' | Out-Null
             New-LambekPlan 'Lyon is in France' | Out-Null
-            New-LambekPlan 'who lives in Spain' | ConvertTo-LambekAnswer | Should -Be 'I do not know: nobody told me, and I cannot find it out by myself yet.'
+            New-LambekPlan 'who lives in Spain' | ConvertTo-LambekAnswer | Should -Be 'I do not know. I do not have that information.'
             # France is not in Lyon: the rule goes one way only
             New-LambekPlan 'my brother lives in France' | Out-Null
             New-LambekPlan 'who lives in Lyon' | ConvertTo-LambekAnswer | Should -Be ('From what you told me in this conversation:', '- Your sister lives in Lyon.' -join "`n")
@@ -528,7 +528,7 @@ Describe 'Dialogue act' {
             New-LambekPlan 'Lyon is in France' | Out-Null
             New-LambekPlan 'who lives in France' | ConvertTo-LambekAnswer | Should -Be (@(
                     'From what you told me before:'
-                    '- Told on 2026-10-06. Your sister lives in Lyon.'
+                    '- Told on October 6, 2026. Your sister lives in Lyon.'
                     '  deduced with: Lyon is in France.'
                 ) -join "`n")
         }
@@ -673,9 +673,9 @@ Describe 'Dialogue act' {
         }
 
         It 'says it does not know, never no: <Ask>' -ForEach @(
-            @{ Ask = 'est-ce que ma sœur habite à Paris'; Said = "Je ne sais pas : on ne me l'a pas dit, et je ne sais pas encore le trouver seul." }
-            @{ Ask = 'où habite mon père'; Said = "Je ne sais pas : on ne me l'a pas dit, et je ne sais pas encore le trouver seul." }
-            @{ Ask = 'does my sister live in Spain'; Said = 'I do not know: nobody told me, and I cannot find it out by myself yet.' }
+            @{ Ask = 'est-ce que ma sœur habite à Paris'; Said = "Je ne sais pas. Je n'ai pas cette information." }
+            @{ Ask = 'où habite mon père'; Said = "Je ne sais pas. Je n'ai pas cette information." }
+            @{ Ask = 'does my sister live in Spain'; Said = 'I do not know. I do not have that information.' }
         ) {
             New-LambekPlan 'ma sœur habite à Lyon' | Out-Null
             New-LambekPlan 'my sister lives in Lyon' | Out-Null
@@ -749,7 +749,7 @@ Describe 'Dialogue act' {
 
         It 'never answers with what was denied as if it had been said' {
             New-LambekPlan 'my sister does not live in Paris' | Out-Null
-            New-LambekPlan 'who lives in Paris' | ConvertTo-LambekAnswer | Should -Be 'I do not know: nobody told me, and I cannot find it out by myself yet.'
+            New-LambekPlan 'who lives in Paris' | ConvertTo-LambekAnswer | Should -Be 'I do not know. I do not have that information.'
             New-LambekPlan 'what have I told you' | ConvertTo-LambekAnswer | Should -Be (@(
                     'From what you told me in this conversation:'
                     '- Your sister does not live in Paris.'
@@ -791,7 +791,7 @@ Describe 'Dialogue act' {
                     '- You work in Antwerp.'
                     '  you did not tell me why.'
                 ) -join "`n")
-            New-LambekPlan 'why is the sky blue' | ConvertTo-LambekAnswer | Should -Be 'I do not know: nobody told me, and I cannot find it out by myself yet.'
+            New-LambekPlan 'why is the sky blue' | ConvertTo-LambekAnswer | Should -Be 'I do not know. I do not have that information.'
         }
 
         It 'answers pourquoi with the reason told' {

@@ -52,6 +52,54 @@ Describe 'One file, but which one' {
         $reply.Plan.Steps[0].Parameters[$Name] | Should -Be $Value
     }
 
+    It 'keeps asking which file once the folder is given, and never takes the folder whole' {
+        'b' | Set-Content -LiteralPath (Join-Path $root 'b.png')
+        $plan = (Resolve-LambekFollowUp -Plan (New-LambekPlan 'supprime un fichier') -Text """$root""").Plan
+        $plan.Status | Should -Be 'NeedsInput'
+        $plan.Steps[0].Parameters['Path'] | Should -Be $root
+        $plan.Steps[0].Questions | Should -Be @('Quel fichier exactement ? Donnez son nom, ou dites le plus récent, ancien, gros ou petit.')
+        $named = (Resolve-LambekFollowUp -Plan $plan -Text 'b.png').Plan
+        $named.Status | Should -Be 'Ready'
+        $named.Steps[0].Parameters['Name'] | Should -Be 'b.png'
+        (Resolve-LambekFollowUp -Plan $plan -Text 'tous').Plan.Status | Should -Be 'Ready'
+    }
+
+    It 'reads another order as an order, never as "all of them": <Reply>' -ForEach @(
+        @{ Reply = 'affiche moi tout fichiers que jai dans documents' }
+        @{ Text = 'delete a file'; Reply = 'affiche moi tous les fichiers que j ai dans documents' }
+        @{ Text = 'delete a file'; Reply = 'affiche moi tout fichiers que jai dans documents' }
+        @{ Reply = 'liste tous les fichiers de C:\Temp' }
+        @{ Reply = 'show me all the files in C:\Temp' }
+    ) {
+        $asked = $(if ($Text) { $Text } else { 'supprime un fichier' })
+        $turn = Resolve-LambekFollowUp -Plan (New-LambekPlan $asked) -Text $Reply
+        $turn.Kind | Should -Be 'new'
+        $turn.Plan.Steps[0].Action | Should -Be 'files.list'
+    }
+
+    It 'takes no small word for a folder or a name: <Reply>' -ForEach @(
+        @{ Text = 'supprime un fichier'; Reply = 'oui' }
+        @{ Text = 'supprime un fichier'; Reply = 'tout' }
+        @{ Text = 'supprime un fichier'; Reply = 'non' }
+        @{ Text = 'delete a file'; Reply = 'explique' }
+        @{ Text = 'supprime un fichier'; Reply = 'nein' }
+        @{ Text = 'delete a file'; Reply = 'yes' }
+        @{ Text = 'renomme un fichier'; Reply = 'ok' }
+        @{ Text = 'supprime un fichier'; Reply = '??' }
+        @{ Text = 'supprime un fichier'; Reply = '...' }
+    ) {
+        $turn = Resolve-LambekFollowUp -Plan (New-LambekPlan $Text) -Text $Reply
+        $turn.Plan.Status | Should -Be 'NeedsInput'
+        @($turn.Plan.Steps | ForEach-Object { $_.Parameters.Values }).Count | Should -Be 0
+    }
+
+    It 'takes a drive for a folder, and "all but" for an answer to which file' {
+        $asked = New-LambekPlan 'supprime un fichier'
+        (Resolve-LambekFollowUp -Plan $asked -Text 'T:\').Plan.Steps[0].Parameters['Path'] | Should -Be 'T:\'
+        $spared = (Resolve-LambekFollowUp -Plan $asked -Text 'tous sauf les pdf').Plan
+        $spared.Steps[0].Questions | Should -Be @('Dans quel dossier ?')
+    }
+
     It 'says one file among the kind' {
         $plan = New-LambekPlan "deplace l image la plus récente de ""$root"" vers C:\Out"
         (ConvertTo-LambekAnswer -Plan $plan).Split("`n")[0] | Should -Be "Je vais déplacer le fichier le plus récent parmi les images de $root vers C:\Out."

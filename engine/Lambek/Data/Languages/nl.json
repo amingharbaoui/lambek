@@ -533,8 +533,8 @@
     "Waits": "Stap {0} wacht op stap {1}, omdat {2}.",
     "NeedOne": "Ik heb nog één gegeven nodig. {0}",
     "NeedMany": "Ik heb nog een paar gegevens nodig:",
-    "Unknown": "Dat heb ik niet begrepen. Ik kan rekenen, een woord uitleggen en helpen met {0}.",
-    "Open": "Dat kan ik nog niet: ik verzin geen verhalen of gedichten, ik geef geen advies of mening en ik voorspel de toekomst niet. Ik kan rekenen, een woord uitleggen en helpen met {0}.",
+    "Unknown": "Dat heb ik niet begrepen. Zeg het op een andere manier.",
+    "Open": "Dat kan ik nog niet: ik verzin geen verhalen of gedichten, ik geef geen advies of mening en ik voorspel de toekomst niet.",
     "Elsewhere": "Dat kan ik niet: ik heb geen toegang tot berichten, telefoon, aankopen of het huis. Ik kan helpen met {0}.",
     "Feeling": "Bedankt dat je het me vertelt. Over gevoelens praten kan ik nog niet goed, maar als ik je ergens mee kan helpen, zeg het maar.",
     "Foreign": "Ik begrijp dat je me iets vertelt of vraagt, maar onthouden wat je zegt en erover redeneren kan ik voorlopig alleen in het Frans en het Engels. In het Nederlands kan ik rekenen, een woord uitleggen en helpen met {0}.",
@@ -677,6 +677,14 @@
     },
     "DictionaryPropose": "Bedoel je met “{0}” eigenlijk “{1}”? Antwoord ja om het te doen, dan onthoud ik het woord.",
     "Report": {
+      "In": " in {0}",
+      "Same": "{0} {0:ander heeft|andere hebben} precies dezelfde grootte.",
+      "First": {
+        "largest": "Het grootste is {0} ({1}), in {2}.",
+        "smallest": "Het kleinste is {0} ({1}), in {2}.",
+        "newest": "Het nieuwste is {0}, gewijzigd op {1}, in {2}.",
+        "oldest": "Het oudste is {0}, gewijzigd op {1}, in {2}."
+      },
       "Read": "Ik heb {0} gevonden{1}.",
       "Did": "Ik heb {1}{2} {0}.",
       "To": " naar {0}",

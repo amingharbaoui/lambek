@@ -3124,7 +3124,7 @@
   "Category": {
     "en": {
       "Title": "Files",
-      "Summary": "Find, copy, move, rename, clean up files and folders, and free up space.",
+      "Summary": "Find, copy, move, rename and delete files, and free up disk space.",
       "Examples": [
         "list the files larger than 100 MB in C:\\Users",
         "delete the .tmp files older than 30 days in C:\\Temp",
@@ -3133,7 +3133,7 @@
     },
     "fr": {
       "Title": "Fichiers",
-      "Summary": "Chercher, copier, déplacer, renommer, nettoyer des fichiers et dossiers, et libérer de l'espace.",
+      "Summary": "Chercher, copier, déplacer, renommer et supprimer des fichiers, et libérer de l'espace.",
       "Examples": [
         "affiche les fichiers de plus de 100 Mo dans C:\\Users",
         "supprime les fichiers .tmp de plus de 30 jours dans C:\\Temp"

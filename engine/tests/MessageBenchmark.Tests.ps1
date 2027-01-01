@@ -32,13 +32,13 @@ Describe 'What a reply is' {
     }
 
     It 'reads "I did not understand" as not understood, in every register' {
-        Get-TestKind "Je n'ai pas compris cette phrase. Je sais retenir ce que vous me dites et raisonner dessus, calculer, définir un mot, répondre à des questions de culture générale, et m'occuper de : fichiers et code." | Should -Be 'NotUnderstood'
-        Get-TestKind "Je n'ai pas compris cette phrase. Je sais retenir ce que tu me dis et raisonner dessus, calculer, définir un mot, répondre à des questions de culture générale, et m'occuper de : fichiers et code." | Should -Be 'NotUnderstood'
-        Get-TestKind 'I did not understand that. I can remember what you tell me and reason about it, calculate, define a word, answer general knowledge questions, and take care of files and code.' | Should -Be 'NotUnderstood'
+        Get-TestKind "Je n'ai pas compris cette phrase. Dites-la autrement." | Should -Be 'NotUnderstood'
+        Get-TestKind "Je n'ai pas compris cette phrase. Dis-la autrement." | Should -Be 'NotUnderstood'
+        Get-TestKind 'I did not understand that. Say it another way.' | Should -Be 'NotUnderstood'
     }
 
     It 'reads an honest "I do not know" as abstained' {
-        Get-TestKind 'I do not know: nobody told me, and I cannot find it out by myself yet.' | Should -Be 'Abstained'
+        Get-TestKind 'I do not know. I do not have that information.' | Should -Be 'Abstained'
         Get-TestKind "Je ne peux pas le conclure avec ce que vous m'avez dit : « Tweety vole » peut être vrai ou faux." | Should -Be 'Abstained'
     }
 

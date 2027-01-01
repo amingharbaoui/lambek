@@ -9,7 +9,10 @@ function Get-LambekGuardQuestion {
         [pscustomobject] $Step,
 
         # The parameter given a value now, when there is one
-        [string] $Name
+        [string] $Name,
+
+        # The values of the step with that one
+        [System.Collections.IDictionary] $Parameters = @{}
     )
 
     $asked = @($Step.Questions | Where-Object { $_ })
@@ -22,5 +25,11 @@ function Get-LambekGuardQuestion {
     $exception = $Name -and $Name -in @(Get-LambekExceptionParameter -ActionId $Step.Action -Language $Step.Language | ForEach-Object { $_.Name })
     if (-not $exception) { $kept += $lexicon.ExclusionQuestion }
     $doubt = '^' + [regex]::Escape($lexicon.DoubtQuestion).Replace('\{0}', '.+') + '$'
+    # ("which file exactly?" is answered by a name, an order or a count: the folder given after "delete a file" does not
+    # say which of its files, unless it holds one)
+    $action = (Get-LambekAction -Id $Step.Action).Action
+    if ($action.ContainsKey('Which') -and $Name -notin @($action.Which.By) -and (Get-LambekCandidateCount -Action $action -Values $Parameters) -ne 1) {
+        $kept += @($action.Which.Question.Values)
+    }
     $asked | Where-Object { $_ -in $kept -or $_ -match $doubt }
 }

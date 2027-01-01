@@ -6,10 +6,11 @@ function Write-LambekToldJournal {
     )
 
     # One line per thing told, never changed afterwards: each line carries the hash of the line before,
-    # so a line added, removed or edited by hand is seen when the journal is read. Nothing is written in an incognito chat
+    # so a line added, removed or edited by hand is seen when the journal is read. Nothing is written in an incognito chat,
+    # nor when the user turned the memory off
     $now = Get-LambekNow
     $Fact.Told = $now.ToString('yyyy-MM-dd', [cultureinfo]::InvariantCulture)
-    if ($script:Incognito) { return }
+    if (-not (Test-LambekKept -What 'Told')) { return }
     $folder = Split-Path -Path $script:ToldPath -Parent
     if ($folder -and -not (Test-Path -LiteralPath $folder)) { New-Item -Path $folder -ItemType Directory -Force | Out-Null }
     # The line follows the last one that can be trusted

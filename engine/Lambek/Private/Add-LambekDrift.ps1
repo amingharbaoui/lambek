@@ -6,7 +6,7 @@ function Add-LambekDrift {
     )
 
     # Kalman on each scorer's bias, from a plan the user ran: the action that ran was the right one
-    if ($script:Incognito -or -not $Step.PSObject.Properties['Reading'] -or -not $Step.Reading -or -not $Step.Reading.PSObject.Properties['Rows']) { return }
+    if (-not (Test-LambekKept -What 'Requests') -or -not $Step.PSObject.Properties['Reading'] -or -not $Step.Reading -or -not $Step.Reading.PSObject.Properties['Rows']) { return }
     $fusion = Get-LambekFusion
     $rows = @($Step.Reading.Rows)
     if (-not $fusion -or $rows.Count -eq 0) { return }

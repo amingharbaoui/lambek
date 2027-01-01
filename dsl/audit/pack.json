@@ -126,7 +126,7 @@
   "Category": {
     "en": {
       "Title": "Audit log",
-      "Summary": "What Lambek did, on this machine and on each server, checked by its chain of hashes.",
+      "Summary": "What Lambek did, here and on your servers.",
       "Examples": [
         "show the audit log",
         "show the audit log of LNX01",
@@ -135,7 +135,7 @@
     },
     "fr": {
       "Title": "Journal d'audit",
-      "Summary": "Ce que Lambek a fait, sur cette machine et sur chaque serveur, vérifié par sa chaîne de hachages.",
+      "Summary": "Ce que Lambek a fait, ici et sur vos serveurs.",
       "Examples": [
         "affiche le journal d'audit",
         "affiche le journal d'audit de LNX01",

@@ -116,9 +116,14 @@ function Resolve-LambekTurn {
         if ($action.ContainsKey('Which') -and @($only.Questions | Where-Object { $_ -in @($action.Which.Question.Values) }).Count -gt 0) {
             $reply = ConvertTo-LambekRequest -Text $Text
             $every = @($reply.Tokens | Where-Object { $_ -in @($action.Which.All) }).Count -gt 0
+            # (a message with the verb of another action is an order of its own, no reply: "affiche tous les fichiers" to
+            # "which file?" of a deletion is never "all of them")
+            $verbs = @($reply.Words | Where-Object { (Get-LambekActionIndex -Language $reply.Language).Known.Contains($_) -and (Test-LambekActionVerb -Word $_) })
+            $another = $verbs.Count -gt 0 -and @($verbs | Where-Object { $_ -in $action.Verbs }).Count -eq 0
             $filled = Get-LambekParameter -Action $action -Request $reply -Grammar (Resolve-LambekGrammar -Request $reply)
             $picked = @($action.Which.By | Where-Object { $filled.Values.Contains($_) })
-            if ($every -or $picked.Count -gt 0) {
+            # (and "all of them" says nothing of a step that has no value yet: the folder is asked first)
+            if (-not $another -and ($picked.Count -gt 0 -or ($every -and @($only.Parameters.Keys).Count -gt 0))) {
                 $values = [ordered]@{}
                 foreach ($name in $picked) { $values[$name] = Format-LambekValue -Value $filled.Values[$name] }
                 # The request named one file: "the newest" of "my image" is one image
@@ -132,7 +137,8 @@ function Resolve-LambekTurn {
                     $first = @($only.Parameters.Keys)[0]
                     $values[$first] = Format-LambekValue -Value $only.Parameters[$first]
                 }
-                $edited = $Plan
+                # (the question is answered, whichever value answered it)
+                $edited = Clear-LambekWhichQuestion -Plan $Plan -Step 1
                 foreach ($name in $values.Keys) { $edited = Set-LambekPlanParameter -Plan $edited -Step 1 -Name $name -Value $values[$name] }
                 $answer = (Get-LambekLexicon -Language $only.Language).Answer
                 return [pscustomobject]@{ Kind = 'edit'; Plan = $edited; Answer = ($answer.Edited -f (ConvertTo-LambekAnswer -Plan $edited)) }
@@ -162,6 +168,10 @@ function Resolve-LambekTurn {
     $normalizedText = " $((ConvertTo-LambekNormalizedText -Text $Text) -replace '[^\p{L}\p{N}]+', ' ') "
     $asksCount = @($lexicon.HowMany | Where-Object { $_ -and $normalizedText.Contains(" $_ ") }).Count -gt 0
     $ownVerbs = @($request.Words | Where-Object { (Get-LambekActionIndex -Language $request.Language).Known.Contains($_) -and (Test-LambekActionVerb -Word $_) })
+    # (said in another language than the plan, a verb is still one: "affiche tous les fichiers" after "delete a file")
+    if ($said.Language -ne $request.Language) {
+        $ownVerbs += @($said.Words | Where-Object { (Get-LambekActionIndex -Language $said.Language).Known.Contains($_) -and (Test-LambekActionVerb -Word $_) })
+    }
     if ($asksCount -and $ownVerbs.Count -eq 0 -and $Plan.Status -eq 'Ready') {
         $simulation = Invoke-LambekPlan -Plan $Plan -Simulate
         # (a folder Lambek may not work in yet is not counted: it says so)
@@ -205,9 +215,18 @@ function Resolve-LambekTurn {
     # A small word of the language the message is written in is no value, however the language of the plan reads it:
     # "starte ihn neu" names no service "ihn"
     $saidLexicon = Get-LambekLexicon -Language $said.Language
+    # (in any language: the reply may be in another one than the plan)
+    $assent = @(foreach ($one in Get-LambekAvailableLanguage | ForEach-Object { Get-LambekLexicon -Language $_ }) {
+            $one.FollowUp.Run; $one.FollowUp.Explain; $one.FollowUp.Filler; $one.FollowUp['Pronouns']; $one.Negations
+            if ($one.Dialogue -and $one.Dialogue['Categories']) { @($one.Dialogue.Categories['NoWords']) -split ' ' }
+        }) +
+        @($Plan.Steps | Where-Object { $_.Action } | ForEach-Object { $its = (Get-LambekAction -Id $_.Action).Action; if ($its.ContainsKey('Which')) { $its.Which.All } })
     $isSmall = {
         param($Value)
         $plain = ConvertTo-LambekNormalizedText -Text "$Value"
+        # ("oui", "non", "tout": a yes, a no or an "all" said alone is no folder and no name; "T:\" is one)
+        $parts = @($plain -split '[^\p{L}\p{N}]+' | Where-Object { $_ })
+        if ($parts.Count -gt 0 -and $plain -notmatch '[\\/:.]' -and @($parts | Where-Object { $_ -notin $assent }).Count -eq 0) { return $true }
         @($said.Tokens).Count -gt 1 -and ($plain -in @($saidLexicon.FollowUp['Pronouns']) -or $saidLexicon.StopWords.Contains($plain))
     }
 
@@ -215,7 +234,7 @@ function Resolve-LambekTurn {
     $open = @($Plan.Steps | Where-Object { $_.Action -and $_.Status -eq 'NeedsInput' })
     # (a message that opens with the verb of another action is an order of its own, no reply: "starte ihn neu" to "which
     # service?")
-    $opening = "$(@($said.Words)[0])"
+    $opening = "$(@($said.Words) | Select-Object -First 1)"
     if (@($said.Words).Count -gt 1 -and (Test-LambekActionVerb -Word $opening)) {
         $open = @($open | Where-Object { $opening -in @((Get-LambekAction -Id $_.Action).Action.Verbs) })
     }
@@ -287,6 +306,10 @@ function Resolve-LambekTurn {
             if ($changes.Count -eq 0) { continue }
 
             $edited = $Plan
+            # ("tous sauf les pdf": which file is answered, all of them)
+            if ($action.ContainsKey('Which') -and @($request.Tokens | Where-Object { $_ -in @($action.Which.All) }).Count -gt 0) {
+                $edited = Clear-LambekWhichQuestion -Plan $Plan -Step $candidate.Step
+            }
             foreach ($name in $changes) {
                 $value = $filled.Values[$name]
                 # "the videos too": added to what the plan already keeps, when the parameter holds several values

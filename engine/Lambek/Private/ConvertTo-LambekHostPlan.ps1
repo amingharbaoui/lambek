@@ -117,6 +117,8 @@ function ConvertTo-LambekHostPlan {
             status     = $step.Status
             action     = $step.Action
             risk       = $step.Risk
+            # (it writes nothing: the app says it reads, not that it changes)
+            reads      = @($step.Writes).Count -eq 0 -and $step.Risk -eq 'low'
             confidence = $step.Confidence
             types      = Format-LambekShownType -Step $step
             parameters = $human

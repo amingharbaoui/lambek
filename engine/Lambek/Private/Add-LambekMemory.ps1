@@ -5,8 +5,8 @@ function Add-LambekMemory {
         [pscustomobject] $Plan
     )
 
-    # Nothing is kept from an incognito chat
-    if ($script:Incognito) { return }
+    # Nothing is kept from an incognito chat, nor when the user turned it off
+    if (-not (Test-LambekKept -What 'Requests')) { return }
 
     $steps = foreach ($step in $Plan.Steps) {
         $values = [ordered]@{}

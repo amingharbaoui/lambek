@@ -807,7 +807,7 @@
   "Category": {
     "en": {
       "Title": "Code",
-      "Summary": "Generate functions, scripts, classes, modules and tests in PowerShell, Python, JavaScript, C#, Rust or Bash, check code files for errors, outline them and run their tests.",
+      "Summary": "Write and check code in PowerShell, Python, JavaScript, C#, Rust and Bash, and run its tests.",
       "Examples": [
         "generate a powershell function named Get-Report",
         "write a script",
@@ -820,13 +820,13 @@
     },
     "fr": {
       "Title": "Code",
-      "Summary": "Générer des fonctions, scripts, classes, modules et tests en PowerShell, Python, JavaScript, C#, Rust ou Bash, vérifier des fichiers de code, les décrire et lancer leurs tests.",
+      "Summary": "Écrire et vérifier du code en PowerShell, Python, JavaScript, C#, Rust et Bash, et lancer ses tests.",
       "Examples": [
-        "genere une fonction nommee Get-Report",
-        "ecris un script",
-        "ecris une classe python nommee \"Facture\"",
+        "génère une fonction nommée Get-Report",
+        "écris un script",
+        "écris une classe python nommée \"Facture\"",
         "analyser C:\\Scripts\\backup.ps1",
-        "decris C:\\Scripts\\backup.ps1",
+        "décris C:\\Scripts\\backup.ps1",
         "teste C:\\Projets\\api"
       ]
     }

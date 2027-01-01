@@ -93,7 +93,8 @@ function Resolve-LambekRecall {
         }
     }
 
-    $when = $best.LastUsed.ToLocalTime().ToString('d MMMM HH:mm', [cultureinfo]::GetCultureInfo($said.Language))
+    $used = $best.LastUsed.ToLocalTime()
+    $when = "$(Format-LambekDay -Day $used -Language $said.Language -Pattern 'd MMMM') $($used.ToString('HH:mm', [cultureinfo]::InvariantCulture))"
     $plan | Add-Member -NotePropertyName Remark -NotePropertyValue ($lexicon.Answer.Recalled -f $when, $best.Text) -Force
     $plan | Add-Member -NotePropertyName Recalled -NotePropertyValue $best.Id -Force
     return $plan
