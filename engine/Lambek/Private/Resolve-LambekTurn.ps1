@@ -219,8 +219,8 @@ function Resolve-LambekTurn {
     $assent = @(foreach ($one in Get-LambekAvailableLanguage | ForEach-Object { Get-LambekLexicon -Language $_ }) {
             $one.FollowUp.Run; $one.FollowUp.Explain; $one.FollowUp.Filler; $one.FollowUp['Pronouns']; $one.Negations
             if ($one.Dialogue -and $one.Dialogue['Categories']) { @($one.Dialogue.Categories['NoWords']) -split ' ' }
-        }) +
-        @($Plan.Steps | Where-Object { $_.Action } | ForEach-Object { $its = (Get-LambekAction -Id $_.Action).Action; if ($its.ContainsKey('Which')) { $its.Which.All } })
+        })
+    $assent += @($Plan.Steps | Where-Object { $_.Action } | ForEach-Object { $its = (Get-LambekAction -Id $_.Action).Action; if ($its.ContainsKey('Which')) { $its.Which.All } })
     $isSmall = {
         param($Value)
         $plain = ConvertTo-LambekNormalizedText -Text "$Value"

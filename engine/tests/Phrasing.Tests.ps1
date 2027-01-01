@@ -18,6 +18,11 @@ Describe 'An order opened by its verb, in a language that leaves the subject out
     It 'still keeps what the user tells of himself without saying "yo"' {
         New-LambekPlan -Text 'Trabajo en Madrid' | ConvertTo-LambekAnswer | Should -BeLike '*Yo trabajo en Madrid*'
     }
+
+    It 'reads an order in its own language, whatever was told before in another' {
+        New-LambekPlan -Text 'Yo trabajo en Madrid' | Out-Null
+        @((New-LambekPlan -Text 'Crie uma pasta').Steps | ForEach-Object Action) | Should -Contain 'files.create'
+    }
 }
 
 Describe 'A message that names files' {

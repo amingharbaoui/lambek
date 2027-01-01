@@ -31,6 +31,7 @@ Describe 'Only the words of the user act' {
     It 'makes plans of words only where the words are the user''s own' {
         $allowed = @(
             'New-LambekPlan <- Invoke-LambekHostRequest'      # the message the user sends from the app
+            'New-LambekPlan <- Add-LambekMemoryNote'          # what the user writes in the settings for Lambek to know: kept, never run
             'New-LambekPlan <- New-LambekPlan'                # the same message, read again bare or as said
             'New-LambekPlan <- Get-LambekTargetedPlan'        # the same message, without the names of its servers
             'New-LambekPlan <- Get-LambekElsewherePlan'       # the same message, without the other machine it names: only asked
