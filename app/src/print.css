@@ -43,28 +43,89 @@
     color: #111111;
   }
 
-  /* Each message: who said it and when, then what was said */
+  /* Each message, then its hour under it; the user on the right, in a bubble, Lambek on the left */
   .print-turn {
-    margin: 0 0 12pt;
+    margin: 0 0 14pt;
   }
 
-  .print-who {
-    margin: 0 0 3pt;
-    font-size: 9pt;
-    font-weight: 600;
-    color: #444444;
+  .print-request {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    break-inside: avoid;
     break-after: avoid;
   }
 
   .print-time {
-    margin-inline-start: 6pt;
-    font-weight: 400;
+    margin: 3pt 0 0;
+    font-size: 8pt;
     color: #888888;
+    break-before: avoid;
+  }
+
+  .print-request .print-time {
+    margin-inline-end: 4pt;
+  }
+
+  .print-reaction {
+    margin-inline-end: 5pt;
+    font-size: 10pt;
+  }
+
+  /* (the grey of the bubble is printed, whatever the print window says of backgrounds) */
+  .print-bubble {
+    max-width: 75%;
+    margin: 0;
+    padding: 5pt 11pt;
+    border-radius: 12pt;
+    border-end-end-radius: 4pt;
+    background: var(--mine);
+    color: #ffffff;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* (and what Lambek says, in grey) */
+  .print-words {
+    width: fit-content;
+    max-width: 85%;
+    padding: 5pt 11pt;
+    border-radius: 12pt;
+    border-end-start-radius: 4pt;
+    background: #ececec;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-words > :last-child {
+    margin-bottom: 0;
+  }
+
+  .print-quote,
+  .print-file {
+    max-width: 75%;
+    margin: 0 0 4pt;
+    font-size: 9pt;
+    color: #666666;
+    overflow-wrap: anywhere;
+  }
+
+  .print-quote {
+    padding-inline-start: 7pt;
+    border-inline-start: 1.5pt solid #bbbbbb;
   }
 
   .print-paragraph {
     margin: 0 0 4pt;
     overflow-wrap: anywhere;
+  }
+
+  /* (a line that leads to a list or a table stays with it) */
+  .print-paragraph:has(+ .print-list),
+  .print-words:has(+ .print-table) {
+    break-after: avoid;
   }
 
   .print-list {

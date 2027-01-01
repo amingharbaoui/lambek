@@ -1,16 +1,20 @@
-import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Lightbulb, Plug } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ChevronDown, Lightbulb } from "lucide-react";
 import { GhostNodes } from "./Icons.jsx";
 import ProofLine from "./ProofLine.jsx";
 import { Disclaimer } from "./Composer.jsx";
-import { language, t } from "../i18n.js";
-
-const plurals = new Intl.PluralRules(language);
+import { t } from "../i18n.js";
+import { boxOf, windowSize } from "../zoom.js";
 
 // A small button with a list that closes on a click outside or Escape
-function Menu({ label, icon, align, children }) {
+function Menu({ label, icon, children }) {
   const [open, setOpen] = useState(false);
   const box = useRef(null);
+  // As tall as the room under its button, never past the edge of the window; it scrolls when long
+  const [room, setRoom] = useState(360);
+  useLayoutEffect(() => {
+    if (open) setRoom(Math.min(360, windowSize().height - boxOf(box.current).bottom - 16));
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -33,7 +37,7 @@ function Menu({ label, icon, align, children }) {
         <ChevronDown size={13} />
       </button>
       {open && (
-        <div className={`popover ${align === "right" ? "right" : ""}`} onClick={() => setOpen(false)}>
+        <div className="popover" style={{ maxHeight: room }} onClick={() => setOpen(false)}>
           {children}
         </div>
       )}
@@ -41,7 +45,7 @@ function Menu({ label, icon, align, children }) {
   );
 }
 
-// The packs shown together, as one connector: files, services and logs are one system; a pack alone is its own group
+// The examples of the packs shown together: files, services and logs are one system; a pack alone is its own group
 // (in the order the engine gives them; the examples of a group taken from each of its packs in turn)
 function groupsOf(categories) {
   const groups = new Map();
@@ -59,10 +63,6 @@ function groupsOf(categories) {
     return {
       ...group,
       examples: group.packs.length === 1 ? group.packs[0].examples.slice(0, 3) : examples,
-      actions: group.packs.reduce((sum, pack) => sum + pack.actions.length, 0),
-      mcp: group.packs.every((pack) => pack.pack.startsWith("mcp-")),
-      // (what the group holds, said under the pointer: "Fichiers, Journal d'audit, Système")
-      summary: group.packs.length === 1 ? group.packs[0].summary : group.packs.map((pack) => pack.title).join(", "),
     };
   });
 }
@@ -71,8 +71,8 @@ function groupsOf(categories) {
 // until they cancel and leave s, the sentence that holds
 const MARK = "n n^r s o^l o";
 
-// New chat: the sentence of Lambek, the composer, and one line of menus
-export default function Home({ incognito, categories, engineError, onExample, onTools, children }) {
+// New chat: the sentence of Lambek, the composer, the examples and the note
+export default function Home({ incognito, categories, engineError, onExample, children }) {
   const groups = groupsOf(categories);
   return (
     <section className="home">
@@ -83,6 +83,7 @@ export default function Home({ incognito, categories, engineError, onExample, on
               <GhostNodes size={28} strokeWidth={1.6} className="greeting-icon" />
               <span>{t("You're incognito")}</span>
             </h1>
+            <p className="incognito-about">{t("This chat disappears when you leave it.")}</p>
           </div>
         ) : (
           <div className="mark">
@@ -109,19 +110,6 @@ export default function Home({ incognito, categories, engineError, onExample, on
             ))}
           </Menu>
           <Disclaimer />
-          <Menu label={t("Connectors")} icon={<Plug size={14} />} align="right">
-            {groups.map((group) => (
-              <div key={group.id} className="popover-item" title={group.summary}>
-                {group.title}{" "}
-                <span className="status-time">
-                  {t("{0}, {1}", group.mcp ? "MCP" : t("Built in"), t(plurals.select(group.actions) === "one" ? "{0} action" : "{0} actions", group.actions))}
-                </span>
-              </div>
-            ))}
-            <button className="popover-item" onClick={onTools}>
-              {t("Manage connectors…")}
-            </button>
-          </Menu>
         </div>
 
         {engineError && <p className="notice">{t("The engine did not start:")} {engineError}</p>}

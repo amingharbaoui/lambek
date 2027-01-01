@@ -1,18 +1,51 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
-import { lambek } from "../lambek.js";
+import { appVersion, lambek } from "../lambek.js";
 import { load, save } from "../storage.js";
 import { language, t } from "../i18n.js";
+import { boxOf, windowSize } from "../zoom.js";
 
 // The emoji of Unicode, by group, with their names and keywords in the language of the app: Lambek gives them
-// (Data/Forms/<language>.emoji, from Unicode CLDR), read once
+// (Data/Forms/<language>.emoji, from Unicode CLDR), read once and kept with the version of the app: the engine is busy
+// when it starts, and the picker opens full without waiting for it
+const KEPT = "lambek.emoji.list";
+let known = null;
 let emojis = null;
+function knownGroups() {
+  if (!known) {
+    const kept = load(KEPT, null);
+    if (kept?.version === appVersion && kept.language === language && kept.groups?.length > 0) known = kept.groups;
+  }
+  return known;
+}
 function emojiList() {
-  if (!emojis) emojis = lambek("emojis", { language }).catch(() => ({ groups: [] }));
+  if (knownGroups()) return Promise.resolve(known);
+  if (!emojis) {
+    emojis = lambek("emojis", { language })
+      .then((list) => {
+        if (list?.groups?.length > 0) {
+          known = list.groups;
+          save(KEPT, { version: appVersion, language, groups: known });
+        }
+        return known ?? [];
+      })
+      // (not read this time: asked again at the next opening)
+      .catch(() => {
+        emojis = null;
+        return [];
+      });
+  }
   return emojis;
 }
 
+// (asked for once the app is ready, so the picker opens full)
+export function preloadEmoji() {
+  emojiList();
+}
+
 const RECENT = "lambek.emoji.recent";
+const COLUMNS = 8;
+const SEEN = 48;
 // (before any is chosen: the six most used in chats, then the ones chosen, the last first)
 const FIRST = ["👍", "👎", "❤️", "😂", "🙏", "🤔"];
 export function recentEmoji() {
@@ -25,7 +58,9 @@ export function rememberEmoji(emoji) {
 // A grid of emoji by group, with a search on their names and keywords and the ones used last at the top; Escape or a
 // click outside closes it, Enter takes the first one found
 export default function EmojiPicker({ at, onPick, onClose }) {
-  const [groups, setGroups] = useState([]);
+  const [groups, setGroups] = useState(() => knownGroups() ?? []);
+  // (the panel opens with the emoji in view, the two thousand others are written just after)
+  const [full, setFull] = useState(false);
   const [query, setQuery] = useState("");
   const [place, setPlace] = useState(at);
   const box = useRef(null);
@@ -34,7 +69,8 @@ export default function EmojiPicker({ at, onPick, onClose }) {
 
   useEffect(() => {
     let live = true;
-    emojiList().then((list) => live && setGroups(list?.groups ?? []));
+    emojiList().then((list) => live && setGroups(list));
+    const rest = setTimeout(() => startTransition(() => setFull(true)), 60);
     field.current?.focus();
     const close = (event) => {
       if (event.type === "keydown" ? event.key === "Escape" : !box.current?.contains(event.target)) onClose();
@@ -43,6 +79,7 @@ export default function EmojiPicker({ at, onPick, onClose }) {
     document.addEventListener("keydown", close);
     return () => {
       live = false;
+      clearTimeout(rest);
       document.removeEventListener("mousedown", close);
       document.removeEventListener("keydown", close);
     };
@@ -52,9 +89,10 @@ export default function EmojiPicker({ at, onPick, onClose }) {
   useLayoutEffect(() => {
     const element = box.current;
     if (!element) return;
-    const { width, height } = element.getBoundingClientRect();
-    const left = Math.max(8, Math.min(at.x, window.innerWidth - width - 8));
-    const top = at.y + height + 8 > window.innerHeight ? Math.max(8, at.top - height - 6) : at.y;
+    const { width, height } = boxOf(element);
+    const room = windowSize();
+    const left = Math.max(8, Math.min(at.x, room.width - width - 8));
+    const top = at.y + height + 8 > room.height ? Math.max(8, at.top - height - 6) : at.y;
     setPlace({ x: left, y: top });
   }, [at, groups.length]);
 
@@ -122,7 +160,7 @@ export default function EmojiPicker({ at, onPick, onClose }) {
           found.length > 0 ? (
             <div className="emoji-grid">{found.map(cell)}</div>
           ) : (
-            <p className="emoji-none">{t("No emoji found.")}</p>
+            <p className="emoji-none">{t("No emoji found. Try another word.")}</p>
           )
         ) : (
           <>
@@ -135,9 +173,9 @@ export default function EmojiPicker({ at, onPick, onClose }) {
               ))}
             </div>
             {groups.map((group, index) => (
-              <section key={group.name} ref={(node) => (sections.current[index] = node)}>
+              <section key={group.name} className="emoji-section" style={{ "--rows": Math.ceil(group.emojis.length / COLUMNS) }} ref={(node) => (sections.current[index] = node)}>
                 <p className="emoji-heading">{group.name}</p>
-                <div className="emoji-grid">{group.emojis.map(cell)}</div>
+                <div className="emoji-grid">{(full ? group.emojis : index === 0 ? group.emojis.slice(0, SEEN) : []).map(cell)}</div>
               </section>
             ))}
           </>

@@ -1,172 +1,130 @@
 import { useEffect, useState } from "react";
-import { FileCog, RefreshCw } from "lucide-react";
+import { FileCog, Monitor, RefreshCw, SquareTerminal } from "lucide-react";
 import { lambek, openPath } from "../lambek.js";
 import { t } from "../i18n.js";
+import { load, save } from "../storage.js";
+import AddServer, { installCommand } from "./AddServer.jsx";
+import CodeBlock from "./CodeBlock.jsx";
 
-// Known only after a reload, which tests every server
-const STATUS = {
-  Ready: "Ready",
-  NotPrepared: "Not installed",
-  Failed: "Error",
-  Unreachable: "Unreachable",
-  NotSupported: "Not supported yet",
-};
-const EXAMPLE = `@{
-    WIN01 = @{
-        Address   = 'localhost'
-        Transport = 'WinRM'
-        Roots     = 'C:\\LambekLab'
-        Protected = 'C:\\LambekLab\\keep'
-    }
-}`;
+// Only what can be used is listed: a server that answers, or that answers and waits for its one command to be run
+const SHOWN = ["Ready", "NotPrepared"];
 
-// What the page last showed, kept while the page is closed: it opens with it at once and reads the file again quietly
+// The command to run on a server, once. This computer itself has the file already, where the command looks for it
+function Help({ server }) {
+  if (server.status !== "NotPrepared") return null;
+  const linux = server.system === "Linux";
+  const here = !linux && ["localhost", "127.0.0.1"].includes(server.address);
+  return (
+    <div className="server-note">
+      {t(linux ? "Run this once on the server, as root:" : "Run this once on the server, as administrator:")}
+      <CodeBlock code={here ? `./tools/Install-LambekEndpoint.ps1 -Name ${server.name}` : installCommand(server.name, linux)} />
+    </div>
+  );
+}
+
+// How each server answered the last time, kept on this computer: the page opens with it, then asks them again
+const KEPT = "lambek.servers.status";
 let last = null;
 
-// Read once when the engine is ready, so the page never opens empty
+function withStatus(result) {
+  const kept = load(KEPT, {});
+  return { ...result, servers: result.servers.map((server) => (server.status ? server : { ...server, status: kept[server.name] ?? null })) };
+}
+
+function remember(result) {
+  if (result.servers.some((server) => server.status)) save(KEPT, Object.fromEntries(result.servers.map((server) => [server.name, server.status])));
+  return (last = withStatus(result));
+}
+
+// Read once when the engine is ready, so the page never opens empty (the servers are not asked yet)
 export function preloadServers() {
   return lambek("servers")
-    .then((result) => (last = result))
+    .then(remember)
     .catch(() => {});
 }
 
 // The servers Lambek may work on. Like the MCP config, the user writes them in a file (servers.psd1); this page shows
-// them and tests them
+// the ones that can be used
 export default function Servers() {
   const [data, setData] = useState(last);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
-  // Only Reload shows that it works; opening the page reads the file without a sign
-  async function load(params = {}, quiet = false) {
-    if (!quiet) setBusy(true);
+  async function ask() {
+    setBusy(true);
     setError(null);
     try {
-      const result = await lambek("servers", params);
-      // A quiet read keeps the states of the last reload (it does not test)
-      if (quiet && last) {
-        const tested = Object.fromEntries(last.servers.map((server) => [server.name, server]));
-        result.servers = result.servers.map((server) =>
-          tested[server.name]?.status
-            ? {
-                ...server,
-                status: tested[server.name].status,
-                message: tested[server.name].message,
-              }
-            : server,
-        );
-      }
-      last = result;
-      setData(result);
+      setData(remember(await lambek("servers", { refresh: true })));
     } catch (problem) {
       setError(String(problem));
     } finally {
-      if (!quiet) setBusy(false);
+      setBusy(false);
     }
   }
 
   useEffect(() => {
-    load({}, true);
+    ask();
   }, []);
-
-  const tested = data?.servers.some((server) => server.status);
 
   async function openFile() {
     const result = await lambek("servers", { create: true });
-    last = result;
-    setData(result);
+    setData(remember(result));
     await openPath(result.path);
   }
 
+  const shown = data?.servers.filter((server) => SHOWN.includes(server.status)) ?? [];
+
   return (
-    <section className="connector-section">
-      <div className="section-head">
-        <h2>{t("Servers")}</h2>
-        <p className="lede">
-          {t(
-            "Windows (WinRM) and Linux (SSH) servers Lambek can act on, with the same preview and approval.",
-          )}
-        </p>
-      </div>
-
-      <div className="tools-bar">
-        <span className="path" title={data?.path}>
-          {data?.path}
-        </span>
-        <button className="button ghost" onClick={openFile}>
-          <FileCog size={14} /> {t("Open file")}
-        </button>
-        <button className="button" onClick={() => load({ refresh: true })} disabled={busy}>
-          <RefreshCw size={14} className={busy ? "spin" : ""} /> {t("Reload")}
-        </button>
-      </div>
-
-      {error && <p className="error">{error}</p>}
-      {data?.error && <p className="error">{data.error}</p>}
-
-      {data && !data.error && data.servers.length === 0 && (
-        <div className="empty-state">
-          {t("No servers yet. Add them to the file in the format below, then reload:")}
-          <pre className="code">{EXAMPLE}</pre>
+    <>
+      <div className="settings-card">
+        <div className="setting-row file-row">
+          <div className="server-what">
+            <b>{t("File")}</b>
+            <span className="path" title={data?.path}>
+              {data?.path}
+            </span>
+          </div>
+          <button className="button" onClick={openFile}>
+            <FileCog size={14} /> {t("Open file")}
+          </button>
+          <button className="button" onClick={ask} disabled={busy}>
+            <RefreshCw size={14} className={busy ? "spin" : ""} /> {t("Reload")}
+          </button>
         </div>
-      )}
 
-      {data?.servers.length > 0 && (
-        <table className="server-table">
-          <thead>
-            <tr>
-              <th>{t("Name")}</th>
-              <th>{t("Address")}</th>
-              <th>{t("Groups")}</th>
-              {tested && <th>{t("Status")}</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {data.servers.map((server, index) => (
-              <tr key={server.name} className="row-write" style={{ "--i": index }}>
-                <td>{server.name}</td>
-                <td>
-                  <code>
-                    {server.address}:{server.port}
-                  </code>
-                </td>
-                <td>{server.groups.join(", ")}</td>
-                {tested && (
-                  <td key={server.status ?? ""} className="cell-write">
-                    {STATUS[server.status] ? t(STATUS[server.status]) : ""}
-                  </td>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+        {(error || data?.error) && (
+          <div className="setting-row">
+            <p className="error">{error ?? data.error}</p>
+          </div>
+        )}
 
-      {data?.servers
-        .filter((server) => ["NotPrepared", "Failed", "Unreachable"].includes(server.status))
-        .map((server) => (
-          <p key={server.name} className="server-note">
-            {server.status === "NotPrepared" && server.system === "Linux" ? (
-              <>
-                {t(
-                  "{0}: run once, as root, on the server, with your inventory and your public key:",
-                  server.name,
-                )}{" "}
-                <code>
-                  sudo pwsh ./tools/Install-LambekEndpoint.ps1 -Name {server.name} -Inventory
-                  servers.psd1 -PublicKeyFile id_ed25519.pub
-                </code>
-              </>
-            ) : server.status === "NotPrepared" ? (
-              <>
-                {t("{0}: run once, as administrator, on the server:", server.name)}{" "}
-                <code>./tools/Install-LambekEndpoint.ps1 -Name {server.name}</code>
-              </>
-            ) : (
-              t("{0}: {1}", server.name, server.message ?? "")
-            )}
-          </p>
+        {data && !data.error && data.servers.length === 0 && (
+          <div className="setting-row settings-none">{t("No server yet.")}</div>
+        )}
+
+        {!busy && !error && data?.servers.length > 0 && shown.length === 0 && <div className="setting-row settings-none">{t("No server answers. Check that they are on, then reload.")}</div>}
+
+        {/* One row a server: its name and its address, then what it needs, if anything */}
+        {shown.map((server) => (
+          <div key={server.name} className="setting-row server-row">
+            {server.system === "Linux" ? <SquareTerminal size={18} aria-hidden="true" /> : <Monitor size={18} aria-hidden="true" />}
+            <div className="server-what">
+              <b>{server.name}</b>
+              <span>{server.address}:{server.port}</span>
+            </div>
+            <Help server={server} />
+          </div>
         ))}
-    </section>
+      </div>
+
+      {data && (
+        <>
+          <h4 className="settings-title">{t("Add a server")}</h4>
+          <div className="settings-card">
+            <AddServer path={data.path} taken={data.servers.map((server) => server.name)} />
+          </div>
+        </>
+      )}
+    </>
   );
 }

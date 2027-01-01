@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { parseTypes, placeImplied, reduce } from "../reduction.js";
 import { t } from "../i18n.js";
+import { boxOf } from "../zoom.js";
 
 const LETTER_MS = 34;
 
@@ -46,9 +47,9 @@ export default function ProofLine({ step, types, numbered, onOpen, onTyped, onDe
   useLayoutEffect(() => {
     const box = row.current;
     if (!box || !done) return setArcs([]);
-    const origin = box.getBoundingClientRect().left;
+    const origin = boxOf(box).left;
     const centers = [...box.querySelectorAll(".type")].map((cell) => {
-      const rect = cell.getBoundingClientRect();
+      const rect = boxOf(cell);
       return rect.left - origin + rect.width / 2;
     });
     const held = pairs.map(([left, right]) => {
@@ -99,7 +100,7 @@ export default function ProofLine({ step, types, numbered, onOpen, onTyped, onDe
               <span
                 key={cell.index}
                 className={`type ${cell.index === kept ? "kept" : ""} ${loose.includes(cell.index) ? "loose" : ""} ${parsed[cell.index].implied ? "implied" : ""}`}
-                title={parsed[cell.index].implied ? t("Supplied by the folder you named") : undefined}
+                title={parsed[cell.index].implied ? t("Comes from the folder you named") : undefined}
               >
                 {cell.base}
                 {cell.marks && <sup>{cell.marks}</sup>}

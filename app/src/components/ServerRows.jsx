@@ -1,8 +1,5 @@
-import { language, t } from "../i18n.js";
-import Caption, { timeOf } from "./Caption.jsx";
+import { useSay } from "../talk.js";
 import { SHOWN_ROWS } from "./PlanActions.jsx";
-
-const plurals = new Intl.PluralRules(language);
 
 // Where a server is, in words: waiting its turn, working, then what it answered
 const STATES = {
@@ -22,20 +19,22 @@ const STATES = {
 const FINE = new Set(["Ready", "Completed"]);
 const MANY = 12;
 
-// The reason a server gave, without its own name in front ("LNX01: ssh: connect to host…" → "ssh: connect to host…")
+// The reason a server gave, without its own name in front ("LNX01: the server did not answer" → "The server did not
+// answer"; a program named first keeps its name as it is, "ssh: connect to host…")
 function reasonOf(server) {
   const reason = server.reason ?? "";
-  return reason.startsWith(`${server.name}: `) ? reason.slice(server.name.length + 2) : reason;
+  const said = reason.startsWith(`${server.name}: `) ? reason.slice(server.name.length + 2) : reason;
+  return said.replace(/^\p{Ll}(?=\S* )(?!\S*:)/u, (letter) => letter.toUpperCase());
 }
 
-function detailOf(server) {
+function detailOf(server, say) {
   if (FINE.has(server.state) && server.count >= 0) {
-    return t(plurals.select(server.count) === "one" ? "{0} item" : "{0} items", server.count);
+    return say(say.one(server.count) ? "{0} item" : "{0} items", server.count);
   }
   // (skipped: after the one failure allowed, or once too many servers had failed, said with the numbers)
   if (server.state === "Skipped") {
-    if (server.limit > 0) return t("{0} of {1} servers failed", server.failed, server.of);
-    return server.reason ? t("A server before it failed") : "";
+    if (server.limit > 0) return say("{0} of {1} servers failed", server.failed, server.of);
+    return server.reason ? say("Another server failed first") : "";
   }
   return reasonOf(server);
 }
@@ -57,6 +56,7 @@ function saidByResult(message, servers, targets) {
 // come (waiting, working, then done or not answering), each state rewritten in place when it changes. With many
 // servers, those that went well are gathered in one line that counts them, and the rows left are those to look at
 export default function ServerRows({ message }) {
+  const say = useSay();
   const targets = (message.plan?.targets ?? []).map((target) => target.name);
   if (targets.length < 2) return null;
 
@@ -84,17 +84,14 @@ export default function ServerRows({ message }) {
   const shown = servers.filter((server) => !gathered.includes(server) && !waiting.includes(server) && !skipped.includes(server));
   const allDone = gathered.every((server) => server.state === "Completed");
 
-  const caption = message.busy ? t("What each server answers, as it comes.") : t("What each server answered, at {0}.", timeOf(message.at));
   return (
-    <>
-    <Caption text={caption} />
     <div className="table-wrap server-rows">
       <table>
         <thead>
           <tr>
-            <th>{t("Server")}</th>
-            <th>{t("State")}</th>
-            <th>{t("Detail")}</th>
+            <th>{say("Server")}</th>
+            <th>{say("State")}</th>
+            <th>{say("Detail")}</th>
           </tr>
         </thead>
         <tbody>
@@ -102,37 +99,36 @@ export default function ServerRows({ message }) {
             <tr key={server.name} className={`row-write ${FINE.has(server.state) || server.state === "Dropped" ? "" : "server-open"}`} style={{ "--i": Math.min(index, 24) }}>
               <td>{server.name}</td>
               <td key={server.state} className="cell-write">
-                {STATES[server.state] ? t(STATES[server.state]) : server.state}
+                {STATES[server.state] ? say(STATES[server.state]) : server.state}
               </td>
               <td key={`${server.state}${server.count}`} className="cell-write">
-                {detailOf(server)}
+                {detailOf(server, say)}
               </td>
             </tr>
           ))}
           {waiting.length > 0 && (
             <tr key="waiting" className="row-write server-rest" style={{ "--i": Math.min(shown.length, 24) }}>
               <td colSpan={3} key={waiting.length} className="cell-write">
-                {t("and {0} more: waiting", waiting.length)}
+                {say("and {0} more: waiting", waiting.length)}
               </td>
             </tr>
           )}
           {skipped.length > 0 && (
             <tr key="skipped" className="row-write server-rest server-open" style={{ "--i": Math.min(shown.length + 1, 24) }}>
               <td colSpan={3} key={skipped.length} className="cell-write">
-                {t("and {0} more: not done, {1}", skipped.length, detailOf(skipped[0]).toLowerCase())}
+                {say("and {0} more: not done, {1}", skipped.length, detailOf(skipped[0], say).toLowerCase())}
               </td>
             </tr>
           )}
           {gathered.length > 0 && (
             <tr key="gathered" className="row-write server-rest" style={{ "--i": Math.min(shown.length + 1, 24) }}>
               <td colSpan={3} key={`${gathered.length}${allDone}`} className="cell-write">
-                {t(allDone ? "and {0} more: done" : "and {0} more: ready", gathered.length)}
+                {say(allDone ? "and {0} more: done" : "and {0} more: ready", gathered.length)}
               </td>
             </tr>
           )}
         </tbody>
       </table>
     </div>
-    </>
   );
 }

@@ -1,43 +1,45 @@
+import { useState } from "react";
+import { ChevronRight } from "lucide-react";
 import CodeBlock from "./CodeBlock.jsx";
 import AuditTimeline from "./AuditTimeline.jsx";
-import Caption, { placeOf, timeOf } from "./Caption.jsx";
-import { language, t } from "../i18n.js";
+import { useSay } from "../talk.js";
 import { formatTime } from "../clock.js";
 
 export const SHOWN_ROWS = 89;
 
-// Column names and values as people read them, not as PowerShell names them
-export const HEADERS = {
-  FullName: t("Path"),
-  Name: t("Name"),
-  Length: t("Size"),
-  LastWriteTime: t("Modified"),
-  CreationTime: t("Created"),
-  Server: t("Server"),
+// Column names and values as people read them, not as PowerShell names them (said in the language of the chat)
+const HEADERS = {
+  FullName: "Path",
+  Name: "Name",
+  Length: "Size",
+  LastWriteTime: "Modified",
+  CreationTime: "Created",
+  Server: "Server",
   // (the rows of the system: disks, services, processes, entries of the system log)
-  Description: t("Description"),
-  Status: t("State"),
-  Id: t("Id"),
-  CPU: t("Processor (s)"),
-  Memory: t("Memory"),
-  Size: t("Size"),
-  Used: t("Used"),
-  Free: t("Free"),
-  UsedPercent: t("Used (%)"),
-  Time: t("Time"),
-  Level: t("Level"),
-  Source: t("Source"),
-  Message: t("Message"),
+  Description: "Description",
+  Status: "State",
+  Id: "Id",
+  CPU: "Processor (s)",
+  Memory: "Memory",
+  Size: "Size",
+  Used: "Used",
+  Free: "Free",
+  UsedPercent: "Used (%)",
+  Time: "Time",
+  Level: "Level",
+  Source: "Source",
+  Message: "Message",
 };
 // Sizes in bytes, said as the app says sizes; and the states and levels of the system, in its words
 const BYTES = new Set(["Length", "Memory", "Size", "Used", "Free"]);
 const WORDS = {
-  Status: { Running: t("Started"), Stopped: t("Stopped"), Failed: t("Failed"), Starting: t("Starting"), Stopping: t("Stopping"), Unknown: t("Unknown") },
-  Level: { Error: t("Error"), Warning: t("Warning"), Information: t("Information") },
+  Status: { Running: "Started", Stopped: "Stopped", Failed: "Failed", Starting: "Starting", Stopping: "Stopping", Unknown: "Unknown" },
+  Level: { Error: "Error", Warning: "Warning", Information: "Information" },
 };
+export const headerOf = (key, say) => (HEADERS[key] ? say(HEADERS[key]) : key);
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 
-export function readable(key, value) {
+export function readable(key, value, say) {
   if (value === null || value === undefined) return "";
   if (BYTES.has(key) && typeof value === "number") {
     const units = ["bytes", "KB", "MB", "GB", "TB"];
@@ -47,43 +49,33 @@ export function readable(key, value) {
       size /= 1024;
       unit++;
     }
-    // (in the words of the app: "120 octets", "1,5 Mo")
-    if (unit === 0) return t(size === 1 ? "{0} byte" : "{0} bytes", size);
-    return t(`{0} ${units[unit]}`, size.toLocaleString(language, { maximumFractionDigits: 1 }));
+    // (in the words of the chat: "120 octets", "1,5 Mo")
+    if (unit === 0) return say(size === 1 ? "{0} byte" : "{0} bytes", size);
+    return say(`{0} ${units[unit]}`, size.toLocaleString(say.language, { maximumFractionDigits: 1 }));
   }
-  if (key === "UsedPercent" && typeof value === "number") return `${value.toLocaleString(language)} %`;
+  if (key === "UsedPercent" && typeof value === "number") return `${value.toLocaleString(say.language)} %`;
   // (seconds of processor in the numbers of the language: "9,8"; an id stays as it is, without spaces)
-  if (key === "CPU" && typeof value === "number") return value.toLocaleString(language, { maximumFractionDigits: 1 });
-  if (WORDS[key]?.[value]) return WORDS[key][value];
+  if (key === "CPU" && typeof value === "number") return value.toLocaleString(say.language, { maximumFractionDigits: 1 });
+  if (WORDS[key]?.[value]) return say(WORDS[key][value]);
   if (typeof value === "string" && ISO_DATE.test(value)) {
-    return formatTime(value, { dateStyle: "medium", timeStyle: "short" });
+    return formatTime(value, { dateStyle: "medium", timeStyle: "short" }, say.language);
   }
   return String(value);
 }
 
-function ResultTable({ rows, total, message, step }) {
+function ResultTable({ rows, total }) {
+  const say = useSay();
   const columns = Object.keys(rows[0]);
   const count = Math.max(total ?? 0, rows.length);
-  // Where the rows come from: the servers they name (each with its folder), or this machine and the folder read
-  const targets = message.plan?.targets ?? [];
-  const servers = [...new Set(rows.map((row) => row.Server).filter(Boolean))];
-  const folder = message.plan?.steps.find((item) => item.step === step)?.parameters?.Path ?? null;
-  const where = servers.length > 0 ? placeOf(servers, targets) : placeOf([], [], folder);
-  const files = "FullName" in rows[0];
-  const one = count === 1;
-  const caption = files
-    ? t(one ? "{0} file found on {1}, at {2}." : "{0} files found on {1}, at {2}.", count, where, timeOf(message.at))
-    : t(one ? "{0} line read on {1}, at {2}." : "{0} lines read on {1}, at {2}.", count, where, timeOf(message.at));
   return (
     <>
-      <Caption text={caption} />
       <div className="table-wrap">
         <table>
           <thead>
             <tr>
               {columns.map((key) => (
                 <th key={key} className={typeof rows[0][key] === "number" ? "number" : ""}>
-                  {HEADERS[key] ?? key}
+                  {headerOf(key, say)}
                 </th>
               ))}
             </tr>
@@ -92,8 +84,8 @@ function ResultTable({ rows, total, message, step }) {
             {rows.slice(0, SHOWN_ROWS).map((row, index) => (
               <tr key={index} className="row-write" style={{ "--i": Math.min(index, 24) }}>
                 {columns.map((key) => (
-                  <td key={key} className={typeof row[key] === "number" ? "number" : ""}>
-                    {readable(key, row[key])}
+                  <td key={key} className={typeof row[key] === "number" ? "number" : /^\S*(Time|Date)$/.test(key) ? "whole" : ""}>
+                    {readable(key, row[key], say)}
                   </td>
                 ))}
               </tr>
@@ -103,82 +95,109 @@ function ResultTable({ rows, total, message, step }) {
       </div>
       {count > SHOWN_ROWS && (
         <p className="table-note">
-          {t("Showing")} {SHOWN_ROWS} {t("of")} {count} {t("rows.")}
+          {say("Showing {0} of {1} rows.", SHOWN_ROWS, count)}
         </p>
       )}
     </>
   );
 }
 
-// What each entry of the audit log says, in the words of the app: the step it was, and how it went
-function eventOf(row) {
+// What each entry of the audit log says, in the words of the chat: the step it was, and how it went
+function eventOf(row, say) {
   const words = {
-    Simulated: t("Simulated"),
-    Approved: t("Approved"),
-    Refused: t("Refused"),
-    StepCompleted: t("Step {0} done", row.Step),
-    StepFailed: t("Step {0} failed", row.Step),
-    ServerFailed: t("Server failed"),
-    Completed: t("Finished"),
-    Failed: t("Failed"),
+    Simulated: say("Simulated"),
+    Approved: say("Approved"),
+    Refused: say("Refused"),
+    StepCompleted: say("Step {0} done", row.Step),
+    StepFailed: say("Step {0} failed", row.Step),
+    ServerFailed: say("Server failed"),
+    Completed: say("Finished"),
+    Failed: say("Failed"),
   };
   return words[row.Event] ?? row.Event;
 }
 
-// The details the engine writes ("2 item(s), checked", "risk high"), said in the language of the app; any other as it is
-function detailOf(text) {
+// The details the engine writes ("2 item(s), checked", "risk high"), said in the language of the chat; any other as it is
+function detailOf(text, say) {
   if (!text) return "";
   const items = /^(\d+) item\(s\)(, checked)?$/.exec(text);
   if (items) {
     const one = Number(items[1]) === 1;
-    if (items[2]) return t(one ? "{0} item, checked" : "{0} items, checked", items[1]);
-    return t(one ? "{0} item" : "{0} items", items[1]);
+    if (items[2]) return say(one ? "{0} item, checked" : "{0} items, checked", items[1]);
+    return say(one ? "{0} item" : "{0} items", items[1]);
   }
   const read = /^(\d+) entry\(ies\) read$/.exec(text);
-  if (read) return t(Number(read[1]) === 1 ? "{0} line read" : "{0} lines read", read[1]);
+  if (read) return say(Number(read[1]) === 1 ? "{0} line read" : "{0} lines read", read[1]);
   const risk = /^risk (low|medium|high)$/.exec(text);
-  if (risk) return t(`${risk[1]} risk`);
+  if (risk) return say(`${risk[1]} risk`);
   // How each server or the plan ended ("LNX01 Completed, WIN01 Unreachable", "Ready"); what a server said stays as it said it
-  const states = { Ready: t("ready"), Completed: t("finished"), Failed: t("failed"), Unreachable: t("unreachable"), Refused: t("refused"), Skipped: t("skipped") };
+  const states = { Ready: say("ready"), Completed: say("finished"), Failed: say("failed"), Unreachable: say("unreachable"), Refused: say("refused"), Skipped: say("skipped") };
   const said = /^(Failed|Unreachable|Refused|Skipped) (.+)$/.exec(text);
-  if (said) return t("{0}: {1}", states[said[1]], said[2]);
+  if (said) return say("{0}: {1}", states[said[1]], said[2]);
   return text.replace(/\b(Ready|Completed|Failed|Unreachable|Refused|Skipped)\b/g, (word) => states[word]);
 }
 
 // The lines of the audit log: when, where, what, and what came of it; a line the chain no longer vouches for is grey
 function AuditTable({ rows }) {
+  const say = useSay();
   const doubt = rows.some((row) => !row.Trusted);
-  const one = rows.length === 1;
   return (
     <>
       <AuditTimeline rows={rows} />
-      <Caption text={t(one ? "Lambek's audit log, on this machine: {0} entry." : "Lambek's audit log, on this machine: {0} entries.", rows.length)} />
       <div className="table-wrap">
         <table>
           <thead>
             <tr>
-              <th scope="col">{t("Time")}</th>
-              <th scope="col">{t("Server")}</th>
-              <th scope="col">{t("Event")}</th>
-              <th scope="col">{t("Action")}</th>
-              <th scope="col">{t("Detail")}</th>
+              <th scope="col">{say("Time")}</th>
+              <th scope="col">{say("Server")}</th>
+              <th scope="col">{say("Event")}</th>
+              <th scope="col">{say("Action")}</th>
+              <th scope="col">{say("Detail")}</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((row, index) => (
               <tr key={index} className={`row-write ${row.Trusted ? "" : "doubt"}`} style={{ "--i": Math.min(index, 24) }}>
-                <td>{readable("Time", row.Time)}</td>
-                <td>{row.Server || t("this machine")}</td>
-                <td>{eventOf(row)}</td>
+                <td>{readable("Time", row.Time, say)}</td>
+                <td>{row.Server || say("this computer")}</td>
+                <td>{eventOf(row, say)}</td>
                 <td>{row.Action}</td>
-                <td>{detailOf(row.Detail)}</td>
+                <td>{detailOf(row.Detail, say)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      {doubt && <p className="table-note">{t("The log was changed outside Lambek: the grey lines can no longer be trusted.")}</p>}
+      {doubt && <p className="table-note">{say("The log was changed outside Lambek. Do not trust the grey lines.")}</p>}
     </>
+  );
+}
+
+// What a change would touch, one item a line, opened on demand: closed it takes one line, however many items there are, and
+// opened it scrolls on its own. Not offered for what the question names already ("Restart nginx")
+function Preview({ simulation }) {
+  const say = useSay();
+  const [open, setOpen] = useState(false);
+  const steps = simulation?.steps ?? [];
+  const items = steps.flatMap((step) => step.affected ?? []);
+  const count = steps.reduce((sum, step) => sum + (step.count ?? 0), 0);
+  const named = simulation?.confirm ?? "";
+  if (simulation?.status !== "Ready" || items.every((line) => named.includes(line.replace(/^[\w-]+: /, "")))) return null;
+  return (
+    <div className="preview">
+      <button className={`toggle ${open ? "open" : ""}`} onClick={() => setOpen(!open)} aria-expanded={open}>
+        {say("See what would change ({0})", count)}
+        <ChevronRight size={14} />
+      </button>
+      {open && (
+        <ul className="preview-items" tabIndex={0}>
+          {items.map((line, index) => (
+            <li key={index}>{line}</li>
+          ))}
+          {count > items.length && <li>{say("and {0} more", count - items.length)}</li>}
+        </ul>
+      )}
+    </div>
   );
 }
 
@@ -195,10 +214,9 @@ export default function PlanActions({ message }) {
   if (execution) {
     return execution.steps.map((step) => {
       if (step.action === "audit.show") return step.output.length > 0 ? <AuditTable key={step.step} rows={step.output} /> : null;
-      return step.output.length > 0 && typeof step.output[0] === "object" ? <ResultTable key={step.step} rows={step.output} total={step.total} message={message} step={step.step} /> : null;
+      return step.output.length > 0 && typeof step.output[0] === "object" ? <ResultTable key={step.step} rows={step.output} total={step.total} /> : null;
     });
   }
 
-  // The files a change would touch are listed with the stages, under the arrow
-  return null;
+  return <Preview simulation={message.simulation} />;
 }

@@ -3,6 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { chatMenuItems, chatName, PointMenu } from "./Sidebar.jsx";
 import { t } from "../i18n.js";
 import { printChat } from "../print.js";
+import { boxOf } from "../zoom.js";
 
 // The name of the chat at the top left: a click renames it, the arrow opens its menu
 export default function ChatHeading({ chat, onUpdate, onRemove }) {
@@ -21,7 +22,7 @@ export default function ChatHeading({ chat, onUpdate, onRemove }) {
     if (value && value.trim() && value.trim() !== name) onUpdate(chat.id, { name: value.trim() });
   }
 
-  const items = chatMenuItems(chat, { onUpdate, onRemove, onRename: rename, onPrint: () => printChat(name, chat.messages ?? []) });
+  const items = chatMenuItems(chat, { onUpdate, onRemove, onRename: rename, onPrint: () => printChat(name, chat.messages ?? [], chat.language) });
 
   return (
     <header className={`chat-heading ${renaming ? "renaming" : ""}`}>
@@ -52,7 +53,7 @@ export default function ChatHeading({ chat, onUpdate, onRemove }) {
         className={`chat-heading-more ${menu ? "open" : ""}`}
         aria-label={t("Chat menu")}
         onClick={(event) => {
-          const box = event.currentTarget.getBoundingClientRect();
+          const box = boxOf(event.currentTarget);
           setMenu(menu ? null : { x: box.left, y: box.bottom + 6 });
         }}
       >

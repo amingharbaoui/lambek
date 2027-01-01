@@ -1,0 +1,766 @@
+/* The chat: a conversation in one column, as wide as the box one writes in. What the user says is in a bubble on the
+   right, what Lambek says is plain text on the left. The base rules of styles.css lay it out; here is what the chat adds:
+   its header, its tables and drawings, the questions in the box, and what waits its turn. */
+
+/* The signs of logic from STIX Two Math, the whole font, not only its Latin part (the turnstiles, the arrows) */
+@font-face {
+  font-family: "Lambek Signs";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../node_modules/@fontsource/stix-two-math/files/stix-two-math-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+2190-21FF, U+2200-22FF, U+27C0-27EF, U+2A00-2AFF;
+}
+
+/* Tokens: the face of what is code or a path, then the inks of the drawings on the light and the dark page */
+:root {
+  --font-code: "Fira Code Variable", "Fira Code", "Lambek Signs", ui-monospace, monospace;
+  /* (the size of the text of the chat, set in the settings) */
+  --chat: 15px;
+}
+
+:root[data-theme="light"],
+:root:not([data-theme]) {
+  --chosen-solid: #b9d8ff;
+  --row: rgba(0, 0, 0, 0.035);
+}
+
+:root[data-theme="dark"] {
+  --chosen-solid: #253d6d;
+  --row: rgba(255, 255, 255, 0.04);
+}
+
+/* The header of a chat: its name, renamed by a click, its menu under the arrow */
+.main > .chat-bar {
+  grid-row: 1;
+}
+
+.chat-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+  height: 36px;
+  padding: 0 var(--space-3);
+  color: var(--muted);
+  font-size: var(--text-s);
+  white-space: nowrap;
+}
+
+.chat-bar .chat-heading {
+  min-width: 0;
+  max-width: none;
+  padding: 0;
+}
+
+.chat-bar .chat-heading-name,
+.chat-bar .chat-heading-input {
+  height: 24px;
+  padding: 0 var(--space-1);
+  color: var(--text);
+  font-size: var(--text-s);
+  font-weight: 500;
+}
+
+.chat-bar .chat-heading-edit::after {
+  padding: 0 var(--space-1);
+  font-size: var(--text-s);
+  font-weight: 500;
+}
+
+.chat-bar .chat-heading-more {
+  width: 24px;
+  height: 24px;
+}
+
+/* The conversation: in the middle, over the box one writes in and as wide as it (its scrollbar takes the same room on
+   both sides) */
+.conversation {
+  scrollbar-gutter: stable both-edges;
+}
+
+.dock {
+  scrollbar-gutter: stable both-edges;
+  overflow: visible;
+}
+
+.turns {
+  --text-read: var(--chat);
+  overflow-wrap: anywhere;
+}
+
+/* Two voices, two colors: what the user says in blue on the right, what Lambek says in grey on the left, each bubble
+   with its corner toward who speaks. Tables, plans and lists of files keep the whole width, under the words */
+.request .bubble {
+  border-end-end-radius: 6px;
+  background: var(--mine);
+  color: var(--mine-ink);
+}
+
+.request .bubble.editing textarea {
+  color: var(--mine-ink);
+  caret-color: var(--mine-ink);
+}
+
+.answer-text {
+  width: fit-content;
+  max-width: 85%;
+  max-inline-size: none;
+  padding: 8px 16px;
+  border-radius: var(--radius-bubble);
+  border-end-start-radius: 6px;
+  background: var(--bubble);
+}
+
+/* (what Lambek does while it works, in a bubble of its own, where its answer will be) */
+.answer > .status {
+  width: fit-content;
+  margin: 0;
+  max-width: 85%;
+  padding: 10px 16px;
+  border-radius: var(--radius-bubble);
+  border-end-start-radius: 6px;
+  background: var(--bubble);
+}
+
+.answer-text > :last-child,
+.answer-text > :last-child > li:last-child {
+  margin-bottom: 0;
+}
+
+/* The actions of an answer sit under it, those of a request under its bubble, at its right edge */
+.request.waiting .bubble,
+.request.later .bubble {
+  opacity: 0.85;
+}
+
+.answer > * + .status {
+  margin-top: var(--space-2);
+}
+
+.answer > .request-quote {
+  width: fit-content;
+}
+
+.request.waiting {
+  margin: 0 0 var(--space-3);
+}
+
+:not(.waiting) + .request.waiting {
+  margin-top: var(--space-4);
+}
+
+/* What an answer keeps closed, under one quiet line */
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: var(--text-s);
+}
+
+.toggle:hover,
+.toggle:focus-visible {
+  color: var(--text);
+}
+
+.toggle svg {
+  transition: transform var(--fast) var(--ease);
+}
+
+.toggle.open svg {
+  transform: rotate(90deg);
+}
+
+/* An answer follows its request closely */
+.request {
+  margin-bottom: var(--space-2);
+}
+
+/* A table of results is drawn as the list of servers is: no frame and no band, a small grey header, thin lines between
+   the rows, on the page itself; like every drawing of an answer, a clear space above it, away from the request; its
+   rows write themselves one after the other */
+.table-wrap {
+  margin: var(--space-4) 0 var(--space-2);
+  border: 0;
+  border-radius: 0;
+}
+
+/* Where each server is: its name, its state, then what it found or why not; the state of a server that went well
+   in grey, the others in that of the text, so the rows to look at stand out without a color */
+/* (the name and the state keep their width while the states change, so the rows never move under the eye) */
+.server-rows :is(td, th):nth-child(1) {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.server-rows :is(td, th):nth-child(2) {
+  width: 16ch;
+  white-space: nowrap;
+}
+
+.server-rows .server-rest td {
+  width: auto;
+}
+
+/* (what a server said goes on as many lines as it needs, never past the right edge of the page) */
+.server-rows td:nth-child(3) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.server-rows tr:not(.server-open) td:nth-child(2),
+.server-rows td:nth-child(3),
+.server-rows .server-rest td {
+  color: var(--muted);
+}
+
+.server-rows tr.server-open td {
+  color: var(--text);
+}
+
+/* (the header stays on top of the rows that scroll under it: a row that writes itself is drawn on its own layer, and
+   without this it would pass over the header; its line is drawn inside it, as a border of a collapsed table stays
+   behind when the header sticks) */
+.table-wrap th {
+  z-index: 1;
+  padding: 0 var(--space-4) var(--space-2) 0;
+  border-bottom: 0;
+  box-shadow: inset 0 -1px 0 var(--line);
+  background: var(--sheet);
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: var(--text-s);
+  font-weight: 400;
+}
+
+/* (a long path goes on to the next line: the table never scrolls sideways; a size or a date stays whole) */
+.table-wrap td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: var(--space-2) var(--space-4) var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+}
+
+.table-wrap td.number,
+.table-wrap td.whole {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: normal;
+}
+
+.table-wrap tr:last-child td {
+  border-bottom: 1px solid var(--line);
+}
+
+code,
+pre {
+  font-family: var(--font-code);
+}
+
+/* (the tooltips of the buttons at the right edge of the composer open to the left, inside the window) */
+.composer-foot > :last-child[data-tip]:hover::after,
+.composer-foot > :last-child [data-tip]:hover::after,
+.composer .send[data-tip]:hover::after,
+.composer .stop[data-tip]:hover::after {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+/* The window keeps its height when the text is zoomed: 100vh would grow with the zoom and push the composer out */
+.app {
+  height: 100%;
+}
+
+/* The bar of the page, seen only when the pointer is over the page */
+.conversation:not(:hover)::-webkit-scrollbar-thumb {
+  background-color: transparent;
+}
+
+/* The selection: the same blue everywhere, in the chat as in a field; the words answered keep it while one replies */
+.answer-actions,
+.request-actions {
+  user-select: none;
+}
+
+::selection {
+  background: var(--chosen-solid);
+  color: var(--text);
+}
+
+::highlight(answered) {
+  background-color: var(--chosen-solid);
+  color: var(--text);
+}
+
+/* The plan of an answer, drawn in the answer, to look at: on the same small sheet as a question of Lambek over the
+   chat box (its edge, its ground, its corners); a box per step (its number in grey, what it does,
+   its state as a mark), its values under it, an arrow for each dependency. A new box draws its outline, then its words
+   write themselves from left to right; the arrows draw once their boxes are there. The step at work is on a light
+   row, as the chosen line of a question. All neutral. Its sizes are fixed, so it keeps its shape when the text of the
+   chat is made larger or smaller; a wide plan scrolls on its own */
+.plan-graph {
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  margin: var(--space-4) 0 var(--space-2);
+  padding: var(--space-3);
+  overflow-x: auto;
+  border: 1px solid var(--composer-edge);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  font-family: var(--font-ui);
+  font-size: var(--text-s);
+  line-height: 18px;
+}
+
+.plan-graph-board {
+  position: relative;
+}
+
+.plan-graph-lines {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.plan-box {
+  fill: none;
+  stroke: var(--line-strong);
+  transition: fill var(--fast) var(--ease);
+  stroke-width: 1;
+  stroke-dasharray: 1;
+}
+
+.plan-arrow path {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+}
+
+.plan-arrow polygon {
+  fill: var(--line-strong);
+}
+
+.plan-box.draw,
+.plan-arrow.draw path {
+  animation: plan-draw var(--draw) var(--ease) var(--delay) both;
+}
+
+.plan-box.now {
+  fill: var(--row);
+}
+
+.plan-arrow.draw polygon {
+  animation: plan-show var(--fast) var(--ease) calc(var(--delay) + var(--draw, 0ms)) both;
+}
+
+/* (the words of a box, written as the lines of a question are) */
+.plan-step.draw {
+  animation: decision-write 220ms var(--ease) var(--delay) both;
+}
+
+@keyframes plan-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes plan-show {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.plan-step {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 6px var(--space-2);
+  color: var(--text);
+}
+
+.plan-step-head {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+
+.plan-step-number {
+  flex: none;
+  width: 12px;
+  color: var(--muted);
+}
+
+.plan-step-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The state changes in place: its new mark comes in; a mark, never a color (a step that failed is said in the chat) */
+.plan-step-state {
+  flex: none;
+  color: var(--muted);
+  animation: plan-show var(--fast) var(--ease) both;
+}
+
+.plan-step-state.now,
+.plan-step-state.bad {
+  color: var(--text);
+}
+
+.plan-step-values {
+  display: -webkit-box;
+  padding-inline-start: 18px;
+  overflow: hidden;
+  color: var(--muted);
+  line-height: 16px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* What a drawing or a table is and where it comes from: a small line over it, written once it is
+   there and written again in place when it changes */
+.graph-caption {
+  margin: var(--space-4) 0 var(--space-1);
+  color: var(--muted);
+  font-size: var(--text-s);
+  line-height: 20px;
+}
+
+.plan-graph > .graph-caption {
+  margin: 0 0 var(--space-3);
+}
+
+.caption-write {
+  display: inline-block;
+  animation: caption-write 420ms var(--ease) both;
+}
+
+@keyframes caption-write {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* The marks of the plan, each with its word, under it: only those it shows */
+.plan-graph-legend {
+  display: flex;
+  gap: var(--space-4);
+  margin: var(--space-2) 0 0;
+  color: var(--muted);
+  font-size: var(--text-s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caption-write {
+    animation: none;
+  }
+}
+
+/* The audit log drawn by place: on the same sheet as the plan, a lane for each place (its name in the color of the
+   margin), a column for each run with its hour, a mark where it went, the marks of one run joined. Done is a full
+   dot, only simulated an empty one, failed a cross: marks, never colors. The lanes draw first, then the runs one by
+   one, each joining line traced from top to bottom; a run the chain no longer vouches for is grey */
+.audit-lane {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-dasharray: 1;
+}
+
+.audit-join {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+}
+
+.audit-lane.draw,
+.audit-join.draw {
+  animation: plan-draw var(--draw) var(--ease) var(--delay) both;
+}
+
+.audit-marks {
+  animation: plan-show var(--fast) var(--ease) calc(var(--delay) + var(--draw) / 2) both;
+}
+
+.audit-mark.done {
+  fill: var(--text);
+}
+
+.audit-mark.simulated {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.audit-mark.failed {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.audit-run.doubt .audit-mark.done {
+  fill: var(--muted);
+}
+
+.audit-run.doubt .audit-mark.simulated,
+.audit-run.doubt .audit-mark.failed,
+.audit-run.doubt .audit-join {
+  stroke: var(--muted);
+}
+
+.audit-place {
+  position: absolute;
+  left: 0;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: decision-write 220ms var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+.audit-time {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--muted);
+  font-size: var(--text-s);
+  line-height: 16px;
+  animation: decision-write 220ms var(--ease) var(--delay) both;
+}
+
+.audit-legend {
+  display: flex;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-s);
+}
+
+tr.doubt td {
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .audit-lane.draw,
+  .audit-join.draw,
+  .audit-marks,
+  .audit-place,
+  .audit-time {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plan-box.draw,
+  .plan-arrow.draw path,
+  .plan-arrow.draw polygon,
+  .plan-step.draw,
+  .plan-step-state {
+    animation: none;
+  }
+}
+
+/* A question of Lambek, at the top of the box one writes in: the question, the lines it would touch in grey, then the
+   choices, the chosen one on a light row; under a thin line, the field, to answer otherwise. It writes itself line after
+   line, each line from left to right */
+.decision {
+  padding: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.decision > *,
+.decision-lines li,
+.decision-choice {
+  animation: decision-write 220ms var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+@keyframes decision-write {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.decision-question {
+  margin: var(--space-2) 10px 0;
+  color: var(--text);
+  font-size: var(--text-m);
+  font-weight: 500;
+}
+
+.decision-note {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.decision-lines {
+  margin: var(--space-2) 10px 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: var(--text-s);
+  line-height: 20px;
+}
+
+.decision-lines li {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.decision-question + .decision-choices,
+.decision-lines + .decision-choices {
+  margin-top: var(--space-2);
+}
+
+.decision-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 14px;
+  color: var(--text);
+  font-size: var(--text-m);
+  cursor: pointer;
+}
+
+.decision-choice.chosen {
+  background: var(--row);
+}
+
+.decision-choice svg {
+  color: var(--muted);
+}
+
+.decision-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .decision > *,
+  .decision-lines li,
+  .decision-choice {
+    animation: none;
+  }
+}
+
+/* Under the last message that waits: words and keys, plain, that light up under the pointer; a click sends all of it now */
+.send-now {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 30px;
+  margin: var(--space-1) -6px 0 0;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--text-2);
+  font-size: var(--text-s);
+  cursor: pointer;
+}
+
+.send-now span {
+  margin-inline-end: var(--space-1);
+}
+
+.send-now:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+/* A key, drawn as a key: its name in a thin frame, as the shortcuts are shown everywhere */
+.keycap {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  color: var(--text-2);
+  font-family: var(--font-ui);
+  font-size: var(--text-s);
+  line-height: 1;
+}
+
+/* (with a question over it, an empty field sends nothing: the mark is on the chosen row) */
+.composer:has(.decision) .send:disabled {
+  visibility: hidden;
+}
+
+/* Skip: beside the field, in place of Send until something is written */
+.composer .skip {
+  flex: none;
+  height: 30px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: 15px;
+  background: var(--hover);
+  color: var(--text);
+  font-size: var(--text-s);
+  font-weight: 500;
+}
+
+.composer .skip:hover {
+  background: var(--pressed);
+}
+
+.composer .skip[data-tip]:hover::after {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+/* What a change would touch, opened: a list that scrolls on its own, never longer than a third of the window */
+.preview-items {
+  max-height: 32vh;
+  margin: var(--space-1) 0 0;
+  padding: var(--space-2) var(--space-3);
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  list-style: none;
+  color: var(--text-2);
+  font-size: var(--text-s);
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}

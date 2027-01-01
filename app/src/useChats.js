@@ -8,9 +8,15 @@ function newId() {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 }
 
-// Work that was running when the app closed is shown as stopped
+// Work that was running when the app closed is shown as stopped, and nothing waits any more
 function settle(chat) {
-  return { ...chat, messages: chat.messages.map((message) => (message.busy ? { ...message, busy: null, error: t("Stopped when the app closed.") } : message)) };
+  return {
+    ...chat,
+    messages: chat.messages.map((message) => {
+      if (message.busy) return { ...message, busy: null, error: t("Stopped when the app closed. Ask again.") };
+      return message.waiting ? { ...message, waiting: false } : message;
+    }),
+  };
 }
 
 function titleFrom(text) {
@@ -75,6 +81,11 @@ export default function useChats(incognito) {
     setChats((all) => all.map((chat) => (chat.id === chatId ? { ...chat, ...patch } : chat)));
   }
 
+  // The answer to a request that waits its turn again goes: another one comes later
+  function removeMessage(chatId, messageId) {
+    setChats((all) => all.map((chat) => (chat.id === chatId ? { ...chat, messages: chat.messages.filter((message) => message.id !== messageId) } : chat)));
+  }
+
   // An edited request replaces itself and everything after it
   function truncateFrom(chatId, messageId) {
     setChats((all) =>
@@ -101,6 +112,7 @@ export default function useChats(incognito) {
     updateMessage,
     updateChat,
     truncateFrom,
+    removeMessage,
     removeChat,
   };
 }

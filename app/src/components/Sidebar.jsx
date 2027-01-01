@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, Download, Ellipsis, Info, Keyboard, Link, Pencil, Pin, PinOff, Plug, Plus, RefreshCw, Search, Settings, Trash2 } from "lucide-react";
+import { ChevronDown, Download, Ellipsis, Info, Keyboard, Link, Pencil, Pin, PinOff, Plug, Plus, Search, Settings, Trash2 } from "lucide-react";
 import { notify } from "./Toast.jsx";
 import { language, t } from "../i18n.js";
 import { printChat } from "../print.js";
+import { boxOf, pointOf } from "../zoom.js";
 import { formatTime } from "../clock.js";
 
 const DAY = 86400000;
@@ -28,7 +29,7 @@ function copyLink(chat) {
   navigator.clipboard
     ?.writeText(chatLink(chat))
     .then(() => notify(t("Link copied to clipboard.")))
-    .catch(() => notify(t("The link could not be copied.")));
+    .catch(() => notify(t("The link was not copied. Try again.")));
 }
 
 // The menu of a chat, the same from the sidebar and from the name above the conversation
@@ -136,7 +137,7 @@ function ChatItem({ chat, active, onOpen, onMenu, renaming, onRename }) {
     clearTimeout(timer.current);
     if (!on) return setCard(null);
     timer.current = setTimeout(() => {
-      const box = row.current?.getBoundingClientRect();
+      const box = row.current && boxOf(row.current);
       if (box) setCard({ x: box.right + 10, y: box.top });
     }, 700);
   }
@@ -173,12 +174,12 @@ function ChatItem({ chat, active, onOpen, onMenu, renaming, onRename }) {
       onContextMenu={(event) => {
         event.preventDefault();
         hover(false);
-        onMenu(chat, { x: event.clientX, y: event.clientY });
+        onMenu(chat, pointOf(event));
       }}
       onMouseEnter={() => hover(true)}
       onMouseLeave={() => hover(false)}
     >
-      <span className="chat-title">{name}</span>
+      <span className="chat-title" title={name}>{name}</span>
       {working && (
         <span className="chat-working" role="status" aria-label={t("Lambek is working on this chat")} title={t("Lambek is working on this chat")} />
       )}
@@ -188,7 +189,7 @@ function ChatItem({ chat, active, onOpen, onMenu, renaming, onRename }) {
         onClick={(event) => {
           event.stopPropagation();
           hover(false);
-          const box = event.currentTarget.getBoundingClientRect();
+          const box = boxOf(event.currentTarget);
           onMenu(chat, { x: box.left, y: box.bottom + 4 });
         }}
       >
@@ -212,7 +213,7 @@ function typingIn(element) {
 }
 
 // Search, actions, chats by day, and the account. The chat sits above it like a sheet of paper.
-export default function Sidebar({ onEnter, onLeave, onNew, onTools, toolsActive, chats, currentId, onOpen, onRemove, onUpdate, searchRef, account }) {
+export default function Sidebar({ onEnter, onLeave, onNew, onTools, chats, currentId, onOpen, onRemove, onUpdate, searchRef, account }) {
   const [filter, setFilter] = useState("");
   const [closed, setClosed] = useState([]);
   const [all, setAll] = useState(false);
@@ -255,7 +256,7 @@ export default function Sidebar({ onEnter, onLeave, onNew, onTools, toolsActive,
         onUpdate,
         onRemove,
         onRename: () => setRenaming(menu.chat.id),
-        onPrint: (chat) => printChat(chatName(chat), chat.messages ?? []),
+        onPrint: (chat) => printChat(chatName(chat), chat.messages ?? [], chat.language),
       })
     : [];
 
@@ -289,7 +290,7 @@ export default function Sidebar({ onEnter, onLeave, onNew, onTools, toolsActive,
           <button className="nav-item" onClick={onNew}>
             <Plus size={15} /> {t("New chat")}
           </button>
-          <button className={`nav-item ${toolsActive ? "active" : ""}`} onClick={onTools}>
+          <button className="nav-item" onClick={onTools}>
             <Plug size={15} /> {t("Connectors")}
           </button>
         </nav>
@@ -324,6 +325,7 @@ export default function Sidebar({ onEnter, onLeave, onNew, onTools, toolsActive,
               </section>
             );
           })}
+          {filter && shown.length === 0 && <p className="chat-none">{t("No chat found.")}</p>}
           {!all && !filter && shown.length > SHOWN && (
             <button className="chat-group view-all" onClick={() => setAll(true)}>
               {t("View all")}
@@ -344,10 +346,6 @@ export default function Sidebar({ onEnter, onLeave, onNew, onTools, toolsActive,
                 <Keyboard size={15} />
                 <span>{t("Keyboard shortcuts")}</span>
                 <kbd>{account.shortcutsKey}</kbd>
-              </button>
-              <button className="menu-row" role="menuitem" onClick={() => (setAccountOpen(false), account.onUpdates())}>
-                <RefreshCw size={15} />
-                <span>{t("Check for updates…")}</span>
               </button>
               <button className="menu-row" role="menuitem" onClick={() => (setAccountOpen(false), account.onAbout())}>
                 <Info size={15} />

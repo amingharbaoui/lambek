@@ -1,12 +1,11 @@
 import { useEffect, useRef } from "react";
 import { ArrowUp, FileText, Folder, Square, X } from "lucide-react";
 import PlusMenu from "./PlusMenu.jsx";
-import { PiArrowElbowDownLeftBold } from "react-icons/pi";
 import { keys } from "../platform.js";
 import { t } from "../i18n.js";
 import { openUrl, REPOSITORY } from "../lambek.js";
 
-export default function Composer({ text, onText, busy, onStop, attachments, onAttach, onDetach, onSend, onSendNow, waiting = 0, onInsert, onTools, focus, onClearFocus, placeholder, focusToken, compact = false }) {
+export default function Composer({ text, onText, busy, onStop, attachments, onAttach, onDetach, onSend, onSendNow, waiting = 0, onInsert, onTools, placeholder, focusToken, compact = false, question = null, questionKeys = null, onSkip = null, skipLabel = null }) {
   const field = useRef(null);
 
   // The field grows with its text, and takes the focus when a text is set from outside
@@ -23,7 +22,7 @@ export default function Composer({ text, onText, busy, onStop, attachments, onAt
     if (!element) return;
     element.focus();
     element.setSelectionRange(element.value.length, element.value.length);
-  }, [focus, focusToken]);
+  }, [focusToken, Boolean(question)]);
 
   // (while Lambek works, what is sent waits its turn)
   const canSend = Boolean(text.trim() || attachments.length > 0);
@@ -32,16 +31,21 @@ export default function Composer({ text, onText, busy, onStop, attachments, onAt
     if (canSend) onSend(text);
   }
 
-  // Send: an arrow while empty; once there is something to send, the return that sends it. While Lambek works, Stop,
+  // Send: the same round arrow everywhere, lit once there is something to send. While Lambek works, Stop,
   // until something is written: then it is sent after the current answer
-  const action = busy && !canSend ? (
+  // (a question Lambek can answer itself is skipped from here, until something is written)
+  const action = onSkip && !canSend ? (
+    <button className="skip" onClick={onSkip} data-tip={t("Let Lambek choose")} data-keys={keys("Esc")}>
+      {skipLabel}
+    </button>
+  ) : busy && !canSend ? (
     <button className="stop" onClick={onStop} data-tip={t("Stop")} data-keys={keys("Esc")} aria-label={t("Stop")}>
       {/* (a full square alone: no outline, no button around it) */}
       <Square size={14} fill="currentColor" strokeWidth={0} />
     </button>
   ) : (
-    <button className={`send ${compact ? "quiet" : ""}`} onClick={send} disabled={!canSend} data-tip={busy ? t("Send after this answer") : t("Send message")} data-keys={keys("Enter")} aria-label={busy ? t("Send after this answer") : t("Send message")}>
-      {compact ? <PiArrowElbowDownLeftBold size={15} /> : <ArrowUp size={16} />}
+    <button className="send" onClick={send} disabled={!canSend} data-tip={busy ? t("Send after this answer") : t("Send message")} data-keys={keys("Enter")} aria-label={busy ? t("Send after this answer") : t("Send message")}>
+      <ArrowUp size={16} />
     </button>
   );
 
@@ -54,11 +58,10 @@ export default function Composer({ text, onText, busy, onStop, attachments, onAt
       aria-label={t("Request")}
       onChange={(event) => onText(event.target.value)}
       onKeyDown={(event) => {
-        // (a message about one step says so in the field itself; Esc lets the step go, when Lambek is not working)
-        if (event.key === "Escape" && focus && !busy) {
+        // (a question of Lambek over the field: the arrows, Enter and Esc are for its choices while nothing is written)
+        if (question && !canSend && questionKeys?.current?.(event)) {
           event.preventDefault();
           event.stopPropagation();
-          onClearFocus?.();
           return;
         }
         if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -73,7 +76,9 @@ export default function Composer({ text, onText, busy, onStop, attachments, onAt
   );
 
   const box = (
-    <div className={`composer ${compact ? "compact" : ""}`}>
+    <div className={`composer ${compact ? "compact" : ""} ${busy ? "at-work" : ""}`}>
+      {/* A question of Lambek and the field that answers it otherwise: one box */}
+      {question}
       {attachments.length > 0 && (
         <div className="files">
           {attachments.map((file) => (
@@ -128,8 +133,7 @@ export default function Composer({ text, onText, busy, onStop, attachments, onAt
   );
 }
 
-// One small line under the composer: where Lambek can be wrong (it can read a sentence wrong; what it proves from
-// its reading holds), where to check it, and a link to how it works
+// One small line under the composer: Lambek can read a sentence wrong, and a link to how it works
 export function Disclaimer() {
   const page = `https://github.com/${REPOSITORY}`;
   return (
@@ -141,7 +145,7 @@ export function Disclaimer() {
           openUrl(page);
         }}
       >
-        {t("Lambek can misread. Check its reading.")}
+        {t("Lambek can misread a request. Check before you approve.")}
       </a>
     </p>
   );

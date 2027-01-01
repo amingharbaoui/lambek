@@ -40,7 +40,41 @@ export function timeOptions(options = {}) {
   return result;
 }
 
+// A day written after a pattern of the system ("dd/MM/yyyy", "d.MM.yy"); with no year, without its place in it
+function asPattern(pattern, { year, month, day }) {
+  const asked = year ? pattern : pattern.replace(/[^dM]*y+[^dM]*/, (gone, at) => (at === 0 || at + gone.length === pattern.length ? "" : " "));
+  return asked.replace(/y+|M+|d+/g, (part) => {
+    const value = { y: year, M: month, d: day }[part[0]];
+    if (part[0] === "y") return part.length > 2 ? value : value.slice(-2);
+    return part.length > 1 ? value : String(Number(value));
+  });
+}
+
+// How a day is written: as the system does, in the words of the language, or in figures (day, month or year first). The
+// engine keeps the choice, for the days it writes in its answers; its last answer is on this computer (useEngine.js)
+export function daysAs({ dates = "system", system }) {
+  // (a pattern with the name of the month in it is left to the words)
+  if (dates === "system") return system && !/MMM|ddd|'/.test(system) ? (day) => asPattern(system, day) : null;
+  return DAYS[dates] ?? null;
+}
+
+export const DAYS = {
+  dmy: ({ year, month, day }) => [day, month, year].filter(Boolean).join("/"),
+  mdy: ({ year, month, day }) => [month, day, year].filter(Boolean).join("/"),
+  iso: ({ year, month, day }) => [year, month, day].filter(Boolean).join("-"),
+};
+
+function inFigures(time, { dateStyle, year }, write) {
+  const parts = new Intl.DateTimeFormat("en-US", timeOptions({ year: "numeric", month: "2-digit", day: "2-digit" })).formatToParts(new Date(time));
+  const { year: shown, ...rest } = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return write({ ...rest, year: dateStyle || year ? shown : null });
+}
+
 // A date and time, a date, or a time, as the settings want them
-export function formatTime(time, options) {
-  return new Date(time).toLocaleString(language, timeOptions(options));
+export function formatTime(time, options, said = language) {
+  const write = daysAs(load("lambek.options", {}));
+  if (!write || !(options.dateStyle || options.day)) return new Date(time).toLocaleString(said, timeOptions(options));
+  const { dateStyle, year, month, day, ...rest } = options;
+  const hour = Object.keys(rest).length > 0 ? new Date(time).toLocaleString(said, timeOptions(rest)) : null;
+  return [inFigures(time, { dateStyle, year, month, day }, write), hour].filter(Boolean).join(" ");
 }

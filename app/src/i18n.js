@@ -52,9 +52,28 @@ export function typeset(text, said = language) {
   return out;
 }
 
+// (a number in groups, as its language writes it: "15 903", "15,903")
+const shown = (value, own) => (typeof value === "number" ? value.toLocaleString(own) : value);
+
+function written(own, text, values) {
+  const said = TABLES[own]?.[text] ?? text;
+  return typeset(said.replace(/\{(\d+)\}/g, (whole, index) => shown(values[Number(index)] ?? whole, own)), own);
+}
+
 export function t(text, ...values) {
-  const said = TABLES[language]?.[text] ?? text;
-  return typeset(said.replace(/\{(\d+)\}/g, (whole, index) => (values[Number(index)] ?? whole)));
+  return written(language, text, values);
+}
+
+// The same words in another language, for a conversation held in it (talk.js); in the language of the app when there is no
+// table for it. It knows its language, for the numbers, the dates and the plurals
+const saying = {};
+export function sayIn(said) {
+  const own = LANGUAGES[said] ? said : language;
+  if (!saying[own]) {
+    const plurals = new Intl.PluralRules(own);
+    saying[own] = Object.assign((text, ...values) => written(own, text, values), { language: own, one: (count) => plurals.select(count) === "one" });
+  }
+  return saying[own];
 }
 
 // The name of a parameter of an action as people read it: "OlderThan" is "Older than"; a parameter no table knows
@@ -82,7 +101,7 @@ const PARAMETERS = {
   FreeSize: "Free space",
 };
 
-export function parameterName(name) {
+export function parameterName(name, say = t) {
   const words = String(name).replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase();
-  return t(PARAMETERS[name] ?? words.charAt(0).toUpperCase() + words.slice(1));
+  return say(PARAMETERS[name] ?? words.charAt(0).toUpperCase() + words.slice(1));
 }

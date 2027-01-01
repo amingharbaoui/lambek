@@ -1,0 +1,315 @@
+/* What moves, and why: a thing comes from where it was asked for, settles fast, and never makes one wait. Nothing moves
+   for those who ask their system for less motion (the last rule) */
+:root {
+  /* (a small spring: a little past its place, then back) */
+  --spring: linear(0, 0.42 14%, 0.86 28%, 1.03 42%, 1.05 52%, 1.01 72%, 1);
+}
+
+/* A press is felt */
+.button:active:not(:disabled),
+.icon-button:active:not(:disabled),
+.menu-button:active,
+.select-button:active,
+.send:active:not(:disabled),
+.stop:active,
+.composer .skip:active,
+.send-now:active,
+.answer-actions button:active,
+.request-actions button:active {
+  transform: scale(0.94);
+}
+
+.button,
+.icon-button,
+.menu-button,
+.select-button,
+.send,
+.stop,
+.composer .skip,
+.send-now,
+.answer-actions button,
+.request-actions button {
+  transition: transform 260ms var(--spring), background-color var(--fast) var(--ease), color var(--fast) var(--ease), opacity var(--fast) var(--ease);
+}
+
+/* Menus grow out of what opens them */
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-6px);
+  }
+}
+
+@keyframes pop-up {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(6px);
+  }
+}
+
+.menu-list,
+.popover,
+.select-menu,
+.emoji-picker,
+.reply-box {
+  transform-origin: top left;
+  animation: pop 240ms var(--spring);
+}
+
+/* (what one opens many times a day is there at once) */
+.emoji-picker {
+  animation-duration: 120ms;
+}
+
+.select-menu {
+  transform-origin: top right;
+}
+
+.menu-list.up,
+.select-menu.up {
+  transform-origin: bottom right;
+  animation-name: pop-up;
+}
+
+.menu-list.up {
+  transform-origin: bottom left;
+}
+
+.dialog {
+  animation: pop 280ms var(--spring);
+}
+
+.dialog-backdrop {
+  animation: appear 160ms var(--ease);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The arrow of what is open turns to it */
+.menu-button > svg:last-child,
+.select-button > svg,
+.chat-heading-more > svg {
+  transition: transform 260ms var(--spring);
+}
+
+.menu-button[aria-expanded="true"] > svg:last-child,
+.select-button[aria-expanded="true"] > svg,
+.chat-heading-more.open > svg {
+  transform: rotate(180deg);
+}
+
+/* An icon says what it does under the pointer */
+.icon-button > svg,
+.answer-actions svg,
+.request-actions svg {
+  transition: transform 320ms var(--spring);
+}
+
+.plus-menu > .icon-button[aria-expanded="true"] > svg {
+  transform: rotate(135deg);
+}
+
+.icon-button:hover:not(:disabled) > .lucide-arrow-left {
+  transform: translateX(-2px);
+}
+
+.icon-button:hover:not(:disabled) > .lucide-arrow-right {
+  transform: translateX(2px);
+}
+
+.request-actions button:hover > .lucide-rotate-ccw {
+  transform: rotate(-60deg);
+}
+
+.answer-actions button:hover > .lucide-smile-plus {
+  transform: rotate(-12deg) scale(1.12);
+}
+
+.button:hover > .lucide-refresh-cw {
+  transform: rotate(60deg);
+}
+
+.button > svg {
+  transition: transform 320ms var(--spring);
+}
+
+/* A message comes in: what one says rises from the box, what Lambek says follows line after line */
+.request.fresh .request-body {
+  transform-origin: bottom right;
+  animation: rise 520ms var(--spring) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(36px) scale(0.86);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+/* (Lambek's own comes from its side; while it works its status is already in its bubble) */
+.answer.fresh .status,
+.answer.fresh .answer-text {
+  transform-origin: bottom left;
+  animation: rise 460ms var(--spring) both;
+}
+
+.answer.fresh .answer-text > p,
+.answer.fresh .answer-text li {
+  animation: come 320ms var(--ease) both;
+  animation-delay: calc(min(var(--row, 0), 12) * 45ms);
+}
+
+@keyframes come {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(3px);
+  }
+}
+
+/* While Lambek works: a light passes over the words that say what it does, and one goes round the box one writes in */
+.status-word {
+  background: linear-gradient(90deg, var(--text-2) 0 40%, var(--text) 50%, var(--text-2) 60% 100%) 100% 0 / 300% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: pass 2.4s linear infinite;
+}
+
+@keyframes pass {
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .status-word {
+    background: none;
+    color: var(--text-2);
+    animation: none;
+  }
+}
+
+@property --turn {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.composer {
+  position: relative;
+}
+
+.composer.at-work::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--turn), transparent 0 62%, var(--accent) 82%, transparent 96%);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  animation: go-round 2.4s linear infinite, appear 400ms var(--ease);
+}
+
+@keyframes go-round {
+  to {
+    --turn: 360deg;
+  }
+}
+
+/* A question opens the box it is in, instead of jumping */
+:root {
+  interpolate-size: allow-keywords;
+}
+
+.decision {
+  overflow: hidden;
+  transition: height 300ms var(--ease), opacity 200ms var(--ease);
+}
+
+@starting-style {
+  .decision {
+    height: 0;
+    opacity: 0;
+  }
+}
+
+.decision-choice {
+  transition: background-color var(--fast) var(--ease);
+}
+
+.decision-choice svg {
+  animation: come 160ms var(--ease);
+}
+
+/* Send lights up once there is something to send */
+.send:not(:disabled) > svg {
+  animation: lift 300ms var(--spring);
+}
+
+@keyframes lift {
+  from {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+}
+
+/* A reaction lands */
+.answer-actions .reacted {
+  animation: land 460ms var(--spring);
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-25deg);
+  }
+}
+
+.emoji-cell {
+  transition: transform 220ms var(--spring), background-color var(--fast) var(--ease);
+}
+
+.emoji-cell:hover {
+  transform: scale(1.22);
+}
+
+/* What was closed under a line opens downward */
+.preview-items {
+  transition: height 260ms var(--ease), opacity 200ms var(--ease);
+}
+
+@starting-style {
+  .preview-items {
+    height: 0;
+    opacity: 0;
+  }
+}
+
+/* A page of the app follows the one before it */
+.page,
+.home-inner {
+  animation: come 260ms var(--ease);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 280ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

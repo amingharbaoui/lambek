@@ -1,4 +1,4 @@
-import { language, t } from "../i18n.js";
+import { useSay } from "../talk.js";
 import Caption from "./Caption.jsx";
 import { formatTime } from "../clock.js";
 
@@ -63,12 +63,12 @@ export function showsMore(rows) {
   return runs.length >= 2 && placesOf(runs).length >= 2;
 }
 
-function dayOf(iso) {
-  return formatTime(iso, { day: "numeric", month: "short" });
+function dayOf(iso, say) {
+  return formatTime(iso, { day: "numeric", month: "short" }, say.language);
 }
 
-function hourOf(iso) {
-  return formatTime(iso, { hour: "2-digit", minute: "2-digit" });
+function hourOf(iso, say) {
+  return formatTime(iso, { hour: "2-digit", minute: "2-digit" }, say.language);
 }
 
 function Mark({ state, x, y }) {
@@ -78,6 +78,7 @@ function Mark({ state, x, y }) {
 }
 
 export default function AuditTimeline({ rows }) {
+  const say = useSay();
   const runs = readRuns(rows).slice(-MOST);
   const places = placesOf(runs);
   if (runs.length < 2 || places.length < 2) return null;
@@ -86,12 +87,12 @@ export default function AuditTimeline({ rows }) {
   const height = TOP + places.length * LANE;
   const laneY = (index) => TOP + index * LANE + LANE / 2;
   const columnX = (index) => LABEL + index * COLUMN + COLUMN / 2;
-  const name = (place) => place || t("this machine");
+  const name = (place) => place || say("this computer");
   const shown = new Set(runs.flatMap((run) => [...run.places.values()]));
 
   return (
-    <figure className="plan-graph audit-graph" aria-label={t("Runs of the audit log, by place")}>
-      <Caption text={t("One line per place, one column per run, the oldest on the left.")} />
+    <figure className="plan-graph audit-graph" aria-label={say("Runs of the audit log, by place")}>
+      <Caption text={say("Runs by place, the oldest on the left.")} />
       <div className="plan-graph-board" style={{ width, height }}>
         <svg className="plan-graph-lines" width={width} height={height} aria-hidden="true">
           {places.map((place, index) => (
@@ -120,20 +121,20 @@ export default function AuditTimeline({ rows }) {
           </span>
         ))}
         {runs.map((run, column) => {
-          const day = dayOf(run.time);
-          const newDay = column === 0 || dayOf(runs[column - 1].time) !== day;
+          const day = dayOf(run.time, say);
+          const newDay = column === 0 || dayOf(runs[column - 1].time, say) !== day;
           return (
             <span key={run.plan} className="audit-time" style={{ left: LABEL + column * COLUMN, width: COLUMN, "--delay": `${LANES + column * STAGGER}ms` }}>
               <span className="audit-day">{newDay ? day : ""}</span>
-              <span>{hourOf(run.time)}</span>
+              <span>{hourOf(run.time, say)}</span>
             </span>
           );
         })}
       </div>
       <figcaption className="audit-legend">
-        {shown.has("done") && <span>● {t("done")}</span>}
-        {shown.has("simulated") && <span>○ {t("simulated only")}</span>}
-        {shown.has("failed") && <span>× {t("failed")}</span>}
+        {shown.has("done") && <span>● {say("done")}</span>}
+        {shown.has("simulated") && <span>○ {say("simulated only")}</span>}
+        {shown.has("failed") && <span>× {say("failed")}</span>}
       </figcaption>
     </figure>
   );

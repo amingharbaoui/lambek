@@ -1,7 +1,13 @@
-import { useEffect, useState } from "react";
-import { chooseLanguage, chosen, LANGUAGES, t } from "../i18n.js";
-import { lambek } from "../lambek.js";
-import { clock, setClock, systemZone } from "../clock.js";
+import { useState } from "react";
+import { Brain, Palette, ShieldCheck, SlidersHorizontal } from "lucide-react";
+import { chooseLanguage, chosen, language, LANGUAGES, t } from "../i18n.js";
+import Memory from "./Memory.jsx";
+import Pages from "./Pages.jsx";
+import Permissions from "./Permissions.jsx";
+import Select from "./Select.jsx";
+import useEngine from "../useEngine.js";
+import { COLORS } from "../useTheme.js";
+import { clock, CLOCK_CHANGED, DAYS, setClock } from "../clock.js";
 
 // Every time zone the system knows, for the one chosen in place of its own
 const ZONES = (() => {
@@ -12,105 +18,112 @@ const ZONES = (() => {
   }
 })();
 
-const THEMES = { system: "System", light: "Light", dark: "Dark" };
+// The day the date formats are shown with: nobody takes its 31 for a month
+const LAST_DAY = { year: "2027", month: "12", day: "31" };
+const inWords = () => new Date(2027, 11, 31).toLocaleString(language, { dateStyle: "medium" });
 
-// The settings of the app, one row each: what it is on the left, its choice on the right
-export default function Settings({ theme, onTheme }) {
-  // The folders of this computer Lambek may work in: given when a request needed them, taken back here
-  const [folders, setFolders] = useState(null);
-  const [problem, setProblem] = useState(null);
+const THEMES = { system: "System", light: "Light", dark: "Dark" };
+const COLOR_NAMES = { blue: "Blue", green: "Green", purple: "Purple", pink: "Pink", orange: "Orange", grey: "Grey" };
+
+const PAGES = {
+  general: { label: "General", icon: SlidersHorizontal },
+  appearance: { label: "Appearance", icon: Palette },
+  memory: { label: "Memory", icon: Brain, own: true },
+  permissions: { label: "Permissions", icon: ShieldCheck, own: true },
+};
+
+// The settings of the app: one row each, what it is on the left, its choice on the right
+export default function Settings({ theme, onTheme, color, onColor, textSize, textSizes, onTextSize, onClose }) {
+  const [options, choose, problem] = useEngine("settings");
   // How times are written (24 or 12 hours, the time zone): kept on this computer, the whole app follows at once
   const [time, setTime] = useState(clock);
   const change = (choice) => {
     setClock(choice);
     setTime(clock());
   };
-  useEffect(() => {
-    lambek("access", {}).then(setFolders, (error) => setProblem(String(error)));
-  }, []);
-  function revoke(path) {
-    lambek("access", { path, revoke: true }).then(setFolders, (error) => setProblem(String(error)));
-  }
+
+  const appearance = [
+    { id: "setting-theme", label: t("Theme"), value: theme, onChange: onTheme, options: Object.entries(THEMES).map(([value, label]) => ({ value, label: t(label) })) },
+    { id: "setting-color", label: t("Color"), colors: true },
+    { id: "setting-text", label: t("Text size"), value: textSize, onChange: onTextSize, options: textSizes.map((size) => ({ value: size, label: `${size} px` })) },
+  ];
+  const general = [
+    {
+      id: "setting-language",
+      label: t("Language"),
+      value: chosen,
+      onChange: chooseLanguage,
+      options: [{ value: "system", label: t("System") }, ...Object.entries(LANGUAGES).map(([value, label]) => ({ value, label, lang: value }))],
+    },
+    {
+      id: "setting-dates",
+      label: t("Date format"),
+      value: options.dates ?? "system",
+      onChange: (dates) => {
+        choose({ dates }, { ...options, dates });
+        window.dispatchEvent(new Event(CLOCK_CHANGED));
+      },
+      options: [
+        { value: "system", label: t("System") },
+        { value: "words", label: inWords() },
+        ...Object.entries(DAYS).map(([value, write]) => ({ value, label: write(LAST_DAY) })),
+      ],
+    },
+    {
+      id: "setting-hours",
+      label: t("Time format"),
+      value: time.hours,
+      onChange: (hours) => change({ hours }),
+      options: [
+        { value: "auto", label: t("System") },
+        { value: "24", label: t("24 hours (14:36)") },
+        { value: "12", label: t("12 hours (2:36 PM)") },
+      ],
+    },
+    {
+      id: "setting-zone",
+      label: t("Time zone"),
+      value: time.zone,
+      onChange: (zone) => change({ zone }),
+      options: [{ value: "auto", label: t("System") }, ...ZONES.map((zone) => ({ value: zone, label: zone.replace(/_/g, " ") }))],
+    },
+  ];
+  const rowsOf = { general, appearance };
 
   return (
-    <section className="tools">
-      <div className="tools-inner">
-        <h1>{t("Settings")}</h1>
-
-        <section className="connector-section">
-          <div className="setting-row">
-            <label htmlFor="setting-theme">{t("Theme")}</label>
-            <select
-              id="setting-theme"
-              value={theme}
-              onChange={(event) => onTheme(event.target.value)}
-            >
-              {Object.entries(THEMES).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {t(label)}
-                </option>
+    <Pages title={t("Settings")} pages={PAGES} onClose={onClose}>
+      {(page) => (
+        <>
+          {page === "general" && problem && <p className="error">{problem}</p>}
+          {rowsOf[page] && (
+            <div className="settings-rows">
+              {rowsOf[page].map((row) => (
+                <div className="setting-row" key={row.id}>
+                  {row.colors ? (
+                    <>
+                      <span id={row.id}>{row.label}</span>
+                      <div className="colors" role="radiogroup" aria-labelledby={row.id}>
+                        {Object.entries(COLORS).map(([name, shade]) => (
+                          <input key={name} type="radio" name="color" value={name} checked={color === name} onChange={() => onColor(name)} style={{ "--shade": shade }} aria-label={t(COLOR_NAMES[name])} title={t(COLOR_NAMES[name])} />
+                        ))}
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <label htmlFor={row.id}>{row.label}</label>
+                      <Select id={row.id} value={row.value} options={row.options} onChange={row.onChange} />
+                    </>
+                  )}
+                </div>
               ))}
-            </select>
-          </div>
-
-          <div className="setting-row">
-            <label htmlFor="setting-language">{t("Language")}</label>
-            <select
-              id="setting-language"
-              value={chosen}
-              onChange={(event) => chooseLanguage(event.target.value)}
-            >
-              <option value="system">{t("System")}</option>
-              {Object.entries(LANGUAGES).map(([value, label]) => (
-                <option key={value} value={value} lang={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="setting-row">
-            <label htmlFor="setting-hours">{t("Time format")}</label>
-            <select id="setting-hours" value={time.hours} onChange={(event) => change({ hours: event.target.value })}>
-              <option value="auto">{t("Automatic, as in the time zone")}</option>
-              <option value="24">{t("24 hours (14:36)")}</option>
-              <option value="12">{t("12 hours (2:36 PM)")}</option>
-            </select>
-          </div>
-
-          <div className="setting-row">
-            <label htmlFor="setting-zone">{t("Time zone")}</label>
-            <select id="setting-zone" value={time.zone} onChange={(event) => change({ zone: event.target.value })}>
-              <option value="auto">{t("Automatic ({0})", systemZone().replace(/_/g, " "))}</option>
-              {ZONES.map((zone) => (
-                <option key={zone} value={zone}>
-                  {zone.replace(/_/g, " ")}
-                </option>
-              ))}
-            </select>
-          </div>
-        </section>
-
-        <section className="connector-section">
-          <div className="section-head">
-            <h2>{t("Folders Lambek may work in")}</h2>
-            <p className="lede">
-              {folders?.length === 0
-                ? t("None yet. Lambek asks when a request needs a folder.")
-                : t("Lambek reads and changes nothing on this computer outside these folders.")}
-            </p>
-          </div>
-          {problem && <p className="error">{problem}</p>}
-          {folders?.map((folder) => (
-            <div className="setting-row" key={folder.path}>
-              <span className="path">{folder.path}</span>
-              <button type="button" className="button ghost" onClick={() => revoke(folder.path)}>
-                {t("Remove")}
-              </button>
             </div>
-          ))}
-        </section>
-      </div>
-    </section>
+          )}
+
+          {page === "memory" && <Memory />}
+
+          {page === "permissions" && <Permissions />}
+        </>
+      )}
+    </Pages>
   );
 }

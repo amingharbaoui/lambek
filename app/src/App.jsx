@@ -1,31 +1,39 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Minus, PanelLeft, Plus, Upload, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, PanelLeft, Upload, X } from "lucide-react";
 import { GhostNodes } from "./components/Icons.jsx";
 import AppMenu from "./components/AppMenu.jsx";
 import WindowControls from "./components/WindowControls.jsx";
 import Dialog from "./components/Dialog.jsx";
-import { appVersion, checkForUpdates, closeWindow, engineStatus, lambek, onFileDrop, onProgress, openUrl, pickFiles, REPOSITORY, stopEngine, toAttachment, toggleFullscreen, withAttachments } from "./lambek.js";
+import { closeWindow, engineStatus, isDesktop, lambek, onFileDrop, onProgress, pickFiles, stopEngine, toAttachment, toggleFullscreen, withAttachments } from "./lambek.js";
 import useTheme from "./useTheme.js";
 import { keys as keyLabel, platform } from "./platform.js";
 import useChats from "./useChats.js";
 import { load, save } from "./storage.js";
+import { pointOf } from "./zoom.js";
 import { CLOCK_CHANGED } from "./clock.js";
+import { PROFILE } from "./profile.js";
 import Sidebar, { chatOrder, PointMenu } from "./components/Sidebar.jsx";
 import Toast from "./components/Toast.jsx";
 import ChatHeading from "./components/ChatHeading.jsx";
 import Home from "./components/Home.jsx";
 import Composer from "./components/Composer.jsx";
-import Tools, { preloadConnectors } from "./components/Tools.jsx";
+import Connectors, { preloadConnectors } from "./components/Tools.jsx";
+import About from "./components/About.jsx";
 import Settings from "./components/Settings.jsx";
 import Decision, { Decision as Choice } from "./components/Decision.jsx";
 import { Answer, Request, WaitingRequest } from "./components/Message.jsx";
+import { preloadSettings } from "./useEngine.js";
+import { preloadEmoji } from "./components/EmojiPicker.jsx";
 import Selection from "./components/Selection.jsx";
-import { language as uiLanguage, t } from "./i18n.js";
+import { language as uiLanguage, sayIn, t } from "./i18n.js";
+import { languageOf, Talk } from "./talk.js";
 
 
 const SHORTCUTS = [
   ["Enter", t("Send")],
   ["Shift+Enter", t("New line")],
+  ["Up / Down", t("Choose an answer to a question")],
+  ["Ctrl+Enter", t("Send waiting messages now")],
   ["Esc", t("Stop, or back to the chat")],
   ["Ctrl+N", t("New chat")],
   ["Ctrl+Shift+N", t("Incognito")],
@@ -58,7 +66,7 @@ function keepRows(execution) {
   return {
     ...execution,
     steps: execution.steps.map((step) =>
-      Array.isArray(step.output) && step.output.length > KEPT_ROWS ? { ...step, output: step.output.slice(0, KEPT_ROWS), total: step.output.length } : step,
+      Array.isArray(step.output) && step.output.length > KEPT_ROWS ? { ...step, output: step.output.slice(0, KEPT_ROWS), total: step.total ?? step.output.length } : step,
     ),
   };
 }
@@ -97,7 +105,8 @@ function summarize(plan) {
   if (sentences.length === 0) return plan.steps?.find((step) => step.title)?.title ?? t("New chat");
   const text = sentences[0].replace(/\s+/g, " ").trim();
   const first = text.charAt(0).toUpperCase() + text.slice(1);
-  return sentences.length > 1 ? `${first} + ${sentences.length - 1} more` : first;
+  const more = sentences.length - 1;
+  return more > 0 ? sayIn(plan.language)(more === 1 ? "{0} and {1} more step" : "{0} and {1} more steps", first, more) : first;
 }
 
 // An answer whose plan gave the chat its name
@@ -105,17 +114,26 @@ function namesChat(message) {
   return message.plan?.status === "Ready" && message.plan.steps?.some((step) => step.action);
 }
 
-// What the status under a message says for each stage the engine reports
-
-const STAGE_WORDS = {
-  Split: () => t("Reading your request"),
-  Read: (step) => t("Reading step {0}", step),
-  Match: (step) => t("Matching step {0} to an action", step),
-  Check: (step) => t("Checking step {0}", step),
-  Order: () => t("Ordering the steps"),
-  Simulate: (step) => t("Simulating step {0}", step),
-  Run: (step) => t("Running step {0}", step),
+// What Lambek says it does, for each stage the engine reports. Writing comes last: once the steps are in order, what is
+// left is the answer
+const doing = (word, language, ...values) => ({ word: sayIn(language)(word, ...values), language });
+const STAGES = {
+  Split: "Reading your request",
+  Read: "Reading your request",
+  Match: "Finding what to do",
+  Check: "Checking the plan",
+  Order: "Writing the answer",
 };
+
+// While a plan is previewed or run: where it reads, or that it prepares or makes its changes. The request itself is just
+// above, so it is not said again
+function doingStep(plan, step, language, preview = false) {
+  const count = plan.steps?.length ?? 1;
+  if (count > 1 && step) return doing("Step {0} of {1}", language, step, count);
+  if (!plan.steps?.every((one) => one.reads)) return doing(preview ? "Preparing a preview" : "Making the changes", language);
+  const where = plan.targets?.length > 0 ? null : plan.steps[0]?.parameters?.Path;
+  return where ? doing("Reading {0}", language, where) : doing("Reading", language);
+}
 
 function simulationDetail(simulation) {
   const count = simulation.steps.reduce((sum, step) => sum + step.count, 0);
@@ -125,12 +143,26 @@ function simulationDetail(simulation) {
 // Whether a simulated plan waits for a yes: changes do, unless all they do is add what is not there yet
 const asks = (simulation) => simulation.asks ?? simulation.risk !== "low";
 
+// The end of the conversation, reached at once in a chat just opened; else the whole conversation slides up with a small
+// spring as the new message comes in under it
+const SPRING = "linear(0, 0.42 14%, 0.86 28%, 1.03 42%, 1.05 52%, 1.01 72%, 1)";
+function toEnd(box, slides) {
+  if (!box) return;
+  const before = box.scrollTop;
+  box.scrollTop = box.scrollHeight;
+  const moved = box.scrollTop - before;
+  if (!slides || moved < 1 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  box.querySelector(".turns")?.animate([{ transform: `translateY(${moved}px)` }, { transform: "none" }], { duration: 520, easing: SPRING });
+}
+
+// The app opens without what the engine has still not answered after this long
+const LONGEST = 10000;
+
 export default function App() {
   const [incognito, setIncognito] = useState(false);
   const theme = useTheme(incognito);
   const chats = useChats(incognito);
   const [sidebarOpen, setSidebarOpen] = useState(() => load("lambek.sidebar", true));
-  const [view, setView] = useState("chat");
   const [engine, setEngine] = useState(null);
   const [categories, setCategories] = useState([]);
   const [draft, setDraft] = useState("");
@@ -184,25 +216,23 @@ export default function App() {
           items.push({ label: t("Reply"), onSelect: () => window.dispatchEvent(new Event("lambek:reply")) });
         }
       }
-      if (items.length > 0) setTextMenu({ at: { x: event.clientX, y: event.clientY }, items });
+      if (items.length > 0) setTextMenu({ at: pointOf(event), items });
     };
     document.addEventListener("contextmenu", open);
     return () => document.removeEventListener("contextmenu", open);
   }, []);
   const [attachments, setAttachments] = useState([]);
   const [dragging, setDragging] = useState(false);
-  const [selectedStep, setSelectedStep] = useState(null);
-  const [graphMessageId, setGraphMessageId] = useState(null);
   // Messages sent while Lambek works: each waits its turn, in its own chat, and goes as soon as Lambek is free
   const [queue, setQueue] = useState([]);
   const [peek, setPeek] = useState(false);
+  // The app opens once all that its pages show is there, so none of them is ever seen half empty
+  const [opening, setOpening] = useState(isDesktop);
   const [dialog, setDialog] = useState(null);
-  const [update, setUpdate] = useState(null);
   const [zoom, setZoom] = useState(() => load("lambek.zoom", 1));
   const [textSize, setTextSize] = useState(() => (TEXT_SIZES.includes(load("lambek.chatText", TEXT_SIZE)) ? load("lambek.chatText", TEXT_SIZE) : TEXT_SIZE));
-  const history = useRef({ stack: [{ chatId: null, view: "chat" }], index: 0 });
+  const history = useRef({ stack: [{ chatId: null }], index: 0 });
   const [canGo, setCanGo] = useState({ back: false, forward: false });
-  const bottom = useRef(null);
   const conversation = useRef(null);
   const atBottom = useRef(true);
   const lastTop = useRef(0);
@@ -217,12 +247,10 @@ export default function App() {
   const busyMessage = messages.find((message) => message.busy);
   const busy = Boolean(busyMessage);
   const lastPlanMessage = useMemo(() => [...messages].reverse().find((message) => message.plan?.steps.some((step) => step.action)), [messages]);
-  const graphMessage = messages.find((message) => message.id === graphMessageId && message.plan) ?? lastPlanMessage;
-  const focus = selectedStep && graphMessage ? graphMessage.plan.steps.find((step) => step.step === selectedStep) : null;
 
   // Engine, then what it can do
   const loadCategories = useCallback(() => {
-    lambek("categories", { language: uiLanguage })
+    return lambek("categories", { language: uiLanguage })
       .then(setCategories)
       .catch(() => setCategories([]));
   }, []);
@@ -230,12 +258,15 @@ export default function App() {
   useEffect(() => {
     engineStatus()
       .then((ready) => {
-        setEngine({ ok: true, version: ready.version, user: ready.user, error: ready.mcpError });
-        loadCategories();
-        preloadConnectors();
+        setEngine({ ok: true, version: ready.version, error: ready.mcpError });
+        const all = Promise.all([loadCategories(), preloadSettings(), preloadConnectors()]);
+        return Promise.race([all, new Promise((resolve) => setTimeout(resolve, LONGEST))]);
       })
-      .catch((error) => setEngine({ ok: false, error: String(error) }));
-
+      .catch((error) => setEngine({ ok: false, error: String(error) }))
+      .finally(() => {
+        setOpening(false);
+        preloadEmoji();
+      });
   }, [loadCategories]);
 
   // Live stages from the engine
@@ -248,8 +279,9 @@ export default function App() {
         latestSetServer.current(current.chatId, current.messageId, event.server, event.state, event.count ?? -1);
         return;
       }
-      const word = STAGE_WORDS[event.stage];
-      if (current && word) latestSetProgress.current(current.chatId, current.messageId, word(event.step), event.percent, event.types ? { [event.step]: event.types } : null, event.stage, event.step);
+      if (!current) return;
+      const now = current.plan && (event.stage === "Simulate" || event.stage === "Run") ? doingStep(current.plan, event.step, current.language, event.stage === "Simulate") : STAGES[event.stage] && doing(STAGES[event.stage], current.language);
+      if (now) latestSetProgress.current(current.chatId, current.messageId, now, event.percent, event.types ? { [event.step]: event.types } : null, event.stage, event.step);
     }).then((unlisten) => (stopListening = unlisten));
     return () => stopListening();
   }, []);
@@ -277,31 +309,35 @@ export default function App() {
     save("lambek.zoom", zoom);
   }, [zoom]);
 
-  // The text of the chat alone takes its size, and its lines their height with it (23 px for 15 px)
+  // The text of the chat alone takes its size
   useEffect(() => {
     const root = document.documentElement.style;
-    root.setProperty("--code", `${textSize}px`);
-    root.setProperty("--code-line", `${Math.round(textSize * 1.5)}px`);
+    root.setProperty("--chat", `${textSize}px`);
     save("lambek.chatText", textSize);
   }, [textSize]);
-
-  function textBy(direction) {
-    setTextSize((current) => TEXT_SIZES[Math.min(TEXT_SIZES.length - 1, Math.max(0, TEXT_SIZES.indexOf(current) + direction))]);
-  }
 
   // The newest message and its status stay in view, unless the user reads higher up
   const lastBusy = Boolean(messages.at(-1)?.busy);
   const busyStage = `${busyMessage?.busy.word ?? ""}${Object.keys(busyMessage?.busy.types ?? {}).length}`;
   const shownChat = useRef(null);
   useEffect(() => {
-    if (view !== "chat") return;
     const opened = shownChat.current !== chats.currentId;
     shownChat.current = chats.currentId;
     if (opened) {
       atBottom.current = true;
     }
-    if (atBottom.current) bottom.current?.scrollIntoView({ behavior: opened ? "auto" : "smooth", block: "end" });
-  }, [messages.length, lastBusy, busyStage, chats.currentId, view]);
+    if (atBottom.current) toEnd(conversation.current, !opened);
+  }, [messages.length, queue.length, lastBusy, busyStage, chats.currentId]);
+
+  // The box one writes in grows (a question opens in it, a long message): the conversation keeps its last line in view
+  const inChat = messages.length > 0;
+  useEffect(() => {
+    const box = conversation.current;
+    if (!inChat || !box) return;
+    const watch = new ResizeObserver(() => atBottom.current && (box.scrollTop = box.scrollHeight));
+    watch.observe(box);
+    return () => watch.disconnect();
+  }, [inChat]);
 
   // Scrolling up leaves the bottom; coming back near it follows again
   function followScroll() {
@@ -313,20 +349,20 @@ export default function App() {
     lastTop.current = box.scrollTop;
   }
 
-  // Back and forward: every chat or view the user opens is a step
+  // Back and forward: every chat the user opens is a step
   useEffect(() => {
     const record = history.current;
     const here = record.stack[record.index];
     // Nothing new, or a step back or forward that already moved the index
-    if (here.chatId === chats.currentId && here.view === view) return;
-    record.stack = [...record.stack.slice(0, record.index + 1), { chatId: chats.currentId, view }].slice(-50);
+    if (here.chatId === chats.currentId) return;
+    record.stack = [...record.stack.slice(0, record.index + 1), { chatId: chats.currentId }].slice(-50);
     record.index = record.stack.length - 1;
     setCanGo({ back: record.index > 0, forward: false });
-  }, [chats.currentId, view]);
+  }, [chats.currentId]);
 
   // Incognito has its own chats, so it starts its own history
   useEffect(() => {
-    history.current = { stack: [{ chatId: null, view: "chat" }], index: 0 };
+    history.current = { stack: [{ chatId: null }], index: 0 };
     setCanGo({ back: false, forward: false });
   }, [incognito]);
 
@@ -340,13 +376,12 @@ export default function App() {
     const place = record.stack[target];
     record.index = target;
     chats.open(place.chatId);
-    setView(place.view);
-    setSelectedStep(null);
     setCanGo({ back: target > 0, forward: target < record.stack.length - 1 });
   }
 
-  // A message that cannot wait: what Lambek does is stopped, the message goes at once, and what was stopped is asked
-  // again just after it (a run of changes already approved is not: it stays stopped, as with Stop)
+  // A message that cannot wait goes first, and what Lambek was reading waits its turn again: it keeps its place in the
+  // conversation, in the lighter ink of what waits, and is asked just after the urgent one, as it was, with what was said
+  // before it. Only a change already approved is not asked again by itself: it stays stopped, as with Stop
   function sendNow(text, files) {
     const typed = text.trim();
     if (!typed && files.length === 0) return;
@@ -355,10 +390,21 @@ export default function App() {
       ask(text, files);
       return;
     }
-    const stoppedMessage = messages.find((message) => message.id === current.messageId);
-    const again = current.kind !== "run" && stoppedMessage?.request ? [{ id: `${Date.now()}-again`, chatId: current.chatId, text: stoppedMessage.request, files: [] }] : [];
-    setQueue((others) => [{ id: `${Date.now()}-now`, chatId: chats.currentId, text: typed, files }, ...again, ...others]);
+    const index = messages.findIndex((message) => message.id === current.messageId);
+    const answer = messages[index];
+    const request = answer?.answers ? messages.find((message) => message.id === answer.answers.id) : messages[index - 1];
+    const approved = current.kind === "run" && answer?.simulation?.risk !== "low";
+    const later = [];
+    if (request?.role === "user" && !answer.chose && !approved) {
+      const reply = request.quote ? { text: request.quote.text, said: request.quote.said, message: request.quote.to } : null;
+      later.push({ id: `${Date.now()}-later`, chatId: current.chatId, text: request.text, files: request.attachments ?? [], alone: true, again: request.id, reply });
+    }
+    setQueue((others) => [{ id: `${Date.now()}-now`, chatId: chats.currentId, text: typed, files, alone: true }, ...later, ...others]);
     stop();
+    if (later.length > 0) {
+      chats.removeMessage(current.chatId, answer.id);
+      chats.updateMessage(current.chatId, request.id, { waiting: true });
+    }
   }
 
   // A waiting message taken back into the composer, to change it before it goes
@@ -369,21 +415,30 @@ export default function App() {
     setFocusToken((token) => token + 1);
   }
 
-  // What waits in this chat goes as soon as Lambek is free, all of it at once, one line each, so one answer takes it
-  // all (with its own files; the draft is kept)
+  // What waits in this chat goes as soon as Lambek is free: what was written meanwhile all at once, one line each, so one
+  // answer takes it all (with its own files; the draft is kept); an urgent message, or one that waits its turn again,
+  // alone. That last one also waits for the answer to a plan that needs a yes
   const waitingHere = queue.filter((item) => item.chatId === chats.currentId);
   useEffect(() => {
     if (busy || waitingHere.length === 0) return;
-    const ids = new Set(waitingHere.map((item) => item.id));
+    const [first] = waitingHere;
+    if (first.again && waiting) return;
+    const next = first.alone ? [first] : waitingHere.filter((item) => !item.alone);
+    const ids = new Set(next.map((item) => item.id));
     setQueue((current) => current.filter((item) => !ids.has(item.id)));
-    ask(waitingHere.map((item) => item.text).join("\n"), waitingHere.flatMap((item) => item.files));
+    // (one whose request was taken away meanwhile, by an edit above it, is no longer asked)
+    const place = first.again ? messages.findIndex((message) => message.id === first.again) : -1;
+    if (first.again && place < 0) return;
+    ask(next.map((item) => item.text).join("\n"), next.flatMap((item) => item.files), first.again ? messages.slice(0, place) : null, first.reply ?? null, first.again ?? null);
   });
+  // (those shown under the conversation: one that waits again is in it, at its place)
+  const waitingUnder = waitingHere.filter((item) => !item.again);
 
   // Typing in the chat, outside the bubble, writes in the bubble: a letter or a paste moves the focus there first, and
   // the browser puts the text where the focus now is. Never a shortcut, never in a field, a dialog or another page
   useEffect(() => {
     function onType(event) {
-      if (view !== "chat" || dialog || event.defaultPrevented || event.altKey || event.isComposing) return;
+      if (dialog || event.defaultPrevented || event.altKey || event.isComposing) return;
       const paste = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "v";
       if (!paste && (event.ctrlKey || event.metaKey || event.key.length !== 1)) return;
       const here = document.activeElement;
@@ -396,7 +451,7 @@ export default function App() {
     }
     document.addEventListener("keydown", onType);
     return () => document.removeEventListener("keydown", onType);
-  }, [view, dialog]);
+  }, [dialog]);
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -408,6 +463,12 @@ export default function App() {
       if (back || forward) {
         event.preventDefault();
         go(back ? -1 : 1);
+      } else if (mod && key === "a" && !dialog && !document.activeElement?.closest?.("input, textarea, [contenteditable]")) {
+        // (all of the conversation, not the window around it)
+        const turns = document.querySelector(".turns");
+        if (!turns) return;
+        event.preventDefault();
+        window.getSelection()?.selectAllChildren(turns);
       } else if (mod && event.shiftKey && key === "n") {
         event.preventDefault();
         toggleIncognito();
@@ -422,7 +483,7 @@ export default function App() {
         setDialog("keys");
       } else if (mod && key === ",") {
         event.preventDefault();
-        setView("settings");
+        setDialog("settings");
       } else if (mod && key === "k") {
         event.preventDefault();
         setSidebarOpen(true);
@@ -448,12 +509,9 @@ export default function App() {
       } else if (mod && key === "q" && platform !== "windows") {
         event.preventDefault();
         closeWindow();
-      } else if (key === "escape" && running.current) {
+      } else if (key === "escape" && running.current && !dialog) {
+        // (over a window, Esc closes the window)
         stop();
-      } else if (key === "escape" && view !== "chat") {
-        setView("chat");
-      } else if (key === "escape" && selectedStep) {
-        setSelectedStep(null);
       }
     }
     window.addEventListener("keydown", onKey);
@@ -479,37 +537,23 @@ export default function App() {
     const index = order.findIndex((chat) => chat.id === chats.currentId);
     const next = order[(index + direction + order.length) % order.length];
     chats.open(next.id);
-    setView("chat");
-  }
-
-  async function findUpdates() {
-    setUpdate({ state: "checking" });
-    try {
-      setUpdate(await checkForUpdates());
-    } catch (error) {
-      setUpdate({ state: "error", message: String(error.message ?? error) });
-    }
   }
 
   function addAttachments(files) {
     setAttachments((current) => [...current, ...files.filter((file) => !current.some((item) => item.path === file.path))]);
   }
 
+  function openConnectors() {
+    setDialog("connectors");
+  }
+
   function newChat() {
     chats.open(null);
-    setView("chat");
-    setSelectedStep(null);
-    setGraphMessageId(null);
-    setSelectedStep(null);
     setFocusToken((token) => token + 1);
   }
 
   function toggleIncognito() {
     setIncognito((value) => !value);
-    setView("chat");
-    setSelectedStep(null);
-    setGraphMessageId(null);
-    setSelectedStep(null);
   }
 
   // Sidebar: hovering its button or the left edge shows it above the chat, a click pins it
@@ -525,16 +569,16 @@ export default function App() {
     if (!current) return;
     stopped.current.add(current.messageId);
     running.current = null;
-    const note = current.kind === "run" ? t("Stopped. Finished steps are in the audit log.") : t("Stopped.");
+    const note = sayIn(current.language)(current.kind === "run" ? "Stopped. Finished steps are in the audit log." : "Stopped.");
     chats.updateMessage(current.chatId, current.messageId, (message) => ({ busy: null, note, reading: message.busy?.types ?? message.reading }));
     if (current.kind === "run") stopEngine().catch(() => {});
   }
 
   // The status under a message follows what the engine is doing
   // (the stage and the step too, so the plan drawn in the answer shows the step being simulated or run)
-  function setProgress(chatId, messageId, word, percent, types = null, stage = null, step = null) {
+  function setProgress(chatId, messageId, now, percent, types = null, stage = null, step = null) {
     chats.updateMessage(chatId, messageId, (message) =>
-      message.busy ? { busy: { ...message.busy, word, percent, stage, step, types: types ? { ...message.busy.types, ...types } : message.busy.types } } : {},
+      message.busy ? { busy: { ...message.busy, ...now, percent, stage, step, types: types ? { ...message.busy.types, ...types } : message.busy.types } } : {},
     );
   }
   latestSetProgress.current = setProgress;
@@ -548,10 +592,15 @@ export default function App() {
   latestSetServer.current = setServer;
 
   // One engine call, shown as a working status on the message, then logged
-  async function work(chatId, messageId, word, call, onResult, kind = "read") {
+  async function work(chatId, messageId, now, call, onResult, kind = "read", plan = null) {
     const startedAt = performance.now();
-    running.current = { chatId, messageId, word, kind };
-    chats.updateMessage(chatId, messageId, { busy: { word, percent: null, startedAt }, error: null, note: null });
+    running.current = { chatId, messageId, kind, language: now.language, plan };
+    // (reading, previewing and running one request count as one wait; the time the user takes to say yes does not)
+    chats.updateMessage(chatId, messageId, (message) => ({
+      busy: { ...now, percent: null, since: message.worked && Date.now() - message.worked.until < 1000 ? message.worked.since : Date.now() },
+      error: null,
+      note: null,
+    }));
     try {
       const result = await call();
       if (stopped.current.delete(messageId)) return null;
@@ -559,7 +608,7 @@ export default function App() {
       const ms = performance.now() - startedAt;
       chats.updateMessage(chatId, messageId, (message) => {
         const patch = onResult(result, message, ms);
-        return { busy: null, ...patch, events: [...(message.events ?? []), ...(patch.events ?? [])] };
+        return { busy: null, worked: { since: message.busy?.since ?? Date.now(), until: Date.now() }, ...patch, events: [...(message.events ?? []), ...(patch.events ?? [])] };
       });
       return result;
     } catch (error) {
@@ -573,27 +622,28 @@ export default function App() {
   // A ready plan goes on by itself: reading and adding run, other changes wait for a yes or a code in the chat
   async function proceed(chatId, messageId, plan) {
     if (plan.status !== "Ready" || plan.steps.every((step) => step.output === "code")) return;
+    const spoken = languageOf({ plan }, chats.current?.language);
     const onlyTools = plan.steps.every((step) => step.output === "mcp");
-    const simulation = await work(chatId, messageId, onlyTools ? t("Preparing the call") : t("Checking what will change"), () => lambek("simulate", { id: plan.id, language: uiLanguage }), (simulation, message, ms) => ({
+    const simulation = await work(chatId, messageId, onlyTools ? doing("Preparing the call", spoken) : doingStep(plan, 0, spoken, true), () => lambek("simulate", { id: plan.id, language: spoken }), (simulation, message, ms) => ({
       simulation,
       execution: null,
       events: [{ stage: "Simulate", label: simulation.status === "NeedsAccess" ? t("Waiting for access") : t("Simulated"), detail: simulationDetail(simulation), ms }],
-    }));
+    }), "read", plan);
     if (simulation?.status === "Ready" && !asks(simulation)) run(chatId, messageId, plan, simulation);
   }
 
   function run(chatId, messageId, plan, simulation, typedCode) {
     const servers = [...new Set(plan.steps.filter((step) => step.output === "mcp").map((step) => step.action.split(".")[0].replace(/^mcp-/, "")))];
-    const doing = servers.length > 0 && plan.steps.every((step) => step.output === "mcp") ? t("Calling {0}", servers.join(", ")) : t("Running");
+    const spoken = languageOf({ plan }, chats.current?.language);
+    const act = servers.length > 0 && plan.steps.every((step) => step.output === "mcp") ? doing("Calling {0}", spoken, servers.join(", ")) : doingStep(plan, 0, spoken);
     const needsApproval = simulation.risk !== "low";
     return work(
       chatId,
       messageId,
-      needsApproval ? t("Approving") : doing,
+      act,
       async () => {
         if (needsApproval) {
           await lambek("approve", { id: plan.id, confirmation: typedCode ?? "" });
-          setProgress(chatId, messageId, doing, null);
         }
         return lambek("run", { id: plan.id });
       },
@@ -607,6 +657,7 @@ export default function App() {
         ],
       }),
       "run",
+      plan,
     );
   }
 
@@ -623,15 +674,16 @@ export default function App() {
 
   async function compact(chatId, count, ids) {
     compacting.current = true;
-    const word = t("Summarizing the chat…");
+    const spoken = chats.current?.language;
+    const now = doing("Summarizing the chat", spoken);
     const { messageId } = chats.addMessage({ role: "lambek", request: "" }, chatId);
-    chats.updateMessage(chatId, messageId, { busy: { word, percent: 0, progress: true } });
+    chats.updateMessage(chatId, messageId, { busy: { ...now, percent: 0, progress: true } });
     for (let index = 0; index < ids.length; index += 4) {
       for (const id of ids.slice(index, index + 4)) chats.updateMessage(chatId, id, shrink);
-      chats.updateMessage(chatId, messageId, { busy: { word, percent: (Math.min(ids.length, index + 4) / ids.length) * 100, progress: true } });
+      chats.updateMessage(chatId, messageId, { busy: { ...now, percent: (Math.min(ids.length, index + 4) / ids.length) * 100, progress: true } });
       await new Promise((resolve) => setTimeout(resolve, 45));
     }
-    chats.updateMessage(chatId, messageId, { busy: null, note: t("Earlier results were shortened.") });
+    chats.updateMessage(chatId, messageId, { busy: null, note: sayIn(spoken)("Old results in this chat were shortened to save space.") });
     chats.updateChat(chatId, { compactedUpTo: count });
     compacting.current = false;
   }
@@ -663,7 +715,7 @@ export default function App() {
     const step = message.plan.steps?.find((item) => item.questions?.length > 0 && !(item.offers?.length > 0));
     const acts = message.plan.steps?.some((item) => item.action);
     // (a request not understood, said otherwise: the question is the proposal itself)
-    if (!acts) return { message, question: t("Did you mean “{0}”?", message.plan.suggestion) };
+    if (!acts) return { message, question: sayIn(languageOf(message, chats.current?.language))("Did you mean “{0}”?", message.plan.suggestion) };
     return step ? { message, question: step.questions[0] } : null;
   }, [messages]);
 
@@ -678,7 +730,7 @@ export default function App() {
   // Access given for good: kept by the engine, then the same plan checked again, as if asked once more
   async function grant({ message, folders }) {
     chats.updateMessage(chats.currentId, message.id, { dismissed: true });
-    const said = folders.length === 1 ? t("Always for this folder") : t("Always for these folders");
+    const said = sayIn(languageOf(message, chats.current?.language))(folders.length === 1 ? "Always for this folder" : "Always for these folders");
     const { chatId } = chats.addMessage({ role: "user", text: said });
     const { messageId } = chats.addMessage({ role: "lambek", request: said, kind: "edit", plan: message.plan, title: message.title }, chatId);
     try {
@@ -694,12 +746,14 @@ export default function App() {
   // box, to be finished ("list the .log files in " and the folder); the chat keeps what was picked, as if written
   // Skipped, the choice is Lambek's alone: the chat keeps "Skip" as what was said, and the answer says what Lambek chose
   async function pick({ message, step }, offer, skipped = false) {
+    const spoken = languageOf(message, chats.current?.language);
+    const say = sayIn(spoken);
     chats.updateMessage(chats.currentId, message.id, { dismissed: true });
     // (a choice that sends a request: the request written right, sent as if typed, so the person sees what is sent)
     if (offer.say && offer.send) return ask(offer.say);
     // (a choice to do nothing: nothing is sent, Lambek only says so, in the words the engine gave)
     if (offer.stop) {
-      const said = skipped ? t("Skip") : offer.label;
+      const said = skipped ? say("Skip") : offer.label;
       const { chatId } = chats.addMessage({ role: "user", text: said });
       chats.addMessage({ role: "lambek", request: said, chose: skipped ? offer.label : null, kind: "explain", answer: offer.reply }, chatId);
       return;
@@ -709,10 +763,10 @@ export default function App() {
       setFocusToken((token) => token + 1);
       return;
     }
-    const said = skipped ? t("Skip") : offer.label;
+    const said = skipped ? say("Skip") : offer.label;
     const { chatId } = chats.addMessage({ role: "user", text: said });
     const { messageId } = chats.addMessage({ role: "lambek", request: said, chose: skipped ? offer.label : null }, chatId);
-    const result = await work(chatId, messageId, t("Reading your reply"), () => lambek("edit", { id: message.plan.id, step: step.step, name: offer.name, value: offer.value, server: offer.server ?? null }), (result, _message, ms) => ({
+    const result = await work(chatId, messageId, doing("Reading your request", spoken), () => lambek("edit", { id: message.plan.id, step: step.step, name: offer.name, value: offer.value, server: offer.server ?? null }), (result, _message, ms) => ({
       kind: "edit",
       plan: result,
       title: message.title,
@@ -727,23 +781,26 @@ export default function App() {
   // words quoted in it. Lambek reads the words of the reply alone (quoted words glued to them were read as a name or
   // a path), on the plan of the message answered: its own, or that of the answer to the request answered ("than 300
   // MB" under "than 100 MB" changes that plan)
-  async function ask(text, sentFiles = null, before = null, reply = null) {
+  // A request asked again after an urgent one (again: its message) also counts only the messages it came after. It is not
+  // written twice: the answer comes under the last message, with the words it answers, and the chat keeps its name
+  async function ask(text, sentFiles = null, before = null, reply = null, again = null) {
     const files = sentFiles ?? attachments;
     const typed = text.trim();
     const hasPlan = (message) => message?.plan?.steps?.some((item) => item.action);
     const index = reply?.message ? messages.findIndex((message) => message.id === reply.message) : -1;
     const answered = index >= 0 ? messages[index] : null;
-    const answeredPlan = hasPlan(answered) ? answered : answered?.role === "user" && hasPlan(messages[index + 1]) ? messages[index + 1] : null;
+    const answerTo = messages.find((message) => message.answers?.id === answered?.id) ?? messages[index + 1];
+    const answeredPlan = hasPlan(answered) ? answered : answered?.role === "user" && hasPlan(answerTo) ? answerTo : null;
     const quoted = reply?.text ? (reply.text.length > 300 ? `${reply.text.slice(0, 300)}…` : reply.text) : "";
     const request = withAttachments(typed, files);
     // (right after "did you mean ...?", the answer is to that question: a yes takes the request proposed)
-    const proposing = !before && messages.at(-1)?.plan?.suggestion && !hasPlan(messages.at(-1)) ? messages.at(-1) : null;
-    const target = answeredPlan ?? (before ? [...before].reverse().find((message) => message.plan?.steps.some((item) => item.action)) : (proposing ?? lastPlanMessage));
+    const said = before && !again ? null : (before ?? messages).at(-1);
+    const proposing = said?.plan?.suggestion && !hasPlan(said) ? said : null;
+    const target = answeredPlan ?? proposing ?? (before ? [...before].reverse().find((message) => message.plan?.steps.some((item) => item.action)) : lastPlanMessage);
     const context = target?.plan.id;
-    const step = focus?.step;
     const pending = before ? null : waiting;
     const language = chats.current?.language;
-    const hasSummary = Boolean(chats.current?.summary) && (!before || before.some(namesChat));
+    const hasSummary = Boolean(chats.current?.summary) && (again || !before || before.some(namesChat));
     if (!typed && files.length === 0) return;
     if (!sentFiles) {
       setDraft("");
@@ -756,7 +813,8 @@ export default function App() {
     }
     atBottom.current = true;
 
-    const { chatId } = chats.addMessage({ role: "user", text: typed, attachments: files, ...(reply ? { quote: { text: quoted, said: reply.said } } : {}) });
+    if (again) chats.updateMessage(chats.currentId, again, { waiting: false });
+    const { chatId } = again ? { chatId: chats.currentId } : chats.addMessage({ role: "user", text: typed, attachments: files, ...(reply ? { quote: { text: quoted, said: reply.said, to: reply.message } } : {}) });
 
     // The confirmation code of a plan that changes things: run it
     const code = pending?.simulation.confirmationCode;
@@ -766,11 +824,11 @@ export default function App() {
       return;
     }
 
-    const { messageId } = chats.addMessage({ role: "lambek", request }, chatId);
+    const { messageId } = chats.addMessage({ role: "lambek", request, ...(again ? { answers: { id: again, text: request } } : {}) }, chatId);
 
     // Files without a message: what Lambek can read from them
     if (!typed && files.length > 0) {
-      const result = await work(chatId, messageId, t("Reading the files"), () => lambek("inspect", { paths: files.map((file) => file.path), language, incognito }), (result, _message, ms) => ({
+      const result = await work(chatId, messageId, (files.length === 1 ? doing("Reading {0}", language, files[0].name) : doing("Reading {0} files", language, files.length)), () => lambek("inspect", { paths: files.map((file) => file.path), language, incognito }), (result, _message, ms) => ({
         kind: "files",
         answer: result.answer,
         elapsed: ms,
@@ -779,14 +837,13 @@ export default function App() {
       return;
     }
 
-    const word = context ? t("Reading your reply") : t("Reading your request");
-    const result = await work(chatId, messageId, word, () => lambek("ask", { text: request, context, step, language, incognito, chat: chatId }), (result, _message, ms) => {
+    const result = await work(chatId, messageId, doing("Reading your request", language), () => lambek("ask", { text: request, context, language, incognito, chat: chatId }), (result, _message, ms) => {
       // The plan keeps the words of the request that created it
       const title = result.kind === "new" ? request : (target?.title ?? target?.request);
-      if (result.kind === "explain") return { kind: "explain", answer: result.answer, elapsed: ms };
-      if (result.kind === "run") return { kind: "run", answer: null, elapsed: ms };
-      if (result.kind === "edit") setGraphMessageId(messageId);
-      return { kind: result.kind, plan: result, title, elapsed: ms };
+      const spoken = result.language ?? null;
+      if (result.kind === "explain") return { kind: "explain", answer: result.answer, language: spoken, elapsed: ms };
+      if (result.kind === "run") return { kind: "run", answer: null, language: spoken, elapsed: ms };
+      return { kind: result.kind, language: spoken, plan: result, title, elapsed: ms };
     });
     if (!result) return;
     if (result.language) chats.updateChat(chatId, { language: result.language });
@@ -795,7 +852,7 @@ export default function App() {
     if (result.kind === "run" && target) {
       const ready = pending?.id === target.id ? pending : null;
       if (ready?.simulation.confirmationCode) {
-        const answer = t("Type {0} to confirm.", ready.simulation.confirmationCode);
+        const answer = sayIn(result.language ?? language)("Type {0} to confirm.", ready.simulation.confirmationCode);
         chats.updateMessage(chatId, messageId, { answer });
       } else if (ready) {
         run(chatId, messageId, ready.plan, ready.simulation);
@@ -823,7 +880,8 @@ export default function App() {
     if (!emoji) return;
     try {
       const result = await lambek("react", { emoji, language: message.plan?.language ?? chats.current?.language ?? uiLanguage });
-      if (result?.answer) {
+      // (one it cannot read stays where it is, unanswered, as in any conversation)
+      if (result?.answer && result.act !== "unknown") {
         atBottom.current = true;
         chats.addMessage({ role: "lambek", kind: "reaction", answer: result.answer, reactionTo: message.id }, chatId);
       }
@@ -849,6 +907,128 @@ export default function App() {
     setFocusToken((token) => token + 1);
   }
 
+  // The question of Lambek that waits, at the top of the box one writes in: what a yes would do, and the choices. What is
+  // written under them answers otherwise (onSay), when the question is more than yes or no
+  const questionKeys = useRef(null);
+  const [coding, setCoding] = useState(null);
+  const dismiss = (message, note) => chats.updateMessage(chats.currentId, message.id, { dismissed: true, ...(note ? { note } : {}) });
+  function questionNow() {
+    if (busy) return null;
+    const spoken = languageOf(waiting ?? (choosing ?? asking ?? granting)?.message, chats.current?.language);
+    const say = sayIn(spoken);
+    const otherwise = say("Or write your answer…");
+    if (waiting) {
+      const code = coding === waiting.id ? waiting.simulation.confirmationCode : null;
+      return {
+        spoken,
+        placeholder: code ? say("Type {0} to confirm.", code) : t("Write a message…"),
+        box: (
+          <Decision
+            key={waiting.id}
+            keys={questionKeys}
+            simulation={waiting.simulation}
+            onRun={() => run(chats.currentId, waiting.id, waiting.plan, waiting.simulation)}
+            onCode={() => {
+              setCoding(waiting.id);
+              setFocusToken((token) => token + 1);
+            }}
+            onCancel={() => chats.updateMessage(chats.currentId, waiting.id, { cancelled: true, note: say("Cancelled. Nothing was changed.") })}
+          />
+        ),
+      };
+    }
+    if (choosing) {
+      const { message, step } = choosing;
+      const own = step.offers.find((offer) => offer.default);
+      const skip = own ? () => pick(choosing, own, true) : null;
+      return {
+        spoken,
+        placeholder: otherwise,
+        onSkip: skip,
+        onSay: (text) => {
+          // (a question for one server: what is written is the value for that server alone, checked again)
+          const server = step.offers.find((offer) => offer.server);
+          if (server) {
+            setDraft("");
+            return pick(choosing, { ...server, label: text.trim(), value: text.trim(), default: false });
+          }
+          dismiss(message);
+          ask(text);
+        },
+        box: (
+          <Choice
+            key={message.id}
+            keys={questionKeys}
+            question={step.questions[0] ?? message.plan.questions?.[0]}
+            choices={step.offers.map((offer) => offer.label)}
+            quiet
+            onSkip={skip}
+            onPick={(index) => pick(choosing, step.offers[index])}
+          />
+        ),
+      };
+    }
+    // A proposal: yes sends it, no leaves everything as it is
+    if (asking) {
+      return {
+        spoken,
+        placeholder: otherwise,
+        onSay: (text) => {
+          dismiss(asking.message);
+          ask(text);
+        },
+        box: (
+          <Choice
+            key={`question-${asking.message.id}`}
+            keys={questionKeys}
+            question={asking.question}
+            choices={[say("Yes"), say("No")]}
+            onPick={(index) => {
+              dismiss(asking.message);
+              if (index === 0) ask(say("Yes"), []);
+            }}
+            onCancel={() => dismiss(asking.message)}
+          />
+        ),
+      };
+    }
+    // A folder Lambek may not work in yet: asked for, for good, or not given (nothing is read then)
+    if (granting) {
+      const one = granting.folders.length === 1;
+      const refuse = () => dismiss(granting.message, say("Access refused. Nothing was read or changed."));
+      return {
+        spoken,
+        placeholder: t("Write a message…"),
+        box: (
+          <Choice
+            key={`access-${granting.message.id}`}
+            keys={questionKeys}
+            question={one ? say("Allow Lambek in {0} and its contents?", granting.folders[0]) : say("Allow Lambek in these folders and their contents?")}
+            lines={one ? [] : granting.folders}
+            choices={[one ? say("Always for this folder") : say("Always for these folders"), say("No")]}
+            onPick={(index) => (index === 0 ? grant(granting) : refuse())}
+            onCancel={refuse}
+          />
+        ),
+      };
+    }
+    return null;
+  }
+  // (what the question says is in the language of the conversation, as the answers are)
+  const asked = questionNow();
+
+  // All that waits under the conversation, then the draft if there is one, go now, together (Ctrl+Enter in the box, or its
+  // button)
+  function sendWaitingNow() {
+    const ids = new Set(waitingUnder.map((item) => item.id));
+    const texts = [...waitingUnder.map((item) => item.text), draft].filter((line) => line.trim());
+    const files = [...waitingUnder.flatMap((item) => item.files), ...attachments];
+    setQueue((current) => current.filter((item) => !ids.has(item.id)));
+    setDraft("");
+    setAttachments([]);
+    sendNow(texts.join("\n"), files);
+  }
+
   const composerFor = (compact) => (
     <Composer
       compact={compact}
@@ -859,83 +1039,25 @@ export default function App() {
       attachments={attachments}
       onAttach={addAttachments}
       onDetach={(path) => setAttachments((current) => current.filter((file) => file.path !== path))}
-      onSend={ask}
-      waiting={waitingHere.length}
-      onSendNow={(text) => {
-        // (Ctrl+Enter: all that waits, then the draft if there is one, go now, together)
-        const ids = new Set(waitingHere.map((item) => item.id));
-        const texts = [...waitingHere.map((item) => item.text), text].filter((line) => line.trim());
-        const files = [...waitingHere.flatMap((item) => item.files), ...attachments];
-        setQueue((current) => current.filter((item) => !ids.has(item.id)));
-        setDraft("");
-        setAttachments([]);
-        sendNow(texts.join("\n"), files);
-      }}
+      onSend={compact && asked?.onSay && attachments.length === 0 ? asked.onSay : ask}
+      waiting={waitingUnder.length}
+      onSendNow={sendWaitingNow}
       onInsert={(text) => {
         setDraft(text);
         setFocusToken((token) => token + 1);
       }}
-      onTools={() => setView("tools")}
-      focus={focus}
+      onTools={openConnectors}
       focusToken={focusToken}
-      onClearFocus={() => setSelectedStep(null)}
-      // (the words of every messaging app: plain, the same everywhere, a step chosen or not)
-      placeholder={t("Write a message…")}
+      placeholder={compact && asked ? asked.placeholder : t("Write a message…")}
+      question={compact && asked ? <Talk value={asked.spoken}>{asked.box}</Talk> : null}
+      questionKeys={questionKeys}
+      onSkip={compact ? asked?.onSkip : null}
+      skipLabel={asked ? sayIn(asked.spoken)("Skip") : null}
     />
   );
 
-  const isHome = view === "chat" && messages.length === 0;
+  const isHome = messages.length === 0;
 
-  // What the status bar reads of the chat: how long the last answer took (reading, then simulating and running if it
-  // did), and how much the chat weighs as it is kept
-  const numbers = useMemo(() => new Intl.NumberFormat(uiLanguage, { maximumFractionDigits: 1 }), []);
-  const lastTook = useMemo(() => {
-    const answer = [...messages].reverse().find((message) => message.role !== "user" && !message.busy && message.elapsed != null);
-    if (!answer) return null;
-    const ms = answer.elapsed + (answer.events ?? []).reduce((sum, event) => sum + (event.ms ?? 0), 0);
-    return ms < 1000 ? t("{0} ms", Math.round(ms)) : t("{0} s", numbers.format(ms / 1000));
-  }, [messages, numbers]);
-  const weight = useMemo(() => {
-    const bytes = chats.current ? new TextEncoder().encode(JSON.stringify(chats.current)).length : 0;
-    return bytes < 1024 * 1024 ? t("{0} KB", numbers.format(bytes / 1024)) : t("{0} MB", numbers.format(bytes / (1024 * 1024)));
-  }, [chats.current, numbers]);
-
-  // What the status bar reads: how many lines the page has, and where the caret is while one
-  // writes (line and column of the composer)
-  const [lines, setLines] = useState(0);
-  const [caret, setCaret] = useState(null);
-  useEffect(() => {
-    const page = conversation.current;
-    if (!page) return setLines(0);
-    // (counted again whenever the page changes: a message, a fold, a proof shown or hidden)
-    const count = () =>
-      setLines(
-        page.querySelectorAll(".request .line, .answer-text p, .answer-text li, .answer .error, .answer .note, .answer .reply, .answer .reading").length +
-          Math.max(0, page.querySelectorAll(".request").length - 1),
-      );
-    count();
-    const watch = new MutationObserver(count);
-    watch.observe(page, { childList: true, subtree: true });
-    return () => watch.disconnect();
-  }, [view, isHome, chats.current?.id]);
-  useEffect(() => {
-    const read = () => {
-      const field = document.activeElement;
-      if (!field || field.tagName !== "TEXTAREA" || !field.closest(".composer")) return setCaret(null);
-      const before = field.value.slice(0, field.selectionStart ?? 0);
-      setCaret({ line: before.split("\n").length, column: before.length - before.lastIndexOf("\n") });
-    };
-    document.addEventListener("selectionchange", read);
-    document.addEventListener("input", read);
-    document.addEventListener("focusin", read);
-    document.addEventListener("focusout", read);
-    return () => {
-      document.removeEventListener("selectionchange", read);
-      document.removeEventListener("input", read);
-      document.removeEventListener("focusin", read);
-      document.removeEventListener("focusout", read);
-    };
-  }, []);
   const pinned = !incognito && sidebarOpen;
   const peeking = !incognito && !sidebarOpen && peek;
 
@@ -996,11 +1118,24 @@ export default function App() {
       label: t("Help"),
       items: [
         { label: t("Keyboard shortcuts"), onSelect: () => setDialog("keys") },
-        { label: t("Check for updates…"), onSelect: findUpdates },
         { label: t("About Lambek"), onSelect: () => setDialog("about") },
       ],
     },
   ];
+
+  if (opening) {
+    return (
+      <div className="app opening">
+        <header className="titlebar" data-tauri-drag-region>
+          <span className="titlebar-title" data-tauri-drag-region />
+          <WindowControls />
+        </header>
+        <div className="opening-mark" role="status">
+          <span className="wordmark status-word">Lambek</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={`app ${pinned ? "with-sidebar" : ""} ${peeking ? "peeking" : ""} ${incognito ? "incognito" : ""}`}>
@@ -1056,79 +1191,37 @@ export default function App() {
           onEnter={() => peekSidebar(true)}
           onLeave={() => peekSidebar(false)}
           onNew={newChat}
-          onTools={() => setView(view === "tools" ? "chat" : "tools")}
-          toolsActive={view === "tools"}
+          onTools={openConnectors}
           chats={chats.chats}
-          currentId={view === "chat" ? chats.currentId : null}
+          currentId={chats.currentId}
           searchRef={search}
           onOpen={(id) => {
             chats.open(id);
-            setView("chat");
-            setSelectedStep(null);
-            setGraphMessageId(null);
-            setSelectedStep(null);
             setPeek(false);
           }}
           onRemove={chats.removeChat}
           onUpdate={chats.updateChat}
           account={{
-            name: engine?.user,
-            onSettings: () => setView("settings"),
+            name: PROFILE.name,
+            onSettings: () => setDialog("settings"),
             settingsKey: keyLabel("Ctrl+,"),
             onShortcuts: () => setDialog("keys"),
             shortcutsKey: keyLabel("Ctrl+/"),
-            onUpdates: findUpdates,
             onAbout: () => setDialog("about"),
           }}
         />
       )}
 
       <main className="main">
-        {/* The status bar of a chat, over its page: where one is (the chat, its name renamed by a click, its menu under
-            the arrow), then what the editor reads (the lines or the caret, the messages, how long the last answer took,
-            how much the chat weighs, the size of the text) */}
-        {view === "chat" && !isHome && (
-          <div className="statusbar">
-            <span className="status-path">
-              <span className="status-root">lambek</span>
-              {!incognito && chats.current && (
-                <>
-                  <span className="crumb-sep" aria-hidden="true">›</span>
-                  <ChatHeading chat={chats.current} onUpdate={chats.updateChat} onRemove={chats.removeChat} />
-                </>
-              )}
-            </span>
-            <span className="spacer" />
-            <span className="status-facts">
-              <span aria-hidden="true">{caret ? t("Ln {0}, Col {1}", caret.line, caret.column) : t(lines === 1 ? "{0} line" : "{0} lines", lines)}</span>
-              {lastTook != null && <span aria-hidden="true">{lastTook}</span>}
-              <span aria-hidden="true">{weight}</span>
-              {/* The size of the text of the chat, and of it only: smaller, back to 15 px by a click on it, larger */}
-              <span className="status-zoom">
-                <button onClick={() => textBy(-1)} disabled={textSize <= TEXT_SIZES[0]} data-tip={t("Smaller text")} aria-label={t("Smaller text")}>
-                  <Minus size={12} />
-                </button>
-                <button className="status-size" onClick={() => setTextSize(TEXT_SIZE)} data-tip={t("Default text size")} aria-label={t("Default text size")}>
-                  {textSize} px
-                </button>
-                <button onClick={() => textBy(1)} disabled={textSize >= TEXT_SIZES.at(-1)} data-tip={t("Larger text")} aria-label={t("Larger text")}>
-                  <Plus size={12} />
-                </button>
-              </span>
-            </span>
-          </div>
-        )}
-        {view === "tools" && <Tools onChanged={loadCategories} />}
-        {view === "settings" && <Settings theme={theme.preference} onTheme={theme.choose} />}
+        {/* The header of a chat: its name; a click renames it, the arrow opens its menu */}
+        {!isHome && <div className="chat-bar">{!incognito && chats.current && <ChatHeading chat={chats.current} onUpdate={chats.updateChat} onRemove={chats.removeChat} />}</div>}
 
-        {view === "chat" &&
-          (isHome ? (
+        {isHome ? (
             <Home
               incognito={incognito}
               categories={categories}
               engineError={engine && !engine.ok ? engine.error : null}
               onExample={pickExample}
-              onTools={() => setView("tools")}
             >
               {composerFor(false)}
             </Home>
@@ -1138,7 +1231,8 @@ export default function App() {
                 page={conversation}
                 onReply={(quote, text, files) => ask(text, files ?? [], null, quote)}
               />
-              <div className="turns">
+              {/* (read aloud by a screen reader as it grows, the newest only) */}
+              <div className="turns" role="log" aria-label={t("Conversation")}>
                 {messages.map((message, index) => {
                   if (message.role === "user") {
                     return <Request key={message.id} message={message} busy={busy} onEdit={(text, files) => editRequest(message.id, text, files)} />;
@@ -1148,102 +1242,30 @@ export default function App() {
                       key={message.id}
                       message={message}
                       before={message.kind === "edit" ? messages.slice(0, index).reverse().find((item) => item.plan?.steps?.some((step) => step.action))?.plan : null}
-                      onSelectStep={(step) => {
-                        setGraphMessageId(message.id);
-                        setSelectedStep(step);
-                      }}
                       onReact={message.busy ? null : react}
                       asked={asking?.message.id === message.id}
+                      chatLanguage={chats.current?.language}
                     />
                   );
                 })}
-                {/* What was sent while Lambek works: lines of the page that wait their turn */}
-                {waitingHere.map((item, index) => (
+                {/* What was sent while Lambek works: messages that wait their turn */}
+                {waitingUnder.map((item, index) => (
                   <WaitingRequest
                     key={item.id}
                     item={item}
-                    last={index === waitingHere.length - 1}
+                    last={index === waitingUnder.length - 1}
                     onEdit={() => editWaiting(item)}
+                    onSendNow={sendWaitingNow}
                     onRemove={() => setQueue((current) => current.filter((other) => other.id !== item.id))}
                   />
                 ))}
-                <div ref={bottom} className="turns-end" />
+                <div className="turns-end" />
               </div>
             </section>
-          ))}
+          )}
 
-        {!isHome && view !== "tools" && view !== "settings" ? (
+        {!isHome ? (
           <footer className="dock">
-            {/* A question of Lambek waits over the chat box: what a yes would do, and the choices */}
-            {view === "chat" && choosing && !waiting && !busy && (
-              <Choice
-                key={choosing.message.id}
-                question={choosing.step.questions[0] ?? choosing.message.plan.questions?.[0]}
-                choices={choosing.step.offers.map((offer) => offer.label)}
-                free
-                quiet
-                cancel={false}
-                onSkip={
-                  choosing.step.offers.some((offer) => offer.default)
-                    ? () => pick(choosing, choosing.step.offers.find((offer) => offer.default), true)
-                    : null
-                }
-                onPick={(index) => pick(choosing, choosing.step.offers[index])}
-                onSay={(text) => {
-                  // (a question for one server: what is written is the value for that server alone, checked again)
-                  const server = choosing.step.offers.find((offer) => offer.server);
-                  if (server) return pick(choosing, { ...server, label: text, value: text, default: false });
-                  chats.updateMessage(chats.currentId, choosing.message.id, { dismissed: true });
-                  ask(text);
-                }}
-                onCancel={() => chats.updateMessage(chats.currentId, choosing.message.id, { dismissed: true })}
-              />
-            )}
-            {/* A proposal: yes sends it, no leaves everything as it is, and the free line says something else */}
-            {view === "chat" && asking && !choosing && !waiting && !busy && (
-              <Choice
-                key={`question-${asking.message.id}`}
-                question={asking.question}
-                choices={[t("Yes"), t("No")]}
-                free
-                onPick={(index) => {
-                  chats.updateMessage(chats.currentId, asking.message.id, { dismissed: true });
-                  if (index === 0) ask(t("Yes"));
-                }}
-                onSay={(text) => {
-                  chats.updateMessage(chats.currentId, asking.message.id, { dismissed: true });
-                  ask(text);
-                }}
-                onCancel={() => chats.updateMessage(chats.currentId, asking.message.id, { dismissed: true })}
-              />
-            )}
-            {/* A folder Lambek may not work in yet: asked for, for good, or not given (nothing is read then) */}
-            {view === "chat" && granting && !waiting && !busy && (
-              <Choice
-                key={`access-${granting.message.id}`}
-                question={
-                  granting.folders.length === 1
-                    ? t("Let Lambek work in {0} and everything it holds?", granting.folders[0])
-                    : t("Let Lambek work in these folders and everything they hold?")
-                }
-                lines={granting.folders.length === 1 ? [] : granting.folders}
-                choices={[granting.folders.length === 1 ? t("Always for this folder") : t("Always for these folders"), t("No")]}
-                onPick={(index) =>
-                  index === 0
-                    ? grant(granting)
-                    : chats.updateMessage(chats.currentId, granting.message.id, { dismissed: true, note: t("No access given: nothing was read or changed.") })
-                }
-                onCancel={() => chats.updateMessage(chats.currentId, granting.message.id, { dismissed: true, note: t("No access given: nothing was read or changed.") })}
-              />
-            )}
-            {view === "chat" && waiting && !busy && (
-              <Decision
-                key={waiting.id}
-                simulation={waiting.simulation}
-                onRun={(code) => run(chats.currentId, waiting.id, waiting.plan, waiting.simulation, code ?? undefined)}
-                onCancel={() => chats.updateMessage(chats.currentId, waiting.id, { cancelled: true, note: t("Cancelled: nothing was changed.") })}
-              />
-            )}
             {composerFor(true)}
           </footer>
         ) : (
@@ -1251,41 +1273,22 @@ export default function App() {
         )}
       </main>
 
-      {dialog === "about" && (
-        <Dialog title={t("About Lambek")} onClose={() => setDialog(null)}>
-          <div className="about">
-            <h2 className="about-name">Lambek</h2>
-            <p className="about-version">
-              {t("Version {0} (engine {1})", appVersion, engine?.version ?? t("not started"))}
-            </p>
-            <button className="button about-button" onClick={() => openUrl(`https://github.com/${REPOSITORY}/issues`)}>
-              {t("Report a problem")}
-            </button>
-          </div>
-        </Dialog>
+      {dialog === "settings" && (
+        <Settings
+          theme={theme.preference}
+          onTheme={theme.choose}
+          color={theme.color}
+          onColor={theme.chooseColor}
+          textSize={textSize}
+          textSizes={TEXT_SIZES}
+          onTextSize={setTextSize}
+          onClose={() => setDialog(null)}
+        />
       )}
 
-      {update && (
-        <Dialog title={t("Updates")} onClose={() => setUpdate(null)}>
-          <div className="update">
-            {update.state === "checking" && <p>{t("Checking GitHub for a newer version…")}</p>}
-            {update.state === "current" && <p>Lambek {appVersion} {t("is up to date.")}</p>}
-            {update.state === "none" && <p>{t("No release is published yet. You have Lambek")} {appVersion}.</p>}
-            {update.state === "error" && <p>{t("Could not reach GitHub:")} {update.message}</p>}
-            {update.state === "newer" && (
-              <>
-                <p>
-                  Lambek {update.latest} {t("is available. You have")} {appVersion}.
-                </p>
-                <button className="button primary" onClick={() => openUrl(update.url)}>
-                  {t("Open the download page")}
-                </button>
-              </>
-            )}
-            <p className="update-source">{t("Source: github.com/")}{REPOSITORY}</p>
-          </div>
-        </Dialog>
-      )}
+      {dialog === "connectors" && <Connectors categories={categories} onChanged={loadCategories} onClose={() => setDialog(null)} />}
+
+      {dialog === "about" && <About onClose={() => setDialog(null)} />}
 
       {dialog === "keys" && (
         <Dialog title={t("Keyboard shortcuts")} onClose={() => setDialog(null)}>

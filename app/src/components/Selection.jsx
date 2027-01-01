@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUp, FileText, Folder, Plus, Reply, X } from "lucide-react";
 import { isDesktop, pickFiles } from "../lambek.js";
 import { t } from "../i18n.js";
+import { zoomNow } from "../zoom.js";
 
-// The selection on the page, drawn as an editor draws it: one block per line, the full height of the line, a little
-// rounded, in one blue, redrawn at each frame while the pointer moves. The browser's own selection is made clear on the
-// page (it can neither round nor take the height of a line), this layer goes over the words, light enough to read them
+// What is selected on the page, as the browser draws it, in the color of a field (chat.css), and where its lines are, to
+// place what opens over it
 // Over the selection, where it starts: Reply. It opens a small box on the spot, the words selected quoted with who said
 // them, and a field to answer them; what is sent is the question with the words quoted, as one would type it
 export default function Selection({ page, onReply }) {
@@ -50,7 +50,9 @@ export default function Selection({ page, onReply }) {
       }
 
       // One block per line: the pieces of a line joined, as high as the line
-      const line = parseFloat(getComputedStyle(turns).lineHeight) || 24;
+      // (the window measures in its own pixels, what is placed is written in those of the app, zoomed or not)
+      const zoom = zoomNow();
+      const line = (parseFloat(getComputedStyle(turns).lineHeight) || 24) * zoom;
       const box = area.getBoundingClientRect();
       const rows = [];
       for (const rect of pieces) {
@@ -65,10 +67,10 @@ export default function Selection({ page, onReply }) {
       }
       setBlocks(
         rows.map((row) => ({
-          top: row.middle - line / 2 - box.top + area.scrollTop,
-          left: row.left - box.left + area.scrollLeft - 2,
-          width: row.right - row.left + 4,
-          height: line,
+          top: (row.middle - line / 2 - box.top) / zoom + area.scrollTop,
+          left: (row.left - box.left) / zoom + area.scrollLeft,
+          width: (row.right - row.left) / zoom,
+          height: line / zoom,
         })),
       );
     }
@@ -77,7 +79,7 @@ export default function Selection({ page, onReply }) {
       if (!frame) frame = requestAnimationFrame(draw);
     };
     // A click where nothing can be selected (on the page between the lines, beside them, below them, or anywhere around
-    // it) lets a selection of the page go, as in an editor: the browser keeps it there, the window being made
+    // it) lets a selection of the page go: the browser keeps it there, the window being made
     // unselectable outside the words
     function release(event) {
       if (event.button !== 0 || event.shiftKey) return;
@@ -101,25 +103,28 @@ export default function Selection({ page, onReply }) {
     };
   }, [page]);
 
+  // The box of a reply, opened on what is selected
+  const reply = () => setReplying({ ...chosen, blocks, range: document.getSelection().getRangeAt(0).cloneRange(), at: placeOf(blocks, page.current) });
+
+  // While one replies, the words answered stay lit, though the field has taken the selection
+  useEffect(() => {
+    if (!replying || !window.CSS?.highlights || !window.Highlight) return;
+    CSS.highlights.set("answered", new Highlight(replying.range));
+    return () => CSS.highlights.delete("answered");
+  }, [replying]);
+
   // The right click asks for the same box (App.jsx sends this event)
   useEffect(() => {
     const open = () => {
-      if (chosen?.text && blocks.length > 0) setReplying({ ...chosen, blocks, at: placeOf(blocks, page.current) });
+      if (chosen?.text && blocks.length > 0) reply();
     };
     window.addEventListener("lambek:reply", open);
     return () => window.removeEventListener("lambek:reply", open);
   }, [chosen, blocks, page]);
 
   const first = blocks[0];
-  // (while one replies, the words answered stay lit, though the field has taken the selection)
-  const shown = replying ? replying.blocks : blocks;
   return (
     <>
-      <div className="selection" aria-hidden="true">
-        {shown.map((block, index) => (
-          <span key={index} style={{ top: block.top, left: block.left, width: block.width, height: block.height }} />
-        ))}
-      </div>
       {onReply && first && chosen?.text && !replying && (
         <button
           className="selection-reply"
@@ -127,7 +132,7 @@ export default function Selection({ page, onReply }) {
           style={first.top >= 36 ? { top: first.top - 36, left: first.left } : { top: blocks.at(-1).top + blocks.at(-1).height + 6, left: blocks.at(-1).left }}
           // (pressed without taking the selection away)
           onMouseDown={(event) => event.preventDefault()}
-          onClick={() => setReplying({ ...chosen, blocks, at: placeOf(blocks, page.current) })}
+          onClick={reply}
         >
           <span>{t("Reply")}</span>
           <Reply size={15} />

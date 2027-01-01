@@ -1,0 +1,109 @@
+/* The color of the chat, chosen in the settings (blue is the one of styles.css): the bubble of the user, then the
+   selection, the focus and the marks, one shade for the light page and one for the dark. White is read on every bubble
+   and every mark on its page at 4.5 to 1 or more */
+:root[data-color="green"] {
+  --mine: #2b7a4b;
+  --accent: #2b7a4b;
+  --focus-ring: #35995e;
+  --focus-glow: rgba(53, 153, 94, 0.2);
+  --chosen-solid: #bfe6cd;
+}
+
+:root[data-color="purple"] {
+  --mine: #7350b8;
+  --accent: #7350b8;
+  --focus-ring: #8d68d6;
+  --focus-glow: rgba(141, 104, 214, 0.2);
+  --chosen-solid: #dccff7;
+}
+
+:root[data-color="pink"] {
+  --mine: #b23a72;
+  --accent: #b23a72;
+  --focus-ring: #d1558e;
+  --focus-glow: rgba(209, 85, 142, 0.2);
+  --chosen-solid: #f7cade;
+}
+
+:root[data-color="orange"] {
+  --mine: #b0501c;
+  --accent: #b0501c;
+  --focus-ring: #d0682c;
+  --focus-glow: rgba(208, 104, 44, 0.2);
+  --chosen-solid: #f8d5bd;
+}
+
+:root[data-color="grey"] {
+  --mine: #5a5d63;
+  --accent: #5a5d63;
+  --focus-ring: #7d8188;
+  --focus-glow: rgba(125, 129, 136, 0.2);
+  --chosen-solid: #d3d5d9;
+}
+
+:root[data-theme="dark"][data-color="green"] {
+  --accent: #5fcb8a;
+  --focus-ring: #5fcb8a;
+  --focus-glow: rgba(95, 203, 138, 0.26);
+  --chosen-solid: #1f4d32;
+}
+
+:root[data-theme="dark"][data-color="purple"] {
+  --accent: #b79af2;
+  --focus-ring: #b79af2;
+  --focus-glow: rgba(183, 154, 242, 0.26);
+  --chosen-solid: #46336f;
+}
+
+:root[data-theme="dark"][data-color="pink"] {
+  --accent: #f48ab8;
+  --focus-ring: #f48ab8;
+  --focus-glow: rgba(244, 138, 184, 0.26);
+  --chosen-solid: #632543;
+}
+
+:root[data-theme="dark"][data-color="orange"] {
+  --accent: #f5a063;
+  --focus-ring: #f5a063;
+  --focus-glow: rgba(245, 160, 99, 0.26);
+  --chosen-solid: #5f3115;
+}
+
+:root[data-theme="dark"][data-color="grey"] {
+  --accent: #c4c7cc;
+  --focus-ring: #c4c7cc;
+  --focus-glow: rgba(196, 199, 204, 0.26);
+  --chosen-solid: #44474d;
+}
+
+/* The choice itself: one round of each color, a ring around the one in use */
+.colors {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+}
+
+.colors input {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--shade);
+  cursor: pointer;
+  transition:
+    transform 144ms var(--ease),
+    box-shadow 144ms var(--ease);
+}
+
+.colors input:hover {
+  transform: scale(1.12);
+}
+
+.colors input:checked {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--shade);
+}

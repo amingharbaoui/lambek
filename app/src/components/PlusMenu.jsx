@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronRight, FolderPlus, Paperclip, Plug, Plus, Settings2 } from "lucide-react";
-import { isDesktop, lambek, openPath, pickFiles } from "../lambek.js";
+import { isDesktop, lambek, pickFiles } from "../lambek.js";
 import { keys } from "../platform.js";
+import { boxOf, windowSize } from "../zoom.js";
 import { t } from "../i18n.js";
-
-const STATUS = { Connected: "on", Ready: "ready", Failed: "failed", Disabled: "off" };
 
 // The + of the composer: files, a folder, and the connectors (MCP servers)
 export default function PlusMenu({ onAttach, onInsert, onTools }) {
@@ -18,9 +17,9 @@ export default function PlusMenu({ onAttach, onInsert, onTools }) {
   // The list of connectors opens where there is more room, never past the title bar; it scrolls when long
   useEffect(() => {
     if (!sub || !entry.current) return;
-    const box = entry.current.getBoundingClientRect();
+    const box = boxOf(entry.current);
     const above = box.bottom - 52;
-    const below = window.innerHeight - box.top - 12;
+    const below = windowSize().height - box.top - 12;
     setRoom(below > above ? { height: below, down: true } : { height: above, down: false });
   }, [sub]);
 
@@ -48,7 +47,6 @@ export default function PlusMenu({ onAttach, onInsert, onTools }) {
       .catch(() => setServers([]));
   }, [open]);
 
-
   function close() {
     setOpen(false);
     setSub(false);
@@ -58,13 +56,6 @@ export default function PlusMenu({ onAttach, onInsert, onTools }) {
     close();
     const files = await pickFiles(kind);
     if (files.length > 0) onAttach(files);
-  }
-
-  async function addServer() {
-    close();
-    const result = await lambek("mcp", { create: true });
-    await openPath(result.config);
-    onTools();
   }
 
   return (
@@ -94,21 +85,14 @@ export default function PlusMenu({ onAttach, onInsert, onTools }) {
 
             {sub && (
               <div className={`menu-list sub ${room.down ? "down" : "up"}`} role="menu" style={{ maxHeight: room.height }}>
-                {servers.length === 0 && <p className="menu-note">{t("No connectors yet")}</p>}
+                {servers.length === 0 && <p className="menu-note">{t("No MCP server yet.")}</p>}
                 {servers.map((server) => (
                   <p key={server.name} className="menu-connector" title={server.error || server.status}>
-                    <i className={`server-dot ${STATUS[server.status] ?? "off"}`} />
                     <span>{server.name}</span>
-                    <small>
-                      {server.tools.length} {t("tool")}{server.tools.length === 1 ? "" : "s"}
-                    </small>
+                    <small>{["Failed", "Disabled"].includes(server.status) ? t(server.status) : t(server.tools.length === 1 ? "{0} tool" : "{0} tools", server.tools.length)}</small>
                   </p>
                 ))}
                 <hr />
-                <button className="menu-row" role="menuitem" disabled={!isDesktop} onClick={addServer}>
-                  <Plus size={15} />
-                  <span>{t("Add a connector…")}</span>
-                </button>
                 <button
                   className="menu-row"
                   role="menuitem"
