@@ -39,11 +39,11 @@
   "bundle": {
     "active": true,
     "publisher": "Lambek",
-    "copyright": "Copyright (c) 2026 Amin Gharbaoui",
+    "copyright": "Copyright (c) 2026 Lambek",
     "homepage": "https://github.com/amingharbaoui/lambek",
     "category": "Utility",
     "shortDescription": "Say what you want, in your own words.",
-    "licenseFile": "../../LICENSE",
+    "licenseFile": "installer/license.txt",
     "targets": "all",
     "icon": [
       "icons/32x32.png",
