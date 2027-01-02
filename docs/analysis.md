@@ -4,8 +4,8 @@
 |---|---|
 | **Student** | Amin Gharbaoui |
 | **Course** | System Automation & Scripting, Erasmus Brussels University of Applied Sciences and Arts |
-| **Date** | December 31, 2026 |
-| **Version** | 1.0 |
+| **Date** | January 2, 2027 |
+| **Version** | 1.1 |
 | **Repository** | [github.com/amingharbaoui/lambek](https://github.com/amingharbaoui/lambek) |
 
 This analysis is part of the project for the course *System Automation & Scripting* at Erasmus Brussels University of Applied Sciences and Arts. It follows the project proposal of November 9, 2026, revised on November 20, 2026.
@@ -16,7 +16,7 @@ Files on Windows and Linux servers are often managed by hand or with loose scrip
 
 This analysis describes that environment, its risks and the six requirements that follow from them. It then gives the reasons for the tools that were kept and for the server planner Lambek uses instead of `Invoke-Command -ThrottleLimit`.
 
-All six requirements are met in the lab. Not tested yet: the network between two separate computers.
+All six requirements are met in the lab. Not tested yet: the network between two physical computers.
 
 ## Table of contents
 
@@ -59,6 +59,8 @@ The environment has one management PC and servers of both kinds. The lab in Figu
 </p>
 
 **Figure 1.** The lab: one management PC, one Windows server and one Linux server.
+
+On January 1, 2027, a third server was added: WIN02, a virtual machine with Windows Server 2025 and its own network address. It has the same endpoint as WIN01.
 
 ### 2.2 Windows and Linux compared
 
@@ -186,9 +188,9 @@ Table 7 shows how each requirement was checked, and Table 8 gives the measuremen
 |---|---:|---|
 | Sentences with typos or extra words that caused a new action | 0 of 1,742 | November 2026 |
 | Negated sentences ("do not delete...") that caused an action | 0 of 580 | December 30, 2026 |
-| Orders of other people: right action found | 98 of 109 | December 30, 2026 |
-| Frozen test of 120 sentences: wrong answers | 1 (7 on October 22) | December 15, 2026 |
-| Frozen test of 120 sentences: wrong actions | 0 (2 on October 22) | December 15, 2026 |
+| Orders of other people: right action found | 98 of 109 | January 2, 2027 |
+| Frozen test of 120 sentences: wrong answers | 1 (7 on October 22) | January 2, 2027 |
+| Frozen test of 120 sentences: wrong actions | 0 (2 on October 22) | January 2, 2027 |
 
 For 93 of the 98 orders, Lambek asks a question back, because the example names no file.
 
@@ -205,7 +207,8 @@ Two points differ from the revised proposal (Table 9).
 
 ## 10. Limitations
 
-- **Lab.** WIN01 is the management PC itself, and LNX01 runs in WSL2 on the same PC. The network between two separate computers is not tested.
+- **Lab.** WIN01 is the management PC itself, LNX01 runs in WSL2 and WIN02 in a virtual machine, all on the same PC. The network between two physical computers is not tested.
+- **Folders.** Lambek deletes files, not folders.
 - **Language.** An unknown wording gives a question or no answer.
 - **General knowledge.** Lambek answered 8 of the 50 questions in the frozen test. This is not part of the MVP.
 
@@ -213,7 +216,7 @@ Two points differ from the revised proposal (Table 9).
 
 The main risk is not a slow script but a mistake that spreads. Lambek therefore previews every risky action, limits how many servers can fail and keeps deleted files in a trash.
 
-The next step is a test on two separate computers.
+The next step is a test on two physical computers.
 
 ## 12. Use of AI
 

@@ -1,6 +1,6 @@
 {
   "Description": "The last results of the benchmarks, drawn and written in the README by tools/Update-LambekReadme.ps1. The working sets are the calibration splits: they are also read to find and mend faults, so they are no score of Lambek. The frozen test splits are measured once, before the release.",
-  "Date": "30 December 2026",
+  "Date": "2 January 2027",
   "Rows": [
     {
       "Name": "Orders",

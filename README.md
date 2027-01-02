@@ -125,7 +125,7 @@ Every step goes into an audit log in which each line holds the hash of the previ
 |---|---|---|
 | **Do things on a computer** | show, copy, move, rename, restore and delete files; free disk space; see disks, services, processes, the system log | Works |
 | **Write code** | generate the skeleton of a script, function, class, module or test in PowerShell, Python, JavaScript, C#, Rust or Bash; turn a plan on files into a full script | Works |
-| **Answer questions** | questions about what it was told, with the proof; questions about the world, with the source (Wikidata) | Partly: most hard questions about the world get no answer |
+| **Answer questions** | questions about what it was told, with the proof; questions about the world, from Wikidata | Partly: most hard questions about the world get no answer |
 | **Several machines at once** | the same request on several servers, previewed for each one | Works |
 | **Several languages** | the same action on files from a request in seven languages | Works for simple requests |
 | **New domains** | a new domain is a data file; `tools/New-LambekPack.ps1` builds one from a PowerShell module | Works, first domains only |
@@ -138,9 +138,9 @@ The benchmarks mix two kinds of sentences, counted apart: those Lambek must act 
   <img src="docs/images/results.svg" alt="Two panels. Left, the share of sentences handled right for five benchmarks, with 95 percent intervals. Right, the reading time against the number of words." width="100%">
 </p>
 
-**Figure 2.** Results of Lambek 0.13.0 on December 30, 2026. **(a)** Share of the sentences handled right, for those Lambek must act on or answer and those it must leave alone; the bars are 95% confidence intervals. **(b)** Time to read a sentence against its length, for 876 sentences, on a Linux machine with two cores; the dashed line is the trend and *r* its correlation.
+**Figure 2.** Results of Lambek 0.13.0 on January 2, 2027. **(a)** Share of the sentences handled right, for those Lambek must act on or answer and those it must leave alone; the bars are 95% confidence intervals. **(b)** Time to read a sentence against its length, for 876 sentences, on a Linux machine with two cores; the dashed line is the trend and *r* its correlation.
 
-**Table 1.** Results of Lambek 0.13.0 on December 30, 2026.
+**Table 1.** Results of Lambek 0.13.0 on January 2, 2027.
 
 <!-- results -->
 | Benchmark | Lambek is right when it... | Sentences | Right | No answer | Wrong | Wrong at most |
@@ -159,7 +159,7 @@ The benchmarks mix two kinds of sentences, counted apart: those Lambek must act 
 
 These are working sets: they are also read to find and correct mistakes.
 
-The frozen test is only measured: 120 real sentences, 50 to answer and 70 to leave alone. On December 15, 2026, Lambek answered 8 of the 50 and left 69 of the 70 alone, with 1 wrong answer; on October 22, 2026 it gave 7 wrong answers. It will be measured one last time for the release of version 0.13.0.
+The frozen test is only measured: 120 real sentences, 50 to answer and 70 to leave alone. On January 2, 2027, Lambek 0.13.0 answered 8 of the 50 and left 69 of the 70 alone, with 1 wrong answer, the same as on December 15, 2026. On October 22, 2026, it gave 7 wrong answers.
 
 The sentences come from MASSIVE (FitzGerald et al., 2023), Mintaka (Sen et al., 2022), tldr-pages and OASST2; the conversations were written for this project.
 
@@ -303,14 +303,27 @@ A pack is a folder in `dsl/` with a `pack.json` that holds the words, the action
 Lambek can run the same request on several servers. On Windows it uses PowerShell Remoting with a JEA endpoint. JEA (Microsoft, n.d.-b) is not available for PowerShell remoting over SSH (Microsoft, n.d.-c), so on Linux Lambek uses SSH with one fixed endpoint that rebuilds the same guarantees.
 
 1. Copy `servers.example.psd1` to `servers.psd1` in the Lambek data folder (`%LOCALAPPDATA%\Lambek` on Windows) and describe the servers in it. The file contains no passwords.
-2. Install the endpoint on each server with `tools/Install-LambekEndpoint.ps1` (Windows) or `tools/Install-LambekLinuxEndpoint.ps1` (Linux).
-3. Name the servers in the request, for example `show the files larger than 1 GB in D:\Logs on all web servers`.
+2. On each server, install PowerShell 7, then the endpoint with `tools/Install-LambekEndpoint.ps1` (Windows) or `tools/Install-LambekLinuxEndpoint.ps1` (Linux).
+3. For a Windows server outside your domain, run this once on your PC, as administrator. Windows asks for the password and keeps it:
+
+   ```powershell
+   Set-Item WSMan:\localhost\Client\TrustedHosts -Value SERVER01 -Concatenate
+   cmdkey /add:SERVER01 /user:SERVER01\Administrator /pass
+   ```
+
+4. Name the servers in the request, for example `show the files larger than 1 GB in D:\Logs on all web servers`.
 
 For a high-risk request, Lambek works on one server at a time and stops at the first failure.
+
+The app gives the same steps for each server, under **Connectors > Servers**.
 
 ## Desktop app
 
 The app is built with Tauri and calls the same module. It has been tested on Windows.
+
+Download the installer from the [releases](https://github.com/amingharbaoui/lambek/releases): the `.exe` (recommended) or the `.msi`. Install PowerShell 7.6 or later first. The installers are not signed, so Windows may show a warning.
+
+To run the app from the source:
 
 ```powershell
 cd app
@@ -336,8 +349,9 @@ The CI runs the tests on Windows and Ubuntu and requires the same fingerprint on
 | Windows and Ubuntu, on GitHub Actions | On every commit | Code analysis, all tests, and the same answers on both |
 | WIN01: the same PC, over WinRM to itself | By hand, in the lab | The JEA endpoint: preview, delete, trash |
 | LNX01: Kali Linux in WSL2 on that PC, over SSH | By hand, in the lab | The Linux endpoint |
+| WIN02: Windows Server 2025 in a virtual machine on that PC, over WinRM | By hand, in the lab | The JEA endpoint: show the disks and the files, preview, delete, trash, restore |
 
-Both lab servers run on one computer, so the network between two separate machines has not been tested yet. macOS has not been tested.
+All lab servers run on one computer, so the network between two physical computers has not been tested yet. macOS has not been tested.
 
 ## Project structure
 
@@ -357,6 +371,7 @@ Both lab servers run on one computer, so the network between two separate machin
 Everything in [What Lambek can do](#what-lambek-can-do) works in version 0.13.0. These are the limits:
 
 - **Coverage.** Most real questions still get no answer: see [Results](#results).
+- **Deletions.** Lambek deletes files, not folders.
 - **Languages.** Coverage differs per language. Requests on files have been measured mostly in English, Spanish and Dutch.
 - **By hand.** Many words of a language are learned, but the answers and part of the vocabulary are still written by hand.
 - **Learning.** Lambek learns words and phrasings from what it executes. The same request gives the same result with the same learned data and the same date. The benchmarks start from an empty data folder.
