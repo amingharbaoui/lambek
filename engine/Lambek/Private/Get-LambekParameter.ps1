@@ -24,6 +24,8 @@ function Get-LambekParameter {
         $type = $Matches['type']
         if (-not $seen.ContainsKey($type)) { $seen[$type] = 0 }
         $sameType = @($Request.Entities | Where-Object Type -EQ $type)
+        # (a word that only looks like a value: nothing was said there)
+        if ($seen[$type] -ge $sameType.Count) { continue }
         $entity = $sameType[$seen[$type]]
         $seen[$type]++
 

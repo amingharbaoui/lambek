@@ -34,7 +34,8 @@ function Add-LambekWord {
     $grammar = Get-LambekGrammarLexicon -Language $Language
     $lexicon = Get-LambekLexicon -Language $Language
     if ($lexicon.BaseForms.ContainsKey($known)) { $known = $lexicon.BaseForms[$known] }
-    if (-not $grammar.Words.ContainsKey($known)) {
+    # (and never the mark of a value: a word does not mean "a path", whichever one)
+    if ($known -match '^_[a-z]+_$' -or -not $grammar.Words.ContainsKey($known)) {
         throw "'$Meaning' is not a word Lambek knows in '$Language'."
     }
     $learned = Get-LambekLearnedWord

@@ -421,8 +421,10 @@ function New-LambekIntentCard {
         # A reading goes on past a word it cannot use, since it changes nothing, but it says so with what it found:
         # "show the files modified today" is never answered with all the files as if they were those of today
         if ($status -eq 'Ready' -and $best.Action.Risk -eq 'low' -and @($best.Action['Writes']).Where({ $_ }).Count -eq 0) {
+            # ("affiche moi tout les fichiers": a word that says all of them narrows nothing)
+            $every = @($script:Packs.Values | ForEach-Object { $_.Actions } | Where-Object { $_['Which'] } | ForEach-Object { $_['Which']['All'] })
             $narrowing = @($grammar.Assignment | Where-Object { $_.Word -notmatch '^_' -and $_.Type -in 'o o^l', 'o^r o' } | ForEach-Object { $_.Word })
-            $ignored = @(@($unplaced) + $narrowing | Select-Object -Unique | ForEach-Object {
+            $ignored = @(@($unplaced) + $narrowing | Select-Object -Unique | Where-Object { $_ -notin $every } | ForEach-Object {
                     # (the word as it was written, "modifies", from the one it is read as)
                     $at = [array]::IndexOf(@($request.Words), $_)
                     $token = $(if ($at -ge 0 -and @($request.Tokens).Count -eq @($request.Words).Count) { @($request.Tokens)[$at] } else { $_ })

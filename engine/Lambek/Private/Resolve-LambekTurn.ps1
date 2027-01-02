@@ -77,6 +77,19 @@ function Resolve-LambekTurn {
         $meaning = @($reply.Words | Where-Object {
                 $_ -ne $guess.Word -and $grammarWords.ContainsKey($_) -and @($grammarWords[$_] | Where-Object { $_ -in $guess.Types }).Count -gt 0
             }) | Select-Object -First 1
+        # (a value, "dans le dossier Amin" to "what does Amin mean here?": it takes the place of the word this time, and no
+        # word is learned to mean "a path", whichever one)
+        if ("$meaning" -match '^_(?<type>[a-z]+)_$') {
+            $type = $Matches['type']
+            $value = @($reply.Entities | Where-Object Type -EQ $type | Select-Object -First 1)
+            $meaning = $null
+            $place = "$($Plan.Original)".IndexOf((Get-LambekSaidWord -Text $Plan.Original -Word $guess.Token))
+            if ($value.Count -gt 0 -and $place -ge 0) {
+                $length = (Get-LambekSaidWord -Text $Plan.Original -Word $guess.Token).Length
+                $again = New-LambekPlan -Text $Plan.Original.Remove($place, $length).Insert($place, "$(if ($type -eq 'path') { '"' })$($value[0].Value)$(if ($type -eq 'path') { '"' })")
+                if (@($again.Steps | Where-Object { $_.Action }).Count -gt 0) { return [pscustomobject]@{ Kind = 'edit'; Plan = $again; Answer = (ConvertTo-LambekAnswer -Plan $again) } }
+            }
+        }
         if ($meaning) {
             foreach ($word in @($guess.Token, $guess.Word | Select-Object -Unique)) {
                 Add-LambekWord -Word $word -Meaning $meaning -Language $guess.Language | Out-Null

@@ -277,3 +277,42 @@ Describe 'The examples of the home page' {
         $wrong | Should -BeNullOrEmpty
     }
 }
+
+Describe 'A value given to "what does this word mean here?"' {
+    BeforeAll {
+        function Get-Reply {
+            param([string] $First, [string] $Then)
+            Resolve-LambekFollowUp -Plan (New-LambekPlan $First) -Text $Then
+        }
+    }
+
+    It 'takes the place of the word, and no word is learned to mean "a path"' {
+        $reply = Get-Reply 'affiche moi les fichiers dans Zork' "dans $(& $at 'cours')"
+        $reply.Plan.Status | Should -Be 'Ready'
+        $reply.Plan.Steps[0].Parameters['Path'] | Should -Be (& $at 'cours')
+        @(Get-LambekWord | Where-Object Meaning -Like '_*_').Count | Should -Be 0
+        { Add-LambekWord -Word 'zork' -Meaning '_path_' -Language 'fr' } | Should -Throw
+    }
+
+    It 'is not stopped by such a word kept by an earlier version' {
+        InModuleScope Lambek { $script:LearnedWords = $null; $script:LexiconCache.Clear(); $script:ActionIndexCache.Clear() }
+        $kept = InModuleScope Lambek { $script:LearnedPath }
+        New-Item -ItemType Directory -Path (Split-Path $kept) -Force | Out-Null
+        Set-Content -LiteralPath $kept -Value '{ "fr": { "zork": "_path_" } }'
+        try { { New-LambekPlan 'affiche moi les fichiers dans Zork' } | Should -Not -Throw }
+        finally {
+            Remove-Item -LiteralPath $kept
+            InModuleScope Lambek { $script:LearnedWords = $null; $script:LexiconCache.Clear(); $script:ActionIndexCache.Clear() }
+        }
+    }
+
+    It 'says nothing of a word that means all of them: <Text>' -ForEach @(
+        @{ Text = 'affiche moi tout les fichiers' }
+        @{ Text = 'show me all the files' }
+        @{ Text = 'toon alle bestanden' }
+    ) {
+        $plan = New-LambekPlan $Text
+        $plan.Status | Should -Be 'Ready'
+        @($plan.Steps[0].Ignored).Count | Should -Be 0
+    }
+}
