@@ -477,9 +477,9 @@
     "Title": "Bestanden",
     "Summary": "Bestanden en mappen zoeken, kopiëren, verplaatsen, hernoemen, opruimen, en schijfruimte vrijmaken.",
     "Examples": [
-      "toon de bestanden groter dan 100 MB in C:\\Users",
-      "verwijder de .tmp-bestanden ouder dan 30 dagen in C:\\Temp",
-      "verplaats de .log-bestanden in C:\\Temp naar D:\\Archive"
+      "Toon de grootste bestanden in mijn map Downloads",
+      "Verwijder de .tmp-bestanden ouder dan 30 dagen in C:\\Temp",
+      "Verplaats de .log-bestanden in C:\\Temp naar D:\\Archive"
     ]
   },
   "Types": {
@@ -520,13 +520,13 @@
       "Name": "path",
       "Priority": 41,
       "Kind": "path",
-      "Pattern": "(?i)(?<=\\b(?:in|op|onder|naar|van|uit|vanuit|binnen)\\s+(?:(?:de|het|mijn|m['’]n)\\s+)?)(?:(?:map|folder)\\s+)?(?<v>{folders})\\b(?![\\\\/.\\w])"
+      "Pattern": "(?i)(?<=\\b(?:in|op|onder|naar|van|uit|vanuit|binnen)\\s+(?:(?:de|het|mijn|m['’]n)\\s+)?)(?:(?:map|folder)\\s+)?(?<v>{folders})\\b(?![\\\\/.\\w])(?:\\s+map(?=\\s*(?:$|[.,;:!?)])|\\s+(?:en|of|naar|in|op|van|uit|met|zonder|behalve|die|dat|ouder|nieuwer|groter|kleiner|nu)\\b))?"
     },
     {
       "Name": "path",
       "Priority": 44,
       "Kind": "path",
-      "Pattern": "(?i)(?<=\\b(?:mijn|m['’]n)\\s+)(?:(?:map|folder)\\s+)?(?<v>{folders})\\b(?![\\\\/.\\w])"
+      "Pattern": "(?i)(?<=\\b(?:mijn|m['’]n)\\s+)(?:(?:map|folder)\\s+)?(?<v>{folders})\\b(?![\\\\/.\\w])(?:\\s+map(?=\\s*(?:$|[.,;:!?)])|\\s+(?:en|of|naar|in|op|van|uit|met|zonder|behalve|die|dat|ouder|nieuwer|groter|kleiner|nu)\\b))?"
     },
     {
       "Name": "extension",
@@ -613,14 +613,16 @@
         "in",
         "op",
         "onder"
-      ]
+      ],
+      "Question": "In welke map?"
     },
     "Parent": {
       "After": [
         "in",
         "op",
         "onder"
-      ]
+      ],
+      "Question": "In welke map?"
     },
     "Destination": {
       "After": [

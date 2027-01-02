@@ -44,7 +44,7 @@ function Resolve-LambekFactCount {
         $members = @($base.Having($property, $found.Thing.Id) | Where-Object { $_.Is($kind) })
         $label = $found.Thing.Label($Language)
         $before = @($(if ($found.Mention.Start -gt 0) { $Words[([math]::Max(0, $found.Mention.Start - 2))..($found.Mention.Start - 1)] }))
-        $place = Get-LambekFactPlace -Label $label -Language $Language -Facts $Facts -Before $before
+        $place = Get-LambekFactPlace -Label $label -Language $Language -Facts $Facts -Before $before -Thing $found.Thing
         if (-not $place) { return $null }
         $sentence = "$($entry['Say'])" -replace '\{count\}', "$($members.Count)" -replace '\{of\}', $place.Of
         $core = "wikidata(count, $kind, $property, $($found.Thing.Id), $($members.Count))"

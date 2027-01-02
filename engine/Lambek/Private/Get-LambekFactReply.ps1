@@ -50,7 +50,7 @@ function Get-LambekFactReply {
         $fill.value = Join-LambekFactList -Items $names -And $Facts['And']
         if ($template.Contains('{valueof}')) {
             if ($subjects.Count -ne 1) { return $null }
-            $place = Get-LambekFactPlace -Label $names[0] -Language $Language -Facts $Facts
+            $place = Get-LambekFactPlace -Label $names[0] -Language $Language -Facts $Facts -Thing $subjects[0]
             if (-not $place) { $template = "$($relation['Bare'])" } else { $fill.valueof = $place.Of }
         }
         $core = "wikidata($($thing.Id), $property, inverse)"
@@ -83,7 +83,7 @@ function Get-LambekFactReply {
             if ($named.Count -gt 1 -and $relation.Contains('Plural')) { $template = "$($relation['Plural'])" }
             # With their articles, in French ("le yen", "la livre sterling"), where the sentence needs them
             if ($template -match '\{(the|valuein|valueof)\}') {
-                $places = @($labels | ForEach-Object { Get-LambekFactPlace -Label $_ -Language $Language -Facts $Facts })
+                $places = @($named | ForEach-Object { Get-LambekFactPlace -Label $_.Label($Language) -Language $Language -Facts $Facts -Thing $_ })
                 if (@($places | Where-Object { -not $_ }).Count -gt 0 -or $places.Count -eq 0) {
                     if (-not $relation.Contains('Bare')) { return $null }
                     $template = "$($relation['Bare'])"
@@ -127,7 +127,7 @@ function Get-LambekFactReply {
         $first = "$(@("$($Candidate.Mention.Name)" -split ' ')[0])"
         $articles = $(if ($Facts.Contains('Places')) { $Facts['Places']['Before'] } else { @{ the = 'the' } })
         if ("$($Candidate.Mention.Name)".Contains(' ') -and $articles.Contains($first)) { $before = @($before) + @($first) }
-        $place = Get-LambekFactPlace -Label $label -Language $Language -Facts $Facts -Before $before
+        $place = Get-LambekFactPlace -Label $label -Language $Language -Facts $Facts -Before $before -Thing $thing
         if (-not $place) {
             # (in a yes or no, the bare sentence of that answer: BareYes, BareNo)
             $bare = 'Bare'

@@ -66,9 +66,9 @@
     "Title": "Codice",
     "Summary": "Generare funzioni, script e classi PowerShell.",
     "Examples": [
-      "genera una funzione chiamata Get-Report",
-      "scrivi uno script",
-      "crea una classe chiamata \"Fattura\""
+      "Genera una funzione chiamata Get-Report",
+      "Scrivi uno script",
+      "Crea una classe chiamata \"Fattura\""
     ]
   },
   "Types": {

@@ -70,6 +70,13 @@ Describe 'Invoke-LambekHostRequest' {
         (Send-HostRequest @{ id = 6; method = 'ask'; params = @{ text = 'list the files in C:\Temp' } } $audit).result.talk | Should -BeFalse
     }
 
+    It 'answers a request for a script with the program, marked so, and nothing to run' {
+        $response = Send-HostRequest @{ id = 7; method = 'ask'; params = @{ text = 'write a powershell script that deletes the .tmp files in C:\Temp'; language = 'en' } } $audit
+        $response.result.program | Should -BeTrue
+        $response.result.answer | Should -BeLike '*Select-TaskFile*'
+        (Send-HostRequest @{ id = 8; method = 'ask'; params = @{ text = 'list the files in C:\Temp'; language = 'en' } } $audit).result.program | Should -BeNullOrEmpty
+    }
+
     It 'follows the language of the message when it is clear' {
         $response = Send-HostRequest @{ id = 5; method = 'ask'; params = @{ text = 'thank you'; language = 'fr' } } $audit
         $response.result.answer | Should -Be "You're welcome."
@@ -222,6 +229,21 @@ Describe 'Invoke-LambekHostRequest' {
         $next = Send-HostRequest @{ id = 2; method = 'ask'; params = @{ text = 'use .tmp instead'; context = $ask.result.id } } $audit
         $next.result.kind | Should -Be 'edit'
         $next.result.steps[0].parameters.Extension | Should -Be '.tmp'
+    }
+
+    It 'finds the plan of a chat again after a restart, and only that very plan' {
+        $first = "list the .log files in $source"
+        $ask = Send-HostRequest @{ id = 1; method = 'ask'; params = @{ text = $first } } $audit
+        $edit = Send-HostRequest @{ id = 2; method = 'ask'; params = @{ text = 'use .tmp instead'; context = $ask.result.id } } $audit
+        # (a restart: no plan is in memory any more)
+        InModuleScope Lambek { $script:HostState.Plans.Clear() }
+        $next = Send-HostRequest @{ id = 3; method = 'ask'; params = @{ text = 'delete them'; context = $edit.result.id; said = @($first, 'use .tmp instead') } } $audit
+        $next.result.steps[0].action | Should -Be 'files.delete'
+        $next.result.steps[0].parameters.Extension | Should -Be '.tmp'
+
+        InModuleScope Lambek { $script:HostState.Plans.Clear() }
+        $other = Send-HostRequest @{ id = 4; method = 'ask'; params = @{ text = 'delete them'; context = $edit.result.id; said = @($first) } } $audit
+        $other.result.status | Should -Not -Be 'Ready'
     }
 
     It 'learns a word from the reply and says so' {

@@ -14,8 +14,29 @@ function Read-LambekRequest {
     $kept = Get-LambekReadCopy -Key $key
     if ($kept) { return $kept }
 
+    # "les images/videos", "pdf+docx": two things said together are read as "images et videos", never passed over
+    $spoken = $Text
+    $pair = '(?<![\p{L}\p{N}_\\/:.~%$+&-])\p{L}{2,}\p{N}?(?:[/+&]\p{L}{2,}\p{N}?)+(?![\p{L}\p{N}_\\/:+&-])(?!\.\p{L})'
+    if ($Text -match $pair) {
+        $tongue = $(if ($Language -ne 'auto') { $Language } else { Get-LambekLanguage -Tokens @(Get-LambekLanguageToken -Text $Text) })
+        $lexicon = Get-LambekLexicon -Language $tongue
+        if ($lexicon.Answer -and $lexicon.Answer['And']) {
+            $and = " $($lexicon.Answer['And']) "
+            $spoken = [regex]::Replace($Text, $pair, {
+                    param($match)
+                    $said = @($match.Value -split '[/+&]')
+                    # (but "et/ou", "and/or", small words, stay as they are)
+                    if (@($said | Where-Object { $lexicon.StopWords.Contains($_.ToLowerInvariant()) }).Count -gt 0) { return $match.Value }
+                    # ("Documents/cours": a folder of the user and what is in it, unless both are kinds of files, "documents/images")
+                    $folder = (Get-LambekKnownFolder).ContainsKey((ConvertTo-LambekNormalizedText -Text $said[0]))
+                    if ($folder -and -not (Test-LambekPackThing -Word $said[1] -Language $tongue)) { return $match.Value }
+                    return $said -join $and
+                })
+        }
+    }
+
     # Entities
-    $extraction = Get-LambekEntity -Text $Text -Language $(if ($Language -ne 'auto') { $Language })
+    $extraction = Get-LambekEntity -Text $spoken -Language $(if ($Language -ne 'auto') { $Language })
 
     # Normalization and tokens
     $normalized = ConvertTo-LambekNormalizedText -Text $extraction.Remainder

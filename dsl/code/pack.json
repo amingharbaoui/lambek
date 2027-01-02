@@ -809,25 +809,18 @@
       "Title": "Code",
       "Summary": "Write and check code in PowerShell, Python, JavaScript, C#, Rust and Bash, and run its tests.",
       "Examples": [
-        "generate a powershell function named Get-Report",
-        "write a script",
-        "create a class named \"Invoice\"",
-        "write a rust function named parse_line",
-        "analyze C:\\Scripts\\backup.ps1",
-        "outline C:\\Scripts\\backup.ps1",
-        "test C:\\Projects\\api"
+        "Write a PowerShell script that deletes the .log files older than 30 days in C:\\Logs",
+        "Write a Python script that moves the .pdf files from my Downloads folder to my Documents folder",
+        "Write a Bash script that lists the 10 largest files in /var/log"
       ]
     },
     "fr": {
       "Title": "Code",
       "Summary": "Écrire et vérifier du code en PowerShell, Python, JavaScript, C#, Rust et Bash, et lancer ses tests.",
       "Examples": [
-        "génère une fonction nommée Get-Report",
-        "écris un script",
-        "écris une classe python nommée \"Facture\"",
-        "analyser C:\\Scripts\\backup.ps1",
-        "décris C:\\Scripts\\backup.ps1",
-        "teste C:\\Projets\\api"
+        "Écris un script PowerShell qui supprime les fichiers .log de plus de 30 jours dans C:\\Logs",
+        "Écris un script Python qui déplace les fichiers .pdf de mon dossier Téléchargements vers mon dossier Documents",
+        "Écris un script Bash qui affiche les 10 plus gros fichiers de /var/log"
       ]
     }
   },

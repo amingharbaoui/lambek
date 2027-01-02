@@ -26,6 +26,8 @@ function Get-LambekTargetedPlan {
     )
 
     $around = @{ Dependency = $Dependency; Referent = $Referent; NoRecall = $NoRecall; Bare = $Bare }
+    $listed = Resolve-LambekServerList -Text $Text
+    if ($listed) { return $listed }
     if (-not (Test-Path -LiteralPath $script:Inventory.Path -PathType Leaf)) { return (Get-LambekElsewherePlan -Text $Text @around) }
     $servers = @(Read-LambekInventory -Path $script:Inventory.Path)
     $target = Find-LambekServerTarget -Text $Text -Servers $servers

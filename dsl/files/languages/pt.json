@@ -523,9 +523,9 @@
     "Title": "Ficheiros",
     "Summary": "Procurar, copiar, mover, mudar o nome, limpar ficheiros e pastas, e libertar espaço.",
     "Examples": [
-      "mostra os ficheiros com mais de 100 MB em C:\\Users",
-      "apaga os ficheiros .tmp com mais de 30 dias em C:\\Temp",
-      "move os ficheiros .log de C:\\Temp para D:\\Archive"
+      "Mostra os maiores ficheiros da minha pasta Transferências",
+      "Apaga os ficheiros .tmp com mais de 30 dias em C:\\Temp",
+      "Move os ficheiros .log de C:\\Temp para D:\\Archive"
     ]
   },
   "Types": {
@@ -665,13 +665,15 @@
       "After": [
         "em",
         "dentro"
-      ]
+      ],
+      "Question": "Em que pasta?"
     },
     "Parent": {
       "After": [
         "em",
         "dentro"
-      ]
+      ],
+      "Question": "Em que pasta?"
     },
     "Destination": {
       "After": [

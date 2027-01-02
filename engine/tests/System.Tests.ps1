@@ -322,6 +322,8 @@ Describe 'On servers' {
         $inventory = Join-Path $lab 'servers.psd1'
         Set-Content -LiteralPath $inventory -Value "@{`nSRV01 = @{ Address = 'srv01.lab'; Transport = '$transport'; Groups = 'lab'; Roots = '$root' }`nSRV02 = @{ Address = 'srv02.lab'; Transport = '$transport'; Groups = 'lab'; Roots = '$root' }`n}"
         & $module { param($path) $script:Inventory.Path = $path } $inventory
+        # (no port of theirs to knock at: they are played here)
+        Mock -ModuleName Lambek Get-LambekServerOff { @{} }
         Mock -ModuleName Lambek Start-LambekServerRequest {
             $env:LAMBEK_ENDPOINT_CONFIG = $config
             try { return [pscustomobject]@{ Server = $Server; Answer = (Invoke-LambekEndpoint -Request ($Request | ConvertTo-Json -Depth 8) | ConvertFrom-Json -AsHashtable) } }

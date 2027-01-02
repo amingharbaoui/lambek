@@ -33,7 +33,7 @@ function Get-LambekPlanThing {
     }
 
     # (a kind of thing only its pack names: a service, a process; a path or a quoted text may be anything)
-    $common = 'path', 'filename', 'quoted', 'extension', 'number', 'order', 'size', 'duration'
+    $common = 'path', 'filename', 'called', 'quoted', 'extension', 'number', 'order', 'size', 'duration'
     $things = @(foreach ($parameter in $action.Parameters) {
             if (-not $said.Contains($parameter.Name)) { continue }
             $type = @($parameter['Entities'] | Where-Object { $_ -and $_ -notin $common })

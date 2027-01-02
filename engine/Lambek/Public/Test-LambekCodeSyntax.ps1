@@ -32,6 +32,18 @@ function Test-LambekCodeSyntax {
     $errors = [System.Collections.Generic.List[string]]::new()
     $message = $null
 
+    # A program that is not there: said with where to get it, for it is needed to start the code too
+    $sites = @{ 'Python' = 'python.org'; 'Node.js' = 'nodejs.org'; 'Bash' = 'learn.microsoft.com/windows/wsl/install'; 'Rust' = 'rustup.rs' }
+    $absent = { param($Shown) "$Shown is not installed on this computer. To run this program, install it from $($sites[$Shown])." }
+
+    # A tool that said nothing of ours: the shortcut of Windows to its store when the program is not there, or a program
+    # that failed, whose own words are given
+    $silent = {
+        param($Shown, $Program, $Run)
+        if (-not $Run.TimedOut -and $Program -match '[\\/]WindowsApps[\\/]') { return & $absent $Shown }
+        return "$Shown did not answer: $($Run.Error)".Trim(' ', ':')
+    }
+
     switch ($known.Name) {
         'PowerShell' {
             # The parser of PowerShell itself: nothing runs
@@ -66,19 +78,19 @@ function Test-LambekCodeSyntax {
             # compile() builds the code object and stops there. The answer starts with a word of ours,
             # so a "python" that is only a shortcut to a store is not taken for a real one
             $program = Get-LambekCodeTool -Name 'python3', 'python'
-            if (-not $program) { $message = 'python3 is not installed.' }
+            if (-not $program) { $message = & $absent 'Python' }
             else {
                 $script = "import sys`ntry:`n    compile(sys.stdin.buffer.read().decode('utf-8'), 'program.py', 'exec')`n    print('LAMBEK-VALID')`nexcept (SyntaxError, ValueError) as error:`n    print('LAMBEK-ERROR line %s: %s' % (getattr(error, 'lineno', 0), getattr(error, 'msg', error)))`n"
                 $run = Invoke-LambekCodeTool -FilePath $program -ArgumentList @('-c', $script) -InputText $Code -TimeoutSeconds $TimeoutSeconds
                 $tool = 'python compile()'
                 if ($run.Output -match '(?m)^LAMBEK-VALID') { $checked = $true }
                 elseif ($run.Output -match '(?m)^LAMBEK-ERROR (?<text>.*)$') { $checked = $true; $errors.Add($Matches['text'].Trim()) }
-                else { $message = "python did not answer: $($run.Error)".Trim() }
+                else { $message = & $silent 'Python' $program $run }
             }
         }
         'JavaScript' {
             $program = Get-LambekCodeTool -Name 'node', 'nodejs'
-            if (-not $program) { $message = 'node is not installed.' }
+            if (-not $program) { $message = & $absent 'Node.js' }
             else {
                 $folder = New-LambekCodeFolder
                 try {
@@ -91,7 +103,7 @@ function Test-LambekCodeSyntax {
                         $checked = $true
                         $errors.Add((Get-LambekCodeToolError -Text $run.Error -Folder $folder -Pattern 'SyntaxError'))
                     }
-                    else { $message = "node did not answer: $($run.Error)".Trim() }
+                    else { $message = & $silent 'Node.js' $program $run }
                 }
                 finally { Remove-LambekCodeFolder -Path $folder }
             }
@@ -99,7 +111,7 @@ function Test-LambekCodeSyntax {
         'Bash' {
             # bash -n reads the script from its input and runs nothing
             $program = Get-LambekCodeTool -Name 'bash'
-            if (-not $program) { $message = 'bash is not installed.' }
+            if (-not $program) { $message = & $absent 'Bash' }
             else {
                 $run = Invoke-LambekCodeTool -FilePath $program -ArgumentList @('-n') -InputText ($Code -replace "`r`n", "`n") -TimeoutSeconds $TimeoutSeconds
                 $tool = 'bash -n'
@@ -108,13 +120,13 @@ function Test-LambekCodeSyntax {
                     $checked = $true
                     foreach ($line in @($run.Error -split "`n" | Where-Object { $_ -match 'syntax error|unexpected' })) { $errors.Add($line.Trim()) }
                 }
-                else { $message = "bash did not answer: $($run.Error)".Trim() }
+                else { $message = & $silent 'Bash' $program $run }
             }
         }
         'Rust' {
             # rustc stops after the checks (metadata only): no program is built. A text without main is read as a library
             $program = Get-LambekCodeTool -Name 'rustc'
-            if (-not $program) { $message = 'rustc is not installed.' }
+            if (-not $program) { $message = & $absent 'Rust' }
             else {
                 $folder = New-LambekCodeFolder
                 try {
@@ -130,7 +142,7 @@ function Test-LambekCodeSyntax {
                         $checked = $true
                         foreach ($line in @($run.Error -split "`n" | Where-Object { $_ -match '^error' -and $_ -notmatch '^error: aborting' })) { $errors.Add($line.Trim()) }
                     }
-                    else { $message = "rustc did not answer: $($run.Error)".Trim() }
+                    else { $message = & $silent 'Rust' $program $run }
                 }
                 finally { Remove-LambekCodeFolder -Path $folder }
             }

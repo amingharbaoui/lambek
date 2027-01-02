@@ -1784,7 +1784,14 @@
     "RiskMedium": "This changes things on your computer. Simulate first to see exactly what.",
     "RiskHigh": "This cannot be undone. Simulate first, then confirm with a code.",
     "RiskUndo": "This changes files, but they can be brought back. Simulate first to see exactly what.",
+    "RiskWords": {
+      "low": "low",
+      "medium": "medium",
+      "high": "high"
+    },
     "OnServers": "On {0}.",
+    "Servers": "Servers: {0}.",
+    "NoServer": "No server yet. One can be added in the connectors.",
     "WhichServer": "Which server? There are {0}.",
     "OtherMachine": "You said “{0}”, but this is the only computer I know. Do it here? Answer yes.",
     "OutsideRoots": "On {0}, Lambek may only work in {1}.",
@@ -1802,6 +1809,7 @@
     "Matches": "{0} {0:item matches|items match}, {1} in total.",
     "MatchesCount": "{0} {0:item matches|items match}.",
     "Nothing": "Nothing matches, so nothing would change.",
+    "NoFileThere": "There is no file in {0}. I delete files, not folders.",
     "Approval": "Type {0} to confirm.",
     "ReadyToRun": "Reply yes to go ahead.",
     "DoneBrief": "Done.",
@@ -2254,6 +2262,74 @@
     "msg": "message"
   },
   "Talk": {
+    "Cancel": {
+      "Phrases": [
+        "no",
+        "no thanks",
+        "no thank you",
+        "nope",
+        "never mind",
+        "nevermind",
+        "forget it",
+        "nothing"
+      ],
+      "Reply": [
+        "All right. I won't do anything.",
+        "Okay, never mind.",
+        "Understood. Tell me if you change your mind."
+      ]
+    },
+    "Wishes": {
+      "Phrases": [
+        "happy new year",
+        "merry christmas",
+        "happy holidays",
+        "best wishes",
+        "have a nice weekend",
+        "happy birthday"
+      ],
+      "Reply": [
+        "Thank you, and the same to you!",
+        "Thanks a lot, you too."
+      ]
+    },
+    "Laugh": {
+      "Phrases": [
+        "lol",
+        "haha",
+        "hahaha",
+        "lmao",
+        "rofl",
+        "that s funny"
+      ],
+      "Reply": [
+        "Glad you liked it. What would you like to do?"
+      ]
+    },
+    "Unhappy": {
+      "Phrases": [
+        "you suck",
+        "you are useless",
+        "you re useless",
+        "this is useless",
+        "you don t understand anything",
+        "you understand nothing"
+      ],
+      "Reply": [
+        "Sorry. Tell me what you wanted in other words, and I'll try again."
+      ]
+    },
+    "News": {
+      "Phrases": [
+        "what s up",
+        "whats up",
+        "what s new",
+        "whats new"
+      ],
+      "Reply": [
+        "Nothing special on my side. What would you like to do?"
+      ]
+    },
     "Incognito": {
       "Phrases": [
         "incognito",
@@ -2312,7 +2388,11 @@
         "help me",
         "how does it work",
         "how do you work",
-        "how does this work"
+        "how does this work",
+        "can you help me",
+        "could you help me",
+        "i need help",
+        "i need your help"
       ],
       "Reply": "I can:\n- take care of {0}\n- answer general questions from Wikidata, about countries, cities, people, books or films\n- define a word, calculate, tell the date and the time\n- remember what you tell me and reason about it\nFor example: {1}"
     },
@@ -2341,8 +2421,6 @@
         "how is it going",
         "how s it going",
         "hows it going",
-        "what s up",
-        "whats up",
         "how do you do"
       ],
       "Reply": [

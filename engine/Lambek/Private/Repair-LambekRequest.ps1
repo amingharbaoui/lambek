@@ -32,7 +32,7 @@ function Repair-LambekRequest {
     # (a word of the language is no slip unless the message names a folder, a file or an extension, or the router reads
     # it as an order: "Rex is slow" is told, and never becomes "Rex is show", an order to list files; "a mae dele" never
     # "a mae del", an order to delete; "delet the fils in C:\Temp" still means files)
-    $named = @($current.Request.Entities | Where-Object { $_.Type -in 'path', 'filename', 'extension' }).Count -gt 0
+    $named = @($current.Request.Entities | Where-Object { $_.Type -in 'path', 'filename', 'called', 'extension' }).Count -gt 0
     $route = $null
     $routed = $false
     foreach ($token in @(Get-LambekUnplacedToken -Reading $current)) {

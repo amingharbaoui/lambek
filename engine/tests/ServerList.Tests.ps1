@@ -63,16 +63,55 @@ Describe 'the servers request of the Connectors page' {
     }
 
     It 'tests every server on reload, and only then' {
-        Mock -ModuleName Lambek Send-LambekServerRequest { @{ Status = 'Ready'; Reason = '' } }
+        Mock -ModuleName Lambek Start-LambekServerRequest { [pscustomobject]@{ Server = $Server; Answer = @{ Status = 'Ready'; Reason = '' } } }
         $path = New-InventoryPath
         New-Item -ItemType Directory -Path (Split-Path $path) -Force | Out-Null
         Set-Content -LiteralPath $path -Value "@{ LNX01 = @{ Address = 'localhost'; Port = 2222; Transport = 'SSH'; Roots = '/srv/lab' } }"
 
         (Send-ServerRequest -Path $path -Params @{}).result.servers[0].status | Should -BeNullOrEmpty
-        Should -Invoke -ModuleName Lambek Send-LambekServerRequest -Times 0 -Exactly
+        Should -Invoke -ModuleName Lambek Start-LambekServerRequest -Times 0 -Exactly
 
         (Send-ServerRequest -Path $path -Params @{ refresh = $true }).result.servers[0].status | Should -Be 'Ready'
-        Should -Invoke -ModuleName Lambek Send-LambekServerRequest -Times 1 -Exactly
+        Should -Invoke -ModuleName Lambek Start-LambekServerRequest -Times 1 -Exactly
+    }
+}
+
+Describe 'the servers asked together' {
+
+    It 'says which Windows server is off without waiting for a session, and the others as they are' {
+        $servers = @(
+            [pscustomobject]@{ Name = 'OFF01'; Address = '127.0.0.1'; Port = 9; Transport = 'WinRM' }
+            [pscustomobject]@{ Name = 'LNX01'; Address = 'lnx01.lab'; Port = 22; Transport = 'SSH' }
+            [pscustomobject]@{ Name = 'LNX02'; Address = 'lnx02.lab'; Port = 22; Transport = 'SSH' }
+        )
+        Mock -ModuleName Lambek New-PSSession { throw 'never asked' }
+        Mock -ModuleName Lambek Start-LambekServerRequest {
+            if ($Server.Name -eq 'LNX01') { return [pscustomobject]@{ Server = $Server; Answer = @{ Status = 'Ready'; Reason = '' } } }
+            return [pscustomobject]@{ Server = $Server; Problem = 'LNX02 cannot be reached.' }
+        }
+        $states = InModuleScope Lambek -Parameters @{ Servers = $servers } { Test-LambekServerList -Servers $Servers }
+
+        $states['OFF01'].Status | Should -Be 'Unreachable'
+        $states['LNX01'].Status | Should -Be 'Ready'
+        $states['LNX02'].Status | Should -Be 'Unreachable'
+        Should -Invoke -ModuleName Lambek New-PSSession -Times 0 -Exactly
+    }
+
+    It 'works on the servers that answer without waiting for the one that is off' {
+        $plan = [pscustomobject]@{
+            Targets       = @(
+                [pscustomobject]@{ Name = 'OFF01'; Address = '127.0.0.1'; Port = 9; Transport = 'WinRM' }
+                [pscustomobject]@{ Name = 'LNX01'; Address = 'lnx01.lab'; Port = 22; Transport = 'SSH' }
+            )
+            ServerScripts = @{ OFF01 = @(); LNX01 = @() }
+        }
+        Mock -ModuleName Lambek New-PSSession { throw 'never asked' }
+        Mock -ModuleName Lambek Start-LambekServerRequest { [pscustomobject]@{ Server = $Server; Answer = @{ Status = 'Ready'; Reason = ''; Steps = @() } } }
+        $found = @(InModuleScope Lambek -Parameters @{ Plan = $plan } { Get-LambekServerAnswer -Plan $Plan -Mode Simulate })
+
+        $found.Name | Should -Be @('OFF01', 'LNX01')
+        $found.Status | Should -Be @('Unreachable', 'Ready')
+        Should -Invoke -ModuleName Lambek Start-LambekServerRequest -Times 1 -Exactly
     }
 }
 

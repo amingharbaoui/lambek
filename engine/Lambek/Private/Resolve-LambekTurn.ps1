@@ -24,10 +24,16 @@ function Resolve-LambekTurn {
     $apart = Split-LambekJoinedPronoun -Text $Text -Language @((ConvertTo-LambekRequest -Text $Text).Language, $planLanguage)
     $Text = $apart.Text
 
+    # "12 x 13", "racine carree de 144": a calculation is answered, never read as a value of the plan
+    $sum = Resolve-LambekCalculation -Text $Text
+    if ($sum) { return [pscustomobject]@{ Kind = 'explain'; Plan = $Plan; Answer = $sum.Answer } }
+
     # A complete new command is always a new plan
     $fresh = New-LambekPlan -Text $Text
     $isNewCommand = $fresh.Status -eq 'Ready' -or @($fresh.Steps | Where-Object { $_.Action -and $_.Types -match '(^|\s)s(\s|$)' -and $_.Status -eq 'Ready' }).Count -gt 0
     if ($isNewCommand) {
+        # ("restaure-les" after a deletion on a server: what it takes back is there, not on this machine)
+        if (@(Get-LambekPlanTarget -Plan $Plan).Count -gt 0 -and (Test-LambekPointsBack -Text $Text)) { $fresh = Copy-LambekPlanTarget -From $Plan -To $fresh }
         return [pscustomobject]@{ Kind = 'new'; Plan = $fresh; Answer = (ConvertTo-LambekAnswer -Plan $fresh) }
     }
 
@@ -146,6 +152,13 @@ function Resolve-LambekTurn {
         }
     }
 
+    # "cree un fichier automation.md" after a folder was made: an order that opens with its verb and names its own thing is
+    # a new one, even when it still needs a detail; the plan done before it is never changed by it
+    $named = @($fresh.Steps | Where-Object { $_.Action -and $_.Parameters.Contains('Name') })
+    if ($Plan.Status -eq 'Ready' -and $fresh.Steps.Count -eq 1 -and $named.Count -eq 1 -and @($said.Words).Count -gt 1 -and (Test-LambekActionVerb -Word "$(@($said.Words)[0])")) {
+        return [pscustomobject]@{ Kind = 'new'; Plan = $fresh; Answer = (ConvertTo-LambekAnswer -Plan $fresh) }
+    }
+
     # Follow-ups use the language of the plan
     $language = 'auto'
     $first = @($Plan.Steps | Where-Object Language | Select-Object -First 1)
@@ -171,6 +184,16 @@ function Resolve-LambekTurn {
     # (said in another language than the plan, a verb is still one: "affiche tous les fichiers" after "delete a file")
     if ($said.Language -ne $request.Language) {
         $ownVerbs += @($said.Words | Where-Object { (Get-LambekActionIndex -Language $said.Language).Known.Contains($_) -and (Test-LambekActionVerb -Word $_) })
+    }
+    # (how many of what the plan is about: "combien y en a-t-il ?", "combien de fichiers ?", never of something else,
+    # "combien de place il reste ?")
+    if ($asksCount) {
+        $about = @(ConvertTo-LambekBaseForm -Tokens @((ConvertTo-LambekNormalizedText -Text "$($Plan.Original)") -split '[^\p{L}\p{N}]+' | Where-Object { $_ }) -Language $request.Language)
+        $asking = @($lexicon.HowMany | ForEach-Object { "$_" -split ' ' })
+        $foreign = @($words | Where-Object {
+                $_ -match '^\p{L}+$' -and -not $lexicon.StopWords.Contains($_) -and $_ -notin $asking -and $_ -notin $followUp.Filler -and $_ -notin $about -and -not (Test-LambekPackThing -Word $_ -Language $request.Language)
+            })
+        if ($foreign.Count -gt 0) { $asksCount = $false }
     }
     if ($asksCount -and $ownVerbs.Count -eq 0 -and $Plan.Status -eq 'Ready') {
         $simulation = Invoke-LambekPlan -Plan $Plan -Simulate

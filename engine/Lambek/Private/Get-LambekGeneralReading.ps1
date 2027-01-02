@@ -246,7 +246,12 @@ function Get-LambekGeneralReading {
     }
     if ($typed.Count -lt 2) { return $null }
 
-    $root = Invoke-LambekChart -TypedWords $typed -Keep 16 -Fuel 400000 -SentenceOnly
+    # (a long sentence with too many readings to check is not read: Lambek says it did not understand, and never stops)
+    try { $root = Invoke-LambekChart -TypedWords $typed -Keep 16 -Fuel 400000 -SentenceOnly }
+    catch {
+        Write-Verbose "No general reading: $_"
+        return $null
+    }
     if (-not $root.ContainsKey('s|0')) { return $null }
 
     # Several readings may reduce to s ("I am tired": "am" helps "tired", or "am" is the verb). Each is read;

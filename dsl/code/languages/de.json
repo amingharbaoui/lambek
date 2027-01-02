@@ -172,9 +172,9 @@
     "Title": "Code",
     "Summary": "PowerShell-Funktionen, -Skripte und -Klassen generieren.",
     "Examples": [
-      "generiere eine PowerShell-Funktion namens Get-Report",
-      "schreibe ein Skript",
-      "erstelle eine Klasse namens \"Rechnung\""
+      "Generiere eine PowerShell-Funktion namens Get-Report",
+      "Schreibe ein Skript",
+      "Erstelle eine Klasse namens \"Rechnung\""
     ]
   },
   "Parameters": {

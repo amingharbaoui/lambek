@@ -488,6 +488,10 @@
   "Groups": { "system": "Sistema", "code": "Código" },
   "Reasons": [
     {
+      "Pattern": "^(?<a>\\S+) is not installed on this computer\\. To run this program, install it from (?<b>\\S+)\\.$",
+      "Say": "${a} não está instalado neste computador. Para executar este programa, instale-o a partir de ${b}."
+    },
+    {
       "Pattern": "it uses (?<a>[A-Za-z]+-Lambek[A-Za-z]+), which is not allowed here",
       "Say": "O endpoint do Lambek neste servidor é mais antigo do que o Lambek e não conhece ${a}: volte a instalá-lo no servidor."
     },
@@ -551,7 +555,14 @@
     "RiskMedium": "Isto altera coisas no seu computador. Simule primeiro para ver exatamente o quê.",
     "RiskHigh": "Isto é irreversível. Simule primeiro e depois confirme com um código.",
     "RiskUndo": "Isto altera ficheiros, mas continuam recuperáveis. Simule primeiro para ver exatamente o quê.",
+    "RiskWords": {
+      "low": "baixo",
+      "medium": "médio",
+      "high": "alto"
+    },
     "OnServers": "Em {0}.",
+    "Servers": "Servidores: {0}.",
+    "NoServer": "Ainda não há nenhum servidor. Pode-se adicionar um nos conectores.",
     "WhichServer": "Em que servidor? Existem {0}.",
     "OtherMachine": "Disse «{0}», e só conheço esta máquina. Faço-o aqui? Responda sim.",
     "OutsideRoots": "Em {0}, o Lambek só pode trabalhar em {1}.",
@@ -570,6 +581,7 @@
     "Matches": "{0} {0:elemento corresponde|elementos correspondem}, {1} no total.",
     "MatchesCount": "{0} {0:elemento corresponde|elementos correspondem}.",
     "Nothing": "Nada corresponde, por isso nada mudaria.",
+    "NoFileThere": "Não há nenhum ficheiro em {0}. Elimino ficheiros, não pastas.",
     "Approval": "Escreva {0} para confirmar.",
     "ReadyToRun": "Responda sim para continuar.",
     "DoneBrief": "Feito.",
@@ -1009,6 +1021,68 @@
     ]
   },
   "Talk": {
+    "Cancel": {
+      "Phrases": [
+        "nao",
+        "nao obrigado",
+        "nao obrigada",
+        "deixa estar",
+        "esquece",
+        "nada"
+      ],
+      "Reply": [
+        "Está bem. Não faço nada.",
+        "Muito bem, deixamos assim.",
+        "Entendido. Diga-me se mudar de ideias."
+      ]
+    },
+    "Wishes": {
+      "Phrases": [
+        "feliz ano novo",
+        "bom ano",
+        "feliz natal",
+        "boas festas",
+        "bom fim de semana",
+        "feliz aniversario",
+        "parabens"
+      ],
+      "Reply": [
+        "Obrigado, igualmente!",
+        "Muito obrigado, igualmente."
+      ]
+    },
+    "Laugh": {
+      "Phrases": [
+        "haha",
+        "hahaha",
+        "kkk",
+        "kkkk",
+        "lol"
+      ],
+      "Reply": [
+        "Ainda bem que o fiz rir. O que quer fazer?"
+      ]
+    },
+    "Unhappy": {
+      "Phrases": [
+        "es inutil",
+        "nao percebes nada",
+        "nao entendes nada",
+        "nao serves para nada"
+      ],
+      "Reply": [
+        "Peço desculpa. Diga-me o que queria por outras palavras e tento de novo."
+      ]
+    },
+    "News": {
+      "Phrases": [
+        "que ha de novo",
+        "quais as novidades"
+      ],
+      "Reply": [
+        "Nada de especial da minha parte. O que quer fazer?"
+      ]
+    },
     "Incognito": {
       "Phrases": [
         "incognito",
@@ -1063,7 +1137,10 @@
         "preciso de ajuda",
         "como funciona",
         "como funcionas",
-        "como e que funciona"
+        "como e que funciona",
+        "podes ajudar me",
+        "pode ajudar me",
+        "voce pode me ajudar"
       ],
       "Reply": "Por agora, trato de: {0}. Diga o que quer com as suas palavras, por exemplo: {1}"
     },
@@ -1100,9 +1177,7 @@
         "tudo bom",
         "tudo certo",
         "estas bom",
-        "esta bom",
-        "que ha de novo",
-        "quais as novidades"
+        "esta bom"
       ],
       "Reply": [
         "Muito bem, obrigado. O que quer fazer?",

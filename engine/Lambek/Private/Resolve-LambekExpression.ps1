@@ -20,9 +20,26 @@ function Resolve-LambekExpression {
         $named = [regex]::Match($Plain.Trim(), "^(?:\p{L}+\s+)?\p{L}\s+(?:$such)\s+(?<equation>[^=]+=[^=]+)$")
         if ($named.Success) { $expression = $named.Groups['equation'].Value }
     }
-    $alone = $Text -match '^[\s\d.,+\-*/^()=%!xX\u00D7\u00F7\u00B2\u00B3\u221A]+$' -and $Text -match '[\d]' -and $Text -match '[+\-*/^=%!\u00D7\u00F7\u00B2\u00B3\u221A]'
-    if ($null -eq $expression -and -not $alone) { return $null }
-    if ($null -eq $expression) { $expression = $Text }
+    # ("12 x 13": between two numbers, x multiplies; "2+2 ?" and "12 x 13 =" ask the same)
+    $times = '(?<=\d)\s*[xX\u00D7]\s*(?=\d)'
+    $shown = [regex]::Replace(($Text.Trim() -replace '(?<=[\d)])\s*(?:=\s*)?\?*\s*$', ''), $times, ' * ')
+    $alone = $shown -match '^[\s\d.,+\-*/^()=%!xX\u00D7\u00F7\u00B2\u00B3\u221A]+$' -and $shown -match '[\d]' -and $shown -match '[+\-*/^=%!\u00D7\u00F7\u00B2\u00B3\u221A]'
+    # "racine carree de 144", "3 fois 4": an operation said in words, and nothing else said
+    $spoken = $false
+    if ($null -eq $expression -and -not $alone) {
+        $read = " $([LambekNumberWords]::Digitize($Plain, $Language)) "
+        foreach ($pair in @($Calculate.Operators.GetEnumerator() | Sort-Object { -$_.Key.Length })) {
+            $next = [regex]::Replace($read, "(?i)(?<!\p{L})$([regex]::Escape($pair.Key))(?!\p{L})", " $($pair.Value) ")
+            if ($next -cne $read) { $spoken = $true; $read = $next }
+        }
+        $dialogue = (Get-LambekLexicon -Language $Language).Dialogue
+        $articles = @(if ($dialogue) { $dialogue['Articles'] })
+        $read = [regex]::Replace($read, '(?<!\p{L})\p{L}+(?!\p{L})', { param($word) if ($word.Value -in $articles) { '' } else { $word.Value } })
+        if (-not $spoken -or $read -notmatch '\d' -or $read -notmatch '^(?:sqrt|[\s\d.,+\-*/^()%?])+$') { return $null }
+        $expression = $read
+    }
+    if ($null -eq $expression) { $expression = $shown }
+    if ($expression -notmatch '=\s*\S') { $expression = [regex]::Replace(($expression -replace '(?<=[\d)])\s*=\s*\??\s*$', ''), $times, ' * ') }
 
     # Numbers written in words become digits ("trois plus quatre"), then words that mean an operation,
     # then the question marks and the small words around it go (an exclamation mark right after a number is a factorial)
@@ -38,11 +55,12 @@ function Resolve-LambekExpression {
             if ($near.Count -eq 1) { return $near[0] }
             return $word.Value
         })
-    foreach ($pair in $Calculate.Operators.GetEnumerator()) { $expression = [regex]::Replace($expression, "(?i)(?<!\p{L})$([regex]::Escape($pair.Key))(?!\p{L})", $pair.Value) }
+    foreach ($pair in @($Calculate.Operators.GetEnumerator() | Sort-Object { -$_.Key.Length })) { $expression = [regex]::Replace($expression, "(?i)(?<!\p{L})$([regex]::Escape($pair.Key))(?!\p{L})", $pair.Value) }
     $expression = $expression -replace '(?<=\d)\s*%\s*(?:de|of)\s+', '% * '
     $expression = $expression -replace '^\s*(?:[:=]\s*)', ''
     $lexicon = Get-LambekLexicon -Language $Language
-    $expression = [regex]::Replace($expression, '(?<![\p{L}])\p{L}{2,}(?![\p{L}])', { param($word) if ($lexicon.StopWords.Contains($word.Value.ToLowerInvariant()) -or $word.Value -in 'sqrt') { if ($word.Value -eq 'sqrt') { 'sqrt' } else { '' } } else { $word.Value } })
+    $articles = @(if ($lexicon.Dialogue) { $lexicon.Dialogue['Articles'] })
+    $expression = [regex]::Replace($expression, '(?<![\p{L}])\p{L}{2,}(?![\p{L}])', { param($word) if ($lexicon.StopWords.Contains($word.Value.ToLowerInvariant()) -or $word.Value -in $articles -or $word.Value -in 'sqrt') { if ($word.Value -eq 'sqrt') { 'sqrt' } else { '' } } else { $word.Value } })
     if ($expression -notmatch '\d' -or $expression -match '(?!sqrt)[\p{L}]{2,}' -and $expression -notmatch '^[^\p{L}]*(?:sqrt[^\p{L}]*)+$') { return $null }
 
     # Where the decimal sign is a dot, a comma between digits groups thousands ("1,000 * 3")
@@ -65,6 +83,8 @@ function Resolve-LambekExpression {
     }
     try { $result = [LambekMath]::Evaluate($expression) }
     catch {
+        # (words that make no calculation after all are not one)
+        if ($spoken) { return $null }
         $message = $_.Exception.Message
         if ($_.Exception.InnerException) { $message = $_.Exception.InnerException.Message }
         return $answer.Error -f $message

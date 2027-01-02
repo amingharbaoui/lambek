@@ -16,7 +16,7 @@ function Repair-LambekFromDictionary {
     $domain = Get-LambekDomainSense -Language $language
     # A sentence that names no folder, file or extension is read as it was written: a synonym is then only proposed
     # ("Guns N' Roses a remporte son premier prix" is no order to list files, whatever "remporter" may mean)
-    $named = @($Current.Request.Entities | Where-Object { $_.Type -in 'path', 'filename', 'extension' }).Count -gt 0
+    $named = @($Current.Request.Entities | Where-Object { $_.Type -in 'path', 'filename', 'called', 'extension' }).Count -gt 0
 
     # The words to look up: phrases of three or two words the dictionary knows together, then single words
     $tokens = @($Current.Request.Tokens)

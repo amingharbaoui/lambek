@@ -179,6 +179,9 @@ function Get-LambekDialogueAct {
                 # les fichiers...")
                 if ($verb -eq 0 -and $feats -match '\|VerbForm=Part\|' -and
                     @($model.Analyze($tokens[0]) | Where-Object { "$($_.Upos)" -eq 'VERB' -and "|$($_.Feats)|" -match '\|VerbForm=Fin\|' -and "|$($_.Feats)|" -notmatch '\|Tense=(Past|Imp|Fut)\|' }).Count -gt 0) { continue }
+                # (nor one that opens it with "me" right after it: an order typed with the accent of a participle, "cree moi un
+                # dossier")
+                if ($verb -eq 0 -and $feats -match '\|VerbForm=Part\|' -and $wordsRead.Count -gt 1 -and "$($wordsRead[1].Upos)" -eq 'PRON' -and "|$($wordsRead[1].Feats)|" -match '\|Person=1\|') { continue }
                 if ($feats -match '\|Tense=(Past|Fut)\|' -or ($feats -match '\|VerbForm=Part\|' -and $feats -notmatch '\|VerbForm=Inf\|')) { return & $act 'Report' 'form' }
             }
             # (and so is a sentence whose verbs before the one of the action say the past or the future, "Ich dachte

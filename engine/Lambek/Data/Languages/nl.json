@@ -461,6 +461,10 @@
   "Groups": { "system": "Systeem", "code": "Code" },
   "Reasons": [
     {
+      "Pattern": "^(?<a>\\S+) is not installed on this computer\\. To run this program, install it from (?<b>\\S+)\\.$",
+      "Say": "${a} is niet geïnstalleerd op deze computer. Installeer het via ${b} om dit programma te starten."
+    },
+    {
       "Pattern": "it uses (?<a>[A-Za-z]+-Lambek[A-Za-z]+), which is not allowed here",
       "Say": "Het Lambek-endpoint op deze server is ouder dan Lambek en kent ${a} niet: installeer het opnieuw op de server."
     },
@@ -524,7 +528,14 @@
     "RiskMedium": "Dit verandert dingen op je computer. Simuleer eerst om precies te zien wat.",
     "RiskHigh": "Dit kan niet ongedaan worden gemaakt. Simuleer eerst en bevestig daarna met een code.",
     "RiskUndo": "Dit verandert bestanden, maar ze kunnen worden teruggezet. Simuleer eerst om precies te zien wat.",
+    "RiskWords": {
+      "low": "laag",
+      "medium": "middelmatig",
+      "high": "hoog"
+    },
     "OnServers": "Op {0}.",
+    "Servers": "Servers: {0}.",
+    "NoServer": "Nog geen server. Die kan worden toegevoegd bij de connectoren.",
     "WhichServer": "Op welke server? Er zijn {0}.",
     "OtherMachine": "U zei '{0}', en ik ken alleen deze computer. Zal ik het hier doen? Antwoord ja.",
     "OutsideRoots": "Op {0} mag Lambek alleen in {1} werken.",
@@ -543,6 +554,7 @@
     "Matches": "{0} {0:item komt|items komen} in aanmerking, {1} in totaal.",
     "MatchesCount": "{0} {0:item komt|items komen} in aanmerking.",
     "Nothing": "Er komt niets in aanmerking, dus er zou niets veranderen.",
+    "NoFileThere": "Er staat geen bestand in {0}. Ik verwijder bestanden, geen mappen.",
     "Approval": "Typ {0} om te bevestigen.",
     "ReadyToRun": "Antwoord ja om door te gaan.",
     "DoneBrief": "Klaar.",
@@ -969,6 +981,66 @@
     ]
   },
   "Talk": {
+    "Cancel": {
+      "Phrases": [
+        "nee",
+        "nee bedankt",
+        "nee dank je",
+        "laat maar",
+        "vergeet het",
+        "niets"
+      ],
+      "Reply": [
+        "Goed. Ik doe niets.",
+        "Oké, laat maar.",
+        "Begrepen. Zeg het maar als je van gedachten verandert."
+      ]
+    },
+    "Wishes": {
+      "Phrases": [
+        "gelukkig nieuwjaar",
+        "beste wensen",
+        "vrolijk kerstfeest",
+        "fijne feestdagen",
+        "fijn weekend",
+        "gelukkige verjaardag"
+      ],
+      "Reply": [
+        "Dank je, jij ook!",
+        "Dank je wel, hetzelfde."
+      ]
+    },
+    "Laugh": {
+      "Phrases": [
+        "haha",
+        "hahaha",
+        "lol",
+        "hihi"
+      ],
+      "Reply": [
+        "Fijn dat je erom lacht. Wat wil je doen?"
+      ]
+    },
+    "Unhappy": {
+      "Phrases": [
+        "je bent slecht",
+        "je bent nutteloos",
+        "je begrijpt niets",
+        "je snapt er niets van"
+      ],
+      "Reply": [
+        "Sorry. Zeg het met andere woorden, dan probeer ik het opnieuw."
+      ]
+    },
+    "News": {
+      "Phrases": [
+        "wat is er nieuw",
+        "nog nieuws"
+      ],
+      "Reply": [
+        "Niets bijzonders hier. Wat wil je doen?"
+      ]
+    },
     "Incognito": {
       "Phrases": [
         "incognito",
@@ -1018,7 +1090,11 @@
         "helpen",
         "hoe werkt het",
         "hoe werkt dit",
-        "hoe werk je"
+        "hoe werk je",
+        "kan je me helpen",
+        "kun je me helpen",
+        "kunt u me helpen",
+        "ik heb hulp nodig"
       ],
       "Reply": "Ik kan helpen met {0}. Zeg in je eigen woorden wat je wilt, bijvoorbeeld: {1}"
     },

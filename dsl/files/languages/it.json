@@ -521,9 +521,9 @@
     "Title": "File",
     "Summary": "Cercare, copiare, spostare, rinominare e ripulire file e cartelle, e liberare spazio.",
     "Examples": [
-      "elenca i file più grandi di 100 MB in C:\\Users",
-      "elimina i file .tmp più vecchi di 30 giorni in C:\\Temp",
-      "sposta i file .log da C:\\Temp in D:\\Archive"
+      "Elenca i file più grandi nella mia cartella Download",
+      "Elimina i file .tmp più vecchi di 30 giorni in C:\\Temp",
+      "Sposta i file .log da C:\\Temp in D:\\Archive"
     ]
   },
   "Types": {
@@ -646,7 +646,8 @@
         "dentro",
         "su",
         "sotto"
-      ]
+      ],
+      "Question": "In quale cartella?"
     },
     "Parent": {
       "After": [
@@ -654,7 +655,8 @@
         "dentro",
         "su",
         "sotto"
-      ]
+      ],
+      "Question": "In quale cartella?"
     },
     "Destination": {
       "After": [

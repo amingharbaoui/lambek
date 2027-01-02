@@ -65,14 +65,13 @@ Describe 'One file, but which one' {
     }
 
     It 'reads another order as an order, never as "all of them": <Reply>' -ForEach @(
-        @{ Reply = 'affiche moi tout fichiers que jai dans documents' }
+        @{ Text = 'supprime un fichier'; Reply = 'affiche moi tout fichiers que jai dans documents' }
         @{ Text = 'delete a file'; Reply = 'affiche moi tous les fichiers que j ai dans documents' }
         @{ Text = 'delete a file'; Reply = 'affiche moi tout fichiers que jai dans documents' }
-        @{ Reply = 'liste tous les fichiers de C:\Temp' }
-        @{ Reply = 'show me all the files in C:\Temp' }
+        @{ Text = 'supprime un fichier'; Reply = 'liste tous les fichiers de C:\Temp' }
+        @{ Text = 'supprime un fichier'; Reply = 'show me all the files in C:\Temp' }
     ) {
-        $asked = $(if ($Text) { $Text } else { 'supprime un fichier' })
-        $turn = Resolve-LambekFollowUp -Plan (New-LambekPlan $asked) -Text $Reply
+        $turn = Resolve-LambekFollowUp -Plan (New-LambekPlan $Text) -Text $Reply
         $turn.Kind | Should -Be 'new'
         $turn.Plan.Steps[0].Action | Should -Be 'files.list'
     }

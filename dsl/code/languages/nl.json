@@ -118,9 +118,9 @@
     "Title": "Code",
     "Summary": "PowerShell-functies, -scripts en -klassen genereren.",
     "Examples": [
-      "genereer een PowerShell-functie genaamd Get-Report",
-      "schrijf een script",
-      "maak een klasse genaamd \"Factuur\""
+      "Genereer een PowerShell-functie genaamd Get-Report",
+      "Schrijf een script",
+      "Maak een klasse genaamd \"Factuur\""
     ]
   },
   "Types": {

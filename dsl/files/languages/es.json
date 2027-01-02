@@ -552,9 +552,9 @@
     "Title": "Archivos",
     "Summary": "Buscar, copiar, mover, renombrar y limpiar archivos y carpetas, y liberar espacio.",
     "Examples": [
-      "muestra los archivos de más de 100 MB en C:\\Users",
-      "elimina los archivos .tmp de más de 30 días en C:\\Temp",
-      "mueve los archivos .log de C:\\Temp a D:\\Archive"
+      "Muestra los archivos más grandes de mi carpeta Descargas",
+      "Elimina los archivos .tmp de más de 30 días en C:\\Temp",
+      "Mueve los archivos .log de C:\\Temp a D:\\Archive"
     ]
   },
   "Types": {
@@ -691,13 +691,15 @@
       "After": [
         "en",
         "dentro"
-      ]
+      ],
+      "Question": "¿En qué carpeta?"
     },
     "Parent": {
       "After": [
         "en",
         "dentro"
-      ]
+      ],
+      "Question": "¿En qué carpeta?"
     },
     "Destination": {
       "After": [

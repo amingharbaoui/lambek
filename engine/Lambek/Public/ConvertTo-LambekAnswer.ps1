@@ -239,7 +239,7 @@ function ConvertTo-LambekAnswer {
                     # A change is only said to be done; a reading that found nothing says so, or the answer would be empty
                     $rows = 0
                     foreach ($result in $Execution.Steps) { if ($result.PSObject.Properties['Output'] -and $null -ne $result.Output) { $rows += @($result.Output).Count } }
-                    if (@($commandSteps | Where-Object { @($_.Writes).Count -gt 0 }).Count -gt 0) { $lines.Add($answer.DoneBrief) }
+                    if (@($commandSteps | Where-Object { @($_.Writes).Count -gt 0 -or $_.Risk -ne 'low' }).Count -gt 0) { $lines.Add($answer.DoneBrief) }
                     elseif ($commandSteps.Count -gt 0 -and $rows -eq 0) { $lines.Add($answer.FoundNothing) }
                 }
                 elseif ($commandSteps.Count -gt 0 -or $mcpSteps.Count -eq 0) {
@@ -248,6 +248,9 @@ function ConvertTo-LambekAnswer {
                     $lines.Add((Format-LambekPlural -Template $answer.Done -Language $language -Values @([int] $count)))
                 }
                 foreach ($found in $readings) { $lines.Add($found) }
+                # Words that say which ones and that Lambek cannot use ("modified today"): said with what was found
+                $ignored = @($Plan.Steps | ForEach-Object { if ($_.PSObject.Properties['Ignored']) { $_.Ignored } } | Where-Object { $_ } | Select-Object -Unique)
+                if ($ignored.Count -gt 0) { $lines.Add(((Get-LambekLexicon -Language $language).UnusedQuestion -f ($ignored -join ', '))) }
                 # The check after the run: only said when something did not change as planned
                 $unverified = @($Execution.Steps | ForEach-Object { if ($_.PSObject.Properties['Unverified']) { $_.Unverified } })
                 if ($unverified.Count -gt 0) { $lines.Add((Format-LambekPlural -Template $answer.Unverified -Language $language -Values @($unverified.Count))) }
@@ -282,9 +285,22 @@ function ConvertTo-LambekAnswer {
                 $lines.Add((Format-LambekPlural -Template $answer.NoAccess -Language $language -Values @(@($Execution.Access).Count, (@($Execution.Access) -join ', '))))
             }
             else {
-                $failed = $Execution.Steps | Where-Object Status -EQ 'Failed' | Select-Object -First 1
-                $lines.Add(($answer.Failed -f $failed.Step, (ConvertTo-LambekReason -Text $failed.Error -Language $language)))
-                $lines.Add($answer.AfterFail)
+                # Read on several servers, some of which did not answer: what the others gave is the answer, and the row of
+                # each server says which one did not
+                $found = @()
+                $some = $Execution.PSObject.Properties['Servers'] -and @($Execution.Servers | Where-Object Status -EQ 'Completed').Count -gt 0
+                if ($Brief -and $some -and @($Plan.Steps | Where-Object { @($_.Writes).Count -gt 0 -or $_.Risk -ne 'low' }).Count -eq 0) {
+                    $found = @(foreach ($result in $Execution.Steps) { Get-LambekReadingAnswer -Step $Plan.Steps[$result.Step - 1] -Result $result -Language $language }) | Where-Object { $_ }
+                }
+                if (@($found).Count -gt 0) { foreach ($line in $found) { $lines.Add($line) } }
+                else {
+                    $failed = $Execution.Steps | Where-Object Status -EQ 'Failed' | Select-Object -First 1
+                    $why = ConvertTo-LambekReason -Text $failed.Error -Language $language
+                    # (the number of a step means nothing when there is only one, nor do steps after the last one)
+                    if ($Brief -and @($Plan.Steps).Count -eq 1) { $lines.Add($why) }
+                    else { $lines.Add(($answer.Failed -f $failed.Step, $why)) }
+                    if ($failed.Step -ne @($Plan.Order)[-1]) { $lines.Add($answer.AfterFail) }
+                }
             }
             # (on servers: those where nothing was done, left out before or skipped after a failure)
             if ($Execution.Status -ne 'Refused' -and $Execution.PSObject.Properties['Servers']) {
@@ -329,7 +345,11 @@ function ConvertTo-LambekAnswer {
             }
             elseif ($commandSteps.Count -gt 0 -or $mcpSteps.Count -eq 0) {
                 if ($count -eq 0 -and ($selecting.Count -gt 0 -or $commandSteps.Count -eq 0)) {
-                    $lines.Add($answer.Nothing)
+                    # ("supprime le dossier essai", a folder with no file in it: what is there, and what is not done)
+                    $only = @($Plan.Steps | Where-Object { $_.Action })
+                    if ($only.Count -eq 1 -and $only[0].Parameters.Contains('Path') -and @($only[0].Parameters.Keys).Count -eq 1 -and $answer['NoFileThere'] -and
+                        'gone' -in @((Get-LambekAction -Id $only[0].Action).Action['Effect'])) { $lines.Add(($answer.NoFileThere -f $only[0].Parameters['Path'])) }
+                    else { $lines.Add($answer.Nothing) }
                 }
                 elseif ($count -eq 0) {
                     # (said by the plan itself: "create a folder named archive in /tmp/e2e")

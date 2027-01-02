@@ -97,8 +97,9 @@ Describe 'What the router lets Lambek say' {
     }
 
     It 'says how it is, but not of something named after "how are you"' {
-        Get-TestAnswer 'quoi de neuf' | Should -BeLike 'Très bien, merci*'
-        Get-TestAnswer 'quoi de neuf sur le climat' | Should -Not -BeLike 'Très bien, merci*'
+        Get-TestAnswer 'comment ça va' | Should -BeLike 'Très bien, merci*'
+        Get-TestAnswer 'quoi de neuf' | Should -BeLike 'Rien de spécial*'
+        Get-TestAnswer 'quoi de neuf sur le climat' | Should -Not -BeLike 'Rien de spécial*'
         Get-TestAnswer 'how is it going with the move' | Should -Not -BeLike "I'm good*"
     }
 

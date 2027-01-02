@@ -512,9 +512,9 @@
     "Title": "Dateien",
     "Summary": "Dateien und Ordner suchen, kopieren, verschieben, umbenennen, aufräumen und Speicherplatz freigeben.",
     "Examples": [
-      "zeige die Dateien größer als 100 MB in C:\\Users",
-      "lösche die .tmp-Dateien älter als 30 Tage in C:\\Temp",
-      "verschiebe die .log-Dateien aus C:\\Temp nach D:\\Archiv"
+      "Zeige die größten Dateien in meinem Ordner Downloads",
+      "Lösche die .tmp-Dateien älter als 30 Tage in C:\\Temp",
+      "Verschiebe die .log-Dateien aus C:\\Temp nach D:\\Archiv"
     ]
   },
   "Types": {
@@ -650,7 +650,8 @@
         "auf",
         "unter",
         "innerhalb"
-      ]
+      ],
+      "Question": "In welchem Ordner?"
     },
     "Parent": {
       "After": [
@@ -659,7 +660,8 @@
         "auf",
         "unter",
         "innerhalb"
-      ]
+      ],
+      "Question": "In welchem Ordner?"
     },
     "Destination": {
       "After": [

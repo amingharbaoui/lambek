@@ -14,6 +14,18 @@ function Expand-LambekPath {
     # A drive written with forward slashes (C:/Temp) is the same folder as C:\Temp
     if ($path -match '^[A-Za-z]:/') { $path = $path.Replace('/', '\') }
 
+    # "Desktop/test", "Documents\cours": a folder of the user, and what is in it
+    if ($path -match '^(?<first>[\p{L} ]+)[\\/](?<rest>[^\\/].*)$') {
+        $head = $Matches['first']
+        $rest = $Matches['rest']
+        $first = Expand-LambekPath -Text $head
+        if ($first -ne $head) {
+            $separator = [IO.Path]::DirectorySeparatorChar
+            return $first.TrimEnd('\', '/') + $separator + ($rest -replace '[\\/]', $separator)
+        }
+        return $path
+    }
+
     # Folder names like Desktop or Documents become the folder of the user
     $name = (ConvertTo-LambekNormalizedText -Text $path) -replace '\s+', ' '
     $known = Get-LambekKnownFolder

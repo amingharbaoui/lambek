@@ -465,18 +465,18 @@
       "Title": "System",
       "Summary": "Disks, services, processes and the system log, here and on your servers.",
       "Examples": [
-        "show the disk space on all servers",
-        "restart the nginx service on LNX01",
-        "show the last errors of the system log of WIN01"
+        "How much space is left on my disks?",
+        "Which programs use the most memory?",
+        "Show the last errors of the system log"
       ]
     },
     "fr": {
       "Title": "Système",
       "Summary": "Disques, services, processus et journal du système, ici et sur vos serveurs.",
       "Examples": [
-        "affiche l'espace disque sur tous les serveurs",
-        "redémarre le service nginx sur LNX01",
-        "affiche les dernières erreurs du journal système de WIN01"
+        "Combien de place reste-t-il sur mes disques ?",
+        "Quels programmes utilisent le plus de mémoire ?",
+        "Affiche les dernières erreurs du journal système"
       ]
     }
   },
@@ -512,6 +512,20 @@
         ]
       },
       "Parameters": [],
+      "Asks": {
+        "Type": "k",
+        "Words": {
+          "much": "",
+          "have": "",
+          "space": "thing",
+          "place": "thing",
+          "storage": "thing",
+          "remain": "",
+          "leave": "",
+          "free": "",
+          "available": ""
+        }
+      },
       "Output": "command",
       "Reads": [],
       "Writes": [],
@@ -583,6 +597,24 @@
           }
         }
       ],
+      "Asks": {
+        "Type": "v",
+        "Words": {
+          "function": {
+            "Status": "Running"
+          },
+          "run": {
+            "Status": "Running"
+          },
+          "tourner": {
+            "Status": "Running"
+          },
+          "state": "",
+          "etat": "",
+          "status": "",
+          "statut": ""
+        }
+      },
       "Output": "command",
       "Reads": [],
       "Writes": [],
@@ -833,6 +865,18 @@
           }
         }
       ],
+      "Asks": {
+        "Type": "x",
+        "Words": {
+          "most": "",
+          "plus": "",
+          "use": "",
+          "consume": "",
+          "run": "",
+          "tourner": "",
+          "function": ""
+        }
+      },
       "Output": "command",
       "Reads": [],
       "Writes": [],
@@ -982,6 +1026,17 @@
           }
         }
       ],
+      "Asks": {
+        "Type": "j",
+        "Words": {
+          "have": "",
+          "last": "",
+          "recent": "",
+          "exist": "",
+          "journal": "",
+          "log": ""
+        }
+      },
       "Output": "command",
       "Reads": [],
       "Writes": [],

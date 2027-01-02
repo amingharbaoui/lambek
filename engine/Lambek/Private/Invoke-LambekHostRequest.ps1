@@ -86,7 +86,7 @@ function Invoke-LambekHostRequest {
                 try { $servers = @(Read-LambekInventory -Path $path) } catch { $problem = $_.Exception.Message }
                 $tests = @{}
                 if ($params.ContainsKey('refresh') -and $params.refresh -eq $true) {
-                    foreach ($server in $servers) { $tests[$server.Name] = Test-LambekServer -Server $server }
+                    $tests = Test-LambekServerList -Servers $servers
                 }
                 $result = [ordered]@{
                     path    = $path
@@ -225,7 +225,22 @@ function Invoke-LambekHostRequest {
 
                 # (what is read in Wikidata for this message only)
                 $script:WorldReads = $null
+                # The last question about the world answered in this chat, for one that leans on it ("il est mort quand ?")
+                if (-not $state.Contains('Worlds')) { $state.Worlds = @{} }
+                $script:LastWorld = $null
+                if ($chat -and $state.Worlds.ContainsKey($chat)) { $script:LastWorld = $state.Worlds[$chat] }
                 $script:ForgotTold = $false
+                # A chat opened again after Lambek was closed: its plan is no longer in memory, so the messages that led
+                # to it (said) are read again, and it is taken only when it is the same plan to the letter (its id is its hash)
+                if ($context -and -not $state.Plans.Contains($context) -and $params['said']) {
+                    $old = $null
+                    foreach ($message in @($params.said | Where-Object { $_ } | Select-Object -Last 6)) {
+                        if (-not $old) { $old = New-LambekPlan -Text ([string] $message); continue }
+                        $turn = Resolve-LambekFollowUp -Plan $old -Text ([string] $message)
+                        if ($turn.Plan) { $old = $(if ($turn.Kind -eq 'edit') { Copy-LambekPlanTarget -From $old -To $turn.Plan } else { $turn.Plan }) }
+                    }
+                    if ($old -and $old.PlanHash -ceq $context) { $state.Plans[$context] = $old }
+                }
                 if ($context -and $state.Plans.Contains($context)) {
                     $followUp = Resolve-LambekFollowUp -Plan $state.Plans[$context] -Text $params.text -Step $selected
                     $kind = $followUp.Kind
@@ -280,7 +295,10 @@ function Invoke-LambekHostRequest {
                     if ($answer -and $plan.Status -ne 'Ready') { $result.answer = $answer }
                     if ($plan.Status -ne 'Ready' -and $kind -ne 'new') { $result.answer = ConvertTo-LambekAnswer -Plan $plan -Brief }
                     # The plan written as a program: the code is the answer
-                    if ($followUp -and $followUp.PSObject.Properties['Code'] -and $followUp.Code) { $result.answer = $answer }
+                    if ($followUp -and $followUp.PSObject.Properties['Code'] -and $followUp.Code) {
+                        $result.answer = $answer
+                        $result.program = $true
+                    }
                     # A word just learned: say it, the plan follows
                     if ($followUp -and $followUp.PSObject.Properties['Learned']) {
                         $result.answer = @(($answer -split "`n")[0], $result['answer'] | Where-Object { $_ }) -join "`n"
@@ -289,6 +307,8 @@ function Invoke-LambekHostRequest {
 
                 # The language of the message (its frame, the chat's on a tie), so the app can keep the chat in it
                 $result.language = Get-LambekLanguage -Tokens $words -Text $params.text
+                # (a value alone, "Pictures" to "dans quel dossier ?", changes no language)
+                if ($kind -eq 'edit' -and @($words).Count -eq 1) { $result.language = "$(@($plan.Steps | Where-Object Language | Select-Object -First 1 | ForEach-Object { $_.Language }) + @($result.language) | Select-Object -First 1)" }
 
                 # Small talk: nothing to prove, the app shows no reading for it
                 $result.talk = $false
@@ -315,6 +335,19 @@ function Invoke-LambekHostRequest {
                             }
                         }
                     })
+                # Kept while the chat stays on it: the things of the answer first, then those of the question. An order, or
+                # something told, ends it
+                if ($chat) {
+                    $ids = @($result.read | ForEach-Object { [regex]::Matches($_, '\bQ\d+\b') | ForEach-Object Value } | Select-Object -Unique)
+                    if ($ids.Count -gt 0 -and $said -and $result.talk -and $base) {
+                        $question = $(if ($script:LastWorld -and $state.Worlds.ContainsKey($chat) -and $script:LastWorld.PSObject.Properties['Leaned'] -and $script:LastWorld.Leaned) { $script:LastWorld.Text } else { [string] $params.text })
+                        $asked = " $([LambekFacts]::Plain($question)) "
+                        $inQuestion = @($ids | Where-Object { $known = $base.Thing($_); $known -and $asked.Contains(" $([LambekFacts]::Plain($known.Label($result.language))) ") })
+                        $state.Worlds[$chat] = [pscustomobject]@{ Text = $question; Language = $result.language; Ids = @(@($ids | Where-Object { $_ -notin $inQuestion }) + $inQuestion); Leaned = $false }
+                    }
+                    elseif (@($plan.Steps | Where-Object { $_.Action -or ($_.PSObject.Properties['Statement'] -and $_.Statement) }).Count -gt 0) { $state.Worlds.Remove($chat) }
+                }
+                $script:LastWorld = $null
                 # (a message that forgot something leaves not even its own reading kept, Clear-LambekForgottenTrace)
                 if ($script:ForgotTold) { Clear-LambekReadCache }
             }

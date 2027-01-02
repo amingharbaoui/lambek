@@ -36,7 +36,7 @@ function ConvertTo-LambekMcpParameter {
         $definition.Fallback = $true
     }
     else {
-        $definition.Entities = @('quoted', 'path', 'filename', 'url', 'email')
+        $definition.Entities = @('quoted', 'path', 'filename', 'called', 'url', 'email')
         $definition.Fallback = $true
         $definition.Free = $true
     }

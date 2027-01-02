@@ -71,6 +71,7 @@ function New-LambekPlan {
             }
 
             # "ma soeur en a 2", "je fais quoi ?": read as "ma soeur a 2 chats", "qu'est-ce que je fais ?"
+            $heard = $Text
             if (-not $NoRecall) { $Text = ConvertTo-LambekPlainSentence -Text $Text }
 
             # "comme la derniere fois": the plan comes from the memory
@@ -97,6 +98,13 @@ function New-LambekPlan {
                 # "oublie que Rex est un chien": that thing told alone is forgotten, with what was concluded from it
                 $forgot = Resolve-LambekForget -Text $Text
                 if ($forgot) { return ConvertTo-LambekReplyPlan -Text $Text -Language $forgot.Language -Reply $forgot.Reply -Spoken }
+                # "il est mort quand ?", "et de l'Italie ?": a question that leans on the one about the world just before it
+                $thread = $(if ($script:LastWorld) { Resolve-LambekWorldThread -Text $heard })
+                if ($thread) {
+                    $script:LastWorld.Text = $thread.Text
+                    $script:LastWorld.Leaned = $true
+                    return ConvertTo-LambekReplyPlan -Text $Text -Language $thread.Language -Reply (Confirm-LambekProof -Reply $thread.Reply -Language $thread.Language) -Spoken
+                }
                 # "combien de chats avons-nous ?", "pourquoi ?" (after an answer from what was told): answered from what was told.
                 # Anything else said, a "pourquoi ?" after it is no longer about that answer
                 $told = Resolve-LambekToldQuestion -Text $Text
@@ -108,9 +116,18 @@ function New-LambekPlan {
                     $fact = Resolve-LambekFact -Text $Text
                     if ($fact) { return ConvertTo-LambekReplyPlan -Text $Text -Language $fact.Language -Reply (Confirm-LambekProof -Reply $fact.Reply -Language $fact.Language) -Spoken }
                 }
+                # "cherche mon cv", "ou est mon cv ?": a file of the user's own; "j'ai combien de photos ?": how many they have
+                $own = Resolve-LambekOwnFile -Text $Text
+                if (-not $own) { $own = Resolve-LambekOwnCount -Text $Text }
+                # "quels services tournent ?", "est-ce que nginx tourne ?", "il reste combien de place ?": shown, as an order would
+                if (-not $own) { $own = Resolve-LambekStateQuestion -Text $Text }
+                if ($own) { return $own }
                 # "combien de fichiers dans C:\Temp ?": how many, said by the list of them
                 $many = Resolve-LambekHowManyFile -Text $Text
                 if ($many) { return $many }
+                # "what is in my Downloads folder?": the files there
+                $held = Resolve-LambekPlaceQuestion -Text $Text
+                if ($held) { return $held }
                 # "Marie a 2 ans de plus que Paul... quel age a Marie ?", "qui est au milieu ?": solved and checked
                 $problem = Resolve-LambekProblem -Text $Text
                 if ($problem) { return ConvertTo-LambekReplyPlan -Text $Text -Language $problem.Language -Reply $problem.Reply -Spoken }
@@ -179,7 +196,9 @@ function New-LambekPlan {
             $method = Expand-LambekMethod -Text $Text
             if ($method) { $clauses = @($method.Steps) }
             else {
-                $clauses = @(Split-LambekClause -Text $Text)
+                # (a folder and a file in it, said in one sentence, are two steps)
+                $clauses = @(Split-LambekInside -Text $Text)
+                if ($clauses.Count -eq 0) { $clauses = @(Split-LambekClause -Text $Text) }
                 # ("..." has no clause to cut: it is read as it is written)
                 if ($clauses.Count -eq 0) { $clauses = @($Text) }
                 # (a message that ends with a question mark asks in each of its parts: "Quem foi a princesa da Tailandia
@@ -266,6 +285,7 @@ function New-LambekPlan {
                         Senses     = @($request.Corrections | Where-Object { $_.PSObject.Properties['Sense'] -and $_.Sense -in 'abbreviation', 'dictionary', 'form' })
                         Pending    = @($card.Pending)
                         FromHabit  = @($card.FromHabit)
+                        Ignored    = @($card.Ignored)
                         Doubt      = $(if ($card.PSObject.Properties['Doubt']) { $card.Doubt })
                         Votes      = $(if ($card.Integrity) { $card.Integrity.Votes })
                         # How the step was read: the verb, the number of readings, the actions scored, the meaning computed

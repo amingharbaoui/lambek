@@ -13,13 +13,24 @@ function Resolve-LambekCalculation {
     # The language whose words start the question ("combien font", "solve"), else the language of the words
     $language = $null
     $spaced = " $($plain -replace '\s+', ' ') "
-    foreach ($candidate in Get-LambekAvailableLanguage) {
-        $calculate = (Get-LambekLexicon -Language $candidate).Calculate
-        if ($calculate -and @($calculate.Phrases | Where-Object { $spaced.StartsWith(" $_ ") }).Count -gt 0) { $language = $candidate; break }
+    $opening = @(foreach ($candidate in Get-LambekAvailableLanguage) {
+            $calculate = (Get-LambekLexicon -Language $candidate).Calculate
+            if ($calculate -and @($calculate.Phrases | Where-Object { $spaced.StartsWith(" $_ ") }).Count -gt 0) { $candidate }
+        })
+    if ($opening.Count -gt 0) {
+        $language = $opening[0]
+        # ("calcule" opens a question in three languages: the one of the whole sentence is meant)
+        if ($opening.Count -gt 1) {
+            $whole = Get-LambekLanguage -Tokens $words
+            if ($whole -in $opening) { $language = $whole }
+            elseif ($script:LanguageHint -in $opening) { $language = $script:LanguageHint }
+        }
     }
     if (-not $language) {
         $language = 'en'
-        if ($words.Count -gt 0) { $language = Get-LambekLanguage -Tokens $words }
+        # (the letter x is a word of no language; an expression with no word is answered in the language of the chat)
+        if (@($words | Where-Object { $_ -ne 'x' }).Count -gt 0) { $language = Get-LambekLanguage -Tokens $words }
+        elseif ($script:LanguageHint) { $language = $script:LanguageHint }
     }
     $calculate = (Get-LambekLexicon -Language $language).Calculate
     if (-not $calculate) { return $null }

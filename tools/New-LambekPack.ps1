@@ -286,7 +286,7 @@ $pack = [ordered]@{
     BaseForms   = [ordered]@{ en = [ordered]@{ "${head}s" = $head } }
     Modules     = @("Lambek$noun.psm1")
     Commands    = @($functions) + 'Where-Object', 'Select-Object', 'Sort-Object'
-    Category    = [ordered]@{ en = [ordered]@{ Title = $plural; Summary = "$plural of this machine."; Examples = @("show the ${spoken}s") } }
+    Category    = [ordered]@{ en = [ordered]@{ Title = $plural; Summary = "$plural of this machine."; Examples = @("Show the ${spoken}s") } }
     Actions     = $actions
 }
 

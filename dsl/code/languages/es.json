@@ -140,8 +140,8 @@
     "Title": "Código",
     "Summary": "Generar funciones, scripts y clases de PowerShell.",
     "Examples": [
-      "genera una función llamada Get-Report",
-      "escribe un script"
+      "Genera una función llamada Get-Report",
+      "Escribe un script"
     ]
   },
   "Actions": {

@@ -605,6 +605,19 @@ Describe 'Test-LambekCodeSyntax' {
         finally { $env:PATH = $old }
     }
 
+    It 'says a program is not installed when Windows only has a shortcut to its store' -Skip:$IsWindows {
+        $old = $env:PATH
+        try {
+            $folder = Join-Path $TestDrive 'Microsoft/WindowsApps'
+            New-Item -ItemType Directory -Path $folder -Force | Out-Null
+            Set-Content -LiteralPath (Join-Path $folder 'python3') -Value "#!/bin/sh`necho 'Python was not found; run without arguments to install from the Microsoft Store' >&2`nexit 1"
+            & chmod +x (Join-Path $folder 'python3')
+            $env:PATH = $folder
+            (Test-LambekCodeSyntax -Code 'x = 1' -Language 'Python').Message | Should -Be 'Python is not installed on this computer. To run this program, install it from python.org.'
+        }
+        finally { $env:PATH = $old }
+    }
+
     It 'understands the usual names of a language and refuses an unknown one' {
         (Test-LambekCodeSyntax -Code '1' -Language 'pwsh').Language | Should -Be 'PowerShell'
         (Test-LambekCodeSyntax -Code 'class A { }' -Language 'C#').Language | Should -Be 'CSharp'

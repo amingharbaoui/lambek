@@ -20,7 +20,7 @@ function Get-LambekExplanation {
         if ($item.Status -eq 'Ready') { $sentence = Get-LambekStepSentence -Step $item -Language $Language -Units $answer.Units }
         $lines.Add(($answer.ExplainStep -f $item.Step, $sentence))
         foreach ($line in Get-LambekDerivation -Step $item -Language $Language) { $lines.Add($line) }
-        $lines.Add(($answer.ExplainAction -f $item.Action, $item.Risk))
+        $lines.Add(($answer.ExplainAction -f $item.Action, $answer.RiskWords["$($item.Risk)"]))
 
         $parameters = @($item.Parameters.Keys | ForEach-Object {
                 "$_ $(Format-LambekHumanValue -Name $_ -Value $item.Parameters[$_] -Units $answer.Units)"

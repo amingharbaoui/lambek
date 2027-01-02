@@ -61,6 +61,13 @@ function Get-LambekTalk {
         $other++
     }
     if ($other -gt 1) { return $null }
+    # (a refusal, a laugh or a reproach is one only when nothing else is said: "non, Downloads" says more than no, and
+    # "no, vale" agrees)
+    $alone = @($found | Where-Object { $_ -in 'Cancel', 'Laugh', 'Unhappy' })
+    if ($alone.Count -gt 0 -and ($other -gt 0 -or @($found | Where-Object { $_ -notin 'Cancel', 'Laugh', 'Unhappy', 'Thanks' }).Count -gt 0)) {
+        foreach ($name in $alone) { [void] $found.Remove($name) }
+        if ($found.Count -eq 0) { return $null }
+    }
     # Nor an agreement said with the "not" of the language: "pas cool", "non va bene" agree with nothing ("no, vale" does)
     if ($found[0] -eq 'Okay' -and $lexicon.Dialogue -and $lexicon.Dialogue['General']) {
         foreach ($denial in @(@($lexicon.Dialogue['General']['Negations']) + @($lexicon.Dialogue['General']['Not']) | Where-Object { $_ } | Select-Object -Unique)) {
@@ -71,7 +78,7 @@ function Get-LambekTalk {
     }
     # Nor "how are you" said of something named after it by an adposition: the question asks after that thing, not
     # after Lambek ("quoi de neuf sur le climat", "how is it going with the move")
-    if ($found[0] -eq 'HowAreYou' -and $other -gt 0) {
+    if ($found[0] -in 'HowAreYou', 'News' -and $other -gt 0) {
         $forms = Get-LambekFormModel -Language $Language
         for ($i = 0; $forms -and $i -lt $words.Count; $i++) {
             if ($covered[$i]) { continue }

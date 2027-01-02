@@ -205,6 +205,17 @@ function Register-LambekPack {
             }
         }
 
+        # Asks: the type of the things the action shows, and the words a question about them may have: one that names them
+        # ("thing"), one that says nothing more (""), or the value it gives. Only for an action that reads
+        if ($action.ContainsKey('Asks')) {
+            if ($action.Risk -ne 'low' -or @($action.Writes).Count -gt 0) { throw "Pack '$($data.Name)': action '$($action.Id)' changes something, so it answers no question (Asks)." }
+            if (-not $knownBases.Contains("$($action.Asks['Type'])") -or $action.Asks['Words'] -isnot [System.Collections.IDictionary]) { throw "Pack '$($data.Name)': Asks of '$($action.Id)' needs a Type and Words." }
+            foreach ($value in $action.Asks.Words.Values) {
+                if ($value -is [System.Collections.IDictionary]) { foreach ($name in $value.Keys) { if ($name -notin $parameterNames) { throw "Pack '$($data.Name)': Asks of '$($action.Id)' gives a value to an unknown parameter '$name'." } } }
+                elseif ("$value" -notin '', 'thing') { throw "Pack '$($data.Name)': Asks of '$($action.Id)' has an unknown value '$value'." }
+            }
+        }
+
         # The kinds of object the action takes, among the sorts of the pack
         if ($action.ContainsKey('Objects')) {
             foreach ($base in $action.Objects.Keys) {
@@ -232,14 +243,16 @@ function Register-LambekPack {
 
         $templates = @()
         if ($action.ContainsKey('Template')) { $templates += , $action.Template }
+        if ($action.ContainsKey('ServerTemplate')) { $templates += , $action.ServerTemplate }
         if ($action.ContainsKey('Templates')) {
             foreach ($key in $action.Templates.Keys) { $templates += , $action.Templates[$key] }
         }
         foreach ($template in $templates) {
             foreach ($line in $template) {
                 foreach ($placeholder in [regex]::Matches($line, '\{\{(?<name>[A-Za-z]+)!?\}\}|(?<=^(?:[?!][A-Za-z]+(?:=[\w.-]+)? )*)[?!](?<name>[A-Za-z]+)(?:=[\w.-]+)? ')) {
-                    # Trash and Data are values of the engine: the folder deleted files wait in, and Lambek's data folder
-                    if ($placeholder.Groups['name'].Value -notin $parameterNames -and $placeholder.Groups['name'].Value -notin 'Trash', 'Data') {
+                    # Trash and Data are values of the engine: the folder deleted files wait in, and Lambek's data folder;
+                    # Called is a name said without its extension
+                    if ($placeholder.Groups['name'].Value -notin $parameterNames -and $placeholder.Groups['name'].Value -notin 'Trash', 'Data', 'Called') {
                         throw "Pack '$($data.Name)': template of '$($action.Id)' uses an unknown parameter '$($placeholder.Groups['name'].Value)'."
                     }
                 }

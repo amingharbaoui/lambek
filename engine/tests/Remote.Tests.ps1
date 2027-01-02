@@ -138,6 +138,8 @@ Describe 'A plan for servers' {
         $servers = New-Lab
         $script:Down = @()
         # (each server of the lab answers with its own endpoint, at once; a server that is down cannot be reached)
+        # (no port of theirs to knock at: they are played here)
+        Mock -ModuleName Lambek Get-LambekServerOff { @{} }
         Mock -ModuleName Lambek Start-LambekServerRequest {
             if ($script:Down -contains $Server.Name) { throw "$($Server.Name) cannot be reached." }
             $env:LAMBEK_ENDPOINT_CONFIG = $script:Lab[$Server.Name].Config
@@ -306,6 +308,8 @@ Describe 'Many servers in one command' {
         $script:DownOnRun = @()
         $script:Calls = [System.Collections.Generic.List[string]]::new()
         # Each server of the lab: started at once, its answer given when asked for it
+        # (no port of theirs to knock at: they are played here)
+        Mock -ModuleName Lambek Get-LambekServerOff { @{} }
         Mock -ModuleName Lambek Start-LambekServerRequest {
             $script:Calls.Add("start $($Server.Name)")
             if ($script:Down -contains $Server.Name) { throw "$($Server.Name) cannot be reached." }
@@ -474,6 +478,8 @@ Describe 'One audit log for every server' {
         $servers = New-Lab
         # (a server can fail when it runs, after a simulation that went well)
         $script:DownOnRun = @()
+        # (no port of theirs to knock at: they are played here)
+        Mock -ModuleName Lambek Get-LambekServerOff { @{} }
         Mock -ModuleName Lambek Start-LambekServerRequest {
             if ($Request.Mode -eq 'Run' -and $script:DownOnRun -contains $Server.Name) { return [pscustomobject]@{ Server = $Server; Problem = "$($Server.Name) cannot be reached." } }
             $env:LAMBEK_ENDPOINT_CONFIG = $script:Lab[$Server.Name].Config

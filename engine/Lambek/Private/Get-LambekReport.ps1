@@ -22,6 +22,8 @@ function Get-LambekReport {
     if ($count -eq 0) { return $report.None }
 
     $things = Format-LambekItemCount -Summary $Summary -Report $report -Language $Language
+    # (and on which servers, when it was there)
+    if ($Summary.PSObject.Properties['Servers'] -and @($Summary.Servers).Count -gt 0) { $things += " $($answer.OnTarget -f (Join-LambekServerName -Names @($Summary.Servers) -And $answer.And))" }
     $size = $null
     if ($Summary.Bytes -gt 0) { $size = Format-LambekHumanValue -Name 'Size' -Value $Summary.Bytes -Units $answer.Units }
 

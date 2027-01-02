@@ -38,7 +38,7 @@ function Format-LambekCodeAnswer {
     $syntax = $Code.Syntax
     if (-not $syntax -or -not $syntax.Checked) {
         $why = ''
-        if ($syntax) { $why = [string] $syntax.Message }
+        if ($syntax) { $why = ConvertTo-LambekReason -Text ([string] $syntax.Message) -Language $language }
         $lines.Add(($answer.CodeUnchecked -f $why).TrimEnd(' ', ':'))
     }
     elseif ($syntax.Valid) { $lines.Add(($answer.CodeChecked -f $syntax.Tool)) }

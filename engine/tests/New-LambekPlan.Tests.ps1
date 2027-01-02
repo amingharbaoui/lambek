@@ -4,6 +4,15 @@ BeforeAll {
     Import-LambekPack -Path "$PSScriptRoot/../../dsl/code" | Out-Null
 }
 
+Describe 'A sentence with too many readings to check' {
+
+    It 'is not understood, and never stops Lambek' {
+        $plan = New-LambekPlan 'Who was the wife of the first United States president to live in the White House?'
+        $plan.Status | Should -Be 'NeedsInput'
+        $plan.Steps[0].Questions.Count | Should -BeGreaterThan 0
+    }
+}
+
 Describe 'New-LambekPlan' {
 
     Context 'Single step' {

@@ -54,6 +54,13 @@ function Get-LambekMissingParameter {
         if (-not $hasSet) {
             $missing.Add('RequireOneOf')
             $texts = $Action.RequireOneOf.Question
+            # ("un dossier vacances", with no place: what one of the sets still lacks is asked, when it has its own question)
+            foreach ($set in $Action.RequireOneOf.Sets) {
+                $absent = @($set | Where-Object { -not $Parameters.Contains($_) })
+                if (@($set).Count -lt 2 -or $absent.Count -ne 1) { continue }
+                $one = @($Action.Parameters | Where-Object { $_.Name -eq $absent[0] -and $_.ContainsKey('Question') })
+                if ($one.Count -eq 1) { $texts = $one[0].Question; break }
+            }
             if ($texts.ContainsKey($Language)) { $questions.Add($texts[$Language]) }
             else { $questions.Add($texts['en']) }
         }

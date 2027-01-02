@@ -474,6 +474,10 @@
   "Groups": { "system": "Système", "code": "Code" },
   "Reasons": [
     {
+      "Pattern": "^(?<a>\\S+) is not installed on this computer\\. To run this program, install it from (?<b>\\S+)\\.$",
+      "Say": "${a} n'est pas installé sur cet ordinateur. Pour lancer ce programme, installez-le depuis ${b}."
+    },
+    {
       "Pattern": "it uses (?<a>[A-Za-z]+-Lambek[A-Za-z]+), which is not allowed here",
       "Say": "L'endpoint de Lambek sur ce serveur est plus ancien que Lambek et ne connaît pas ${a} : réinstallez-le sur le serveur."
     },
@@ -2215,7 +2219,14 @@
     "RiskMedium": "Ceci modifie des choses sur votre ordinateur. Simulez d'abord pour voir exactement quoi.",
     "RiskHigh": "Ceci est irréversible. Simulez d'abord, puis confirmez avec un code.",
     "RiskUndo": "Ceci modifie des fichiers, mais ils restent récupérables. Simulez d'abord pour voir exactement quoi.",
+    "RiskWords": {
+      "low": "faible",
+      "medium": "moyen",
+      "high": "élevé"
+    },
     "OnServers": "Sur {0}.",
+    "Servers": "Serveurs : {0}.",
+    "NoServer": "Aucun serveur pour le moment. On en ajoute un dans les connecteurs.",
     "WhichServer": "Sur quel serveur ? Il y a {0}.",
     "OtherMachine": "Vous dites « {0} », mais je ne connais que cet ordinateur. Faut-il le faire ici ? Répondez oui.",
     "OutsideRoots": "Sur {0}, Lambek ne peut travailler que dans {1}.",
@@ -2233,6 +2244,7 @@
     "Matches": "{0} {0:élément concerné|éléments concernés}, {1} au total.",
     "MatchesCount": "{0} {0:élément concerné|éléments concernés}.",
     "Nothing": "Rien ne correspond, donc rien ne changerait.",
+    "NoFileThere": "Il n'y a aucun fichier dans {0}. Je supprime les fichiers, pas les dossiers.",
     "Approval": "Tapez {0} pour confirmer.",
     "ReadyToRun": "Répondez oui pour continuer.",
     "DoneBrief": "Terminé.",
@@ -2723,6 +2735,82 @@
     "tlm": "tout le monde"
   },
   "Talk": {
+    "Cancel": {
+      "Phrases": [
+        "non",
+        "non merci",
+        "laisse tomber",
+        "laissez tomber",
+        "oublie",
+        "oublie ca",
+        "tant pis",
+        "rien",
+        "rien du tout",
+        "c est bon laisse"
+      ],
+      "Reply": [
+        "D'accord. Je ne fais rien.",
+        "Très bien, on laisse tomber.",
+        "Entendu. Dites-moi si vous changez d'avis."
+      ]
+    },
+    "Wishes": {
+      "Phrases": [
+        "bonne annee",
+        "bonne annee a toi",
+        "meilleurs voeux",
+        "joyeux noel",
+        "joyeuses fetes",
+        "bonnes fetes",
+        "bon week end",
+        "bonnes vacances",
+        "bon anniversaire"
+      ],
+      "Reply": [
+        "Merci, à vous aussi !",
+        "Merci beaucoup, à vous aussi."
+      ]
+    },
+    "Laugh": {
+      "Phrases": [
+        "mdr",
+        "lol",
+        "ptdr",
+        "haha",
+        "hahaha",
+        "hihi",
+        "xd",
+        "trop drole"
+      ],
+      "Reply": [
+        "Content de vous faire rire. Que voulez-vous faire ?"
+      ]
+    },
+    "Unhappy": {
+      "Phrases": [
+        "t es nul",
+        "tu es nul",
+        "vous etes nul",
+        "c est nul",
+        "tu sers a rien",
+        "tu ne sers a rien",
+        "tu comprends rien",
+        "tu ne comprends rien"
+      ],
+      "Reply": [
+        "Désolé. Dites-moi ce que vous vouliez, avec d'autres mots, et je réessaie."
+      ]
+    },
+    "News": {
+      "Phrases": [
+        "quoi de neuf",
+        "quoi de beau",
+        "du nouveau"
+      ],
+      "Reply": [
+        "Rien de spécial de mon côté. Que voulez-vous faire ?"
+      ]
+    },
     "Incognito": {
       "Phrases": [
         "incognito",
@@ -2809,7 +2897,13 @@
         "comment ca marche",
         "comment tu marches",
         "comment tu fonctionnes",
-        "comment ca fonctionne"
+        "comment ca fonctionne",
+        "tu peux m aider",
+        "peux tu m aider",
+        "pouvez vous m aider",
+        "vous pouvez m aider",
+        "j ai besoin d aide",
+        "besoin d aide"
       ],
       "Reply": "Je sais :\n- m'occuper de ces domaines : {0}\n- répondre à des questions de culture générale d'après Wikidata, sur les pays, les villes, les personnes, les livres ou les films\n- définir un mot, calculer, donner la date et l'heure\n- retenir ce que vous me dites et raisonner dessus\nPar exemple : {1}"
     },
@@ -2844,7 +2938,6 @@
         "tu vas bien",
         "vous allez bien",
         "ca roule",
-        "quoi de neuf",
         "comment tu vas",
         "comment vous allez",
         "tu vas comment"

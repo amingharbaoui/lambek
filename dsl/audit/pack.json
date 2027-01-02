@@ -128,18 +128,16 @@
       "Title": "Audit log",
       "Summary": "What Lambek did, here and on your servers.",
       "Examples": [
-        "show the audit log",
-        "show the audit log of LNX01",
-        "show the last 10 entries of the audit log"
+        "Show the last 10 entries of the audit log",
+        "Show the audit log"
       ]
     },
     "fr": {
       "Title": "Journal d'audit",
       "Summary": "Ce que Lambek a fait, ici et sur vos serveurs.",
       "Examples": [
-        "affiche le journal d'audit",
-        "affiche le journal d'audit de LNX01",
-        "affiche les 10 dernières lignes du journal d'audit"
+        "Affiche les 10 dernières lignes du journal d'audit",
+        "Affiche le journal d'audit"
       ]
     }
   },

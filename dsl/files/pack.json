@@ -36,15 +36,21 @@
   "Entities": [
     {
       "Name": "path",
+      "Priority": 39,
+      "Kind": "path",
+      "Pattern": "(?i)(?:(?<=\\b(?:in|inside|under|on|from|into|to|dans|sous|sur|vers|de|du|des|depuis)\\s+(?:(?:the|my|le|la|les|mon|ma|mes)\\s+)?)(?:dossier|folder|r[eé]pertoire|directory)\\s+)?(?<![\\w\\\\/:.~%$-])(?<v>(?:desktop|bureau|documents|downloads|t[eé]l[eé]chargements)[\\\\/](?!(?:images?|photos?|pictures?|videos?|documents?|music|musique)\\b)(?:[^\\s,;\"\\\\/]+[\\\\/])*[^\\s,;\"\\\\/.?!]+(?:\\.[^\\s,;\"\\\\/.?!]+)*)[\\\\/]?(?:(?i:\\s+(?:folder|directory))(?=\\s*(?:$|[.,;:!?)])|\\s+(?:and|or|to|into|in|on|from|by|with|without|except|that|which|older|newer|larger|bigger|smaller|sorted|please|now)\\b))?"
+    },
+    {
+      "Name": "path",
       "Priority": 40,
       "Kind": "path",
-      "Pattern": "(?:(?i)(?<=\\b(?:in|inside|under|on|from|into|to|dans|sous|sur|vers|de|du|des|depuis)\\s+(?:(?:the|my|le|la|les|mon|ma|mes)\\s+)?)(?:dossier|folder|r[eé]pertoire|directory)\\s+)?(?<v>(?:[A-Za-z]:\\\\|\\\\\\\\|\\.{1,2}\\\\)(?:[^\\s,;\"\\\\:]+(?: [^\\s,;\"\\\\:]+)*\\\\)*(?:[^\\s,;\"\\\\]*[^\\s,;\"\\\\.])?|(?<!\\w)[A-Za-z]:/(?:[^\\s,;\"/]+/)*(?:[^\\s,;\"/.]+(?:\\.[^\\s,;\"/.]+)*)?/?|%[A-Za-z_]+%(?:\\\\[^\\s,;\"]*)?|\\$env:[A-Za-z_]+(?:\\\\[^\\s,;\"]*)?|\\$HOME(?:/[^\\s,;\"]*)?|(?<![\\w/:.~])(?:~|\\.{1,2})?/(?:[^\\s,;\"/]+/)*[^\\s,;\"/.]+(?:\\.[^\\s,;\"/.]+)*/?|(?<![\\w/])~(?=\\s|$)|(?<=\\s)/(?=\\s|$))"
+      "Pattern": "(?:(?i)(?<=\\b(?:in|inside|under|on|from|into|to|dans|sous|sur|vers|de|du|des|depuis)\\s+(?:(?:the|my|le|la|les|mon|ma|mes)\\s+)?)(?:dossier|folder|r[eé]pertoire|directory)\\s+)?(?<v>(?:[A-Za-z]:\\\\|\\\\\\\\|\\.{1,2}\\\\)(?:[^\\s,;\"\\\\:]+(?: [^\\s,;\"\\\\:]+)*\\\\)*(?:[^\\s,;\"\\\\]*[^\\s,;\"\\\\.])?|(?<!\\w)[A-Za-z]:/(?:[^\\s,;\"/]+/)*(?:[^\\s,;\"/.]+(?:\\.[^\\s,;\"/.]+)*)?/?|%[A-Za-z_]+%(?:\\\\[^\\s,;\"]*)?|\\$env:[A-Za-z_]+(?:\\\\[^\\s,;\"]*)?|\\$HOME(?:/[^\\s,;\"]*)?|(?<![\\w/:.~])(?:~|\\.{1,2})?/(?:[^\\s,;\"/]+/)*[^\\s,;\"/.]+(?:\\.[^\\s,;\"/.]+)*/?|(?<![\\w/])~(?=\\s|$)|(?<=\\s)/(?=\\s|$))(?:(?i:\\s+(?:folder|directory))(?=\\s*(?:$|[.,;:!?)])|\\s+(?:and|or|to|into|in|on|from|by|with|without|except|that|which|older|newer|larger|bigger|smaller|sorted|please|now)\\b))?"
     },
     {
       "Name": "path",
       "Priority": 41,
       "Kind": "path",
-      "Pattern": "(?i)(?<=\\b(?:in|inside|under|on|from|to|into|dans|sous|sur|vers|depuis)\\s+(?:(?:the|my|le|la|les|mon|ma|mes)\\s+)?)(?:(?:dossier|folder|r[eé]pertoire|directory)\\s+)?(?<v>{folders})\\b(?![\\\\/.\\w])"
+      "Pattern": "(?i)(?<=\\b(?:in|inside|under|on|from|to|into|dans|sous|sur|vers|depuis)\\s+(?:(?:the|my|le|la|les|mon|ma|mes)\\s+)?)(?:(?:dossier|folder|r[eé]pertoire|directory)\\s+)?(?<v>{folders})\\b(?![\\\\/.\\w])(?:(?i:\\s+(?:folder|directory))(?=\\s*(?:$|[.,;:!?)])|\\s+(?:and|or|to|into|in|on|from|by|with|without|except|that|which|older|newer|larger|bigger|smaller|sorted|please|now)\\b))?"
     },
     {
       "Name": "path",
@@ -56,7 +62,7 @@
       "Name": "path",
       "Priority": 42,
       "Kind": "path",
-      "Pattern": "(?i)(?:(?<!\\b(?:in|inside|dans|from|de|du|des|depuis)\\s+(?:(?:the|my|le|la|les|mon|ma|mes)\\s+)?(?:{folders}\\b|\\u0001).*)(?<=\\b(?:my|mes|mon|ma)\\s+)(?<v>{folders})(?!.*\\b(?:from|depuis|de|du|des)\\s+(?:(?:the|my|le|la|les|mon|ma|mes)\\s+)?(?:{folders}\\b|\\u0001))|(?:(?<=\\b(?:in|inside|under|on|from|into|to|dans|sous|sur|vers|de|du|des|depuis)\\s+(?:(?:the|my|le|la|les|mon|ma|mes)\\s+)?)(?:dossier|folder|r[eé]pertoire|directory)\\s+)?(?<![\\w\\\\/.])(?<v>desktop|bureau|downloads|t[eé]l[eé]chargements))\\b(?![\\\\/.\\w])"
+      "Pattern": "(?i)(?:(?<!\\b(?:in|inside|dans|from|de|du|des|depuis)\\s+(?:(?:the|my|le|la|les|mon|ma|mes)\\s+)?(?:{folders}\\b|\\u0001).*)(?<=\\b(?:my|mes|mon|ma)\\s+)(?<v>{folders})(?!.*\\b(?:from|depuis|de|du|des)\\s+(?:(?:the|my|le|la|les|mon|ma|mes)\\s+)?(?:{folders}\\b|\\u0001))|(?:(?<=\\b(?:in|inside|under|on|from|into|to|dans|sous|sur|vers|de|du|des|depuis)\\s+(?:(?:the|my|le|la|les|mon|ma|mes)\\s+)?)(?:dossier|folder|r[eé]pertoire|directory)\\s+)?(?<![\\w\\\\/.])(?<v>desktop|bureau|downloads|t[eé]l[eé]chargements))\\b(?![\\\\/.\\w])(?:(?i:\\s+(?:folder|directory))(?=\\s*(?:$|[.,;:!?)])|\\s+(?:and|or|to|into|in|on|from|by|with|without|except|that|which|older|newer|larger|bigger|smaller|sorted|please|now)\\b))?"
     },
     {
       "Name": "filename",
@@ -679,6 +685,10 @@
       ],
       "_number_": [
         "o o^l"
+      ],
+      "_called_": [
+        "o^r o",
+        "o"
       ]
     },
     "en": {
@@ -1308,13 +1318,16 @@
           "Question": {
             "en": "In which folder?",
             "fr": "Dans quel dossier ?"
-          }
+          },
+          "Found": "Name"
         },
         {
           "Name": "Name",
           "Entities": [
-            "filename"
-          ]
+            "filename",
+            "called"
+          ],
+          "Loose": "stem"
         },
         {
           "Name": "Extension",
@@ -1519,6 +1532,7 @@
       "Template": [
         "$items = Get-ChildItem -LiteralPath {{Path}} -File -Recurse -ErrorAction SilentlyContinue -ErrorVariable unread",
         "?Name $items = $items | Where-Object Name -EQ {{Name}}",
+        "?Called $items = $items | Where-Object Name -Match {{Called}}",
         "?Extension $items = $items | Where-Object Extension -In {{Extension}}",
         "?Kind $items = $items | Where-Object Extension -In {{Kind}}",
         "?OlderThan $items = $items | Where-Object LastWriteTime -LT ((Get-Date) - {{OlderThan}})",
@@ -1655,8 +1669,10 @@
         {
           "Name": "Name",
           "Entities": [
-            "filename"
-          ]
+            "filename",
+            "called"
+          ],
+          "Loose": "part"
         },
         {
           "Name": "Extension",
@@ -1826,6 +1842,7 @@
         "?Path $items = Get-ChildItem -LiteralPath {{Path}} -File -Recurse -ErrorAction SilentlyContinue -ErrorVariable unread",
         "!Path $items = Get-LambekIndexedFile -Data {{Data}} -ErrorAction SilentlyContinue -ErrorVariable unread",
         "?Name $items = $items | Where-Object Name -EQ {{Name}}",
+        "?Called $items = $items | Where-Object Name -Match {{Called}}",
         "?Extension $items = $items | Where-Object Extension -In {{Extension}}",
         "?Kind $items = $items | Where-Object Extension -In {{Kind}}",
         "?OlderThan $items = $items | Where-Object LastWriteTime -LT ((Get-Date) - {{OlderThan}})",
@@ -1926,7 +1943,12 @@
             "on",
             "sur"
           ],
-          "Fallback": true
+          "Fallback": true,
+          "Found": "Name",
+          "Question": {
+            "en": "In which folder?",
+            "fr": "Dans quel dossier ?"
+          }
         },
         {
           "Name": "Destination",
@@ -1951,8 +1973,10 @@
         {
           "Name": "Name",
           "Entities": [
-            "filename"
-          ]
+            "filename",
+            "called"
+          ],
+          "Loose": "stem"
         },
         {
           "Name": "Extension",
@@ -2165,6 +2189,7 @@
         "?Source $items = Get-ChildItem -LiteralPath {{Source}} -File",
         "!Source $items = Get-ChildItem -File",
         "?Name $items = $items | Where-Object Name -EQ {{Name}}",
+        "?Called $items = $items | Where-Object Name -Match {{Called}}",
         "?Extension $items = $items | Where-Object Extension -In {{Extension}}",
         "?Kind $items = $items | Where-Object Extension -In {{Kind}}",
         "?OlderThan $items = $items | Where-Object LastWriteTime -LT ((Get-Date) - {{OlderThan}})",
@@ -2273,7 +2298,12 @@
             "on",
             "sur"
           ],
-          "Fallback": true
+          "Fallback": true,
+          "Found": "Name",
+          "Question": {
+            "en": "In which folder?",
+            "fr": "Dans quel dossier ?"
+          }
         },
         {
           "Name": "Destination",
@@ -2298,8 +2328,10 @@
         {
           "Name": "Name",
           "Entities": [
-            "filename"
-          ]
+            "filename",
+            "called"
+          ],
+          "Loose": "stem"
         },
         {
           "Name": "Extension",
@@ -2513,6 +2545,7 @@
         "?Source $items = Get-ChildItem -LiteralPath {{Source}} -File",
         "!Source $items = Get-ChildItem -File",
         "?Name $items = $items | Where-Object Name -EQ {{Name}}",
+        "?Called $items = $items | Where-Object Name -Match {{Called}}",
         "?Extension $items = $items | Where-Object Extension -In {{Extension}}",
         "?Kind $items = $items | Where-Object Extension -In {{Kind}}",
         "?OlderThan $items = $items | Where-Object LastWriteTime -LT ((Get-Date) - {{OlderThan}})",
@@ -2610,13 +2643,15 @@
           "Entities": [
             "filename",
             "quoted",
-            "path"
+            "path",
+            "called"
           ],
           "Required": true,
           "Question": {
             "en": "Which file?",
             "fr": "Quel fichier ?"
-          }
+          },
+          "Found": "Name"
         },
         {
           "Name": "NewName",
@@ -2696,7 +2731,8 @@
           "Question": {
             "en": "A file or a folder?",
             "fr": "Un fichier ou un dossier ?"
-          }
+          },
+          "Names": true
         },
         {
           "Name": "Parent",
@@ -2712,12 +2748,17 @@
             "sous",
             "on",
             "sur"
-          ]
+          ],
+          "Question": {
+            "en": "In which folder?",
+            "fr": "Dans quel dossier ?"
+          }
         },
         {
           "Name": "Name",
           "Entities": [
             "filename",
+            "called",
             "quoted"
           ],
           "After": [
@@ -2725,6 +2766,10 @@
             "called",
             "nomme",
             "appele"
+          ],
+          "Fallback": [
+            "filename",
+            "called"
           ]
         },
         {
@@ -3034,8 +3079,10 @@
         {
           "Name": "Name",
           "Entities": [
-            "filename"
-          ]
+            "filename",
+            "called"
+          ],
+          "Loose": "stem"
         },
         {
           "Name": "Extension",
@@ -3084,11 +3131,20 @@
           "?Name ({Name})"
         ]
       },
+      "ServerTemplate": [
+        "$items = Get-LambekDeletedFile -Trash {{Trash}}",
+        "?Name $items = $items | Where-Object Name -EQ {{Name}}",
+        "?Called $items = $items | Where-Object Name -Match {{Called}}",
+        "?Extension $items = $items | Where-Object Extension -In {{Extension}}",
+        "?Kind $items = $items | Where-Object Extension -In {{Kind}}",
+        "$items = $items | Restore-LambekDeletedFile"
+      ],
       "Template": [
         "$batch = Get-ChildItem -LiteralPath {{Trash}} -Directory -ErrorAction SilentlyContinue | Where-Object { Get-ChildItem -LiteralPath $_.FullName -File -Recurse } | Sort-Object Name | Select-Object -Last 1",
         "$items = @()",
         "if ($batch) { $items = Get-ChildItem -LiteralPath $batch.FullName -File -Recurse }",
         "?Name $items = $items | Where-Object Name -EQ {{Name}}",
+        "?Called $items = $items | Where-Object Name -Match {{Called}}",
         "?Extension $items = $items | Where-Object Extension -In {{Extension}}",
         "?Kind $items = $items | Where-Object Extension -In {{Kind}}",
         "foreach ($item in $items) { $place = $item.FullName -replace '^.*?[\\\\/]\\d{8}-\\d{6}[\\\\/]', ''; if (-not $IsWindows) { $place = '/' + $place } elseif ($place -match '^[A-Za-z]\\\\') { $place = $place -replace '^([A-Za-z])\\\\', '$1:\\' } else { $place = '\\\\' + $place }; New-Item -ItemType Directory -Path (Split-Path -Path $place -Parent) -Force | Out-Null; Move-Item -LiteralPath $item.FullName -Destination $place }",
@@ -3120,24 +3176,27 @@
     "Sort-Object",
     "Join-Path",
     "Split-Path",
-    "Out-Null"
+    "Out-Null",
+    "Get-LambekDeletedFile",
+    "Restore-LambekDeletedFile"
   ],
   "Category": {
     "en": {
       "Title": "Files",
       "Summary": "Find, copy, move, rename and delete files, and free up disk space.",
       "Examples": [
-        "list the files larger than 100 MB in C:\\Users",
-        "delete the .tmp files older than 30 days in C:\\Temp",
-        "move the .log files in C:\\Temp to D:\\Archive"
+        "Which files take up the most space in my Downloads folder?",
+        "Delete the .zip files older than 90 days in my Downloads folder",
+        "Move the PDF files from my Downloads folder to my Documents folder"
       ]
     },
     "fr": {
       "Title": "Fichiers",
       "Summary": "Chercher, copier, déplacer, renommer et supprimer des fichiers, et libérer de l'espace.",
       "Examples": [
-        "affiche les fichiers de plus de 100 Mo dans C:\\Users",
-        "supprime les fichiers .tmp de plus de 30 jours dans C:\\Temp"
+        "Quels fichiers prennent le plus de place dans mon dossier Téléchargements ?",
+        "Supprime les fichiers .zip de plus de 90 jours dans mon dossier Téléchargements",
+        "Déplace les PDF de mon dossier Téléchargements vers mon dossier Documents"
       ]
     }
   },

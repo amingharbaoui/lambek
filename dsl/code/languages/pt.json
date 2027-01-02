@@ -128,8 +128,8 @@
     "Title": "Código",
     "Summary": "Gerar funções, scripts e classes PowerShell.",
     "Examples": [
-      "gera uma função chamada Get-Report",
-      "escreve um script"
+      "Gera uma função chamada Get-Report",
+      "Escreve um script"
     ]
   },
   "Actions": {

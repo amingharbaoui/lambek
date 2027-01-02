@@ -34,6 +34,10 @@ function Get-LambekToken {
             elseif ($token.Text -match '^[\u00bf\u00a1]*(?<word>[\p{L}\p{N}_]+(?:-[\p{L}\p{N}_]+)+)[?!.,;:]*$') {
                 $joined.Add($Matches['word'])
             }
+            # (nor words joined by any other sign, "images+videos")
+            elseif ($token.Text -match '\p{L}' -and $token.Text -match '^(?<word>[\p{L}\p{N}_]+(?:[/+&|*=#~][\p{L}\p{N}_]+)+)[?!.,;:]*$') {
+                $joined.Add($Matches['word'])
+            }
         }
 
         return [pscustomobject]@{ Tokens = $words.ToArray(); Tokenizer = 'PowerShellParser'; Joined = $joined.ToArray() }

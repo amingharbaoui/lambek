@@ -155,6 +155,7 @@ function New-LambekIntentCard {
 
     $status = 'Unknown'
     $guess = $null
+    $ignored = @()
     $pending = [System.Collections.Generic.List[string]]::new()
     $fromHabit = [System.Collections.Generic.List[string]]::new()
     $grammarLexicon = Get-LambekGrammarLexicon -Language $language
@@ -195,6 +196,7 @@ function New-LambekIntentCard {
         # A pronoun in the place of the object the sentence lacks ("supprime-les", "delete them")
         # stands for the files of the step before: their place and their filters, never where they went
         $pronouns = @($lexicon.FollowUp['Pronouns'])
+        $stands = $false
         $hasPronoun = @($request.Tokens | Where-Object { $_ -in $pronouns }).Count -gt 0
         # "copie-les dans D:\Archive": the pronoun says which files, so the one place said is where they go ("those in
         # D:\Archive" says where they are)
@@ -212,10 +214,24 @@ function New-LambekIntentCard {
                 if ($name -eq 'Source' -and 'Source' -notin $names) { $target = 'Path' }
                 if ($target -notin $names -or $name -in 'Destination', 'NewName', 'Parent' -or $parameters.Contains($target)) { continue }
                 $parameters[$target] = $Referent[$name]
+                $stands = $true
+            }
+            # (an action on one file said whole, "renomme-le": its folder and its name together)
+            $whole = @($best.Action.Parameters | Where-Object { $_['Found'] -and $_['Found'] -eq $_.Name -and $parameters.Contains($_.Name) })
+            if ($whole.Count -eq 1 -and 'Path' -notin $names -and $Referent.Contains('Path') -and "$($parameters[$whole[0].Name])" -notmatch '[\\/]') {
+                $parameters[$whole[0].Name] = "$(Join-Path -Path "$($Referent['Path'])" -ChildPath "$($parameters[$whole[0].Name])")"
             }
             $ordered = [ordered]@{}
             foreach ($parameter in $best.Action.Parameters) { if ($parameters.Contains($parameter.Name)) { $ordered[$parameter.Name] = $parameters[$parameter.Name] } }
             $parameters = $ordered
+            $check = Get-LambekMissingParameter -Action $best.Action -Parameters $parameters -Language $language
+            $missing = $check.Missing
+            $asked = @($check.Questions)
+        }
+
+        # The folder its server gives a step that names none (Get-LambekFolderDoubt)
+        if ($script:GivenFolder -and -not $parameters.Contains($script:GivenFolder.Name) -and @($best.Action.Parameters | Where-Object { $_.Name -eq $script:GivenFolder.Name }).Count -gt 0) {
+            $parameters[$script:GivenFolder.Name] = $script:GivenFolder.Value
             $check = Get-LambekMissingParameter -Action $best.Action -Parameters $parameters -Language $language
             $missing = $check.Missing
             $asked = @($check.Questions)
@@ -285,6 +301,8 @@ function New-LambekIntentCard {
         # ("delete everything in C:\Temp"), a second folder is the place ("my downloads on the desktop")
         $isSentence = $grammar.IsSentence
         $held = @{ o = @('Path', 'Source'); p = @('Destination') }
+        # (the pronoun took the files of the step before, by their kind or their name when no folder was said)
+        if ($stands) { $held.o = @($best.Action.Parameters | ForEach-Object { $_.Name } | Where-Object { $_ -ne 'Destination' }) }
         $gaps = @($grammar.Missing)
         # A folder stands for the files in it only when no unknown word could be those files ("delete the screenshots in C:\A")
         if ($Evidence.PSObject.Properties['Guess'] -and $Evidence.Guess) { $held.Remove('o') }
@@ -313,6 +331,18 @@ function New-LambekIntentCard {
             if ($wide) {
                 $isSentence = $true
                 foreach ($question in @($grammar.Questions)) { [void] $questions.Remove($question) }
+            }
+        }
+
+        # "the files in the zork folder", a folder Lambek does not know: which one is asked, never the files of them all
+        if ($best.Action.Risk -eq 'low' -and -not ($parameters.Contains('Path') -or $parameters.Contains('Source')) -and $script:Packs.Contains("$($best.Pack)") -and
+            @($best.Action.Parameters | Where-Object { $_.Name -eq 'Path' }).Count -gt 0 -and (Test-LambekFolderSaid -Request $request)) {
+            $isSentence = $false
+            $which = Get-LambekGrammarLexicon -Language $language
+            $ask = if ($which.Questions) { $which.Questions['d'] }
+            if ($ask -and -not $questions.Contains($ask)) {
+                foreach ($question in @($grammar.Questions)) { [void] $questions.Remove($question) }
+                $questions.Add($ask)
             }
         }
 
@@ -347,10 +377,10 @@ function New-LambekIntentCard {
                     $pending.Add($owner.Name)
                     $base = (ConvertFrom-LambekType -Type @($grammarLexicon.Words["_$(@($owner.Entities)[0])_"])[0])[0].Base
                     if ($grammarLexicon.Questions.ContainsKey($base)) { $questions.Add($grammarLexicon.Questions[$base]) }
-                    else { $questions.Add(($lexicon.GuessOpenQuestion -f $item.Word)) }
+                    else { $questions.Add(($lexicon.GuessOpenQuestion -f (Get-LambekSaidWord -Text $request.Original -Word $item.Word))) }
                 }
                 else {
-                    $questions.Add(($lexicon.GuessOpenQuestion -f $item.Word))
+                    $questions.Add(($lexicon.GuessOpenQuestion -f (Get-LambekSaidWord -Text $request.Original -Word $item.Word)))
                 }
                 break
             }
@@ -386,7 +416,24 @@ function New-LambekIntentCard {
             $guess = Get-LambekTypeGuess -Request $request -Grammar $grammar -Keeping
             $token = $unplaced[0]
             if ($guess) { $token = $guess.Token }
-            $questions.Add(($lexicon.GuessOpenQuestion -f $token))
+            $questions.Add(($lexicon.GuessOpenQuestion -f (Get-LambekSaidWord -Text $request.Original -Word $token)))
+        }
+        # A reading goes on past a word it cannot use, since it changes nothing, but it says so with what it found:
+        # "show the files modified today" is never answered with all the files as if they were those of today
+        if ($status -eq 'Ready' -and $best.Action.Risk -eq 'low' -and @($best.Action['Writes']).Where({ $_ }).Count -eq 0) {
+            $narrowing = @($grammar.Assignment | Where-Object { $_.Word -notmatch '^_' -and $_.Type -in 'o o^l', 'o^r o' } | ForEach-Object { $_.Word })
+            $ignored = @(@($unplaced) + $narrowing | Select-Object -Unique | ForEach-Object {
+                    # (the word as it was written, "modifies", from the one it is read as)
+                    $at = [array]::IndexOf(@($request.Words), $_)
+                    $token = $(if ($at -ge 0 -and @($request.Tokens).Count -eq @($request.Words).Count) { @($request.Tokens)[$at] } else { $_ })
+                    Get-LambekSaidWord -Text $request.Original -Word $token
+                })
+            # (the verb of the sentence and its subject narrow nothing: "which files take the most space", "sais-tu lister...")
+            if ($ignored.Count -gt 0) {
+                $model = Get-LambekFormModel -Language $language
+                $idle = @(if ($model) { $model.ReadText($request.Original) | Where-Object { "$($_.Upos)" -eq 'PRON' -or ("$($_.Upos)" -in 'VERB', 'AUX' -and "|$($_.Feats)|" -like '*|VerbForm=Fin|*') } | ForEach-Object { "$($_.Form)" } })
+                $ignored = @($ignored | Where-Object { $_ -notin $idle })
+            }
         }
     }
 
@@ -399,7 +446,7 @@ function New-LambekIntentCard {
         if ($strange) {
             $status = 'NeedsInput'
             $questions.Clear()
-            $questions.Add(($lexicon.GuessOpenQuestion -f $strange))
+            $questions.Add(($lexicon.GuessOpenQuestion -f (Get-LambekSaidWord -Text $request.Original -Word $strange)))
         }
     }
 
@@ -459,7 +506,7 @@ function New-LambekIntentCard {
             $questions.Add(($lexicon.GuessQuestion -f $guess.Token, $list))
         }
         else {
-            $questions.Add(($lexicon.GuessOpenQuestion -f $guess.Token))
+            $questions.Add(($lexicon.GuessOpenQuestion -f (Get-LambekSaidWord -Text $request.Original -Word $guess.Token)))
         }
     }
 
@@ -520,6 +567,7 @@ function New-LambekIntentCard {
         Rows        = @(Get-LambekSignalRow -Evidence $Evidence)
         Pending     = $pending.ToArray()
         FromHabit   = $fromHabit.ToArray()
+        Ignored     = @($ignored)
         # The word that left the request unsure, and the request said without it
         Doubt       = $doubt
         Candidates  = @($top)

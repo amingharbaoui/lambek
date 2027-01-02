@@ -64,7 +64,9 @@ function Get-LambekParameter {
             if (-not $parameter.ContainsKey('Entities') -or -not $parameter.ContainsKey('After') -or $isExcept[$parameter.Name]) { continue }
             if ($values.Contains($parameter.Name)) { continue }
 
-            foreach ($occurrence in $occurrences) {
+            # (a path before a name between quotes, for a parameter that takes both: in the order the pack gives them)
+            $kinds = @($parameter.Entities)
+            foreach ($occurrence in @($occurrences | Sort-Object { [array]::IndexOf($kinds, $_.Type) } -Stable)) {
                 if ($occurrence.Used -or $occurrence.Type -notin $parameter.Entities) { continue }
 
                 $matchesContext = @($occurrence.$field | Where-Object { $_ -in $parameter.After }).Count -gt 0
@@ -87,6 +89,8 @@ function Get-LambekParameter {
         if ($hasAfter -and -not $canFallback) { continue }
 
         $found = @($occurrences | Where-Object { -not $_.Used -and $_.Type -in $parameter.Entities })
+        # (a parameter may take only some of its entities so: a name that reads as one, never one between quotes)
+        if ($hasAfter -and $parameter.Fallback -isnot [bool]) { $found = @($found | Where-Object { $_.Type -in @($parameter.Fallback) }) }
         if (-not ($parameter.ContainsKey('Many') -and $parameter.Many)) { $found = @($found | Select-Object -First 1) }
         if ($found.Count -eq 0) { continue }
         foreach ($occurrence in $found) { $occurrence.Used = $true }
@@ -122,6 +126,38 @@ function Get-LambekParameter {
             $values[$name] = $parent
             $values[$named[0].Name] = $parts.Groups['leaf'].Value
             break
+        }
+    }
+
+    # A file said by its name alone ("supprime setup.exe", "copie cv.pdf sur le bureau"): its folder is where it is
+    $several = @{}
+    foreach ($parameter in $Action.Parameters) {
+        if (-not $parameter.ContainsKey('Found') -or -not $values.Contains($parameter.Found) -or $values[$parameter.Found] -isnot [string]) { continue }
+        $itself = $parameter.Found -eq $parameter.Name
+        # ("deplace facture.pdf dans Documents": a place where the file is not, when it is found elsewhere and nowhere to
+        # go is said, is where it goes)
+        $goes = @($Action.Parameters | Where-Object { $_['Follows'] -eq $parameter.Name -and -not $values.Contains($_.Name) }) | Select-Object -First 1
+        $said = $values.Contains($parameter.Name) -and -not $itself
+        if ($said -and (-not $goes -or $values[$parameter.Name] -isnot [string] -or -not $usedBy.ContainsKey($parameter.Name) -or $usedBy[$parameter.Name].Type -ne 'path')) { continue }
+        $folders = @(Find-LambekNamed -Name $values[$parameter.Found] | ForEach-Object { if ($itself) { $_ } else { Split-Path -Path $_ -Parent } } | Select-Object -Unique)
+        if ($folders.Count -eq 0) { continue }
+        if ($said) {
+            $place = "$($values[$parameter.Name])".TrimEnd('\', '/')
+            if ($place -in $folders) { continue }
+            $values[$goes.Name] = $values[$parameter.Name]
+            $usedBy[$goes.Name] = $usedBy[$parameter.Name]
+            $values.Remove($parameter.Name)
+        }
+        elseif ($null -eq $goes -and -not $itself -and $values.Contains($parameter.Name)) { continue }
+        # (already where it is asked to go: that one is not the one meant)
+        foreach ($other in @($Action.Parameters | Where-Object { $_['Follows'] -eq $parameter.Name -and $values.Contains($_.Name) })) {
+            $away = @($folders | Where-Object { $_ -ne "$($values[$other.Name])".TrimEnd('\', '/') })
+            if ($away.Count -gt 0) { $folders = $away }
+        }
+        if ($folders.Count -eq 1) { $values[$parameter.Name] = $folders[0] }
+        else {
+            if ($itself) { $values.Remove($parameter.Name) }
+            $several[$parameter.Name] = $folders
         }
     }
 
@@ -209,6 +245,13 @@ function Get-LambekParameter {
     $check = Get-LambekMissingParameter -Action $Action -Parameters $ordered -Language $language
     $missing = @($check.Missing)
     $questions = @($check.Questions)
+    # (found in several places: asked which one, with the places)
+    foreach ($parameter in @($Action.Parameters | Where-Object { $several.ContainsKey($_.Name) })) {
+        $text = "$($parameter.Question['en'])"
+        if ($parameter.Question.ContainsKey($language)) { $text = "$($parameter.Question[$language])" }
+        $missing = @($missing | Where-Object { $_ -ne $parameter.Name }) + $parameter.Name
+        $questions = @($questions | Where-Object { $_ -ne $text }) + "$text ($((@($several[$parameter.Name]) | Select-Object -First 5) -join ', '))"
+    }
     if ($which) {
         $missing += @($Action.Which.By)[0]
         $text = $Action.Which.Question['en']

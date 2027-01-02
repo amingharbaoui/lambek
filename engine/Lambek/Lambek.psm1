@@ -90,6 +90,8 @@ $script:WordSource = 'forms'
 # What one message reads several times (the same sentence, the same words) is read once, until the next message
 $script:ReadCache = [System.Collections.Generic.Dictionary[string, object]]::new([StringComparer]::Ordinal)
 $script:PlanDepth = 0
+# The last question about the world answered in the chat a message comes from (Invoke-LambekHostRequest)
+$script:LastWorld = $null
 # The message being planned as it was typed, before any repair (New-LambekPlan, Get-LambekSpellingCandidate)
 $script:Typed = $null
 $script:ClauseVerbs = $null
@@ -102,6 +104,8 @@ $script:ProgressHandler = $null
 $script:HostRequestId = $null
 $script:HostWriter = $null
 $script:LanguageHint = $null
+# The folder a server gives a step that names none, while its clause is read again with it (Get-LambekFolderDoubt)
+$script:GivenFolder = $null
 # Tu or vous, as the user last said it in the chat of the message being answered
 $script:ChatRegister = $null
 $script:GuardWords = $null
