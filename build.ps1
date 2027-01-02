@@ -70,8 +70,6 @@ if ($Task -eq 'All' -or $Task -eq 'Analyze') {
 if ($Task -eq 'All' -or $Task -eq 'Test') {
     Write-Host 'Running Pester...'
 
-    Import-Module Pester -MinimumVersion $pesterVersion -Force
-
     # Tests keep what they learn and log in a folder of their own, never in the user's
     $env:LAMBEK_DATA = Join-Path ([IO.Path]::GetTempPath()) "lambek-tests-$PID"
     # (and Wikidata is never asked: the same answers on every machine, on every day)
@@ -79,14 +77,45 @@ if ($Task -eq 'All' -or $Task -eq 'Test') {
     # (and every folder is open: the folders the user let Lambek work in are checked by their own tests)
     $env:LAMBEK_ACCESS = 'open'
 
-    $config = New-PesterConfiguration
-    $config.Run.Path = Join-Path $engine 'tests'
-    $config.Run.PassThru = $true
-    $config.Output.Verbosity = 'Detailed'
+    # Three files at a time, each batch in a PowerShell of its own: the memory the languages take is given back between
+    # two batches, and no variable of this script is seen by a test
+    $batch = {
+        param($PesterVersion, $PesterFiles, $PesterReport)
+        Import-Module Pester -MinimumVersion $PesterVersion -Force
+        $pesterConfig = New-PesterConfiguration
+        $pesterConfig.Run.Path = $PesterFiles -split '\|'
+        $pesterConfig.Run.PassThru = $true
+        $pesterConfig.Output.Verbosity = 'Detailed'
+        $pesterResult = Invoke-Pester -Configuration $pesterConfig
+        # (a file that does not load counts as failed too)
+        $pesterFailed = @($pesterResult.Failed.ExpandedPath) + @($pesterResult.FailedContainers | ForEach-Object { "$($_.Item) did not run" }) + @($pesterResult.FailedBlocks.ExpandedPath)
+        @{ Passed = $pesterResult.PassedCount; Failed = @($pesterFailed | Where-Object { $_ }) } | ConvertTo-Json | Set-Content -LiteralPath $PesterReport
+    }
+    $report = Join-Path ([IO.Path]::GetTempPath()) "lambek-tests-$PID.json"
+    $files = @(Get-ChildItem -Path (Join-Path $engine 'tests') -Filter '*.Tests.ps1' | Sort-Object Name | ForEach-Object FullName)
+    $size = 3
+    $passed = 0
+    $failed = @()
+    for ($first = 0; $first -lt $files.Count; $first += $size) {
+        $some = $files[$first..([math]::Min($first + $size, $files.Count) - 1)]
+        if (Test-Path -LiteralPath $report) { Remove-Item -LiteralPath $report -Force }
+        $quoted = @($pesterVersion, ($some -join '|'), $report) | ForEach-Object { "'$($_ -replace "'", "''")'" }
+        & ([Environment]::ProcessPath) -NoProfile -NonInteractive -Command "& { $batch } $($quoted -join ' ')" | Out-Host
+        # No report: that PowerShell stopped before the end
+        if (-not (Test-Path -LiteralPath $report)) {
+            $failed += "stopped before the end: $(($some | Split-Path -Leaf) -join ', ')"
+            continue
+        }
+        $read = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+        $passed += $read.Passed
+        $failed += @($read.Failed)
+    }
+    if (Test-Path -LiteralPath $report) { Remove-Item -LiteralPath $report -Force }
 
-    $result = Invoke-Pester -Configuration $config
-    if ($result.FailedCount -gt 0) {
-        throw "$($result.FailedCount) test(s) failed."
+    Write-Host "$passed test(s) passed."
+    if ($failed.Count -gt 0) {
+        $failed | ForEach-Object { Write-Host "  failed: $_" }
+        throw "$($failed.Count) test(s) failed."
     }
 }
 

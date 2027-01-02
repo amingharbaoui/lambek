@@ -26,12 +26,20 @@ jobs:
           dotnet-version: '10.0.x'
 
       # PSResourceGet, which comes with PowerShell 7.4 and later; newer runner images no longer register PSGallery
-      # for the older PowerShellGet
+      # for the older PowerShellGet. The gallery may answer 502 for a moment: tried again, waiting longer each time
       - name: Install modules
         run: |
           if (-not (Get-PSResourceRepository -Name PSGallery -ErrorAction SilentlyContinue)) { Register-PSResourceRepository -PSGallery -Trusted }
-          Install-PSResource -Name Pester -Version '[5.5.0,)' -Repository PSGallery -TrustRepository -Scope CurrentUser -Quiet
-          Install-PSResource -Name PSScriptAnalyzer -Repository PSGallery -TrustRepository -Scope CurrentUser -Quiet
+          foreach ($module in @{ Name = 'Pester'; Version = '[5.5.0,)' }, @{ Name = 'PSScriptAnalyzer' }) {
+            for ($attempt = 1; ; $attempt++) {
+              try { Install-PSResource @module -Repository PSGallery -TrustRepository -Scope CurrentUser -Quiet -ErrorAction Stop; break }
+              catch {
+                if ($attempt -eq 5) { throw }
+                Write-Host "Attempt ${attempt}: $($_.Exception.Message)"
+                Start-Sleep -Seconds ($attempt * 20)
+              }
+            }
+          }
 
       - name: Analyze and test
         run: ./build.ps1
