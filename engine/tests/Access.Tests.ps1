@@ -117,6 +117,40 @@ Describe 'Access to the folders of this computer' {
         @((Invoke-LambekPlan -Plan $plan -AuditPath $audit).Steps[0].Output | ForEach-Object { Split-Path -Path $_.FullName -Leaf }) | Should -Be @('c.log')
     }
 
+    It 'leaves out what is hidden, as the listing of a folder does' {
+        $hidden = Join-Path $root '.hidden'
+        New-Item -Path $hidden -ItemType Directory -Force | Out-Null
+        Set-Content -Path (Join-Path $hidden 'd.log') -Value 'd'
+        Set-Content -Path (Join-Path $inner '.e.log') -Value 'e'
+        if ($IsWindows) {
+            (Get-Item -LiteralPath $hidden -Force).Attributes += 'Hidden'
+            (Get-Item -LiteralPath (Join-Path $inner '.e.log') -Force).Attributes += 'Hidden'
+        }
+        Grant-LambekAccess -Path $root -Confirm:$false | Out-Null
+        $everywhere = (Invoke-LambekPlan -Plan (New-LambekPlan 'list the .log files') -AuditPath $audit).Steps[0].Output
+        $here = (Invoke-LambekPlan -Plan (New-LambekPlan "list the .log files in ""$root""") -AuditPath $audit).Steps[0].Output
+        @($everywhere.FullName) | Should -Be @(Join-Path $inner 'a.log')
+        @($here.FullName) | Should -Be @($everywhere.FullName)
+    }
+
+    It 'reads many files in one pass and says of them what it says one by one' {
+        foreach ($name in 'b.txt', 'c.txt', 'd.TXT', 'none') { Set-Content -Path (Join-Path $inner $name) -Value 'same' }
+        $files = @(Get-ChildItem -LiteralPath $inner -File)
+        InModuleScope Lambek -Parameters @{ Files = $files } {
+            param($Files)
+            $fast = Get-LambekItemSummary -Items $Files
+            # (with something that is not a file among them, they are read one by one)
+            $slow = Get-LambekItemSummary -Items @($Files + (Get-Item -LiteralPath $Files[0].DirectoryName))
+            $slow.Folders | Should -Be 1
+            $slow.Folders = 0
+            ($fast | ConvertTo-Json -Depth 4) | Should -BeExactly ($slow | ConvertTo-Json -Depth 4)
+            $read = [LambekFileItems]::Read($Files)
+            $read.Names | Should -Be @($Files | ForEach-Object { Get-LambekItemName -Item $_ })
+            $read.Keys | Should -Be @($Files | ForEach-Object { Get-LambekItemKey -Item $_ })
+            $read.Bytes | Should -Be $slow.Bytes
+        }
+    }
+
     It 'works everywhere with LAMBEK_ACCESS=open' {
         $env:LAMBEK_ACCESS = 'open'
         try {

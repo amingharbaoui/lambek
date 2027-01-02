@@ -122,7 +122,7 @@ function Invoke-LambekSandbox {
             Succeeded = $null -eq $errorMessage
             Error     = $errorMessage
             Output    = $output
-            Items     = @($items | Where-Object { $null -ne $_ })
+            Items     = @(foreach ($item in $items) { if ($null -ne $item) { $item } })
             Unread    = @($unread | Where-Object { $_ } | Sort-Object -Unique)
             Duration  = $stopwatch.Elapsed
         }

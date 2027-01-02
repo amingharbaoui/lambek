@@ -2,7 +2,8 @@
 // that folder last changed. Brought up to date before each use: every folder is looked at again, but only one whose
 // time changed (a file added, removed or renamed in it) is read again, so the index is never older than the disk and
 // a large folder is not read again in full. Sizes and dates are not kept: they are read from the disk when asked.
-// Links to other folders are not followed (as Get-ChildItem -Recurse); a folder that cannot be read is said
+// Links to other folders are not followed and what is hidden is left out (as Get-ChildItem -Recurse: AppData holds the
+// files of the programs, not those of the user); a folder that cannot be read is said
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -12,6 +13,8 @@ public sealed class LambekFileIndex
 {
     // The full path of every file, folder by folder in the order of the walk
     public List<string> Files = new List<string>();
+    // The full path of every folder, the first one left out
+    public List<string> Folders = new List<string>();
     // The folders that could not be read
     public List<string> Unread = new List<string>();
 
@@ -56,6 +59,7 @@ public sealed class LambekFileIndex
                 {
                     // (a link to another folder is not followed: it could lead back up, or out of the folder given)
                     if (child.LinkTarget != null) continue;
+                    if ((child.Attributes & FileAttributes.Hidden) != 0) continue;
                     inside.Add(child.FullName);
                 }
                 inside.Sort(StringComparer.Ordinal);
@@ -82,6 +86,7 @@ public sealed class LambekFileIndex
                 files.Sort(StringComparer.Ordinal);
             }
 
+            if (path != root) result.Folders.Add(path);
             written.Append("D\t").Append(path).Append('\t').Append(time).Append('\n');
             foreach (var name in files)
             {
@@ -99,5 +104,16 @@ public sealed class LambekFileIndex
         File.WriteAllText(temporary, written.ToString(), new UTF8Encoding(false));
         File.Move(temporary, indexPath, true);
         return result;
+    }
+
+    // The files as the disk has them now: one gone since its folder was read is never said to be there, and a hidden
+    // one is left out (read here and not in the index: hiding a file does not change the time of its folder)
+    public IEnumerable<FileInfo> Present()
+    {
+        foreach (var path in Files)
+        {
+            var file = new FileInfo(path);
+            if (file.Exists && (file.Attributes & FileAttributes.Hidden) == 0) yield return file;
+        }
     }
 }

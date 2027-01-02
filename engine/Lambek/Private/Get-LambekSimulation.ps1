@@ -19,7 +19,7 @@ function Get-LambekSimulation {
     foreach ($number in $Plan.Order) {
         $step = $Plan.Steps[$number - 1]
         Send-LambekProgress -Stage 'Simulate' -Step $number -Percent (100 * [array]::IndexOf(@($Plan.Order), $number) / @($Plan.Order).Count)
-        $affected = @()
+        $affected = [System.Collections.Generic.List[string]]::new()
         $summary = $null
         $bytes = 0L
         $stepStatus = 'Ready'
@@ -67,10 +67,18 @@ function Get-LambekSimulation {
                 if ($step.Risk -ne 'low' -and -not (Test-LambekAdditive -Step $step -Items @($run.Items))) { $adds = $false }
                 # (files are summed up in numbers; services, processes and disks are said by their rows)
                 if (Test-LambekFileItem -Item $run.Items[0]) { $summary = Get-LambekItemSummary -Items @($run.Items) }
-                foreach ($item in $run.Items) {
-                    $affected += Get-LambekItemName -Item $item
-                    if ($item.PSObject.Properties['Length'] -and $item.Length -is [long]) { $bytes += $item.Length }
-                    $fingerprint.Add((Get-LambekItemKey -Item $item))
+                $read = [LambekFileItems]::Read($run.Items)
+                if ($read) {
+                    $affected.AddRange($read.Names)
+                    $fingerprint.AddRange($read.Keys)
+                    $bytes = $read.Bytes
+                }
+                else {
+                    foreach ($item in $run.Items) {
+                        $affected.Add((Get-LambekItemName -Item $item))
+                        if ($item.PSObject.Properties['Length'] -and $item.Length -is [long]) { $bytes += $item.Length }
+                        $fingerprint.Add((Get-LambekItemKey -Item $item))
+                    }
                 }
             }
             elseif ($step.Script -match '\$items\s*=') {
@@ -80,7 +88,7 @@ function Get-LambekSimulation {
             else {
                 # The action creates something: what it writes is what changes
                 foreach ($path in $step.Writes) {
-                    $affected += $path
+                    $affected.Add($path)
                     $fingerprint.Add("$path|$(Test-Path -LiteralPath $path)")
                 }
             }
@@ -98,14 +106,14 @@ function Get-LambekSimulation {
                 Status   = $stepStatus
                 Count    = $affected.Count
                 Bytes    = $bytes
-                Affected = $affected
+                Affected = $affected.ToArray()
                 Summary  = $summary
                 Message  = $message
             })
     }
 
     # State hash: the exact files the plan would touch
-    $sorted = $fingerprint | Sort-Object
-    $stateHash = Get-LambekHash -Text ($sorted -join "`n")
+    $fingerprint.Sort([System.StringComparer]::Ordinal)
+    $stateHash = Get-LambekHash -Text ($fingerprint -join "`n")
     return Get-LambekSimulationResult -Plan $Plan -Results $results.ToArray() -Status $status -StateHash $stateHash -Adds $adds
 }

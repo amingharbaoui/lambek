@@ -7,6 +7,19 @@ function Get-LambekItemSummary {
     )
 
     # What a step worked on, in numbers: files and folders, their size, the largest and the newest
+    $read = [LambekFileItems]::Read($Items)
+    if ($read) {
+        return [pscustomobject]@{
+            Files      = $read.Names.Count
+            Folders    = 0
+            Bytes      = $read.Bytes
+            Largest    = [pscustomobject]@{ Name = $read.LargestName; Bytes = $read.LargestBytes }
+            Newest     = [pscustomobject]@{ Name = $read.NewestName; When = $read.NewestWhen }
+            Extensions = $read.Extensions
+        }
+    }
+
+    # (folders, or files and folders together)
     $files = 0
     $folders = 0
     $bytes = 0L

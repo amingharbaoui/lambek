@@ -17,10 +17,11 @@ function Get-LambekReadingAnswer {
     # Every value is one of the rows or a count of the run; what was not measured is not said
     $answer = (Get-LambekLexicon -Language $Language).Answer
     $report = $answer.Report
-    $rows = @($Result.Output | Where-Object { $null -ne $_ -and $_ -isnot [string] })
+    $rows = @(foreach ($row in $Result.Output) { if ($null -ne $row -and $row -isnot [string]) { $row } })
     if ($rows.Count -eq 0) { return '' }
     $said = [System.Collections.Generic.List[string]]::new()
-    $servers = @($rows | ForEach-Object { if ($_.PSObject.Properties['Server']) { $_.Server } } | Where-Object { $_ } | Select-Object -Unique)
+    # (the rows of a run on servers all say where they come from, those of this computer never do)
+    $servers = @(if ($rows[0].PSObject.Properties['Server']) { $rows | ForEach-Object { if ($_.PSObject.Properties['Server']) { $_.Server } } | Where-Object { $_ } | Select-Object -Unique })
 
     if (-not ($Result.PSObject.Properties['Summary'] -and $Result.Summary)) {
         # Services, processes, disks, the audit log: "Here you go: the stopped services.", from the sentence of the plan
@@ -38,11 +39,15 @@ function Get-LambekReadingAnswer {
     $first = $null
     if ($order -and $report['First'] -and $report.First[$order]) {
         $field = $(if ($order -in 'largest', 'smallest') { 'Length' } else { 'LastWriteTime' })
-        $known = @($rows | Where-Object { $_.PSObject.Properties[$field] -and $null -ne $_.$field -and $_.PSObject.Properties['FullName'] })
-        if ($known.Count -gt 0) {
-            $value = { if ($field -eq 'Length') { [long] $_.Length } else { [datetime] $_.LastWriteTime } }
-            $sorted = @($known | Sort-Object $value -Descending:($order -in 'largest', 'newest') -Stable)
-            $first = $sorted[0]
+        $known = @(foreach ($row in $rows) { if ($row.PSObject.Properties[$field] -and $null -ne $row.$field -and $row.PSObject.Properties['FullName']) { $row } })
+        $best = $null
+        foreach ($row in $known) {
+            $value = $(if ($field -eq 'Length') { [long] $row.Length } else { [datetime] $row.LastWriteTime })
+            # (of two equal ones, the first of the rows)
+            if ($null -eq $best -or $(if ($order -in 'largest', 'newest') { $value -gt $best } else { $value -lt $best })) {
+                $best = $value
+                $first = $row
+            }
         }
     }
     if ($first) {
@@ -56,7 +61,8 @@ function Get-LambekReadingAnswer {
         $said.Add(($report.First[$order] -f $full.Substring($cut + 1), $measure, $place))
         # (the same size to the byte: neither is larger; known only when every row is there)
         if ($field -eq 'Length' -and -not $Step.Parameters.Contains('Count')) {
-            $same = @($known | Where-Object { [long] $_.Length -eq [long] $first.Length }).Count - 1
+            $same = -1
+            foreach ($row in $known) { if ([long] $row.Length -eq $best) { $same++ } }
             if ($same -gt 0) { $said.Add((Format-LambekPlural -Template $report.Same -Language $Language -Values @($same))) }
         }
         # (a number asked for: the rows are those, nothing was counted)

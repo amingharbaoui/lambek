@@ -39,11 +39,7 @@ function Get-LambekIndexedFile {
         foreach ($unread in $index.Unread) {
             Write-Error -Message "Access to the path '$unread' is denied." -Category PermissionDenied -TargetObject $unread
         }
-        foreach ($path in $index.Files) {
-            $file = [IO.FileInfo]::new($path)
-            # (gone since the folder was read: never said to be there)
-            if ($file.Exists) { $file }
-        }
+        $index.Present()
     }
 }
 
