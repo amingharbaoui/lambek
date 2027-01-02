@@ -125,6 +125,8 @@ foreach ($kind in $kinds) {
             $script:Opened = [System.Collections.Generic.List[string]]::new()
             $script:Closed = [System.Collections.Generic.List[string]]::new()
             # The network: a session to a fake server, or the error of a machine that does not answer
+            # (a fake server has no port to knock at)
+            Mock -ModuleName Lambek Get-LambekServerOff { @{} }
             Mock -ModuleName Lambek New-PSSession {
                 $address = [string] @($ComputerName)[0]
                 $script:Opened.Add("$address $ConfigurationName")
@@ -155,6 +157,35 @@ foreach ($kind in $kinds) {
             }
         }
 
+        It 'puts back on the server what was deleted there, where it was' {
+            $shared = New-FakeLab -Transport $Transport -Behaviour 'Works'
+            $deleted = New-LambekPlan "delete the .log files in $shared on SRV01"
+            $approval = Approve-LambekPlan -Simulation (Invoke-LambekPlan -Plan $deleted -Simulate -AuditPath $audit) -AuditPath $audit
+            (Invoke-LambekPlan -Plan $deleted -Approval $approval -AuditPath $audit).Status | Should -Be 'Completed'
+            Test-Path -LiteralPath (Join-Path $shared 'c.log') | Should -BeFalse
+
+            $back = (Resolve-LambekFollowUp -Plan $deleted -Text 'restore them').Plan
+            @($back.Targets.Name) | Should -Be @('SRV01')
+            # (said without its hyphen, the pronoun is no article: "restaure les")
+            foreach ($said in 'restaure-les', 'restaure les') { @((Resolve-LambekFollowUp -Plan $deleted -Text $said).Plan.Targets.Name) | Should -Be @('SRV01') }
+            $simulation = Invoke-LambekPlan -Plan $back -Simulate -AuditPath $audit
+            $simulation.Steps[0].Affected | Should -Be @("SRV01: $(Join-Path $shared 'c.log')")
+            Test-Path -LiteralPath (Join-Path $shared 'c.log') | Should -BeFalse
+            $approval = Approve-LambekPlan -Simulation $simulation -AuditPath $audit
+            (Invoke-LambekPlan -Plan $back -Approval $approval -AuditPath $audit).Status | Should -Be 'Completed'
+            Test-Path -LiteralPath (Join-Path $shared 'c.log') | Should -BeTrue
+        }
+
+        It 'shows the processes of a server, which are never twice the same' {
+            New-FakeLab -Transport $Transport -Behaviour 'Works' | Out-Null
+            foreach ($name in 'audit', 'system') { Import-LambekPack -Path "$PSScriptRoot/../../dsl/$name" | Out-Null }
+            $execution = Invoke-LambekPlan -Plan (New-LambekPlan 'show the processes on SRV01') -AuditPath $audit
+
+            $execution.Status | Should -Be 'Completed'
+            @($execution.Steps[0].Output).Count | Should -BeGreaterThan 0
+            @($execution.Steps[0].Output.Server | Select-Object -Unique) | Should -Be @('SRV01')
+        }
+
         It 'says a server that is off does not answer, and still does the others' {
             $shared = New-FakeLab -Transport $Transport -Behaviour 'Works', 'Off', 'Works'
             $plan = New-LambekPlan "list the files in $shared on the lab servers"
@@ -164,6 +195,38 @@ foreach ($kind in $kinds) {
             ($execution.Servers | Where-Object Name -EQ 'SRV02').Status | Should -Be 'Unreachable'
             @($execution.Steps[0].Output.Server | Select-Object -Unique) | Should -Be @('SRV01', 'SRV03')
             ConvertTo-LambekAnswer -Plan $plan -Execution $execution | Should -BeLike '*SRV02: nothing was done there (it does not answer).*'
+        }
+
+        It 'asks about a word the one folder of a server does not explain, and deletes nothing: <Text>' -ForEach @(
+            @{ Text = 'delete the files of the planet on SRV01' }
+            @{ Text = 'supprime tous les fichiers de la planète sur SRV01' }
+            @{ Text = 'delete the .log files on SRV01 if the backup is done' }
+            @{ Text = 'delete the old files on SRV01' }
+        ) {
+            New-FakeLab -Transport $Transport -Behaviour 'Works' | Out-Null
+            (New-LambekPlan $Text).Status | Should -Be 'NeedsInput'
+            (New-LambekPlan 'delete all the files on SRV01').Status | Should -Be 'Ready'
+        }
+
+        It 'says in numbers what was done, and where' {
+            $shared = New-FakeLab -Transport $Transport -Behaviour 'Works', 'Off'
+            $plan = New-LambekPlan "list the files in $shared on the lab servers"
+            $said = ConvertTo-LambekAnswer -Plan $plan -Execution (Invoke-LambekPlan -Plan $plan -AuditPath $audit) -Brief
+            $said | Should -BeLike 'I found 1 file on SRV01*'
+            $plan = New-LambekPlan "delete the .log files in $shared on SRV01"
+            $approval = Approve-LambekPlan -Simulation (Invoke-LambekPlan -Plan $plan -Simulate -AuditPath $audit) -AuditPath $audit
+            $said = ConvertTo-LambekAnswer -Plan $plan -Execution (Invoke-LambekPlan -Plan $plan -Approval $approval -AuditPath $audit) -Brief
+            $said | Should -BeLike '*I deleted 1 file on SRV01*'
+        }
+
+        It 'shows the disks of the servers that answer when another is off' {
+            New-FakeLab -Transport $Transport -Behaviour 'Works', 'Off' | Out-Null
+            foreach ($name in 'audit', 'system') { Import-LambekPack -Path "$PSScriptRoot/../../dsl/$name" | Out-Null }
+            $plan = New-LambekPlan 'show the disk space on the lab servers'
+            $execution = Invoke-LambekPlan -Plan $plan -AuditPath $audit
+            $execution.Status | Should -Be 'Completed'
+            @($execution.Steps[0].Output.Server | Select-Object -Unique) | Should -Be @('SRV01')
+            ConvertTo-LambekAnswer -Plan $plan -Execution $execution -Brief | Should -Not -BeLike '*failed*'
         }
 
         It 'stops a server that is too slow at its time, and closes what it opened' {

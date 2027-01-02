@@ -36,7 +36,7 @@ function Set-LambekPlanTarget {
                 if ($step.Status -ne 'Ready') { continue }
                 $copy = $step.PSObject.Copy()
                 $copy.Parameters = Get-LambekServerParameter -Plan $Plan -Step $step -Server $server.Name
-                $copy = Complete-LambekStep -Step $copy -Trash (Get-LambekServerTrash -Server $server)
+                $copy = Complete-LambekStep -Step $copy -Trash (Get-LambekServerTrash -Server $server) -OnServer
                 if ($copy.Output -ne 'command' -or -not $copy.Script) { continue }
                 [ordered]@{ Step = $step.Step; Script = $copy.Script }
             })

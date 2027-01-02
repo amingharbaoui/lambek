@@ -40,8 +40,18 @@ function Confirm-LambekTargetFolder {
         # No folder said, for an action that works in one folder ("list the files on LNX01"): a server never works
         # where its endpoint happens to run. A server with one folder Lambek may work in gets that one, and the answer
         # says it; a server with several is asked which, with them to choose from
-        if ($named.Count -eq 1 -and -not $step.Parameters.Contains($named[0])) {
-            $name = $named[0]
+        # (or the folder that completes what is said: "cree un dossier archives", named and with no place; "copie les
+        # fichiers .log vers /srv/archives", with no place to take them from)
+        $lacks = $null
+        if ($named.Count -eq 1) { $lacks = $named[0] }
+        elseif ($step.Status -eq 'NeedsInput' -and $action.ContainsKey('RequireOneOf') -and (Get-LambekMissingParameter -Action $action -Parameters $step.Parameters -Language $step.Language).Missing -contains 'RequireOneOf') {
+            $lacks = @(foreach ($set in $action.RequireOneOf.Sets) {
+                    $absent = @($set | Where-Object { -not $step.Parameters.Contains($_) })
+                    if ($absent.Count -eq 1 -and $absent[0] -in $named -and @($action.Parameters | Where-Object { $_.Name -eq $absent[0] -and $_.ContainsKey('Question') }).Count -eq 1) { $absent[0] }
+                }) | Select-Object -First 1
+        }
+        if ($lacks -and $lacks -in $named -and -not $step.Parameters.Contains($lacks)) {
+            $name = $lacks
             $key = "$($step.Step)|$name"
             foreach ($server in $servers) {
                 $said = $Plan.PSObject.Properties['ServerValues'] -and $Plan.ServerValues.Contains($server.Name) -and $Plan.ServerValues[$server.Name].Contains($key)
@@ -68,7 +78,11 @@ function Confirm-LambekTargetFolder {
             $probe = [ordered]@{}
             foreach ($known in $step.Parameters.Keys) { $probe[$known] = $step.Parameters[$known] }
             $probe[$name] = 'x'
-            $left = @($step.Questions | Where-Object { $_ -ne $asked })
+            $general = $(if ($action.ContainsKey('RequireOneOf')) { @($action.RequireOneOf.Question.Values) })
+            $left = @($step.Questions | Where-Object { $_ -ne $asked -and $_ -notin $general })
+            # (a word of the request the folder did not explain is asked, never run past: "the files of the planet")
+            $root = @($servers | ForEach-Object { @($_.Roots) })[0]
+            if ($left.Count -eq 0 -and $step.Status -eq 'NeedsInput' -and $root) { $left = @(Get-LambekFolderDoubt -Step $step -Name $name -Folder $root) }
             if ((Get-LambekMissingParameter -Action $action -Parameters $probe -Language $step.Language).Missing.Count -eq 0 -and $left.Count -eq 0 -and $step.Status -eq 'NeedsInput') {
                 $step.Status = 'Ready'
                 # (what the step is, read from the values of its first server: what it outputs, reads and writes)
@@ -76,7 +90,7 @@ function Confirm-LambekTargetFolder {
                 if ($first) {
                     $copy = $step.PSObject.Copy()
                     $copy.Parameters = Get-LambekServerParameter -Plan $Plan -Step $step -Server $first.Name
-                    $copy = Complete-LambekStep -Step $copy -Trash (Get-LambekServerTrash -Server $first)
+                    $copy = Complete-LambekStep -Step $copy -Trash (Get-LambekServerTrash -Server $first) -OnServer
                     $step.Output = $copy.Output
                     $step.Reads = $copy.Reads
                     $step.Writes = $copy.Writes

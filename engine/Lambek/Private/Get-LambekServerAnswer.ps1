@@ -43,7 +43,13 @@ function Get-LambekServerAnswer {
     $wanted = $(if ($Mode -eq 'Run') { 'Completed' } else { 'Ready' })
     if ($StopOnFailure) { $MaxFailures = 0 }
 
+    # (the simulation asks each server first, so it is the one that finds which Windows servers are off: they are not
+    # asked, and the others do not wait for them)
+    $off = @{}
+    if ($Mode -eq 'Simulate') { $off = Get-LambekServerOff -Servers @($order | Where-Object { -not $out.ContainsKey($_.Name) }) }
+
     foreach ($server in $order) {
+        if ($off.ContainsKey($server.Name)) { continue }
         $state = $(if ($out.ContainsKey($server.Name)) { $out[$server.Name].Status } else { 'Waiting' })
         Send-LambekProgress -Stage $Mode -Server $server.Name -State $state
     }
@@ -62,6 +68,9 @@ function Get-LambekServerAnswer {
         if ($out.ContainsKey($server.Name)) {
             $left = $out[$server.Name]
             $answers[$server.Name] = [pscustomobject]@{ Name = $server.Name; Status = $left.Status; Reason = $left.Reason; Fingerprint = ''; Steps = @(); LeftOut = $true }
+        }
+        elseif ($off.ContainsKey($server.Name)) {
+            & $done $server.Name ([pscustomobject]@{ Name = $server.Name; Status = 'Unreachable'; Reason = $off[$server.Name]; Fingerprint = ''; Steps = @(); LeftOut = $false })
         }
         else { $queue.Enqueue($server) }
     }
@@ -112,6 +121,8 @@ function Get-LambekServerAnswer {
                     Steps       = @($answer['Steps'] | ForEach-Object { [pscustomobject] $_ })
                     LeftOut     = $false
                 }
+                # (why it cannot, as its first step that failed says it: "Failed" alone says nothing)
+                if (-not $found.Reason -and $found.Status -eq 'Failed') { $found.Reason = "$(@($found.Steps | Where-Object { $_.PSObject.Properties['Error'] -and $_.Error } | Select-Object -First 1 | ForEach-Object { $_.Error }))".TrimEnd('.') }
             }
             catch {
                 $found = [pscustomobject]@{ Name = $name; Status = 'Unreachable'; Reason = $_.Exception.Message; Fingerprint = ''; Steps = @(); LeftOut = $false }

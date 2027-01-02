@@ -14,7 +14,8 @@ $script:EndpointCommands = @(
     'Get-ChildItem', 'Where-Object', 'Get-Date', 'Select-Object', 'Remove-Item', 'Copy-Item', 'Move-Item', 'Rename-Item',
     'New-Item', 'Sort-Object', 'Join-Path', 'Split-Path', 'Out-Null',
     'Get-LambekDisk', 'Get-LambekService', 'Start-LambekService', 'Stop-LambekService', 'Restart-LambekService',
-    'Get-LambekProcess', 'Stop-LambekProcess', 'Get-LambekSystemLog'
+    'Get-LambekProcess', 'Stop-LambekProcess', 'Get-LambekSystemLog',
+    'Get-LambekDeletedFile', 'Restore-LambekDeletedFile'
 )
 
 # The functions of the system pack (disks, services, processes, system log), and the system programs only they may
@@ -24,6 +25,8 @@ $script:SystemModule = @(
     (Join-Path $PSScriptRoot 'LambekSystem.psm1'),
     (Join-Path $PSScriptRoot '../../dsl/system/LambekSystem.psm1')
 ) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Microsoft.PowerShell.Utility\Select-Object -First 1
+# The way back of a deletion (LambekTrash.psm1, next to this module)
+$script:TrashModule = Join-Path $PSScriptRoot 'LambekTrash.psm1'
 $script:SystemPrograms = @('df', 'systemctl', 'service', 'journalctl')
 
 # What a row of the system pack may say, in this order; anything else it holds is not sent
@@ -74,7 +77,7 @@ function Invoke-LambekEndpoint {
             })
 
         # What the steps would touch, now
-        $simulated = @(foreach ($step in $steps) { Invoke-LambekEndpointStep -Step $step -Simulate })
+        $simulated = @(foreach ($step in $steps) { Invoke-LambekEndpointStep -Step $step -Config $config -Simulate })
         $fingerprint = Get-LambekEndpointFingerprint -Results $simulated
         if ($asked['Mode'] -eq 'Simulate') {
             $status = if (@($simulated | Where-Object Status -ne 'Ready').Count -gt 0) { 'Failed' } else { 'Ready' }
@@ -89,7 +92,7 @@ function Invoke-LambekEndpoint {
         $status = 'Completed'
         foreach ($step in $steps) {
             if ($status -ne 'Completed') { $done.Add([pscustomobject]@{ Step = $step.Step; Status = 'Skipped'; Items = @(); Error = $null }); continue }
-            $result = Invoke-LambekEndpointStep -Step $step
+            $result = Invoke-LambekEndpointStep -Step $step -Config $config
             if ($result.Status -ne 'Ready') { $status = 'Failed' } else { $result.Status = 'Completed' }
             $done.Add($result)
         }
@@ -254,6 +257,9 @@ function Invoke-LambekEndpointStep {
         [Parameter(Mandatory)]
         [pscustomobject] $Step,
 
+        [Parameter(Mandatory)]
+        [pscustomobject] $Config,
+
         [switch] $Simulate
     )
 
@@ -264,6 +270,10 @@ function Invoke-LambekEndpointStep {
         if ($IsWindows) { $session.ImportPSModule([string[]] @('Microsoft.PowerShell.Diagnostics')) }
         $session.ImportPSModule([string[]] @($script:SystemModule))
     }
+    $session.ImportPSModule([string[]] @($script:TrashModule))
+    # (the folders of this server, for the functions that check them: a constant, so no script can change them)
+    $places = @{ Roots = @($Config.Roots); Protected = @($Config.Protected); Trash = $Config.Trash }
+    $session.Variables.Add([System.Management.Automation.Runspaces.SessionStateVariableEntry]::new('LambekPlaces', $places, '', [System.Management.Automation.ScopedItemOptions] 'Constant, AllScope'))
     foreach ($entry in @($session.Commands | Where-Object { $_ -is [System.Management.Automation.Runspaces.SessionStateApplicationEntry] -or $_ -is [System.Management.Automation.Runspaces.SessionStateScriptEntry] })) {
         $session.Commands.Remove($entry.Name, $entry.GetType())
     }

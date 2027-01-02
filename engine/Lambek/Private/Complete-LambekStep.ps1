@@ -5,7 +5,10 @@ function Complete-LambekStep {
         [pscustomobject] $Step,
 
         # Lambek's trash where the step runs: this machine's, or a server's
-        [string] $Trash = $script:TrashPath
+        [string] $Trash = $script:TrashPath,
+
+        # The step runs on a server
+        [switch] $OnServer
     )
 
     # Only a ready card gets a script
@@ -57,6 +60,8 @@ function Complete-LambekStep {
     $template = $null
     if ($action.ContainsKey('Template')) {
         $template = $action.Template
+        # (said another way for a server, whose endpoint checks every path itself)
+        if ($OnServer -and $action.ContainsKey('ServerTemplate')) { $template = $action.ServerTemplate }
     }
     elseif ($action.ContainsKey('Templates')) {
         $key = [string] $parameters[$action.TemplateKey]
@@ -84,6 +89,12 @@ function Complete-LambekStep {
                 $extensions = foreach ($kind in @($values[$parameter.Name])) { Get-LambekKindExtension -Kind $kind }
                 $values[$parameter.Name] = [string[]] @($extensions | Sort-Object -Unique)
             }
+        }
+        # A name said without its extension ("le fichier budget")
+        foreach ($parameter in @($action.Parameters | Where-Object { $_['Loose'] })) {
+            if (-not $values.Contains($parameter.Name) -or $values[$parameter.Name] -isnot [string] -or [IO.Path]::HasExtension($values[$parameter.Name])) { continue }
+            $values['Called'] = Get-LambekNamePattern -Name $values[$parameter.Name] -Part:($parameter.Loose -eq 'part')
+            $values.Remove($parameter.Name)
         }
         # Values of the engine the templates may use: Lambek's trash, and its data folder (the folders the user let it
         # work in, and their indexes)

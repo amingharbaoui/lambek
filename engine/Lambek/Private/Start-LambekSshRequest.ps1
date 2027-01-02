@@ -27,7 +27,7 @@ function Start-LambekSshRequest {
     if (-not $ssh) { throw 'The OpenSSH client (ssh) is not on this machine. On Windows: Settings, Optional features, OpenSSH Client.' }
 
     $start = [System.Diagnostics.ProcessStartInfo]::new($ssh.Source)
-    foreach ($argument in @('-T', '-p', [string] $Server.Port, '-o', 'BatchMode=yes', '-o', "ConnectTimeout=$([Math]::Min(15, $Seconds))",
+    foreach ($argument in @('-T', '-p', [string] $Server.Port, '-o', 'BatchMode=yes', '-o', "ConnectTimeout=$([Math]::Min(5, $Seconds))",
             '-o', 'StrictHostKeyChecking=accept-new', '-l', $Server.User, $Server.Address)) {
         $start.ArgumentList.Add($argument)
     }

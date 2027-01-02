@@ -24,7 +24,12 @@ function Invoke-LambekRemoteRun {
     $reason = $null
     if ($ready.Count -eq 0) { $reason = "No server can run this plan now: $((@($fresh.Servers) | ForEach-Object { "$($_.Name): $(if ($_.Reason) { $_.Reason } else { $_.Status })" }) -join '; ')" }
     elseif ($fresh.Status -ne 'Ready') { $reason = "A server cannot run this plan now: $((@($fresh.Steps | Where-Object Status -EQ 'Failed') | ForEach-Object Message) -join '; ')" }
-    elseif ($null -ne $Approval -and $fresh.StateHash -ne $Approval.StateHash) { $reason = 'The servers or their files changed since the approval. Simulate and approve again.' }
+    # A list of what runs there (processes, services, disks) changes nothing and is never twice the same: the session
+    # that asks for it is itself a process. What the servers just answered is the result, and nothing is asked again
+    $files = @($ready | ForEach-Object { $_.Steps } | ForEach-Object { $_.Items } | Where-Object { $_ -and $_['FullName'] })
+    $writing = @($Plan.Steps | Where-Object { @($_.Writes | Where-Object { $_ }).Count -gt 0 -or $_.Output -ne 'command' })
+    $reading = $ready.Count -gt 0 -and $Plan.Risk -eq 'low' -and $writing.Count -eq 0 -and $files.Count -eq 0
+    if (-not $reason -and $null -ne $Approval -and -not $reading -and $fresh.StateHash -ne $Approval.StateHash) { $reason = 'The servers or their files changed since the approval. Simulate and approve again.' }
     if ($reason) {
         Write-LambekAudit -Path $AuditPath -EventName 'Refused' -PlanHash $PlanHash -Detail $reason
         return [pscustomobject]@{ PSTypeName = 'Lambek.Execution'; Status = 'Refused'; Reason = $reason; PlanHash = $PlanHash; Steps = @(); Servers = @(); AuditPath = $AuditPath }
@@ -41,7 +46,16 @@ function Invoke-LambekRemoteRun {
         'low' { -1 }
         default { [int] [math]::Floor($ready.Count * 0.25) }
     }
-    $servers = @(Get-LambekServerAnswer -Plan $Plan -Mode Run -Expected $expected -LeftOut $leftOut -TimeoutSeconds $TimeoutSeconds -MaxFailures $limit)
+    if ($reading) {
+        $servers = @($fresh.Servers)
+        foreach ($server in $ready) {
+            $server.Status = 'Completed'
+            foreach ($answer in $server.Steps) { $answer.Status = 'Completed' }
+        }
+        # (one that does not answer was left out, as for a change: what the others gave is the answer)
+        if ($ready.Count -gt 0) { foreach ($server in $leftOut) { $server.LeftOut = $true } }
+    }
+    else { $servers = @(Get-LambekServerAnswer -Plan $Plan -Mode Run -Expected $expected -LeftOut $leftOut -TimeoutSeconds $TimeoutSeconds -MaxFailures $limit) }
     # Each server's steps in the one audit log of this machine, with the server they ran on
     foreach ($server in $servers) {
         foreach ($answer in $server.Steps) {
@@ -72,7 +86,21 @@ function Invoke-LambekRemoteRun {
                     }
                 })
             $problem = $(if ($done.Status -eq 'Completed') { $null } else { $done.Message })
-            [pscustomobject]@{ Step = $number; Action = $step.Action; Status = $done.Status; Output = $rows; Error = $problem; Count = $done.Count; Summary = $null }
+            # (files only, in numbers as for this machine: a server names 200 of them at most, but counts and weighs them all)
+            $summary = $null
+            $given = @(foreach ($server in $ran) { $server.Steps | Where-Object { [int] $_.Step -eq $number -and $_.Status -eq 'Completed' } })
+            $named = @($rows | Where-Object { $_.PSObject.Properties['FullName'] })
+            if ($named.Count -gt 0 -and $named.Count -eq $rows.Count -and @($named | Where-Object { $null -eq $_.Length }).Count -eq 0) {
+                $summary = [pscustomobject]@{
+                    Files   = [int] ($given | Measure-Object -Property Count -Sum).Sum
+                    Folders = 0
+                    Bytes   = [long] ($given | Measure-Object -Property Bytes -Sum).Sum
+                    Largest = $null
+                    Newest  = $null
+                    Servers = @($named.Server | Select-Object -Unique)
+                }
+            }
+            [pscustomobject]@{ Step = $number; Action = $step.Action; Status = $done.Status; Output = $rows; Error = $problem; Count = $done.Count; Summary = $summary }
         })
     # (done when every server that was asked did it; one left out before the yes was said then, and is said again)
     $status = $(if (@($ran | Where-Object Status -NE 'Completed').Count -gt 0) { 'Failed' } else { 'Completed' })
