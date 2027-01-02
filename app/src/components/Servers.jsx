@@ -6,14 +6,14 @@ import { load, save } from "../storage.js";
 import AddServer, { installCommand } from "./AddServer.jsx";
 import CodeBlock from "./CodeBlock.jsx";
 
-// Only what can be used is listed: a server that answers, or that answers and waits for its one command to be run
-const SHOWN = ["Ready", "NotPrepared"];
+// A server that does not answer is not listed. One that answers but cannot be used is in grey, with why in a few words
+const AWAY = { Failed: "Has a problem", NotSupported: "Not supported" };
 
 // The command to run on a server, once. This computer itself has the file already, where the command looks for it
 function Help({ server }) {
   if (server.status !== "NotPrepared") return null;
   const linux = server.system === "Linux";
-  const here = !linux && ["localhost", "127.0.0.1"].includes(server.address);
+  const here = !linux && HERE.includes(server.address);
   return (
     <div className="server-note">
       {t(linux ? "Run this once on the server, as root:" : "Run this once on the server, as administrator:")}
@@ -43,8 +43,16 @@ export function preloadServers() {
     .catch(() => {});
 }
 
+// The name of a server that answered the last time, for the examples of the home page: another computer first, this one
+// only when there is no other
+const HERE = ["localhost", "127.0.0.1"];
+export function answeringServer() {
+  const ready = last?.servers.filter((server) => server.status === "Ready") ?? [];
+  return (ready.find((server) => !HERE.includes(server.address)) ?? ready[0])?.name ?? null;
+}
+
 // The servers Lambek may work on. Like the MCP config, the user writes them in a file (servers.psd1); this page shows
-// the ones that can be used
+// those that answer
 export default function Servers() {
   const [data, setData] = useState(last);
   const [busy, setBusy] = useState(false);
@@ -72,7 +80,7 @@ export default function Servers() {
     await openPath(result.path);
   }
 
-  const shown = data?.servers.filter((server) => SHOWN.includes(server.status)) ?? [];
+  const shown = data?.servers.filter((server) => server.status && server.status !== "Unreachable") ?? [];
 
   return (
     <>
@@ -102,16 +110,23 @@ export default function Servers() {
           <div className="setting-row settings-none">{t("No server yet.")}</div>
         )}
 
-        {!busy && !error && data?.servers.length > 0 && shown.length === 0 && <div className="setting-row settings-none">{t("No server answers. Check that they are on, then reload.")}</div>}
+        {!busy && !error && data?.servers.length > 0 && shown.length === 0 && (
+          <div className="setting-row settings-none">{t("No server answers. Check that they are on, then reload.")}</div>
+        )}
 
-        {/* One row a server: its name and its address, then what it needs, if anything */}
+        {/* One row a server: its name and its address, then what it needs, or why it cannot be used now */}
         {shown.map((server) => (
-          <div key={server.name} className="setting-row server-row">
+          <div key={server.name} className={`setting-row server-row${AWAY[server.status] ? " server-away" : ""}`}>
             {server.system === "Linux" ? <SquareTerminal size={18} aria-hidden="true" /> : <Monitor size={18} aria-hidden="true" />}
             <div className="server-what">
               <b>{server.name}</b>
               <span>{server.address}:{server.port}</span>
             </div>
+            {AWAY[server.status] && (
+              <span className="server-state" title={server.message ?? undefined}>
+                {t(AWAY[server.status])}
+              </span>
+            )}
             <Help server={server} />
           </div>
         ))}

@@ -11,6 +11,7 @@ import "./styles.css";
 import "./chat.css";
 import "./colors.css";
 import "./motion.css";
+import "./welcome.css";
 
 // The system decides the fonts and the window buttons
 document.documentElement.dataset.platform = platform;

@@ -9,5 +9,7 @@ fn main() {
             }
         }
     }
+    // A new icon is built in at once: nothing else watches it
+    println!("cargo:rerun-if-changed=icons/icon.ico");
     tauri_build::build()
 }

@@ -19,6 +19,7 @@ import Home from "./components/Home.jsx";
 import Composer from "./components/Composer.jsx";
 import Connectors, { preloadConnectors } from "./components/Tools.jsx";
 import About from "./components/About.jsx";
+import Welcome, { openWelcome, welcomes } from "./components/Welcome.jsx";
 import Settings from "./components/Settings.jsx";
 import Decision, { Decision as Choice } from "./components/Decision.jsx";
 import { Answer, Request, WaitingRequest } from "./components/Message.jsx";
@@ -107,6 +108,16 @@ function summarize(plan) {
   const first = text.charAt(0).toUpperCase() + text.slice(1);
   const more = sentences.length - 1;
   return more > 0 ? sayIn(plan.language)(more === 1 ? "{0} and {1} more step" : "{0} and {1} more steps", first, more) : first;
+}
+
+// The requests that led to a plan, the last one being its own. After a restart, Lambek reads them again to find it back
+function madeBy(messages, id) {
+  const at = messages.findIndex((message) => message.plan?.id === id);
+  return messages
+    .slice(0, at + 1)
+    .filter((message) => message.plan && message.request && message.kind !== "run")
+    .map((message) => message.request)
+    .slice(-6);
 }
 
 // An answer whose plan gave the chat its name
@@ -228,6 +239,8 @@ export default function App() {
   const [peek, setPeek] = useState(false);
   // The app opens once all that its pages show is there, so none of them is ever seen half empty
   const [opening, setOpening] = useState(isDesktop);
+  // The welcome of the first time, before all the rest: the engine gets ready behind it
+  const [welcome, setWelcome] = useState(welcomes);
   const [dialog, setDialog] = useState(null);
   const [zoom, setZoom] = useState(() => load("lambek.zoom", 1));
   const [textSize, setTextSize] = useState(() => (TEXT_SIZES.includes(load("lambek.chatText", TEXT_SIZE)) ? load("lambek.chatText", TEXT_SIZE) : TEXT_SIZE));
@@ -621,7 +634,8 @@ export default function App() {
 
   // A ready plan goes on by itself: reading and adding run, other changes wait for a yes or a code in the chat
   async function proceed(chatId, messageId, plan) {
-    if (plan.status !== "Ready" || plan.steps.every((step) => step.output === "code")) return;
+    // (a plan written as a program: the program is the answer, and nothing runs)
+    if (plan.status !== "Ready" || plan.program || plan.steps.every((step) => step.output === "code")) return;
     const spoken = languageOf({ plan }, chats.current?.language);
     const onlyTools = plan.steps.every((step) => step.output === "mcp");
     const simulation = await work(chatId, messageId, onlyTools ? doing("Preparing the call", spoken) : doingStep(plan, 0, spoken, true), () => lambek("simulate", { id: plan.id, language: spoken }), (simulation, message, ms) => ({
@@ -798,6 +812,7 @@ export default function App() {
     const proposing = said?.plan?.suggestion && !hasPlan(said) ? said : null;
     const target = answeredPlan ?? proposing ?? (before ? [...before].reverse().find((message) => message.plan?.steps.some((item) => item.action)) : lastPlanMessage);
     const context = target?.plan.id;
+    const made = context ? madeBy(messages, context) : undefined;
     const pending = before ? null : waiting;
     const language = chats.current?.language;
     const hasSummary = Boolean(chats.current?.summary) && (again || !before || before.some(namesChat));
@@ -837,7 +852,7 @@ export default function App() {
       return;
     }
 
-    const result = await work(chatId, messageId, doing("Reading your request", language), () => lambek("ask", { text: request, context, language, incognito, chat: chatId }), (result, _message, ms) => {
+    const result = await work(chatId, messageId, doing("Reading your request", language), () => lambek("ask", { text: request, context, said: made, language, incognito, chat: chatId }), (result, _message, ms) => {
       // The plan keeps the words of the request that created it
       const title = result.kind === "new" ? request : (target?.title ?? target?.request);
       const spoken = result.language ?? null;
@@ -1072,7 +1087,7 @@ export default function App() {
       ],
     },
     {
-      label: "Edit",
+      label: t("Edit"),
       items: [
         { label: t("Undo"), keys: "Ctrl+Z", onSelect: () => editCommand("undo") },
         { label: t("Redo"), keys: platform === "mac" ? "Ctrl+Shift+Z" : "Ctrl+Y", onSelect: () => editCommand("redo") },
@@ -1117,11 +1132,30 @@ export default function App() {
     {
       label: t("Help"),
       items: [
+        {
+          label: t("Welcome"),
+          onSelect: () => {
+            openWelcome();
+            setWelcome(true);
+          },
+        },
         { label: t("Keyboard shortcuts"), onSelect: () => setDialog("keys") },
         { label: t("About Lambek"), onSelect: () => setDialog("about") },
       ],
     },
   ];
+
+  if (welcome) {
+    return (
+      <Welcome
+        theme={theme.preference}
+        onTheme={theme.choose}
+        color={theme.color}
+        onColor={theme.chooseColor}
+        onClose={() => setWelcome(false)}
+      />
+    );
+  }
 
   if (opening) {
     return (

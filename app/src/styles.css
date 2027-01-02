@@ -1691,6 +1691,8 @@ kbd {
 .proof .type sup {
   margin-left: 1px;
   font-size: 0.68em;
+  /* (or the letter it is on would sit lower than the others) */
+  line-height: 0;
 }
 
 .proof .type.kept {
@@ -2966,6 +2968,12 @@ tr.row-write {
   flex: none;
   color: var(--text-2);
   font-size: var(--text-s);
+}
+
+/* A server that cannot be used now */
+.server-away .server-what b {
+  color: var(--text-2);
+  font-weight: 400;
 }
 
 .server-note {

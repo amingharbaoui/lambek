@@ -4,6 +4,7 @@ import EmojiPicker from "./EmojiPicker.jsx";
 import { TbEdit } from "react-icons/tb";
 import { PiArrowElbowDownLeftBold } from "react-icons/pi";
 import { CheckArc, CopySlot } from "./Icons.jsx";
+import CodeBlock from "./CodeBlock.jsx";
 import { Working } from "./Status.jsx";
 import PlanActions from "./PlanActions.jsx";
 import PlanGraph from "./PlanGraph.jsx";
@@ -73,7 +74,7 @@ function told(text, request, names, alone) {
   return [...out, text.slice(last)];
 }
 
-// Plain text from the engine: numbered steps, bullets, and server replies
+// Plain text from the engine: numbered steps, bullets, code between two lines of ```, and server replies
 function AnswerText({ text, said, acts, request, sources }) {
   const context = { acts, request, names: (sources ?? []).map((source) => source.label).filter(Boolean), alone: !text.includes("\n") };
   const lines = text.split("\n");
@@ -83,6 +84,13 @@ function AnswerText({ text, said, acts, request, sources }) {
     const line = lines[index];
     const last = blocks.at(-1);
 
+    if (line.startsWith("```")) {
+      const end = lines.findIndex((other, at) => at > index && other.startsWith("```"));
+      const close = end < 0 ? lines.length : end;
+      blocks.push({ kind: "code", lines: lines.slice(index + 1, close) });
+      index = close;
+      continue;
+    }
     if (REPLY.test(line)) {
       blocks.push({ kind: "p", lines: [line] });
       blocks.push({ kind: "reply", lines: lines.slice(index + 1) });
@@ -106,6 +114,7 @@ function AnswerText({ text, said, acts, request, sources }) {
       {blocks.map((block, index) => {
         if (block.kind === "ol") return <ol key={index}>{block.lines.map((item, i) => <li key={i} style={{ "--row": row++ }}><span className="words">{marked(typeset(item, said), context)}</span></li>)}</ol>;
         if (block.kind === "ul") return <ul key={index}>{block.lines.map((item, i) => <li key={i} style={{ "--row": row++ }}><span className="words">{marked(typeset(item, said), context)}</span></li>)}</ul>;
+        if (block.kind === "code") return <CodeBlock key={index} code={block.lines.join("\n")} />;
         if (block.kind === "reply") return <div key={index} className="reply">{block.lines.join("\n")}</div>;
         return (
           <p key={index} style={{ "--row": row++ }}>

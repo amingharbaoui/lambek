@@ -7,7 +7,6 @@ const STATES = {
   Working: "Working…",
   Ready: "Ready",
   Completed: "Done",
-  Unreachable: "Not answering",
   Skipped: "Not done",
   Refused: "Refused",
   Failed: "Failed",
@@ -72,19 +71,31 @@ export default function ServerRows({ message }) {
         : null;
     })
     .filter(Boolean);
-  if (servers.length === 0 || saidByResult(message, servers, targets)) return null;
+  if (servers.length === 0) return null;
+
+  // (servers that do not answer are off: no row for them, one line that names them, so the answer is never taken for
+  // that of all the servers)
+  const off = servers.filter((server) => server.state === "Unreachable").map((server) => server.name);
+  const others = servers.filter((server) => server.state !== "Unreachable");
+  const offLine = off.length > 0 && (
+    <p className="note">
+      {off.length === 1 ? say("{0} does not answer.", off[0]) : say("These servers do not answer: {0}.", off.join(", "))}
+    </p>
+  );
+  if (others.length === 0 || saidByResult(message, others, others.map((server) => server.name))) return offLine || null;
 
   // (many servers: those that went well in one line, and those still waiting their turn in another)
-  const many = servers.length > MANY;
-  const gathered = many ? servers.filter((server) => FINE.has(server.state)) : [];
-  const waiting = many ? servers.filter((server) => server.state === "Waiting") : [];
+  const many = others.length > MANY;
+  const gathered = many ? others.filter((server) => FINE.has(server.state)) : [];
+  const waiting = many ? others.filter((server) => server.state === "Waiting") : [];
   // (servers not done because others failed all say the same: one line for them, from two on)
-  const notDone = servers.filter((server) => server.state === "Skipped");
+  const notDone = others.filter((server) => server.state === "Skipped");
   const skipped = notDone.length >= 2 ? notDone : [];
-  const shown = servers.filter((server) => !gathered.includes(server) && !waiting.includes(server) && !skipped.includes(server));
+  const shown = others.filter((server) => !gathered.includes(server) && !waiting.includes(server) && !skipped.includes(server));
   const allDone = gathered.every((server) => server.state === "Completed");
 
   return (
+    <>
     <div className="table-wrap server-rows">
       <table>
         <thead>
@@ -130,5 +141,7 @@ export default function ServerRows({ message }) {
         </tbody>
       </table>
     </div>
+    {offLine}
+    </>
   );
 }

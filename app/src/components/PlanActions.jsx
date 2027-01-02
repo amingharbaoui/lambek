@@ -158,8 +158,8 @@ function AuditTable({ rows }) {
           <tbody>
             {rows.map((row, index) => (
               <tr key={index} className={`row-write ${row.Trusted ? "" : "doubt"}`} style={{ "--i": Math.min(index, 24) }}>
-                <td>{readable("Time", row.Time, say)}</td>
-                <td>{row.Server || say("this computer")}</td>
+                <td className="whole">{readable("Time", row.Time, say)}</td>
+                <td className="whole">{row.Server || say("this computer")}</td>
                 <td>{eventOf(row, say)}</td>
                 <td>{row.Action}</td>
                 <td>{detailOf(row.Detail, say)}</td>

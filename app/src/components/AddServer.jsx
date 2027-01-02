@@ -2,12 +2,17 @@ import { Monitor, SquareTerminal } from "lucide-react";
 import { t } from "../i18n.js";
 import Guide from "./Guide.jsx";
 
+// (a new server has no Git: Lambek comes as a zip, unpacked in lambek-main)
+const DOWNLOAD = "irm https://github.com/amingharbaoui/lambek/archive/refs/heads/main.zip -OutFile lambek.zip\nExpand-Archive lambek.zip . -Force";
+const POWERSHELL = 'iex "& { $(irm https://aka.ms/install-powershell.ps1) } -UseMSI -Quiet"';
 const CLONE = "git clone https://github.com/amingharbaoui/lambek.git";
 
 // What a server runs once, from the folder servers.psd1 (and the key of this computer, on Linux) was copied to
 export function installCommand(name, linux) {
-  const script = "lambek/tools/Install-LambekEndpoint.ps1";
-  return linux ? `${CLONE}\nsudo pwsh ./${script} -Name ${name} -Inventory ./servers.psd1 -PublicKeyFile ./id_ed25519.pub` : `${CLONE}\n./${script} -Name ${name} -Inventory ./servers.psd1`;
+  const script = "tools/Install-LambekEndpoint.ps1";
+  return linux
+    ? `${CLONE}\nsudo pwsh ./lambek/${script} -Name ${name} -Inventory ./servers.psd1 -PublicKeyFile ./id_ed25519.pub`
+    : `${DOWNLOAD}\n./lambek-main/${script} -Name ${name} -Inventory ./servers.psd1`;
 }
 
 function entry(name, address, transport, folder) {
@@ -25,10 +30,15 @@ function freeName(prefix, taken) {
 function stepsOf(linux, path, taken) {
   const name = freeName(linux ? "LNX" : "WIN", taken);
   if (!linux) {
+    // (Windows keeps the account of the server, by its name: Lambek never sees the password)
+    const trust = `Start-Service WinRM\nSet-Item WSMan:\\localhost\\Client\\TrustedHosts -Value SERVER01 -Concatenate -Force\ncmdkey /add:SERVER01 /user:SERVER01\\Administrator /pass`;
     return [
       [t("Open the file and add this before the last }, with your values:"), entry(name, "SERVER01", "WinRM", "C:\\Data")],
+      [t("On the server, open PowerShell as administrator and install PowerShell 7:"), POWERSHELL],
       [t("Copy the file to the server.")],
       [t("On the server, open PowerShell 7 as administrator in that folder, then run:"), installCommand(name, false)],
+      [t("On this computer, open PowerShell as administrator and run this once. Windows asks for the password of the server and keeps it:"), trust],
+      [t("If this computer does not find the server by its name, give it its address:"), 'Add-Content C:\\Windows\\System32\\drivers\\etc\\hosts "`n192.168.1.20 SERVER01"'],
     ];
   }
   return [

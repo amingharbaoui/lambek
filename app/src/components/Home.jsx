@@ -3,6 +3,7 @@ import { ChevronDown, Lightbulb } from "lucide-react";
 import { GhostNodes } from "./Icons.jsx";
 import ProofLine from "./ProofLine.jsx";
 import { Disclaimer } from "./Composer.jsx";
+import { answeringServer } from "./Servers.jsx";
 import { t } from "../i18n.js";
 import { boxOf, windowSize } from "../zoom.js";
 
@@ -67,13 +68,30 @@ function groupsOf(categories) {
   });
 }
 
+// What to ask of a server, with the name of one that answers; each one works as it is
+const ON_SERVER = [
+  "How much space is left on {0}?",
+  "Which services are stopped on {0}?",
+  "Which programs use the most memory on {0}?",
+  "Show the last errors of the system log of {0}",
+  "Delete the .log files older than 30 days on {0}",
+];
+
+// The examples of the packs, then, when a server answers, those of the servers after the system
+function examplesOf(categories) {
+  const groups = groupsOf(categories);
+  const server = answeringServer();
+  if (server) groups.splice(1, 0, { id: "servers", title: t("Servers"), examples: ON_SERVER.map((example) => t(example, server)) });
+  return groups;
+}
+
 // On the home page, a sentence read as Lambek reads every sentence: its types written one letter after the other
 // until they cancel and leave s, the sentence that holds
 const MARK = "n n^r s o^l o";
 
 // New chat: the sentence of Lambek, the composer, the examples and the note
 export default function Home({ incognito, categories, engineError, onExample, children }) {
-  const groups = groupsOf(categories);
+  const groups = examplesOf(categories);
   return (
     <section className="home">
       <div className="home-inner">

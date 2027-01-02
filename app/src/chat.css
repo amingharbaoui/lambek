@@ -113,6 +113,39 @@
   background: var(--bubble);
 }
 
+/* (code takes the whole width of the answer, and a long line scrolls inside it) */
+.answer-text:has(.code-block) {
+  width: auto;
+  max-width: 100%;
+}
+
+.answer .code-block pre.code {
+  contain: inline-size;
+}
+
+/* (its copy button goes down with the page as long as the code is there, over the long lines) */
+.answer .code-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.answer .code-block > * {
+  grid-area: 1 / 1;
+}
+
+.answer .code-block .icon-button {
+  position: sticky;
+  z-index: 1;
+  top: calc(var(--space-2) - var(--space-5));
+  place-self: start end;
+  margin: var(--space-1);
+  background: var(--surface);
+}
+
+.answer .code-block .icon-button:hover {
+  background: linear-gradient(var(--hover), var(--hover)), var(--surface);
+}
+
 /* (what Lambek does while it works, in a bubble of its own, where its answer will be) */
 .answer > .status {
   width: fit-content;
@@ -282,6 +315,25 @@ pre {
 /* The bar of the page, seen only when the pointer is over the page */
 .conversation:not(:hover)::-webkit-scrollbar-thumb {
   background-color: transparent;
+}
+
+/* (they stay at the bottom of the page while a long message goes on below it: a copy never asks to scroll to its end.
+   Code has its own button, which follows it) */
+.answer:not(:has(.code-block)) .answer-actions,
+.request-actions {
+  position: sticky;
+  z-index: 1;
+  bottom: calc(var(--space-1) - var(--space-7));
+  padding-inline: 4px;
+  border-radius: var(--radius-s);
+}
+
+/* (seen, they cover the words they are over) */
+.answer:has(.words:hover, .reply:hover, .table-wrap:hover, pre:hover, .error:hover, .note:hover, .answer-actions:hover) .answer-actions,
+.answer:has(:focus-visible) .answer-actions,
+.request-body:hover .request-actions,
+.request-body:has(:focus-visible) .request-actions {
+  background: var(--bg);
 }
 
 /* The selection: the same blue everywhere, in the chat as in a field; the words answered keep it while one replies */
